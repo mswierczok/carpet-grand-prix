@@ -73,7 +73,8 @@ Der Qualifying-Rückweg wird zusätzlich eingebettet offline geprüft. Die
 verkürzte Renndistanz gehört ausschließlich zur Testkopie; Qualifying und
 Fahrzeugbewegungen bleiben echt. Kein echter iPhone-/Safari-Test wird behauptet.
 
-Lokale Ergebnisse: sechs neue Navigationstests, zwei bestehende Legacy-Schutztests
+Lokale Ergebnisse: sechs neue Navigationstests, ein zusätzlicher Test des Ladens
+unveränderter älterer Messquellen, zwei bestehende Legacy-Schutztests
 und 45 bestehende Run-/Kampagnen-/HUD-/KI-Kompatibilitätstests erfolgreich.
 Alle zwölf Browserfälle wurden auf Desktop und mobilem Chromium erfolgreich
 geprüft, betroffene Fälle nach Korrektur der Testbeobachtung gezielt wiederholt.

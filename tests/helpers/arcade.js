@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { createContext, Script } from "node:vm";
 import { ROOT } from "./project.js";
 export function loadArcade({
@@ -70,7 +70,8 @@ export function loadArcade({
           "championship/roguelite-run",
           "persistence/run-store",
           "championship/run-weekend",
-          "championship/campaign-navigation",
+          ...(existsSync(new URL("src/championship/campaign-navigation.js", sourceRoot))
+            ? ["championship/campaign-navigation"] : []),
           "ui/race-presentation",
         ]
       : []),
