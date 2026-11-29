@@ -25,6 +25,8 @@ it("bewahrt das aktuelle Rennspiel samt 3D-Welt, Daten, Assets, Speicher und bes
   // Explicit V4 work: retain literal old branches/native checkpoints while
   // adding the separately cached planner for NEW V4 sessions only.
   runHosts.add('src/racing/ai-difficulty.js');runHosts.add('src/racing/opponent-line.js');
+  // Explicit campaign-return UI work; gameplay/physics replay stays unchanged.
+  runHosts.add('src/ui/campaign-race-ui.js');
   // Protect every original library file (including deletion), while permitting
   // new development diagnostics. A directory-wide diff would also forbid new
   // independent tools and is not a check of the preserved historical sources.

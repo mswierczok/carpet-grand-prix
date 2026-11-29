@@ -10,6 +10,7 @@
       departing = false;
     root.querySelector(".back-link").href = "./campaign.html";
     root.querySelector(".back-link").textContent = "← Kampagne";
+    el("returnCampaign").hidden = false;
     root.querySelector("[data-track-link]").hidden = true;
     el("savePOV").textContent = "Kampagne speichern";
     el("exportPOV").textContent = "Kampagne als Datei sichern";
@@ -88,6 +89,19 @@
       update();
       return ok;
     }
+    function returnToCampaign(event) {
+      event.preventDefault(); onPause();
+      if (!getGame()) { departing = true; location.href = new URL("./campaign.html", location.href).href; return; }
+      const checkpoint = getSession().exportState();
+      if (!A.CampaignNavigation.playerFinished(checkpoint) && !confirm("Zur Kampagnenübersicht zurückkehren? Das aktuelle Rennwochenende beginnt danach wieder mit dem Qualifying. Team, Fahrer und abgeschlossene Ergebnisse bleiben erhalten.")) return;
+      try {
+        const next = A.CampaignNavigation.campaignReturn(getGame(), checkpoint);
+        if (!store.save(next)) throw Error("Der Spielstand wurde inzwischen geändert oder konnte nicht gespeichert werden.");
+        setGame(next); departing = true;
+        location.href = new URL("./campaign.html", location.href).href;
+      } catch (error) { el("campaignReturnStatus").textContent = "Nicht zurückgesetzt: " + error.message + " Du bleibst pausiert; bitte den Stand exportieren."; }
+    }
+    el("returnCampaign").onclick = root.querySelector(".back-link").onclick = returnToCampaign;
     el("savePOV").onclick = () => {
       onPause();
       changed();

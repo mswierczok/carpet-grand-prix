@@ -47,5 +47,19 @@
     } catch { return false; }
   }
   const save = (game, options) => knownValid && write(game, knownRaw, options);
-  A.RunStore = Object.freeze({ key, maxBytes, raw, parse, inspect, load, save, replace: write });
+  function returnToMenu(weekend, { storage, now = Date.now() } = {}) {
+    // Deliberate UI action only. Ordinary saves/imports keep their monotonic
+    // rules; derive all route/archive data from the known, unchanged slot.
+    try {
+      const target = storage || globalThis.localStorage, previous = target.getItem(key);
+      if (!knownValid || previous === null || previous !== knownRaw) return null;
+      const file = inspect(previous), active = A.CampaignNavigation.runReturn(file.active, weekend, now);
+      const next = { ...file, active: { ...active, savedAt: now } }, text = JSON.stringify(next);
+      inspect(text);
+      if (text.length > maxBytes || target.getItem(key) !== previous) return null;
+      target.setItem(key, text); knownRaw = text; knownValid = true;
+      return next.active;
+    } catch { return null; }
+  }
+  A.RunStore = Object.freeze({ key, maxBytes, raw, parse, inspect, load, save, replace: write, returnToMenu });
 })();

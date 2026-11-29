@@ -194,6 +194,11 @@ test('Roguelite: Offline-Datei hält Auswahl und Race unter derselben Datei; Alt
   await page.locator('#runAbilityOffers button').first().click(); await enterRace(page,'bahrain'); await page.locator('#startQualifying').click(); await page.clock.runFor(4000);
   await openRaceMenu(page,'save'); await page.locator('#savePOV').click(); await page.reload(); await page.clock.runFor(64);
   expect(await page.evaluate(()=>__driveSnapshot.paused)).toBe(true); expect((await current(page)).campaign.weekend.qualifying).toBe(true);
-  await openRaceMenu(page,'save'); await page.locator('.back-link').click(); await page.locator('[data-run-tab="save"]').click(); await expect(page.locator('#openPreviousCampaign')).toBeVisible();
+  const saved=await current(page);
+  await openRaceMenu(page,'save');page.once('dialog',d=>d.accept());await page.locator('.back-link').click();
+  await expect(page.locator('#runApp')).toBeVisible();
+  const reset=await current(page);expect(reset.id).toBe(saved.id);expect(reset.route).toEqual(saved.route);expect(reset.startOffers).toEqual(saved.startOffers);expect(reset.eventContents).toEqual(saved.eventContents);
+  expect(reset.campaign.weekend.qualifying).toBe(false);expect(reset.campaign.weekend.result).toBeNull();expect(reset.campaign.weekend.session.state.elapsed).toBe(0);
+  await page.locator('[data-run-tab="save"]').click(); await expect(page.locator('#openPreviousCampaign')).toBeVisible();
   await unchanged(page); expect(requests).toEqual([]);
 });

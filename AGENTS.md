@@ -42,6 +42,13 @@
 - Run-Speicher (`carpet_gp_roguelite_run_v1`) und frühere Kampagne niemals
   automatisch ineinander migrieren. Gespeicherte Angebote/Route/Ergebnisse und
   Niederlagen schützen; gewertete Run-Rennen können nicht neu gestartet werden.
+- Ausnahme auf ausdrücklichen Nutzerauftrag: Der bestätigte Rückweg zur
+  Kampagnenübersicht darf ein noch nicht beendetes Wochenende auf das
+  Pflichtqualifying zurücksetzen. Nur `RunStore.returnToMenu` schreibt diesen
+  Rückschritt atomar mit bekanntem Speichertoken. Normale Importe/Saves und der
+  direkte Rennneustart bleiben gesperrt; nach Spieler-Zieleinlauf und bei
+  endgültigen Ergebnissen kein Rücksetzen. Ganze neue Runs archivieren den alten.
+  Details: `docs/CAMPAIGN_NAVIGATION.md`.
 - Kampagne, POV-Meisterschaft, POV-Werkstatt und freies Rennen getrennt
   erhalten. Speicherkennungen, IDs, Datenbank-Prüfsumme und validierte
   Migrationen nicht beiläufig ändern. Fehlerhafte/neuere Importe dürfen
