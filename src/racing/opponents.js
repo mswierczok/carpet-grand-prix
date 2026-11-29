@@ -77,7 +77,7 @@
         sample=s=>{const at=((s%route.length)+route.length)%route.length,i=Math.min(samples-1,Math.floor(at/stride)),
           width=i===samples-1?route.length-i*stride:stride,f=(at-i*stride)/width;
           return speedTable[i]+(speedTable[(i+1)%samples]-speedTable[i])*f;},
-        planned = state.personality?.model===4?sample(s-precision+variation.brakeLead):variation ? Math.min(speedTable[index], speedTable[aheadIndex]) : speedTable[index],
+        planned = state.personality?.model>=4?sample(s-precision+variation.brakeLead):variation ? Math.min(speedTable[index], speedTable[aheadIndex]) : speedTable[index],
         point = route.at(s),
         road = surface.at(point.trackS),
         lane =
@@ -135,7 +135,7 @@
             return {
               car: other,
               gap: surface.gap(car.s, other.s),
-              ...(state.personality?.model===4?{clearance:p.halfWidth*(Math.abs(Math.cos(car.heading-projection.ang))+Math.abs(Math.cos(other.heading-projection.ang)))+
+              ...(state.personality?.model>=4?{clearance:p.halfWidth*(Math.abs(Math.cos(car.heading-projection.ang))+Math.abs(Math.cos(other.heading-projection.ang)))+
                 p.halfLength*(Math.abs(Math.sin(car.heading-projection.ang))+Math.abs(Math.sin(other.heading-projection.ang)))+.8}:{}),
               lane:
                 other.lane ??
@@ -188,7 +188,7 @@
       // Compare equal TRACK progress, not equal distances on different-radius
       // routes. A racecraft driver can exploit a genuinely shorter clear line
       // before a speed difference has appeared; there is no assigned overtake.
-      if(state.personality?.model===4&&ahead&&!passing&&state.hold===0&&profile.smartPassing&&personality.smartPassing&&ahead.gap<60){
+      if(state.personality?.model>=4&&ahead&&!passing&&state.hold===0&&profile.smartPassing&&personality.smartPassing&&ahead.gap<60){
         const choices=[-passingOffset,passingOffset].filter(target=>Math.abs(actualLane(target)-lane)>3&&safeLane(target));
         choices.sort((a,b)=>passingCostV4(car,a,state.lane)-passingCostV4(car,b,state.lane));
         if(choices.length&&passingCostV4(car,choices[0],state.lane)+.012+(100-personality.profile.racecraft)*.0003<passingCostV4(car,state.lane,state.lane)){
@@ -199,8 +199,8 @@
         ahead &&
         !passing &&
         state.hold === 0 &&
-        (ahead.car.speed < (state.personality?.model===4?car.speed:path.pace) - (personality?.closingThreshold ?? 2) ||
-          (state.personality?.model===4?ahead.gap<18+personality.risk*6&&car.speed>=ahead.car.speed-.2:ahead.gap < 20))
+        (ahead.car.speed < (state.personality?.model>=4?car.speed:path.pace) - (personality?.closingThreshold ?? 2) ||
+          (state.personality?.model>=4?ahead.gap<18+personality.risk*6&&car.speed>=ahead.car.speed-.2:ahead.gap < 20))
       ) {
         const choices = [-passingOffset, passingOffset].filter(
           (target) =>
@@ -209,7 +209,7 @@
         );
         if (choices.length) {
           const cost = (target) => {
-            if(state.personality?.model===4&&profile.smartPassing&&personality.smartPassing)return passingCostV4(car,target,state.lane);
+            if(state.personality?.model>=4&&profile.smartPassing&&personality.smartPassing)return passingCostV4(car,target,state.lane);
             if (!profile.smartPassing || (personality && !personality.smartPassing)) return Math.abs(target - lane);
             const candidate = plan(target), at = candidate.route.project(car);
             let seconds = Math.abs(target - lane) / Math.max(40, car.speed) * 0.2;
@@ -240,6 +240,10 @@
           state.hold = 0.6;
           if(personality)state.attacking=null;
         }
+      }
+      if(state.personality?.model===5&&state.lane!==0&&!state.defending&&state.hold===0&&safeLane(0)&&
+        (!state.attacking||passingCostV4(car,0,state.lane)+.01<passingCostV4(car,state.lane,state.lane))){
+        state.lane=0;state.hold=.35;state.attacking=null;
       }
       path = motion(car, state);
       const avoidance=state.personality?.model>=3?A.ObstacleAvoidance.plan(surface,p,
@@ -277,11 +281,17 @@
           1,
         );
       let desired = avoidance?Math.min(path.pace,avoidance.speed):path.pace,
-        reason = desired < p.maxSpeed ? "corner-preview" : "straight";
+        reason = desired < p.maxSpeed ? "corner-preview" : "straight",executionApplied=false;
       // Signed V4 execution changes the corner plan before all settling,
       // traffic, edge and recovery safeguards. A good phase cannot undo them.
-      if(state.personality?.model===4&&!avoidance&&desired>=40&&(desired<p.maxSpeed||path.cornering))
-        desired=Math.min(p.maxSpeed,desired*personality.cornerScale);
+      if(state.personality?.model>=4&&!avoidance&&desired>=40&&(desired<p.maxSpeed||path.cornering)){
+        // At the physical full-throttle ceiling, signed race variation cannot
+        // gain symmetrically. V5 keeps the driver's base pace there; braking
+        // and genuinely variable corner targets still use both phase signs.
+        const saturated=state.personality.model===5&&state.personality.mode==='race'&&path.pace>=p.maxSpeed-.000001;
+        executionApplied=!saturated;
+        desired=Math.min(p.maxSpeed,desired*(saturated?personality.paceScale:personality.cornerScale));
+      }
       // A merge can start far from its new path. Settle onto it before using
       // qualifying pace, rather than running wide with the old steering angle.
       if (path.distance > profile.settleDistance && Math.abs(error) > profile.settleAngle) {
@@ -308,7 +318,7 @@
           buffer =
             2 * p.halfLength +
             (personality?.reactionGap ?? 2) +
-            car.speed * (state.personality?.model===4?.055:.035) +
+            car.speed * (state.personality?.model>=4?.055:.035) +
             closing * 0.15 +
             (closing * closing) / (2 * p.braking * 0.8);
         if (blocker.gap < buffer)
@@ -362,7 +372,7 @@
         }
       }
       if (Math.abs(error) > 0.9 && desired > 40) {
-        const recovery=state.personality?.model===4&&Math.abs(error)<1.4&&path.distance<profile.settleDistance
+        const recovery=state.personality?.model>=4&&Math.abs(error)<1.4&&path.distance<profile.settleDistance
           ? clamp(Math.sqrt(A.Physics.lateralAcceleration(p,car.speed)*chord*.85/(2*Math.max(.2,Math.abs(Math.sin(error))))),40,65):40;
         desired = Math.min(desired, recovery);
         reason = "heading-recovery";
@@ -405,7 +415,7 @@
       // Retain each driver's execution after the shared recovery/settling
       // limits, which otherwise made every free-lap driver converge to the
       // same 65-unit corner target. A clear straight retains the shared cap.
-      if (state.personality?.model!==4 && (state.qualifying || personality) && desired >= 40 && (desired < p.maxSpeed || path.cornering) && !blocker) {
+      if (!(state.personality?.model>=4) && (state.qualifying || personality) && desired >= 40 && (desired < p.maxSpeed || path.cornering) && !blocker) {
         const execution = personality || A.QualifyingDrivers.at(state.qualifying, car.s / surface.g.len);
         desired *= execution.cornerScale;
       }
@@ -421,7 +431,7 @@
         ),
         steer,
       };
-      if(state.personality?.model===4&&desired<p.maxSpeed){
+      if(state.personality?.model>=4&&desired<p.maxSpeed){
         // Track a corner target with ordinary analogue pedals. Full-brake
         // pulses used to throw away several speed units for a tiny overshoot.
         const error=desired-car.speed,step=Math.max(1/120,Math.min(.05,dt)),
@@ -434,7 +444,7 @@
         desiredSpeed: desired, freeTarget: path.pace, pathError: path.distance,
         headingError: error, lane: state.lane, blockerGap: blocker?.gap ?? null,
         ...(personality ? {driverId:state.personality.id,tactic:state.defending?'defend':state.attacking?'attack':'line'} : {}),
-        ...(state.personality?.model===4?{executionScale:personality.cornerScale,executionWave:personality.executionWave,executionError:personality.executionError,brakeLead:personality.brakeLead}:{}),...command };
+        ...(state.personality?.model>=4?{executionScale:personality.cornerScale,executionWave:personality.executionWave,executionError:personality.executionError,brakeLead:personality.brakeLead}:{}),...(state.personality?.model===5?{executionApplied}:{}),...command };
       return command;
     }
     // Build every racing/passing profile before the countdown. Input updates

@@ -22,6 +22,9 @@ it("bewahrt das aktuelle Rennspiel samt 3D-Welt, Daten, Assets, Speicher und bes
   // separately verified against immutable PR55 fixtures with source hashes.
   const runHosts = new Set(["arcade.html", "arcade3d.html", "campaign.html", "play.html", "src/racing/physics.js", "src/racing/race-session.js", "src/racing/race-weekend.js", "src/racing/qualifying-session.js", "src/racing/qualifying-drivers.js", "src/racing/opponents.js", "src/racing/slipstream.js", "src/persistence/pov-checkpoint.js", "src/persistence/campaign-v1.js", "src/championship/pov-career.js", "src/championship/campaign-weekend.js","race.html", "src/arcade-main.js", "src/ui/racing-hud.js", "src/ui/race-presentation.js", "src/ui/result-details.js", "styles/racing-hud.css"]);
   const existing = new Set(execFileSync("git", ["ls-tree", "-r", "--name-only", baseline], { cwd: ROOT, encoding: "utf8" }).trim().split("\n"));
+  // Explicit V4 work: retain literal old branches/native checkpoints while
+  // adding the separately cached planner for NEW V4 sessions only.
+  runHosts.add('src/racing/ai-difficulty.js');runHosts.add('src/racing/opponent-line.js');
   // Protect every original library file (including deletion), while permitting
   // new development diagnostics. A directory-wide diff would also forbid new
   // independent tools and is not a check of the preserved historical sources.

@@ -1,4 +1,4 @@
-import { withoutVehicleGripSource, unaffectedByVehicleWork } from "../helpers/vehicle-performance-source.js";
+import { withoutVehicleGripSource, unaffectedByVehicleWork, unchangedByRacingV4 } from "../helpers/vehicle-performance-source.js";
 import { it, expect } from "vitest";
 import { createWorld } from "../helpers/world3d.js";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ it("erhält die übrigen Rennsysteme, Daten und den abgenommenen Bahrain-Aufbau 
     "pitlane",
   ]) {
     const path = `src/racing/${file}.js`;
-    if (!unaffectedByVehicleWork(path)) continue;
+    if (!unaffectedByVehicleWork(path)||!unchangedByRacingV4(path)) continue;
     expect(
       Buffer.from(withoutVehicleGripSource(path,readFileSync(path,"utf8"))).equals(
         execFileSync("git", ["show", `${base}:${path}`]),

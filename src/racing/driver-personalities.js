@@ -9,13 +9,13 @@
     return p;
   }
   function validate(value) {
-    if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==3||![1,2,3,4].includes(value.version)||!Number.isInteger(value.seed)||value.seed<0||value.seed>4294967295)throw Error('Unbekanntes KI-Fahrermodell.');
+    if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==3||![1,2,3,4,5].includes(value.version)||!Number.isInteger(value.seed)||value.seed<0||value.seed>4294967295)throw Error('Unbekanntes KI-Fahrermodell.');
     const lineup=value.lineup, teams=CGPArcadeData.roster.teams;
     if(!lineup||Object.keys(lineup).length!==13||new Set(Object.values(lineup)).size!==13||teams.some(t=>!A.CampaignConfig.pools[t.id].includes(lineup[t.id])))throw Error('Ungültige KI-Fahrerzuordnung.');
     for(const id of Object.values(lineup))get(id);
     return Object.freeze({version:value.version,seed:value.seed,lineup:Object.freeze({...lineup})});
   }
-  const create=(lineup,seed)=>validate({version:4,seed,lineup});
+  const create=(lineup,seed)=>validate({version:5,seed,lineup});
   // Saved v1/v2/v3 decisions below remain literal. V4 uses signed, smooth
   // lap/section execution rather than charging low consistency a constant loss.
   function executionV4(memory,progress,trackId) {
@@ -42,9 +42,15 @@
       safeRear:-16-(100-p.racecraft)*.08,smartPassing:p.racecraft>=60,risk:p.aggression/100,profile:p};
   }
   function decision(memory,progress,trackId) {
-    if(memory.model===4){const old=executionCache.get(memory);
-      if(old&&old.progress===progress&&old.trackId===trackId&&old.id===memory.id&&old.seed===memory.seed&&old.mode===memory.mode)return old.value;
-      const value=Object.freeze(executionV4(memory,progress,trackId));executionCache.set(memory,{progress,trackId,id:memory.id,seed:memory.seed,mode:memory.mode,value});return value;}
+    if(memory.model===4||memory.model===5){const old=executionCache.get(memory);
+      if(old&&old.model===memory.model&&old.progress===progress&&old.trackId===trackId&&old.id===memory.id&&old.seed===memory.seed&&old.mode===memory.mode)return old.value;
+      const result=executionV4(memory,progress,trackId);
+      if(memory.model===5){const p=result.profile,identity=A.CampaignConfig.getDriver(memory.id),track=A.CampaignConfig.tracks.find(t=>t.id===trackId),
+        fit=track?identity.affinity.reduce((n,v,i)=>n+v*track.affinity[i],0)/track.affinity.reduce((a,b)=>a+b,0)/3:1,
+        adaptation=(1-fit)*(1-p.adaptability/100)*.004;
+        result.paceScale=(memory.mode==='qualifying'?1-(100-p.qualifyingPace)*.00016:1+(p.racePace-65)*.00065)-adaptation;
+      }
+      const value=Object.freeze(result);executionCache.set(memory,{model:memory.model,progress,trackId,id:memory.id,seed:memory.seed,mode:memory.mode,value});return value;}
     const p=get(memory.id), phase=hash(memory.id+':'+memory.seed)/4294967296*Math.PI*2,
       qualifying=memory.mode==='qualifying', pace=qualifying?p.qualifyingPace:p.racePace,
       // Two smooth, bounded section rhythms. Progress includes completed laps;
@@ -68,5 +74,5 @@
       risk:p.aggression/100,
       profile:p};
   }
-  A.DriverPersonalities=Object.freeze({version:4,attributes,get,hash,validate,create,decision});
+  A.DriverPersonalities=Object.freeze({version:5,attributes,get,hash,validate,create,decision});
 })();

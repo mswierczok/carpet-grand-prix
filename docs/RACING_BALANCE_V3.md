@@ -1,4 +1,4 @@
-# Racing Balance V3 – KI-Fahrermodell V4 auf Fahrzeugmodell V2
+# Racing Balance V3 – KI-Fahrermodell V5 auf Fahrzeugmodell V2
 
 Ausgangscommit: `1760fc07d0ce5d4e480fbdbe662aaf92e3063d45` (PR #58).
 Fahrzeug-V2, Stammdaten, alle 39 Attributprofile, Strecken, Rundenzahlen,
@@ -32,12 +32,15 @@ Startplatz, Verkehr, Duelle und Fahrt unterscheiden sich.
 - Ein/Aus-Pedale bremsen kleine Überschreitungen des Kurvenziels mit voller
   Bremskraft ab. Eine feste 40er-Korrektur kann zusätzliche Zeit verschenken.
 
-## V4-Ausführung
+## Versionierte Ausführung
 
 Die bisherigen neun Attribute und ihre 39 Werte bleiben bytegleich.
 Qualifying und Rennen lesen weiterhin unterschiedliche Pace-Werte.
-Neue Entscheidungen tragen `driving.version: 4`; die alten Implementierungen
-V1/V2/V3 bleiben erhalten.
+Neue Entscheidungen tragen `driving.version: 5`; die alten Implementierungen
+V1/V2/V3 und die bereits gespeicherte Entwicklungsfassung V4 bleiben erhalten.
+V4 ist mit Commit `3046a6c0278631079bb4b501ac00d1bd783f25a3` als eigene native
+Referenz eingefroren. V5 korrigiert die Sättigungsasymmetrie der Konstanz und
+die Rückkehr auf eine freie schnellere Rennlinie, ohne V4-Spielstände umzustellen.
 
 Ein FNV-Hash mit anschließendem 32-Bit-Avalanche-Mischer erzeugt feste
 Stützwerte aus Fahrer, Seed, Sessionart, Strecke und Zellenindex. Kubische
@@ -64,7 +67,7 @@ den Bremspunkt. Auf einer freien Vollgasgeraden bleibt der Sollwert am eigenen
 Fahrzeuglimit. Positive Phasen können physikalische Grenzen nicht überschreiten.
 Es gibt keinen pauschalen Zeitabzug und keine garantierte Zeitstrafe pro Puls.
 
-V4 interpoliert die fahrzeugeigene Bremstabelle kontinuierlich und erlaubt
+V4/V5 interpolieren die fahrzeugeigene Bremstabelle kontinuierlich und erlauben
 beide Richtungen der Bremspunktverschiebung. Ausführung wird vor Verkehrs-,
 Rand-, Einordnungs- und Bergungsgrenzen angewendet, damit sie diese nicht aufhebt.
 Dosierte Pedale gleichen Zielabweichung und normale Widerstände über den
@@ -78,6 +81,15 @@ Große Richtungsfehler, größere Linienabstände und vorherige Sicherheitsgrenz
 bleiben vorsichtig. Bahrain-Experte verwendet genauer vorberechnete Linien
 (2400 statt 1200 Iterationen) und Lenkvorwegnahme 3; Schwer dort 1,2.
 Andere alte Profile werden nicht geändert.
+
+V5 verwendet auf einer bereits am Fahrzeuglimit liegenden Vollgasplanung im
+Rennen nur den jeweiligen Pace-/Affinitäts-Grundfaktor. Die symmetrische
+Konstanzphase bleibt für tatsächlich variable Kurven- und Bremsziele aktiv.
+Damit wird eine schlechte Phase nicht nur deshalb einseitig bestraft, weil
+eine gute Phase an derselben Stelle unmögliche zusätzliche Motorleistung bräuchte.
+V4 bleibt unverändert; im Qualifying ist die neue Sättigungsregel nicht aktiv.
+Die tatsächlichen Mittelwerte können durch reale Brems-/Lenkfehler weiterhin
+abweichen; die kontrollierten Messungen weisen dies aus.
 
 ## Verkehr
 
@@ -95,27 +107,34 @@ Seitliches Kreuzen, Hindernisumfahrung und die einmalige Verteidigung bleiben
 abgesichert. Der Reaktionsanteil beträgt in V4 0,055 statt 0,035 Sekunden.
 Es werden keine Positionen vertauscht, Fahrzeuge zurückgesetzt oder Abstände korrigiert.
 
+V5 darf auch bei einem weiterhin weiter vorausfahrenden Gegner auf die freie
+normale Rennlinie zurückkehren. Die vollständige Korridorsicherung bleibt aktiv;
+ein tatsächlich zeitgünstigeres noch laufendes Manöver wird nicht abgebrochen.
+Der Vergleich verwendet dieselbe geometrische Zeitkostenplanung. So bleibt ein
+Auto nicht allein wegen eines Gegners innerhalb der Angriffsentfernung dauerhaft
+auf einer längeren Nebenroute.
+
 ## Speichervertrag
 
-- Ein wirklich neues Kampagnen-/Run-Wochenende erhält Fahrer-V4 und Fahrzeug-V2.
-- Vorhandene Wochenenden behalten ihre Fahrer-V1/V2/V3 und Fahrzeug-V0/V1/V2,
+- Ein wirklich neues Kampagnen-/Run-Wochenende erhält Fahrer-V5 und Fahrzeug-V2.
+- Vorhandene Wochenenden behalten ihre Fahrer-V1/V2/V3/V4 und Fahrzeug-V0/V1/V2,
   auch nach Reload, Import, Pause, Fortsetzung und Neustart.
 - Fehlendes `driving` bleibt die bisherige KI, insbesondere in freien Rennen,
   POV-Meisterschaft und technischen Fahrtests. Keine neue Fahrerzuordnung dort.
-- Erst der nächste neue Grand Prix eines älteren Runs erhält V4. Route, Events,
+- Erst der nächste neue Grand Prix eines älteren Runs erhält V5. Route, Events,
   Auswahl, Platzierungsziele und historische Ergebniszeiten werden nicht migriert.
 - Kein neuer Root-Speicherschlüssel. Unbekannte Versionen oder widersprüchliche
-  Modell-/Fahrerkennungen werden abgelehnt. V4-Diagnosewerte sind optional,
+  Modell-/Fahrerkennungen werden abgelehnt. V4/V5-Diagnosewerte sind optional,
   werden streng validiert und erscheinen nicht als zusätzliche HUD-Elemente.
-- Die Routen-/Plan-Caches unterscheiden V4 von alten Profilen. Der begrenzte
-  V4-Ausführungscache ist rein abgeleitet; sein kalter Zustand nach Reload
+- Die Routen-/Plan-Caches unterscheiden V4, V5 und alte Profile. Der begrenzte
+  Ausführungscache ist rein abgeleitet; sein kalter Zustand nach Reload
   verändert keine Entscheidung und gehört nicht in den Spielstand.
 
 ## Messungen
 
 Die abschließenden Tabellen werden aus den nativen Messdateien erzeugt.
-Baseline ist der unveränderte PR-58-Stand; dessen veröffentlichte 32 Wochenenden
-werden durch eine erneut gefahrene identische Kontrolle und Quellhashes geprüft.
+Baseline ist der unveränderte PR-58-Stand. Alle 32 Vergleichswochenenden wurden
+erneut gefahren und gegen die veröffentlichten Ergebnisse und Quellhashes geprüft.
 Neue Messungen verwenden dieselben 13 Fahrer, Seeds, acht Strecken, Standardrennen
 und beide Hilfebedingungen. Alle Ergebnisse stammen aus echten 120-Hz-Bewegungen
 mit normalen 30-Hz-Eingaben. Der Spielerreferenzregler ist eine KI-gefahrene

@@ -1,4 +1,4 @@
-import { withoutVehicleGripSource, unaffectedByVehicleWork } from "../helpers/vehicle-performance-source.js";
+import { withoutVehicleGripSource, unaffectedByVehicleWork, unchangedByRacingV4 } from "../helpers/vehicle-performance-source.js";
 import { it, expect } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -283,7 +283,7 @@ it("erhält die nicht vom Fahrzeug-/Qualifying-Auftrag betroffenen Kamera-, Team
     "src/persistence/pov-game-store.js",
     "src/persistence/pov-checkpoint.js",
   ];
-  for (const file of files.filter(unaffectedByVehicleWork)) {
+  for (const file of files.filter(path=>unaffectedByVehicleWork(path)&&unchangedByRacingV4(path))) {
     const baseline = execFileSync(
       "git",
       ["show", `414ce81b057fe52138e7a4ba165677ef190609e6:${file}`],

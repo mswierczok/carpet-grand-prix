@@ -91,3 +91,11 @@ Neue Wochenenden verwenden engere, weiterhin teamabhängige Fahrzeugprofile.
 Bereits gespeicherte V1-Wochenenden behalten ihre ursprünglichen Parameter.
 Formeln, acht Streckenvergleiche, vollständige Rennen und verbleibende
 Abstände: [VEHICLE_BALANCE_V2.md](docs/VEHICLE_BALANCE_V2.md).
+
+## Racing Balance V3
+
+Neue Kampagnenwochenenden verwenden KI-Fahrermodell V5 mit kontinuierlicher
+Bremsplanung, dosierten Pedalen, deterministischen Konstanzphasen und sicherer
+Nutzung der Außenlinie. Fahrzeug-V2 und die alten KI-Modelle bleiben erhalten.
+Messungen, menschliche Referenzvergleiche und offene Ziele:
+[RACING_BALANCE_V3.md](docs/RACING_BALANCE_V3.md).
