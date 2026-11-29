@@ -3,7 +3,7 @@
   const A = globalThis.CGPArcade, C = A.CampaignConfig, R = A.RogueliteRun, M = A.RunMap,
     S = A.RunStore, V = A.CampaignView, n = V.node, el = id => document.getElementById(id),
     details = A.ResultDetails.attach(el("runApp"));
-  let stored = S.load(), selectedTeam = C.initialTeam, selectedDriver = null, preparing = false;
+  let stored = S.load(), selectedTeam = C.initialTeam, selectedDriver = null, preparing = false, resetConfirmedRaw;
   const message = text => { el("runMessage").textContent = text; };
   function tab(name) {
     document.querySelectorAll("[data-run-view]").forEach(e => e.hidden = e.dataset.runView !== name);
@@ -91,6 +91,8 @@
   }
   function render(reveal = true) {
     const run = stored.game, valid = stored.status === "valid";
+    el("runReset").hidden = !valid || preparing;
+    el("runCancelNew").hidden = !valid || !preparing;
     el("runSetup").hidden = !(preparing || stored.status === "empty");
     el("runDriverStep").hidden = true;
     el("runAbilities").hidden = !valid || preparing || run.startAbility !== null;
@@ -143,16 +145,22 @@
     if (!selectedDriver) return;
     const previous = S.raw(), current = S.load();
     if (["invalid", "unavailable"].includes(current.status)) { message(current.message); return; }
-    if (previous !== null && !confirm("Einen neuen Run beginnen? Der bisherige Run bleibt im Ergebnisarchiv erhalten.")) return;
+    if (previous !== null && previous !== resetConfirmedRaw && !confirm("Einen neuen Run beginnen? Der bisherige Run bleibt im Ergebnisarchiv erhalten.")) return;
     try {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0], prefs = A.POVPreferences.load();
       const next = R.create({ id: "run-" + crypto.randomUUID(), seed, teamId: selectedTeam, driverId: selectedDriver, difficulty: prefs.difficulty, catchup: prefs.catchup });
       if (!S.replace(next, previous)) { message("Start nicht gespeichert. Der bisherige Stand bleibt erhalten."); return; }
-      stored = S.load(); preparing = false; render(); el("runAbilities").scrollIntoView({ block: "start" });
+      stored = S.load(); preparing = false; resetConfirmedRaw = undefined; render(); el("runAbilities").scrollIntoView({ block: "start" });
     } catch (error) { message(error.message); }
   };
   function prepareNew() { preparing = true; selectedDriver = null; el("runCreate").disabled = true; [...el("runDrivers").children].forEach(c => c.setAttribute("aria-pressed", "false")); render(); tab("journey"); el("runSetup").scrollIntoView({ block: "start" }); }
   el("runNew").onclick = el("runNewAfterOutcome").onclick = prepareNew;
+  el("runReset").onclick = () => {
+    stored = S.load(); render(false);
+    if (stored.status !== "valid" || !confirm("Die Kampagne von vorn beginnen? Du wählst Team und Fahrer neu. Bis zum neuen Start bleibt die aktuelle Kampagne erhalten; danach findest du sie samt Ergebnissen im Archiv.")) return;
+    resetConfirmedRaw = S.raw(); prepareNew();
+  };
+  el("runCancelNew").onclick = () => { preparing = false; resetConfirmedRaw = undefined; render(); tab("journey"); };
   el("runSave").onclick = () => { if (save(stored.game)) message("Run gespeichert."); };
   el("runExport").onclick = () => {
     const raw = S.raw(); if (raw === null) return;

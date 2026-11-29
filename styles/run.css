@@ -4,6 +4,7 @@
 .run-header { padding:14px 0 18px; } .run-header a { color:#e9d6ad; } .run-header h1 { font-size:clamp(30px,5vw,54px); line-height:1.06; margin:18px 0 14px; letter-spacing:-.035em; }
 .run-header .eyebrow { margin-top:22px; color:#ecb45e; } .run-header >p:last-child { color:#d0d9cc; }
 .run-tabs { display:flex; gap:8px; margin-bottom:20px; position:sticky; top:env(safe-area-inset-top,0px); z-index:3; background:#263b3c; padding:8px 0; } .run-tabs button { flex:1; min-height:46px; } .run-tabs [aria-current] { background:#edc572; color:#263b3c; }
+.run-tabs { flex-wrap:wrap; } .run-tabs button { flex:1 1 110px; } #runCancelNew { margin-bottom:16px; }
 .run-panel { padding:clamp(16px,3vw,28px); border:2px solid #6e8a7d; border-radius:20px; background:#30494b; margin:0 0 20px; }
 .run-panel h2 { margin:6px 0 16px; } .run-panel .eyebrow { color:#e9c981; }
 .run-teams { display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:10px; margin:20px 0; }

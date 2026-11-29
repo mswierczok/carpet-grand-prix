@@ -1,5 +1,9 @@
 # Speicherbereiche des aktuellen Spiels
 
+Bestätigtes Rücksetzen unfertiger Wochenenden und neue Runs mit erhaltenem
+Archiv: [CAMPAIGN_NAVIGATION.md](CAMPAIGN_NAVIGATION.md). Schlüssel und
+Formatversionen bleiben unverändert.
+
 Run-Kampagne, frühere Kampagne, freie/Meisterschafts-POV-Spielstände und
 Einstellungen besitzen getrennte Speicherbereiche. Der Run erhält einen neuen
 Schlüssel; bestehende Validatoren, Checkpoints und die historische Datenbank-

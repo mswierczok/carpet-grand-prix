@@ -70,6 +70,7 @@ export function loadArcade({
           "championship/roguelite-run",
           "persistence/run-store",
           "championship/run-weekend",
+          "championship/campaign-navigation",
           "ui/race-presentation",
         ]
       : []),

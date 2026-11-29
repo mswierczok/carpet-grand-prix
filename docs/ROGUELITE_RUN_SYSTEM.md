@@ -1,5 +1,10 @@
 # Roguelite Phase 1 – feste Run-Map
 
+Späterer Nutzerauftrag: Die bestätigte Rückkehr zur Kampagnenübersicht darf ein
+unfertiges Wochenende zurücksetzen; vollständige Neustarts archivieren den alten
+Run. Diese eng begrenzte Ausnahme zur unten beschriebenen direkten Neustartsperre
+ist unter [CAMPAIGN_NAVIGATION.md](CAMPAIGN_NAVIGATION.md) dokumentiert.
+
 Ausgangsbasis: `100d1835adbed180c92ac128172015341429f0be` (gemergter PR #54).
 Feature-Branch: `codex/roguelite-run-phase1`. Keine erneute Legacy-Bereinigung,
 keine neue Engine und keine Änderung der Rundenzahlen. Die spätere Erweiterung

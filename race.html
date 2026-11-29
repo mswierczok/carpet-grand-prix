@@ -151,6 +151,7 @@
             ><button id="recover" type="button">
               Auto zurücksetzen <kbd>R</kbd></button
             ><button id="restart" type="button">Rennen neu starten</button
+            ><button id="returnCampaign" type="button" hidden>Zur Kampagnenübersicht</button
             ><button id="repeatQualifying" type="button">
               Qualifying (erneut) starten</button
             ><button id="directRace" type="button">
@@ -169,6 +170,7 @@
               Spielstand & Navigation
             </button>
           </div>
+          <p id="campaignReturnStatus" class="hint" role="alert"></p>
           <section id="povCareerPanel" hidden>
             <h3 id="povCareerTitle"></h3>
             <p id="povCareerNote"></p>
@@ -421,7 +423,7 @@
     <script src="./src/persistence/campaign-store.js?v=hud-2"></script>
     <script src="./src/data/run-map.js?v=run-1"></script>
     <script src="./src/championship/roguelite-run.js?v=run-1"></script>
-    <script src="./src/persistence/run-store.js?v=run-1"></script>
+    <script src="./src/persistence/run-store.js?v=campaign-return-1"></script>
     <script src="./src/racing/opponent-line.js?v=racing-v3-driver5"></script>
     <script src="./src/racing/opponents.js?v=racing-v3-driver5"></script>
     <script src="./src/racing/slipstream.js?v=vehicle-qualifying-1"></script>
@@ -436,6 +438,7 @@
     <script src="./src/racing/race-weekend.js?v=balance-2"></script>
     <script src="./src/championship/campaign-weekend.js?v=balance-2"></script>
     <script src="./src/championship/run-weekend.js?v=driver-3"></script>
+    <script src="./src/championship/campaign-navigation.js?v=campaign-return-1"></script>
     <script src="./src/ui/race-presentation.js?v=vehicle-qualifying-1"></script>
     <script src="./src/ui/result-details.js?v=run-1"></script>
     <script src="./src/ui/racing-hud.js?v=vehicle-qualifying-1"></script>
@@ -470,8 +473,8 @@
     <script src="./src/ui/pov-workshop-ui.js?v=career-1"></script>
     <script src="./src/ui/pov-game-ui.js?v=career-1"></script>
     <script src="./src/ui/campaign-view.js?v=hud-2"></script>
-    <script src="./src/ui/campaign-race-ui.js?v=hud-2"></script>
-    <script src="./src/ui/run-race-ui.js?v=run-1"></script>
+    <script src="./src/ui/campaign-race-ui.js?v=campaign-return-1"></script>
+    <script src="./src/ui/run-race-ui.js?v=campaign-return-1"></script>
     <script src="./src/arcade-main.js?v=vehicle-qualifying-1"></script>
   </body>
 </html>

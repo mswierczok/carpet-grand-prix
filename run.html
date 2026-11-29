@@ -4,13 +4,14 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#263b3c"><title>Carpet Grand Prix · Dein Run</title>
   <link rel="stylesheet" href="./styles/arcade.css"><link rel="stylesheet" href="./styles/campaign.css?v=hud-2">
-  <link rel="stylesheet" href="./styles/racing-hud.css?v=run-1"><link rel="stylesheet" href="./styles/run.css?v=run-map-2">
+  <link rel="stylesheet" href="./styles/racing-hud.css?v=run-1"><link rel="stylesheet" href="./styles/run.css?v=campaign-return-1">
 </head>
 <body class="run-page">
 <main id="runApp">
   <header class="run-header"><a href="./play.html">← Hauptmenü</a><p class="eyebrow">CARPET GRAND PRIX · KAMPAGNE</p><h1>Ein kleiner Rennwagen.<br>Dein großer Weg.</h1><p>Vier Grands Prix. Drei Entscheidungen. Ein Weg nach oben.</p></header>
   <p id="runMessage" class="run-message" role="status" aria-live="polite"></p>
-  <nav class="run-tabs" aria-label="Run-Bereiche"><button data-run-tab="journey" aria-current="page">Dein Run</button><button data-run-tab="results">Ergebnisse</button><button data-run-tab="save">Spielstand</button></nav>
+  <nav class="run-tabs" aria-label="Run-Bereiche"><button data-run-tab="journey" aria-current="page">Dein Run</button><button data-run-tab="results">Ergebnisse</button><button data-run-tab="save">Spielstand</button><button id="runReset" type="button" hidden>Kampagne zurücksetzen</button></nav>
+  <button id="runCancelNew" type="button" hidden>Zur aktuellen Kampagne zurück</button>
   <section data-run-view="journey">
     <section id="runSetup" class="run-panel">
       <p class="eyebrow">01 · DEIN TEAM</p><h2>Ganz unten anfangen.</h2><p>Redwood GP ist freigeschaltet. Weitere Rennställe bleiben sichtbar und gesperrt.</p>
@@ -55,6 +56,6 @@
     <script src="./src/racing/obstacle-avoidance.js?v=driver-3"></script>
     <script src="./src/persistence/pov-checkpoint.js?v=racing-v3-driver5"></script><script src="./src/data/campaign-config.js?v=campaign-1"></script>
 <script src="./src/persistence/campaign-v1.js?v=driver-3"></script><script src="./src/championship/campaign.js?v=hud-2"></script><script src="./src/persistence/campaign-store.js?v=hud-2"></script>
-<script src="./src/data/run-map.js?v=run-1"></script><script src="./src/championship/roguelite-run.js?v=run-1"></script><script src="./src/persistence/run-store.js?v=run-1"></script>
-<script src="./src/ui/campaign-view.js?v=hud-2"></script><script src="./src/ui/result-details.js?v=run-1"></script><script src="./src/ui/run-map-ui.js?v=run-map-2"></script><script src="./src/ui/run-launch.js?v=run-1"></script>
+<script src="./src/data/run-map.js?v=run-1"></script><script src="./src/championship/roguelite-run.js?v=run-1"></script><script src="./src/persistence/run-store.js?v=campaign-return-1"></script>
+<script src="./src/ui/campaign-view.js?v=hud-2"></script><script src="./src/ui/result-details.js?v=run-1"></script><script src="./src/ui/run-map-ui.js?v=run-map-2"></script><script src="./src/ui/run-launch.js?v=campaign-return-1"></script>
 </body></html>
