@@ -4,7 +4,9 @@ import { runInNewContext } from "node:vm";
 import { measureDriver } from "../../scripts/measure-ai-balance.js";
 const baseline="1d94d8f8c8433e891b4f38686d046ae6af2a80e5";
 function original(api) {
-  for(const file of ["ai-difficulty","opponent-line"])
+  // Keep the historical controller coherent with its historical planner;
+  // mixing old AIDifficulty with the new V4 factory is not a saved engine.
+  for(const file of ["ai-difficulty","opponent-line","opponents"])
     runInNewContext(execFileSync("git",["show",`${baseline}:src/racing/${file}.js`],{encoding:"utf8"}),{CGPArcade:api});
 }
 it("bewahrt die historische Bahrain-Kalibrierung als eingefrorene Referenz", () => {

@@ -33,3 +33,15 @@ die manuelle Übernahme neuer, eindeutig benannter Referenzen bleibt sichtbar.
 `9a3ebb5c25ec7fe29b4f3799a178b877d5568fe3`, ohne V1-Referenzen zu ändern.
 Der Generator `capture-vehicle-v2-reference.js` prüft jeden Quellhash gegen den
 unveränderten Commit und schreibt ausschließlich nach `dist/vehicle-balance/`.
+
+`racing-v4-checkpoints.json.gz` erhält die veröffentlichte V4-Entwicklungsfassung
+aus `3046a6c0278631079bb4b501ac00d1bd783f25a3`: echtes Qualifying, Rennen und
+eine zusätzliche Aufnahme nach Führungsrunde drei mit aufgezeichneten normalen
+Folgebefehlen. Gzip enthält unverändertes JSON. Diese Referenz wird nicht durch
+die finale V5-Kalibrierung ersetzt; die laufenden V4-Stände bleiben fortsetzbar.
+`capture-racing-v3-reference.js` prüft jede Quelle gegen den angegebenen Commit
+und schreibt neue versionierte Aufnahmen ausschließlich nach `dist/`.
+
+`racing-v5-checkpoints.json.gz` ergänzt dieselben drei echten Aufnahmesituationen
+aus `bb82d4fdb0df152075f18aafca19108ae612b8d9`. V4 wird weiterhin gegen seine
+eigenen unveränderten Folgezustände geprüft. Keine ältere Referenz wurde ersetzt.

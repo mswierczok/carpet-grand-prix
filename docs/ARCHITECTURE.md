@@ -63,7 +63,11 @@ und parallele Boxengasse. Originaldaten und erzeugte Dateien bleiben unveränder
 `campaign-config.js` definiert acht Strecken und 39 feste Fahrerplätze.
 `driver-attributes.js` hält deren feste Attribute; `DriverPersonalities` leitet
 sessionabhängige KI-Entscheidungen ohne Fahrzeugmodifikationen ab. Neue
-Kampagnenwochenenden speichern Modellversion, Seed und die tatsächliche Startliste.
+Kampagnenwochenenden speichern KI-Modell V5, Seed und die tatsächliche Startliste.
+Die Versionen V1–V4 bleiben für gespeicherte Wochenenden unverändert verfügbar.
+V5 verbessert Linien-/Pedalplanung und deterministische Ausführungsphasen;
+Fahrzeugmodell V2 bleibt davon unabhängig und unverändert.
+Vertrag und Messgrenzen: [RACING_BALANCE_V3.md](RACING_BALANCE_V3.md).
 Fehlende `driving`-Kennung erhält die bisherige KI, einschließlich PR-56-Sessions.
 Die manuelle Steuerung sowie freie Rennen und POV-Meisterschaft bleiben unabhängig.
 Diagnose und mobile Touchflächen: [DRIVER_PERSONALITIES_AND_DYNAMIC_RACING.md](DRIVER_PERSONALITIES_AND_DYNAMIC_RACING.md).

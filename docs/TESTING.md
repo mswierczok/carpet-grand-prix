@@ -183,3 +183,21 @@ Node-Prozess mit identischer Scriptliste (`--realm=process` im Messwerkzeug).
 mit exakt gleichen Werten. Die normalen Tests behalten die isolierte VM.
 Die Quelle eines separaten unveränderten Checkouts wird über `sourceRoot`
 geladen; die Balance-Messung validiert zusätzlich die Runtime-Quellhashes.
+
+
+## Racing Balance V3 / KI V5
+
+Gezielte Verträge: `npx vitest run tests/unit/racing-balance-v3.test.js
+ tests/unit/racing-attributes-v4.test.js tests/unit/racing-balance-measurements.test.js
+ tests/unit/vehicle-balance-v2.test.js` (als ein Shell-Befehl).
+Die historischen Testdateinamen sind keine Versionsauswahl: neue Sessions
+verwenden KI V5, native Referenzen schützen getrennt die Versionen 1–5.
+`driver-touch.spec.js` und `vehicle-balance.spec.js` prüfen auf Desktop/Mobil
+neue Fahrerwochenenden bzw. die unveränderte alte V1/KI3-Wiederherstellung.
+
+Messprotokoll, unveränderte Quellen, vollständige 64 Vergleichswochenenden,
+104 technische Solofahrten, 39 Fahrer × drei Seeds und Konstanz-Kontrollen:
+[RACING_BALANCE_V3.md](RACING_BALANCE_V3.md). Der Reportgenerator validiert
+Provenienz und Resultate vor der Tabellenerzeugung. Optionales Matplotlib
+ist ausschließlich für exportierte Diagramme erforderlich. Browserprüfungen
+verwenden Chromium; ein echter iPhone-/Safari-Test wird damit nicht behauptet.

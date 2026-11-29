@@ -9,6 +9,10 @@ const replaced = new Set([
   'src/persistence/campaign-v1.js','src/championship/pov-career.js',
 ]);
 export const unaffectedByVehicleWork = path => !replaced.has(path);
+// Racing V3 explicitly adds V4 alongside the old profiles/geometry. Their
+// historical decisions remain covered by exact native replay and V2 solo
+// reproduction; every unrelated source comparison must still stay active.
+export const unchangedByRacingV4 = path => !['src/racing/ai-difficulty.js','src/racing/opponent-line.js'].includes(path);
 export function withoutVehicleGripSource(path, source) {
   if(path!=='src/racing/physics.js')return source;
   return source.replace(/  function lateralAcceleration\(p, speed\) \{[\s\S]*?  function spawn\(/,'  function spawn(')
