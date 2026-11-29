@@ -364,8 +364,16 @@ test("Kampagne: defekte und neuere Formate bleiben erhalten; abgesagte neue Kamp
   await page.reload();
   await start(page);
   await openRaceMenu(page, "save");
+  // Leaving an unfinished weekend now explicitly confirms its reset.
+  page.once("dialog", (d) => d.accept());
   await page.getByRole("link", { name: "← Kampagne" }).click();
+  await expect(page.locator("#campaignApp")).toBeVisible();
   const before = await page.evaluate((k) => localStorage.getItem(k), key);
+  const reset = JSON.parse(before);
+  expect(reset.weekend.qualifying).toBe(false);
+  expect(reset.weekend.result).toBeNull();
+  expect(reset.weekend.session.state.phase).toBe("grid");
+  expect(reset.weekend.session.state.elapsed).toBe(0);
   await page.locator('[data-campaign-tab="save"]').click();
   await page.locator("#newCampaign").click();
   await page.locator("#campaignChooseDriver").click();
