@@ -1,13 +1,14 @@
 (() => {
   "use strict";
   const A = globalThis.CGPArcade;
-  function attach(root, { getGame, setGame, getSession, onPause }) {
+  function attach(root, { getGame, setGame, getSession, onPause, onFinishResult }) {
     const el = (id) => root.querySelector("#" + id),
       store = A.CampaignStore,
       V = A.CampaignView;
     let lastSave = 0,
       lastSaveOK = false,
-      departing = false;
+      departing = false,
+      finishingResult = false;
     root.querySelector(".back-link").href = "./campaign.html";
     root.querySelector(".back-link").textContent = "← Kampagne";
     el("returnCampaign").hidden = false;
@@ -87,18 +88,34 @@
     function changed() {
       const ok = save();
       update();
+      if (finishingResult && ok && getGame()?.stage === "interim") leave();
       return ok;
+    }
+    function leave() {
+      departing = true;
+      location.href = new URL("./campaign.html", location.href).href;
+    }
+    function finishResult() {
+      const checkpoint = getSession().exportState();
+      if (!A.CampaignNavigation.playerFinished(checkpoint) || checkpoint.session.state.phase === "finished") return false;
+      if (!changed()) return false;
+      finishingResult = true;
+      onFinishResult();
+      return true;
     }
     function returnToCampaign(event) {
       event.preventDefault(); onPause();
       if (!getGame()) { departing = true; location.href = new URL("./campaign.html", location.href).href; return; }
       const checkpoint = getSession().exportState();
+      if (A.CampaignNavigation.playerFinished(checkpoint) && checkpoint.session.state.phase !== "finished") {
+        if (!finishResult()) el("campaignReturnStatus").textContent = "Ergebnis noch nicht gesichert. Bitte den aktuellen Stand exportieren; das Rennen wird nicht zurückgesetzt.";
+        return;
+      }
       if (!A.CampaignNavigation.playerFinished(checkpoint) && !confirm("Zur Kampagnenübersicht zurückkehren? Das aktuelle Rennwochenende beginnt danach wieder mit dem Qualifying. Team, Fahrer und abgeschlossene Ergebnisse bleiben erhalten.")) return;
       try {
         const next = A.CampaignNavigation.campaignReturn(getGame(), checkpoint);
         if (!store.save(next)) throw Error("Der Spielstand wurde inzwischen geändert oder konnte nicht gespeichert werden.");
-        setGame(next); departing = true;
-        location.href = new URL("./campaign.html", location.href).href;
+        setGame(next); leave();
       } catch (error) { el("campaignReturnStatus").textContent = "Nicht zurückgesetzt: " + error.message + " Du bleibst pausiert; bitte den Stand exportieren."; }
     }
     el("returnCampaign").onclick = root.querySelector(".back-link").onclick = returnToCampaign;
@@ -171,6 +188,7 @@
       save,
       changed,
       update,
+      finishResult,
       autosave(now) {
         if (
           getGame() &&
