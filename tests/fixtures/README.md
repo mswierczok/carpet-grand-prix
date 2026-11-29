@@ -41,3 +41,7 @@ Folgebefehlen. Gzip enthält unverändertes JSON. Diese Referenz wird nicht durc
 die finale V5-Kalibrierung ersetzt; die laufenden V4-Stände bleiben fortsetzbar.
 `capture-racing-v3-reference.js` prüft jede Quelle gegen den angegebenen Commit
 und schreibt neue versionierte Aufnahmen ausschließlich nach `dist/`.
+
+`racing-v5-checkpoints.json.gz` ergänzt dieselben drei echten Aufnahmesituationen
+aus `bb82d4fdb0df152075f18aafca19108ae612b8d9`. V4 wird weiterhin gegen seine
+eigenen unveränderten Folgezustände geprüft. Keine ältere Referenz wurde ersetzt.

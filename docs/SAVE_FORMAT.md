@@ -73,9 +73,9 @@ Events und Ergebnisse werden dabei nicht migriert. Ein gespeichertes Grid ist
 bereits Teil seines versionierten Wochenendes. Details: [V2-Vertrag](VEHICLE_BALANCE_V2.md#speichervertrag-und-übergang).
 
 
-## Optionales KI-Fahrermodell v3
+## Optionales KI-Fahrermodell v5
 
-Neue Kampagnenwochenenden enthalten `config.driving` mit `version: 3`, einem
+Neue Kampagnenwochenenden enthalten `config.driving` mit `version: 5`, einem
 gespeicherten 32-Bit-Seed und der tatsächlichen 13-Team-Startliste (`lineup`).
 Der native KI-Speicher jedes Fahrzeugs speichert die passende Fahrer-ID, denselben
 Seed und die Sessionart. Kampagne, Wochenende und Session müssen übereinstimmen.
@@ -93,3 +93,16 @@ Details: [Fahrerpersönlichkeiten](DRIVER_PERSONALITIES_AND_DYNAMIC_RACING.md).
 Die Entwicklungsfassungen `driving` v1 und v2 bleiben ebenfalls exakt fortsetzbar.
 Version 2 berücksichtigt zusätzlich schnelle Kurven bei der fahrerabhängigen
 Ausführung. Version 3 ergänzt langsames, physikalisch gefahrenes Umfahren stehender Fahrzeuge sowie den dafür gespeicherten Ausweichzustand. Das ist unabhängig vom unveränderten Fahrzeugmodell v1.
+
+
+Die bisherigen Fassungen v1/v2/v3 und die veröffentlichte Entwicklungsfassung
+v4 werden unverändert geladen. V4 verbessert die Linien-/Pedalplanung; V5
+korrigiert die einseitige Konstanzwirkung an Vollgasgrenzen und die Rückkehr
+auf freie schnellere Linien. Ein gültiger gespeicherter Wochenendzustand,
+auch vor Rennbeginn, behält beim Wiederherstellen und Neustarten seine Version.
+Erst ein tatsächlich neues Wochenende erhält V5. Ein laufender alter Run kann
+somit nach seinem abgeschlossenen alten Wochenende beim nächsten Grand Prix
+V5 verwenden. Route, Angebote und Archiv werden nicht migriert oder neu berechnet.
+Unbekannte Modellversionen werden zurückgewiesen. Native Referenzen schützen
+V1–V5 unabhängig von den ebenfalls erhaltenen Fahrzeugmodellen.
+Details: [RACING_BALANCE_V3.md](RACING_BALANCE_V3.md).

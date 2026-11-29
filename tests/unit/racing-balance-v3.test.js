@@ -6,11 +6,11 @@ import{gunzipSync}from'node:zlib';
 import{createHash}from'node:crypto';
 import{loadArcade}from'../helpers/arcade.js';
 const base='1760fc07d0ce5d4e480fbdbe662aaf92e3063d45';
-it('bindet V4 an echte unveränderte native Referenzen einschließlich Rennphasen nach Runde drei',()=>{
- const{api:A}=loadArcade({race:true}),f=JSON.parse(gunzipSync(readFileSync(new URL('../fixtures/racing-v4-checkpoints.json.gz',import.meta.url))));
+for(const version of[4,5])it(`bindet V${version} an echte unveränderte native Referenzen einschließlich Rennphasen nach Runde drei`,()=>{
+ const{api:A}=loadArcade({race:true}),f=JSON.parse(gunzipSync(readFileSync(new URL(`../fixtures/racing-v${version}-checkpoints.json.gz`,import.meta.url))));
  for(const[file,hash]of Object.entries(f.hashes))expect(createHash('sha256').update(execFileSync('git',['show',f.sourceCommit+':src/'+file])).digest('hex')).toBe(hash);
  expect(f.cases.map(c=>c.kind)).toEqual(['qualifying','race','late-race']);
- for(const c of f.cases){const w=A.RaceWeekend.restore(c.before);expect(w.exportState()).toEqual(c.before);expect(c.before.config.driving.version).toBe(4);expect(c.before.config.performance.version).toBe(2);
+ for(const c of f.cases){const w=A.RaceWeekend.restore(c.before);expect(w.exportState()).toEqual(c.before);expect(c.before.config.driving.version).toBe(version);expect(c.before.config.performance.version).toBe(2);
   w.pause(false);for(const input of c.inputs)w.advance(input,1/30);w.pause(true);expect(w.exportState()).toEqual(c.after);}
 });
 it('versioniert neue Kampagnenentscheidungen als V5 und erhält Fahrzeugmodell V2 und alle Fahrerwerte',()=>{
