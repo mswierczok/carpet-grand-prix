@@ -84,6 +84,84 @@ Chromium-Emulation (Hoch-/Querformat); kein Test auf physischem iPhone/Safari.
 - `npm run build:offline`, `npm run check:arcade-data` und `git diff --check`
   erfolgreich. Die Datenprüfung erhält 22 Strecken, 13 Teams und 92 Fahrer.
 
+## Speicherfehler beim Ergebnis-Rückweg nach PR #62
+
+Ausgangscommit: `d16fddb200638a545cb1ca9ea66278ca8d552bdd`.
+Die erneute Meldung betraf ausdrücklich die Exportwarnung am fertigen Ergebnis.
+PR #62 behandelte den noch ausstehenden Zieleinlauf des Feldes, aber nicht
+fehlgeschlagene Schreibvorgänge. Der Ergebnislink erlaubte weiterhin, die Warnung
+zu bestätigen und ohne gesichertes Ergebnis die alte Map zu öffnen.
+
+Der vollständige frische Browser-Ablauf mit laufenden Autosaves wurde deshalb
+unter tatsächlich voller Chromium-LocalStorage-Quote nachgestellt. Ergebnis vor
+dieser Korrektur: „Run nicht gespeichert … Bitte als Datei sichern“, weiterhin
+`campaign.stage = weekend`, null archivierte Rennen und Event A gesperrt nach
+Bestätigung. Ohne Speicherdruck bestand derselbe Ablauf. Der konkrete Speicher
+auf dem iPhone des Spielers wurde nicht ausgelesen; damit ist die Quote eine
+belegte Reproduktion, keine behauptete Diagnose seines privaten Spielstands.
+
+**Rückweg nur nach Speicherung:** Der Ergebnisbutton wiederholt die Übernahme
+und navigiert erst bei Erfolg. Eine fehlgeschlagene Speicherung hat keinen
+„Trotzdem verlassen“-Dialog mehr. Das aktuelle Ergebnis bleibt samt allen
+13 Fahrern geöffnet; die konkrete Ursache steht direkt im Ergebnisdialog.
+Export über das Pausenmenü bleibt möglich. Nach Behebung eines vorübergehenden
+Fehlers kann derselbe Button erneut speichern und zur Map wechseln. Auch der
+Kompatibilitätsmodus erhält diesen Schutz.
+
+**Platzsparender zweiter Schreibversuch:** `RunStore` versucht zunächst das
+unveränderte Format zu speichern. Nur bei `QuotaExceededError` oder Überschreiten
+des vorhandenen Dateilimits reduziert es rollierende Aufhol-Timingverläufe in
+vollständig beendeten nativen Renncheckpoints (`phase = finished`). Pro Fahrzeug
+bleiben letzter vorhandener Sample, letzter Messzeitpunkt, aktuelle Messung und
+eine passende Ablaufgrenze erhalten. Die entfernten älteren Samples werden
+nach Ende des Rennens nicht mehr für Fahrentscheidungen gebraucht. Alle
+Qualifying- und Rennzeiten, Fahrer, Teams, Positionen, Startplätze, Route,
+Entscheidungen, Fahrzeug-/KI-Versionen und Archiveinträge bleiben unverändert.
+Es wird kein Run, Ergebnis oder Browser-Schlüssel gelöscht.
+
+Noch laufende Rennen, `finishing`-Sitzungen und Qualifyings behalten jedes
+Sample exakt. Ihre bestehenden Physik- und KI-Checkpoint-Verträge bleiben somit
+unverändert. Auch fertige Sitzungen bleiben ohne Speicherdruck byteinhaltlich
+beim bisherigen Verlauf. Das JSON-Format und sein Versionswert ändern sich nicht;
+die bestehenden Validatoren akzeptieren beide bereits gültigen Verlaufsformen.
+
+Vor jedem Schreibversuch, auch nach dem Verkleinern, wird derselbe bekannte
+Speichertoken geprüft. Andere Tabs, beschädigte/neue Formate und echte
+Fortschrittsrückschritte werden nicht überschrieben. `RunStore.lastError` nennt
+die Ursache; anhaltend voller oder verweigerter Speicher lässt den alten Slot
+unangetastet und verhindert die Navigation.
+
+Messung am vorhandenen `vehicle-performance-legacy-won-run.json` (gesamte
+serialisierte Run-Hülle bei identischem Speicherzeitstempel; JSON-Zeichen,
+keine FPS- oder Ladezeitmessung):
+
+| Vorher | Nach Quoten-Fallback | Ergebnislisten |
+| ---: | ---: | --- |
+| 459.032 | 61.443 | vollständig identisch |
+
+Neue Prüfungen: `tests/unit/run-save-quota.test.js` und
+`tests/browser/run-save-lifecycle.spec.js`. Der Browser fährt echte Qualifying-
+und Rennbewegungen mit 13 Fahrzeugen und regelmäßigen Autosaves. Die Renndistanz
+ist ausschließlich über die öffentliche Testoption auf eine Runde verkürzt.
+Der Quotentest füllt tatsächlich LocalStorage; ein anderer Test simuliert einen
+anhaltenden Schreibfehler, überprüft den echten JSON-Download und wiederholt
+anschließend erfolgreich den Ergebnis-Rückweg. Mobile Prüfungen sind
+Chromium-Emulation, kein physischer iPhone-/Safari-Test.
+
+Prüfergebnisse dieser Speicherkorrektur: 46 Tests in sechs Unit-/Speicherdateien
+und 20 Browserfälle (je zehn Desktop/mobile Emulation) erfolgreich. Enthalten
+sind echte frische Qualifying-/Rennabläufe, tatsächlich volle Browserquote,
+13 unveränderte Zielzeiten, Map → Event → Kanada, Reload, unveränderter
+Fremdspeicher, anhaltende Schreibverweigerung, lesbarer Dateiexport und
+anschließend erfolgreicher erneuter Speicherversuch. Zusätzlich besteht der
+bestehende Browserfall der Kompatibilitätskampagne mit zwei echten Grand Prix,
+Migration und erneut geöffnetem Ergebnisarchiv (Desktop). `npm run build:offline`,
+`npm run check:arcade-data` und `git diff --check` erfolgreich.
+
+![Desktop: Speicherfehler erhält das aktuelle Ergebnis](campaign-navigation/desktop-result-save-error.png)
+![Mobil: Ergebnis und Export bleiben erreichbar](campaign-navigation/mobile-result-save-error.png)
+![Mobil: Map-Fortschritt trotz voller Browserquote](campaign-navigation/mobile-quota-result-progress.png)
+
 ## Begrenzte Ausnahme und sichere Speicherung
 
 Der ursprüngliche Run-Auftrag verbot Wiederholungen ab Rennstart. Der spätere

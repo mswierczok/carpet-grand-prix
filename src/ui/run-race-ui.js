@@ -26,7 +26,8 @@
         const next = capture(), now = Date.now();
         lastSaveOK = S.save(next, { now });
         if (lastSaveOK) setRun({ ...next, savedAt: now });
-        el("povSaveStatus").textContent = lastSaveOK ? "Run und Ergebnisse gespeichert. Andere Spielstände bleiben erhalten." : "Run nicht gespeichert. Bitte als Datei sichern; ein anderer Tab oder ein Speicherfehler verhindert das Schreiben.";
+        el("povSaveStatus").textContent = lastSaveOK ? "Run und Ergebnisse gespeichert. Andere Spielstände bleiben erhalten." : "Run nicht gespeichert. " + S.lastError;
+        if (lastSaveOK) el("resultSaveStatus").hidden = true;
         return lastSaveOK;
       } catch (error) { lastSaveOK = false; el("povSaveStatus").textContent = "Run nicht gespeichert: " + error.message; return false; }
     }
@@ -40,9 +41,7 @@
       el("startQualifying").disabled = !!done;
       el("continueCampaignAfterRace").hidden = !done;
       el("continueCampaignAfterRace").textContent = run?.status === "failed" ? "Run-Auswertung ansehen" : run?.status === "won" ? "Phase-1-Erfolg ansehen" : "Zur Run-Map";
-      el("continueCampaignAfterRace").onclick = event => {
-        if (!lastSaveOK && !confirm("Das Ergebnis ist noch nicht gesichert. Bitte exportieren. Trotzdem zur Run-Map wechseln?")) event.preventDefault();
-      };
+      el("continueCampaignAfterRace").onclick = returnAfterResult;
       if (done) {
         const own = run.campaign.result.order.find(r => r.teamId === run.campaign.teamId);
         el("resultState").textContent = run.status === "failed" ? `Run beendet · P${own.position}. Erforderlich: P${A.RogueliteRun.cutoff(run)} oder besser.` : run.status === "won" ? "Phase 1 erfolgreich abgeschlossen · spielbarer Prototyp beendet." : `Weitergekommen mit P${own.position} · wähle deinen nächsten Event-Knoten.`;
@@ -51,6 +50,14 @@
     function leave() {
       departing = true;
       location.href = new URL("./run.html", location.href).href;
+    }
+    function returnAfterResult(event) {
+      event.preventDefault(); onPause();
+      // Retry the actual result, rather than navigating to an older disk state
+      // after an ignorable warning. Keep the result/export in this tab on failure.
+      if (changed()) { if (!departing) leave(); return; }
+      el("resultSaveStatus").hidden = false;
+      el("resultSaveStatus").textContent = el("povSaveStatus").textContent + " Du bleibst beim aktuellen Ergebnis. Erneut versuchen oder über das Pausenmenü unter Spielstand exportieren.";
     }
     const changed = () => {
       const ok = save(); update();
@@ -78,7 +85,7 @@
       if (!A.CampaignNavigation.playerFinished(checkpoint) && !confirm("Zur Kampagnenübersicht zurückkehren? Das aktuelle Rennwochenende beginnt danach wieder mit dem Qualifying. Team, Fahrer, Route und abgeschlossene Ergebnisse bleiben erhalten.")) return;
       const next = S.returnToMenu(checkpoint);
       if (!next) {
-        el("campaignReturnStatus").textContent = "Nicht zurückgesetzt: Der Spielstand wurde in einem anderen Tab geändert oder konnte nicht gespeichert werden. Du bleibst pausiert; bitte den aktuellen Stand exportieren.";
+        el("campaignReturnStatus").textContent = "Nicht zurückgesetzt: " + S.lastError + " Du bleibst pausiert; bitte den aktuellen Stand exportieren.";
         return;
       }
       setRun(next); leave();
