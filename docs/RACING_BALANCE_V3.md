@@ -1,5 +1,12 @@
 # Racing Balance V3 – KI-Fahrermodell V5 auf Fahrzeugmodell V2
 
+**Historischer PR-59-Bericht:** Die folgenden damaligen menschlichen
+Referenzvergleiche bleiben als Messbeleg erhalten. Für weiteres Balancing
+gelten seit 29. November die neuen freien Bestzeiten 31,903 s / 256,261 s,
+deren Fahrzeugkontext separat geprüft wird:
+[aktuelle Referenz und Kontextvergleich](HUMAN_PERFORMANCE_REFERENCE.md).
+Die alten hypothetischen Platzierungen sind keine aktuellen Zielwerte.
+
 Ausgangscommit: `1760fc07d0ce5d4e480fbdbe662aaf92e3063d45` (PR #58).
 Fahrzeug-V2, Stammdaten, alle 39 Attributprofile, Strecken, Rundenzahlen,
 Windschatten, Aufholhilfe, manuelle Eingaben und Run-Regeln bleiben unverändert.

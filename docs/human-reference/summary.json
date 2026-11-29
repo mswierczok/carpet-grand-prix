@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "57844a7881e55d9dd04cf7c96b0786f48e1a5005",
+  "reference": {
+    "schemaVersion": 1,
+    "id": "bahrain-redwood-colbe-2026-11-29",
+    "status": "current",
+    "source": "player-reported",
+    "trackId": "bahrain",
+    "teamId": "t13",
+    "driverId": "d012",
+    "mode": "free-race",
+    "qualifyingMilliseconds": 31903,
+    "raceMilliseconds": 256261,
+    "raceLaps": 8,
+    "assessment": "near-perfect-by-player",
+    "freshWeekendAfterUpdate": true,
+    "performance": {
+      "version": 2,
+      "context": "historical"
+    },
+    "performanceEvidence": "Player confirmed a fresh free-race weekend after PR59; the current entry point selects historical V2. No exported checkpoint or input replay was supplied.",
+    "difficulty": null,
+    "catchup": null,
+    "slipstream": null,
+    "screenshotOpponentResultsUsableForCalibration": false,
+    "campaignHumanTime": null,
+    "campaignTargets": {
+      "nearPerfectPosition": [
+        5,
+        8
+      ],
+      "goodWithSmallMistakesPosition": [
+        8,
+        10
+      ],
+      "multipleMajorMistakes": "high-elimination-risk",
+      "kind": "design-goals-not-result-rules"
+    },
+    "supersedes": {
+      "qualifyingMilliseconds": 32635,
+      "raceMilliseconds": 260773,
+      "historicalReportsRemainUnchanged": true
+    }
+  },
+  "technical": [
+    {
+      "seed": null,
+      "historicalQualifying": 32.62943969719695,
+      "campaignQualifying": 32.84905183851075,
+      "qualifyingDifference": 0.21961214131380302,
+      "historicalRace": 262.65062202439384,
+      "campaignRace": 264.2621003148358,
+      "raceDifference": 1.6114782904419371,
+      "historicalCrossingKmh": 115.69464412320364,
+      "campaignCrossingKmh": 114.95086444480263
+    }
+  ],
+  "colbe": [
+    {
+      "seed": 4171,
+      "historicalQualifying": 32.61743664912958,
+      "campaignQualifying": 32.89324114487461,
+      "qualifyingDifference": 0.2758044957450281,
+      "historicalRace": 262.62839366752405,
+      "campaignRace": 264.2585484488289,
+      "raceDifference": 1.6301547813048387,
+      "historicalCrossingKmh": 115.69463272452005,
+      "campaignCrossingKmh": 114.9508567763052
+    },
+    {
+      "seed": 9011,
+      "historicalQualifying": 32.460457921929056,
+      "campaignQualifying": 32.665758890021394,
+      "qualifyingDifference": 0.2053009680923381,
+      "historicalRace": 262.82128500399335,
+      "campaignRace": 264.3814801000416,
+      "raceDifference": 1.5601950960482327,
+      "historicalCrossingKmh": 115.6946335341184,
+      "campaignCrossingKmh": 114.9508587458039
+    },
+    {
+      "seed": 24017,
+      "historicalQualifying": 32.53385889127179,
+      "campaignQualifying": 32.68240715611113,
+      "qualifyingDifference": 0.14854826483934147,
+      "historicalRace": 262.5551122962856,
+      "campaignRace": 264.0850462799442,
+      "raceDifference": 1.5299339836586228,
+      "historicalCrossingKmh": 115.69463417944462,
+      "campaignCrossingKmh": 114.95085924581203
+    }
+  ],
+  "parameters": [
+    {
+      "context": "historical",
+      "profile": {
+        "version": 2,
+        "context": "historical",
+        "teamId": "t13",
+        "strength": 72,
+        "focus": "power",
+        "developmentPotential": 93,
+        "factors": {
+          "acceleration": 0.9395217391304347,
+          "topSpeed": 0.9738608695652173,
+          "braking": 0.9659565217391304,
+          "handling": 0.9659565217391304,
+          "grip": 0.9653478260869565,
+          "highSpeedGrip": 0
+        },
+        "parameters": {
+          "maxSpeed": 107.12469565217391,
+          "acceleration": 51.673695652173905,
+          "braking": 140.06369565217392,
+          "rollingDrag": 1.5,
+          "aeroDrag": 0.0015,
+          "wheelbase": 7.8,
+          "maxSteer": 0.58,
+          "steerResponse": 3.8638260869565215,
+          "steerReturnResponse": 8.693608695652173,
+          "steerSpeedReference": 70,
+          "steerSpeedReduction": 0.65,
+          "maxReverseSpeed": 22,
+          "reverseAcceleration": 20,
+          "reverseDelay": 0.25,
+          "maxLateralAcceleration": 202.72304347826085,
+          "lateralDamping": 10,
+          "offroadDrag": 1.7,
+          "offroadGrip": 0.6,
+          "halfLength": 5.4,
+          "halfWidth": 2.5,
+          "metersPerUnit": 0.3,
+          "highSpeedGrip": 0,
+          "gripSpeedReference": 107.12469565217391
+        }
+      },
+      "bench": {
+        "to80": 1.5666666666666667,
+        "to100": 2.033333333333333,
+        "topKmh": 115.6946713043478,
+        "brakeStartKmh": 100.0764763747395,
+        "brakeMeters": 8.585604545539818
+      },
+      "approach": {
+        "s": -220,
+        "distance": 220,
+        "estimatedAccelerationDistance": 174.8290011269589,
+        "finishStraight": 410
+      },
+      "technicalSolo": {
+        "laps": [
+          32.62943969719695,
+          32.66661451700507
+        ],
+        "measuredLap": 32.66661451700507,
+        "wallSteps": 0,
+        "offroadSteps": 0,
+        "brakeSteps": 200,
+        "bridgeSteps": 0,
+        "peakKmh": 115.69467130434786,
+        "cornerKmh": 109.71864167376022,
+        "exitKmh": 114.2892756909012
+      }
+    },
+    {
+      "context": "campaign",
+      "profile": {
+        "version": 2,
+        "context": "campaign",
+        "teamId": "t13",
+        "strength": 64,
+        "focus": "power",
+        "developmentPotential": 93,
+        "factors": {
+          "acceleration": 0.9269999999999999,
+          "topSpeed": 0.9676,
+          "braking": 0.959,
+          "handling": 0.959,
+          "grip": 0.957,
+          "highSpeedGrip": 0
+        },
+        "parameters": {
+          "maxSpeed": 106.436,
+          "acceleration": 50.985,
+          "braking": 139.055,
+          "rollingDrag": 1.5,
+          "aeroDrag": 0.0015,
+          "wheelbase": 7.8,
+          "maxSteer": 0.58,
+          "steerResponse": 3.836,
+          "steerReturnResponse": 8.631,
+          "steerSpeedReference": 70,
+          "steerSpeedReduction": 0.65,
+          "maxReverseSpeed": 22,
+          "reverseAcceleration": 20,
+          "reverseDelay": 0.25,
+          "maxLateralAcceleration": 200.97,
+          "lateralDamping": 10,
+          "offroadDrag": 1.7,
+          "offroadGrip": 0.6,
+          "halfLength": 5.4,
+          "halfWidth": 2.5,
+          "metersPerUnit": 0.3,
+          "highSpeedGrip": 0,
+          "gripSpeedReference": 106.436
+        }
+      },
+      "bench": {
+        "to80": 1.5916666666666666,
+        "to100": 2.066666666666667,
+        "topKmh": 114.95088000000001,
+        "brakeStartKmh": 100.14986910528724,
+        "brakeMeters": 8.657540882629958
+      },
+      "approach": {
+        "s": -220,
+        "distance": 220,
+        "estimatedAccelerationDistance": 174.8290011269589,
+        "finishStraight": 410
+      },
+      "technicalSolo": {
+        "laps": [
+          32.84905183851075,
+          32.82634648791732
+        ],
+        "measuredLap": 32.82634648791732,
+        "wallSteps": 0,
+        "offroadSteps": 0,
+        "brakeSteps": 192,
+        "bridgeSteps": 0,
+        "peakKmh": 114.95088000000003,
+        "cornerKmh": 109.34041425091151,
+        "exitKmh": 113.77499669884087
+      }
+    }
+  ],
+  "campaignField": [
+    {
+      "seed": 4171,
+      "help": false,
+      "qualifying": {
+        "fastest": 32.1718094126236,
+        "median": 32.48120893649305,
+        "slowest": 32.75969949390129
+      },
+      "race": {
+        "fastest": 258.5054228377087,
+        "median": 268.92640612335157,
+        "slowest": 274.80647917885267
+      },
+      "p1p5": 8.289851594270715,
+      "p1p13": 16.301056341143976,
+      "passes": 16,
+      "latePasses": 3,
+      "contacts": 106,
+      "lateAlone": 0.3381042272698521,
+      "lateAttackFrames": 14571,
+      "lateDefenseFrames": 3720
+    },
+    {
+      "seed": 4171,
+      "help": true,
+      "qualifying": {
+        "fastest": 32.1718094126236,
+        "median": 32.48120893649305,
+        "slowest": 32.75969949390129
+      },
+      "race": {
+        "fastest": 258.5054228377087,
+        "median": 268.0456684987896,
+        "slowest": 275.1274350078605
+      },
+      "p1p5": 7.84978556656057,
+      "p1p13": 16.622012170151834,
+      "passes": 13,
+      "latePasses": 2,
+      "contacts": 137,
+      "lateAlone": 0.3187498057256026,
+      "lateAttackFrames": 11991,
+      "lateDefenseFrames": 1914
+    },
+    {
+      "seed": 9011,
+      "help": false,
+      "qualifying": {
+        "fastest": 32.17451661335289,
+        "median": 32.47047060829185,
+        "slowest": 32.75883212950319
+      },
+      "race": {
+        "fastest": 258.42149837710195,
+        "median": 268.35482149353703,
+        "slowest": 274.91970465876165
+      },
+      "p1p5": 7.2505519536920815,
+      "p1p13": 16.49820628165969,
+      "passes": 14,
+      "latePasses": 0,
+      "contacts": 102,
+      "lateAlone": 0.3704067015445469,
+      "lateAttackFrames": 12835,
+      "lateDefenseFrames": 576
+    },
+    {
+      "seed": 9011,
+      "help": true,
+      "qualifying": {
+        "fastest": 32.17451661335289,
+        "median": 32.47047060829185,
+        "slowest": 32.75883212950319
+      },
+      "race": {
+        "fastest": 258.42149837710195,
+        "median": 268.4766467226177,
+        "slowest": 275.45358568646634
+      },
+      "p1p5": 7.306230561460552,
+      "p1p13": 17.032087309364385,
+      "passes": 14,
+      "latePasses": 4,
+      "contacts": 106,
+      "lateAlone": 0.4473745479379341,
+      "lateAttackFrames": 13072,
+      "lateDefenseFrames": 5139
+    }
+  ],
+  "interpretation": {
+    "humanCampaignTimeMeasured": false,
+    "exactHumanTransferAvailable": false,
+    "freeRaceOpponentResultsUsed": false,
+    "humanCampaignPlacementInferred": false,
+    "gameplayChanged": false
+  }
+}

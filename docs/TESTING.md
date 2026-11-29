@@ -1,5 +1,11 @@
 # Tests und Builds
 
+Aktuelle menschliche Referenz und Redwood-Kontextvergleich:
+`npx vitest run tests/unit/human-performance-reference.test.js` sowie
+`npx playwright test tests/browser/human-reference-context.spec.js`.
+Messprotokoll: [HUMAN_PERFORMANCE_REFERENCE.md](HUMAN_PERFORMANCE_REFERENCE.md).
+Freie Gegnerzeiten sind keine Kalibrierungsdaten für die Roguelite-KI.
+
 Node.js 24 LTS und die Lockdatei verwenden. `npm ci`, anschließend
 `npx playwright install --with-deps chromium`. Optional lokal:
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium`.
