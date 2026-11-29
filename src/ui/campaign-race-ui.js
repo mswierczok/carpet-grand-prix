@@ -55,6 +55,7 @@
           ok = store.save(next, { now: stamp });
         lastSaveOK = ok;
         if (ok) setGame({ ...next, savedAt: stamp });
+        if (ok) el("resultSaveStatus").hidden = true;
         el("povSaveStatus").textContent = ok
           ? "Kampagne gespeichert. Einzelrennen und Meisterschaft bleiben erhalten."
           : "Kampagne konnte nicht gespeichert werden. Bisheriger Stand bleibt erhalten; bitte den aktuellen Stand als Datei sichern.";
@@ -75,15 +76,7 @@
       el("restart").disabled = !!interim;
       el("startQualifying").disabled = !!interim;
       el("continueCampaignAfterRace").hidden = !interim;
-      el("continueCampaignAfterRace").onclick = (event) => {
-        if (
-          !lastSaveOK &&
-          !confirm(
-            "Das Ergebnis konnte noch nicht gespeichert werden. Bitte sichere es als Datei. Trotzdem zur Übersicht wechseln?",
-          )
-        )
-          event.preventDefault();
-      };
+      el("continueCampaignAfterRace").onclick = returnAfterResult;
     }
     function changed() {
       const ok = save();
@@ -94,6 +87,12 @@
     function leave() {
       departing = true;
       location.href = new URL("./campaign.html", location.href).href;
+    }
+    function returnAfterResult(event) {
+      event.preventDefault(); onPause();
+      if (changed()) { if (!departing) leave(); return; }
+      el("resultSaveStatus").hidden = false;
+      el("resultSaveStatus").textContent = el("povSaveStatus").textContent + " Du bleibst beim aktuellen Ergebnis. Erneut versuchen oder über das Pausenmenü unter Spielstand exportieren.";
     }
     function finishResult() {
       const checkpoint = getSession().exportState();

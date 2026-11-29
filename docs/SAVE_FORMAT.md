@@ -27,6 +27,17 @@ Importe werden geprüft, bevor sie vorhandene Daten ersetzen. Speicherfehler
 und konkurrierende Änderungen müssen über die bestehenden Schutzpfade behandelt
 werden. Diese Logik ist im Cleanup bytegleich erhalten.
 
+## Quoten-Fallback für Run-Ergebnisse
+
+Bei vollem Browserspeicher kann `RunStore` ausschließlich in vollständig
+beendeten Renncheckpoints ältere rollierende Aufhol-Timingsamples entfernen und
+das validierte JSON atomar erneut schreiben. Vollständige Ergebnislisten und
+sämtliche laufenden Checkpoints bleiben erhalten; es gibt weder einen neuen
+Speicherschlüssel noch einen Formatwechsel. Konkurrierende Änderungen werden
+auch vor dem zweiten Schreibversuch geprüft. Ohne erfolgreiche Speicherung darf
+der Ergebnislink nicht zur älteren Map navigieren. Details und Nachweise:
+[CAMPAIGN_NAVIGATION.md](CAMPAIGN_NAVIGATION.md#speicherfehler-beim-ergebnis-rückweg-nach-pr-62).
+
 ## Klassische Daten
 
 `carpet_gp_v072`, `carpet_gp_preferences_v1`,
