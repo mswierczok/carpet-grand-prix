@@ -1,9 +1,9 @@
 (() => {
   "use strict";
   const A = globalThis.CGPArcade;
-  function attach(root, { getRun, setRun, getSession, onPause }) {
+  function attach(root, { getRun, setRun, getSession, onPause, onFinishResult }) {
     const el = id => root.querySelector("#" + id), S = A.RunStore;
-    let lastSave = 0, lastSaveOK = false, departing = false, archiveAtBoot = [];
+    let lastSave = 0, lastSaveOK = false, departing = false, finishingResult = false, archiveAtBoot = [];
     try { archiveAtBoot = S.inspect(S.raw()).archive; } catch { /* Boot errors remain visible; no storage is written. */ }
     root.querySelector(".back-link").href = "./run.html";
     root.querySelector(".back-link").textContent = "← Run-Map";
@@ -48,19 +48,40 @@
         el("resultState").textContent = run.status === "failed" ? `Run beendet · P${own.position}. Erforderlich: P${A.RogueliteRun.cutoff(run)} oder besser.` : run.status === "won" ? "Phase 1 erfolgreich abgeschlossen · spielbarer Prototyp beendet." : `Weitergekommen mit P${own.position} · wähle deinen nächsten Event-Knoten.`;
       }
     }
-    const changed = () => { const ok = save(); update(); return ok; };
+    function leave() {
+      departing = true;
+      location.href = new URL("./run.html", location.href).href;
+    }
+    const changed = () => {
+      const ok = save(); update();
+      if (finishingResult && ok && getRun()?.campaign.stage === "interim") leave();
+      return ok;
+    };
+    function finishResult() {
+      const checkpoint = getSession().exportState();
+      if (!A.CampaignNavigation.playerFinished(checkpoint) || checkpoint.session.state.phase === "finished") return false;
+      // The player's time is final, but the remaining cars still need their
+      // real finish times. Continue the same native session, never a new grid.
+      if (!changed()) return false;
+      finishingResult = true;
+      onFinishResult();
+      return true;
+    }
     function returnToCampaign(event) {
       event.preventDefault(); onPause();
       if (!getRun()) { departing = true; location.href = new URL("./run.html", location.href).href; return; }
       const checkpoint = getSession().exportState();
+      if (A.CampaignNavigation.playerFinished(checkpoint) && checkpoint.session.state.phase !== "finished") {
+        if (!finishResult()) el("campaignReturnStatus").textContent = "Ergebnis noch nicht gesichert. Bitte den aktuellen Stand exportieren; das Rennen wird nicht zurückgesetzt.";
+        return;
+      }
       if (!A.CampaignNavigation.playerFinished(checkpoint) && !confirm("Zur Kampagnenübersicht zurückkehren? Das aktuelle Rennwochenende beginnt danach wieder mit dem Qualifying. Team, Fahrer, Route und abgeschlossene Ergebnisse bleiben erhalten.")) return;
       const next = S.returnToMenu(checkpoint);
       if (!next) {
         el("campaignReturnStatus").textContent = "Nicht zurückgesetzt: Der Spielstand wurde in einem anderen Tab geändert oder konnte nicht gespeichert werden. Du bleibst pausiert; bitte den aktuellen Stand exportieren.";
         return;
       }
-      setRun(next); departing = true;
-      location.href = new URL("./run.html", location.href).href;
+      setRun(next); leave();
     }
     el("returnCampaign").onclick = root.querySelector(".back-link").onclick = returnToCampaign;
     el("savePOV").onclick = () => { onPause(); changed(); };
@@ -88,7 +109,7 @@
     };
     window.addEventListener("pagehide", save);
     document.addEventListener("visibilitychange", () => { if (document.hidden) { onPause(); save(); } });
-    return Object.freeze({ capture, save, changed, update, autosave(now) { if (getRun() && now - lastSave >= 5000 && !getSession().snapshot().paused) save(); } });
+    return Object.freeze({ capture, save, changed, update, finishResult, autosave(now) { if (getRun() && now - lastSave >= 5000 && !getSession().snapshot().paused) save(); } });
   }
   A.RunRaceUI = Object.freeze({ attach });
 })();

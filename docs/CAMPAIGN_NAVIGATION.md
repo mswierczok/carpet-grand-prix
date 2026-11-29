@@ -31,9 +31,58 @@ beim bisherigen Modell.
 Ablehnen verwirft nichts und lässt das Spiel pausiert. Reguläres Fortsetzen
 verwendet weiterhin den Drei-Sekunden-Countdown. Eingaben und Countdown werden
 vor dem Rückweg über den vorhandenen Pausenpfad gestoppt. Nach Spieler-Zieleinlauf
-wird nichts zurückgesetzt, auch wenn andere Fahrzeuge noch fahren. Der native
-Zustand bleibt bis zum vollständigen Ergebnis fortsetzbar. Niederlagen und
-Siege bleiben endgültig; der normale Ergebnis-Rückweg ändert sich nicht.
+wird nichts zurückgesetzt, auch wenn andere Fahrzeuge noch fahren. Der Rückweg
+schließt dann das Pausenmenü und lässt dieselbe native Sitzung bis zu allen
+13 Zieleinläufen weiterlaufen. Erst nach erfolgreicher Speicherung des vollständigen
+Ergebnisses wechselt das Spiel automatisch zur Übersicht. Die Zeit des Spielers
+bleibt unverändert; fehlende Gegnerzeiten werden tatsächlich gefahren. Niederlagen
+und Siege bleiben endgültig; der normale Ergebnis-Rückweg bleibt erhalten.
+
+## Korrektur des blockierten Run-Fortschritts nach PR #61
+
+Ausgangscommit: `02189919aecb8e16cd83df4f0d7967de7f47c325`.
+Der bisherige Rückweg speicherte nach dem Spieler-Zieleinlauf den Zustand
+`finishing` und verließ die pausierte Sitzung. `Campaign.capture` archiviert
+korrekt erst bei `finished` (alle 13 Fahrzeuge). Deshalb blieb die Karte auf
+demselben Grand Prix; ihr Hinweis auf Pflichtqualifying wirkte wie ein Neustart.
+Im Browser war Event A in diesem Zustand reproduzierbar gesperrt.
+
+Die Rennoberfläche beendet nun den noch offenen Zieleinlauf des Feldes vor dem
+Rückweg. Ein Reload oder das erneute Öffnen einer bereits so gespeicherten Sitzung
+setzt ebenfalls ausschließlich diesen Zieleinlauf fort und öffnet anschließend
+die Run-Map. Die Karte kennzeichnet solche älteren Zwischenstände ausdrücklich
+als gespeicherten Zieleinlauf. Keine automatische Rücksetzung und kein neues
+Qualifying. Bereits vollständig archivierte Ergebnisse bleiben unverändert.
+
+Speicherformat, CAS-Konfliktschutz, Run-Regeln, Physik, KI und Timing sind
+unverändert. Scheitert das Speichern, bleibt die Sitzung erhalten und der Rückweg
+wird blockiert. Während des Feld-Zieleinlaufs bleiben Zahnrad und Pause erreichbar.
+Ein langsames oder festhängendes KI-Fahrzeug wird nicht durch eine erfundene
+Zielzeit ersetzt. Ohne alle 13 gültigen Zeiten erfolgt keine Ergebnisfreigabe.
+
+Regression: `tests/browser/run-progress-regression.spec.js` fährt verbleibende
+Fahrzeuge real bis ins Ziel und prüft Run-Map → Event A → Kanada, Reload,
+Offline-Ausgabe, Speicherkonflikt und Kompatibilitätskampagne. Die Ausgangszustände
+stammen aus einem nativen 13-Fahrzeug-Wochenende mit der öffentlichen Ein-Runden-
+Testoption; Zeiten und Positionen werden nicht verändert. Desktop sowie mobile
+Chromium-Emulation (Hoch-/Querformat); kein Test auf physischem iPhone/Safari.
+
+### Prüfergebnisse der Zieleinlauf-Korrektur
+
+- 58 Unit-/Speicherprüfungen in acht Dateien erfolgreich: Run-Routen und
+  Ausscheiden, Kampagnenfortschritt, Rücksetzen, historische Checkpoints, HUD
+  und Drei-Sekunden-Fortsetzung.
+- Desktop und mobile Chromium-Emulation: jeweils 21 Browserfälle erfolgreich
+  (42 insgesamt), einschließlich je sechs neuer Zieleinlauf-/Fortschrittsfälle.
+  Mobile Wiederaufnahme auch bei 844 × 390;
+  bestehende Navigation prüft zusätzlich 320 Pixel Breite.
+- Zusätzlicher nativer Bahrain-Prüflauf über unveränderte acht Runden:
+  13 Qualifying-Zeiten und 13 Zieleinläufe, gespeicherter Spieler-Zieleinlauf
+  nach Wiederherstellung exakt erhalten, Ergebnis einmal archiviert,
+  Event A abgeschlossen und Kanada vorbereitet. Anfänger-KI mit Testfahrregler,
+  Fahrzeugmodell V2/Kampagne und Fahrermodell V5; kein menschlicher Balancingtest.
+- `npm run build:offline`, `npm run check:arcade-data` und `git diff --check`
+  erfolgreich. Die Datenprüfung erhält 22 Strecken, 13 Teams und 92 Fahrer.
 
 ## Begrenzte Ausnahme und sichere Speicherung
 
@@ -57,7 +106,7 @@ Die bisherige Kampagne nutzt dieselbe reine Rücksetzfunktion mit ihrer eigenen
 Speicherverwaltung. Ihr separater kompletter Neustart wird nicht neu definiert.
 Freie Rennen und POV-Meisterschaft erhalten keinen Kampagnen-Rücksetzbutton.
 
-## Prüfungen
+## Ursprüngliche Prüfungen (PR #61)
 
 `npx vitest run tests/unit/campaign-navigation.test.js` nutzt zuerst echte
 13-Fahrzeug-Qualifying-/Rennzustände. Nur in der Testumgebung wird die öffentliche
@@ -82,6 +131,9 @@ Der mobile Neustart wird zusätzlich bei 320 Pixel Breite ohne Seitenüberbreite
 geprüft. Der finale Offline-Build ist erfolgreich.
 
 Tatsächliche Spielansichten:
+
+![Desktop: Bahrain abgeschlossen, Event-Knoten freigegeben](campaign-navigation/desktop-completed-run-progress.png)
+![Mobil: Bahrain abgeschlossen, Event-Knoten freigegeben](campaign-navigation/mobile-completed-run-progress.png)
 
 ![Desktop: Kampagne zurücksetzen](campaign-navigation/desktop-campaign-reset.png)
 ![Mobil: Kampagne zurücksetzen](campaign-navigation/mobile-campaign-reset.png)

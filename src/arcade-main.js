@@ -199,6 +199,14 @@
     resumeCountdown?.cancel();
     session.pause(true); controls.clear(); dirty = true; updateUI();
   }
+  function finishCampaignResult() {
+    // Only called after a validated player finish. The native finishing phase
+    // already controls the player's car; everyone else completes the same race.
+    resumeCountdown?.cancel();
+    raceMenu?.close();
+    controls.clear(); session.pause(false);
+    lastFrame = performance.now(); dirty = true; updateUI();
+  }
   function loadGame(next) {
     const threeD = active3D;
     pauseForGame(); renderer.dispose?.(); game = next; loadError = "";
@@ -210,10 +218,10 @@
     el("team").value = teamId; updateTrack(); lastFrame = performance.now(); dirty = true; updateUI();
   }
   if (runMode) gameUI = A.RunRaceUI.attach(root, {
-    getRun: () => run, setRun: value => { run = value; campaign = value.campaign; }, getSession: () => session, onPause: pauseForGame,
+    getRun: () => run, setRun: value => { run = value; campaign = value.campaign; }, getSession: () => session, onPause: pauseForGame, onFinishResult: finishCampaignResult,
   });
   else if (campaignMode) gameUI = A.CampaignRaceUI.attach(root, {
-    getGame: () => campaign, setGame: value => { campaign = value; }, getSession: () => session, onPause: pauseForGame,
+    getGame: () => campaign, setGame: value => { campaign = value; }, getSession: () => session, onPause: pauseForGame, onFinishResult: finishCampaignResult,
   });
   else if (racing) gameUI = A.POVGameUI.attach(root, {
     getGame: () => game, setGame: value => { game = value; }, getSession: () => session,
@@ -540,6 +548,9 @@
   updateTrack();
   updateUI();
   if (campaign && !loadError) gameUI.changed();
+  // Recover a return/reload after the player's finish without offering a new
+  // qualifying or race start. Archive only once all 13 real times are known.
+  if (campaign && !loadError) gameUI.finishResult();
   if (game && !loadError) {
     const saved = gameUI.changed();
     const url = new URL(location.href);

@@ -113,7 +113,9 @@
     }
     if (run.startAbility) {
       const record = run.campaign.completed.at(-1), own = record?.order.find(r => r.teamId === run.campaign.teamId);
-      el("runMapNote").textContent = run.status !== "active" ? "Dieser Run ist beendet. Die Karte und alle Ergebnisse bleiben lesbar." : M.get(run.phase.currentNode).kind === "event" ? "Route festgelegt. Schließe dein Test-Event ab, um weiterzufahren." : run.campaign.stage === "interim" ? `P${own.position} in ${CGPArcadeData.tracks[record.trackId].name} · Ziel erreicht. Wähle einen verbundenen Event-Knoten.` : "Öffne dein aktuelles Rennwochenende. Das Qualifying ist verpflichtend.";
+      const pendingFinish = run.campaign.weekend && !run.campaign.weekend.qualifying &&
+        run.campaign.weekend.session.state.entries.some(e => e.id === run.campaign.teamId && e.finishTime !== null);
+      el("runMapNote").textContent = run.status !== "active" ? "Dieser Run ist beendet. Die Karte und alle Ergebnisse bleiben lesbar." : M.get(run.phase.currentNode).kind === "event" ? "Route festgelegt. Schließe dein Test-Event ab, um weiterzufahren." : run.campaign.stage === "interim" ? `P${own.position} in ${CGPArcadeData.tracks[record.trackId].name} · Ziel erreicht. Wähle einen verbundenen Event-Knoten.` : pendingFinish ? "Dein Zieleinlauf ist gespeichert. Öffne den aktuellen Grand Prix, um das übrige Feld und das Gesamtergebnis abzuschließen; dein Rennen wird nicht neu gestartet." : "Öffne dein aktuelles Rennwochenende. Das Qualifying ist verpflichtend.";
       A.RunMapUI.render(el("runMapBoard"), run, enter);
       if (reveal) A.RunMapUI.reveal(el("runMapBoard"), run.phase.currentNode);
     }
