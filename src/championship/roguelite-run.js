@@ -24,6 +24,8 @@
     need(Number.isInteger(run.seed) && run.seed >= 0 && run.seed <= 0xffffffff);
     need(Number.isFinite(run.savedAt) && run.savedAt >= 0 && run.savedAt < 1e16);
     const generated = M.generate(run.seed), c = A.Campaign.validate(run.campaign, false);
+    if (c.weekend?.config.progression) need(c.weekend.config.progression.level === nodeForRecord({trackId:c.trackId}).level,
+      'Die gespeicherte Gegnerentwicklung passt nicht zum Rennknoten.');
     need(!c.legacyWeekend && c.completed.every(record => record.qualifying !== null), "Run-Wochenenden verlangen immer ein vollständiges Qualifying.");
     need(equal(run.startOffers, generated.startOffers) && equal(run.eventContents, generated.events));
     need(run.teamAbility === "team-placeholder-" + c.teamId);
@@ -120,6 +122,8 @@
   function capture(run, weekend, now = Date.now()) {
     const r = validate(run);
     need(M.get(r.phase.currentNode)?.kind === "race" && r.visited.at(-1) === r.phase.currentNode, "Kein geöffnetes Run-Wochenende.");
+    if (r.campaign.weekend) need(equal(r.campaign.weekend.config.progression || null, weekend.config.progression || null),
+      'Die Gegnerentwicklung darf während eines Wochenendes nicht wechseln.');
     r.campaign = A.Campaign.capture(r.campaign, weekend, now);
     r.raceCommitted ||= !weekend.qualifying && weekend.session.state.phase !== "grid";
     r.outcome = outcome(r.campaign);
@@ -147,6 +151,8 @@
   }
   function compatibleProgress(before, after) {
     if (before.id !== after.id) return true;
+    const sameWeekend = before.campaign.trackId === after.campaign.trackId && before.campaign.weekend && after.campaign.weekend;
+    if (sameWeekend && !equal(before.campaign.weekend.config.progression || null, after.campaign.weekend.config.progression || null)) return false;
     return before.seed === after.seed && before.campaign.teamId === after.campaign.teamId && before.campaign.driverId === after.campaign.driverId &&
       (before.startAbility === null || before.startAbility === after.startAbility) &&
       equal(before.route, after.route.slice(0, before.route.length)) && equal(before.visited, after.visited.slice(0, before.visited.length)) &&

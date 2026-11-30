@@ -121,3 +121,13 @@ V5 verwenden. Route, Angebote und Archiv werden nicht migriert oder neu berechne
 Unbekannte Modellversionen werden zurückgewiesen. Native Referenzen schützen
 V1–V5 unabhängig von den ebenfalls erhaltenen Fahrzeugmodellen.
 Details: [RACING_BALANCE_V3.md](RACING_BALANCE_V3.md).
+
+## Versionierte Run-Gegnerentwicklung
+
+Neue Run-Wochenenden speichern optional `progression: {version: 1, level: 1..4}`
+in äußerer Wochenend- und nativer Session-Konfiguration. Ein Qualifying führt
+dieselbe Kennung im inneren Race-Checkpoint. Das Modell setzt Kampagnen-V2 und
+Fahrer-V5 voraus; fehlende Kennung bleibt altes Verhalten. Capture/Import dürfen
+sie im selben laufenden Wochenende nicht wechseln. Erst der nächste wirklich
+neue Grand Prix erhält die Stufe des Run-Knotens. Rootformate und Archivzeiten
+bleiben unverändert. Details: [Run-Progression](ROGUELITE_DIFFICULTY_PROGRESSION.md).

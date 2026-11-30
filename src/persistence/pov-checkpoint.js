@@ -21,7 +21,8 @@
     return signatures.get(trackId);
   }
   function config(v) {
-    keys(v, ["playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving"]);
+    keys(v, ["playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving", "progression"]);
+    if ('progression' in v) { A.RunProgression.validate(v.progression); need(v.performance?.version === 2 && v.performance.context === 'campaign' && v.driving?.version === 5); }
     if ("driving" in v) { A.DriverPersonalities.validate(v.driving); need(v.performance?.context==='campaign'); }
     if ("performance" in v) A.VehiclePerformance.validate(v.performance);
     if ("qualifyingFormat" in v) need(v.qualifyingFormat === "flying-one-v1");
@@ -180,6 +181,7 @@
       (r.config.performance?.context || null) === (v.config.performance?.context || null));
     need((r.config.qualifyingFormat || null) === (v.config.qualifyingFormat || null));
     need(JSON.stringify(r.config.driving||null)===JSON.stringify(v.config.driving||null));
+    need(JSON.stringify(r.config.progression||null)===JSON.stringify(v.config.progression||null));
     need(r.trackId === v.trackId && r.config.playerTeam === v.config.playerTeam && r.config.difficulty === v.config.difficulty);
     if (!v.qualifying) need(r.config.catchup === v.config.catchup && r.config.slipstream === v.config.slipstream && r.config.laps === v.config.laps);
     if (v.result !== null) result(v.result, v.config.playerTeam, v.config.qualifyingFormat);

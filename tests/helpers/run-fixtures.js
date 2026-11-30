@@ -20,6 +20,12 @@ export function driveNative(A, weekend, stop, maxSeconds = 400) {
 export function finishDTO(A, template, trackId, position) {
   const w = clone(template);
   w.trackId = w.session.trackId = trackId; w.session.signature = A.POVCheckpoint.signature(trackId);
+  if(w.config.progression){
+    // Synthetic cross-map DTO only: retain the descriptor's model while
+    // matching the destination's fixed level. No measured time is generated here.
+    const progression={...w.config.progression,level:A.RunMap.get(trackId).level};
+    w.config.progression=progression;w.session.config.progression={...progression};
+  }
   if(w.config.driving) {
     // This is explicitly a retargeted domain DTO, not a driven result. Keep
     // the new identity contract consistent with the destination's real lineup.

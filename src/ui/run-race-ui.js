@@ -35,7 +35,12 @@
       const run = getRun(), done = run?.campaign.stage === "interim";
       el("povCareerPanel").hidden = true;
       el("team").disabled = el("track").disabled = true;
-      el("selectionNote").textContent = "Run · Die gewählte Route und die Fahrerzuordnung sind verbindlich.";
+      const progression = run?.campaign.weekend?.config.progression;
+      el("runProgressionInfo").hidden = !progression;
+      el("runProgressionInfo").textContent = progression ? `Roguelite · Gegnerentwicklung Stufe ${progression.level}.` : "";
+      el("selectionNote").textContent = progression
+        ? `Run · Gegnerentwicklung Stufe ${progression.level}. Route und Fahrerzuordnung sind verbindlich.`
+        : "Run · Die gewählte Route und die Fahrerzuordnung sind verbindlich.";
       el("restart").disabled = !run || !getSession().canRestart?.();
       el("restart").title = el("restart").disabled ? "Ab Beginn des gewerteten Rennens ist ein Neustart im Run gesperrt." : "Startet auch das Pflichtqualifying neu.";
       el("startQualifying").disabled = !!done;
