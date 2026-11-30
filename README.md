@@ -99,3 +99,11 @@ Bremsplanung, dosierten Pedalen, deterministischen Konstanzphasen und sicherer
 Nutzung der Außenlinie. Fahrzeug-V2 und die alten KI-Modelle bleiben erhalten.
 Messungen, menschliche Referenzvergleiche und offene Ziele:
 [RACING_BALANCE_V3.md](docs/RACING_BALANCE_V3.md).
+
+## Roguelite-Gegnerentwicklung
+
+Neue Run-Wochenenden entwickeln die zwölf Gegner anhand der festen Rennstufe
+weiter. Bahrain bleibt unverändert; spätere Stufen verbinden bessere Planung mit
+kleinen technischen Verbesserungen. Begonnene alte Wochenenden behalten ihr Modell.
+Formeln, native Vergleiche und offene Balancing-Punkte:
+[ROGUELITE_DIFFICULTY_PROGRESSION.md](docs/ROGUELITE_DIFFICULTY_PROGRESSION.md).

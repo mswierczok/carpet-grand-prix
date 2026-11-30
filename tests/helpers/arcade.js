@@ -42,6 +42,7 @@ export function loadArcade({
           "persistence/pov-preferences",
           "persistence/pov-selection",
           "racing/vehicle-performance",
+          ...(existsSync(new URL("src/racing/run-progression.js", sourceRoot)) ? ["racing/run-progression"] : []),
           "data/driver-attributes",
           "racing/driver-personalities",
           "racing/obstacle-avoidance",

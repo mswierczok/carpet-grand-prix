@@ -125,3 +125,14 @@ Fahrzeug-/Qualifying-System gilt auch hier. Rendering und historische Daten blei
 Start-/Eventangebote werden einmal pro Run erzeugt, Fähigkeiten bleiben Platzhalter.
 Team, Fahrer und Build-Slots liegen außerhalb der Phase; Phasenabschluss und
 Prototyp-Abschluss sind getrennte Metadaten. Details: [ROGUELITE_RUN_SYSTEM.md](ROGUELITE_RUN_SYSTEM.md).
+
+## Run-Gegnerentwicklung
+
+`RunWeekend` liest die feste Knotenstufe und übergibt für neue Wochenenden das
+versionierte `RunProgression`-Untermodell. Dieses ergänzt Fahrer-V5-Planung und
+gecachete technische Modifikatoren über `VehiclePerformance.develop`. Die native
+Session verwendet pro Fahrzeug dieselben tatsächlichen Parameter für Physik
+und KI-Bremsplanung. Manuelle Eingaben und Spielerparameter werden nicht
+reduziert. Fehlende Kennungen bleiben altes Verhalten; normale Kampagne, freie
+Rennen und POV-Meisterschaft haben keine automatische Progression.
+[Vertrag, Messungen und Grenzen](ROGUELITE_DIFFICULTY_PROGRESSION.md).

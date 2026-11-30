@@ -18,7 +18,8 @@
         } });
     }
     const p = parameters,
-      profile = A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion),
+      profile = options.progression ? A.RunProgression.planner(A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion), options.progression)
+        : A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion),
       returnAnticipation = profile.steeringAnticipation > 0
         ? 1 / Math.expm1(p.steerReturnResponse * Math.log1p(1 / profile.steeringAnticipation) / p.steerResponse) : 0,
       stride = 5,
@@ -68,7 +69,7 @@
     function motion(car, state) {
       const { route, speedTable, samples } = plan(state.lane),
         s = route.project(car),
-        variation = state.personality ? A.DriverPersonalities.decision(state.personality, car.s / surface.g.len, surface.id)
+        variation = state.personality ? personalityFor(state, car)
           : state.qualifying ? A.QualifyingDrivers.at(state.qualifying, car.s / surface.g.len) : null,
         precision = profile.inconsistency * (1 + Math.sin(car.s * 6 * Math.PI / surface.g.len + state.index)),
         index = Math.min(samples - 1, Math.floor(Math.max(0, s - precision) / stride)),
@@ -119,8 +120,12 @@
         };
       });
     }
+    function personalityFor(state, car) {
+      const original = A.DriverPersonalities.decision(state.personality, car.s / surface.g.len, surface.id);
+      return options.progression ? A.RunProgression.decision(original, options.progression, state.personality.mode) : original;
+    }
     function input(car, others, state, dt = 1 / 30) {
-      const personality = state.personality ? A.DriverPersonalities.decision(state.personality, car.s / surface.g.len, surface.id) : null,
+      const personality = state.personality ? personalityFor(state, car) : null,
         attackDistance = personality ? profile.attackDistance * (.75 + personality.attackDistance / 240) : profile.attackDistance;
       const projection = surface.project(car, car.s),
         lane =

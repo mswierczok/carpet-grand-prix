@@ -39,6 +39,12 @@
   Die Fassungen v1/v2/v3 sowie der veröffentlichte V4-Entwicklungsstand bleiben exakt fortsetzbar. Modelländerungen benötigen eine neue Version; keine alten Referenzen ersetzen.
   Vertrag/Messungen: `docs/DRIVER_PERSONALITIES_AND_DYNAMIC_RACING.md` und
   `docs/RACING_BALANCE_V3.md`. V4/V5 verändern KI-Befehle, nicht Fahrzeug-V2.
+- Run-Gegnerentwicklung verwendet das separate gespeicherte `progression`-Modell
+  v1 auf Fahrzeug-V2/Fahrer-V5. Stufe kommt nur aus dem Rennknoten; Level 1 bleibt
+  exakt bisherig. Alte Wochenenden ohne Kennung nicht nachträglich verstärken;
+  Neustart/Reload behalten Kennung und Parameter. Formeln/Entwicklung nur mit
+  neuer Version ändern. Keine Kopplung an menschliche Zeiten oder Spielerbuilds.
+  Vertrag und Messdaten: `docs/ROGUELITE_DIFFICULTY_PROGRESSION.md`.
 - Run-Speicher (`carpet_gp_roguelite_run_v1`) und frühere Kampagne niemals
   automatisch ineinander migrieren. Gespeicherte Angebote/Route/Ergebnisse und
   Niederlagen schützen; gewertete Run-Rennen können nicht neu gestartet werden.

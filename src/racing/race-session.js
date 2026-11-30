@@ -9,9 +9,16 @@
       teams = options.teams || CGPArcadeData.roster.teams,
       laps = options.laps ?? A.RaceFormats.get(track.id).laps;
     const performance = options.performance === null ? null : A.VehiclePerformance.validate(options.performance ?? A.VehiclePerformance.current.historical),
-      profilesByTeam = Object.freeze(Object.fromEntries(teams.map(t => [t.id, A.VehiclePerformance.get(t.id, performance)]))),
+      driving = options.driving ? A.DriverPersonalities.validate(options.driving) : null,
+      progression = options.progression == null ? null : A.RunProgression.validate(options.progression);
+    if (progression && (performance?.context !== 'campaign' || performance.version !== 2 || driving?.version !== 5))
+      throw Error('Run-Progression benötigt das gespeicherte Kampagnen-Fahrzeug-/Fahrermodell.');
+    const profilesByTeam = Object.freeze(Object.fromEntries(teams.map(t => {
+        const base = A.VehiclePerformance.get(t.id, performance);
+        return [t.id, progression && t.id !== (options.playerTeam || teams[0].id)
+          ? A.VehiclePerformance.develop(base, A.RunProgression.get(progression).development) : base];
+      }))),
       parametersByTeam = Object.freeze(Object.fromEntries(teams.map(t => [t.id, profilesByTeam[t.id].parameters])));
-    const driving = options.driving ? A.DriverPersonalities.validate(options.driving) : null;
     const qualifyingFormat = options.qualifyingFormat || null,
       qualifyingStartS = options.qualifyingDrivers && qualifyingFormat === "flying-one-v1"
         ? options.qualifyingStartS ?? A.QualifyingApproach.select(surface, parametersByTeam).s : null;
@@ -41,6 +48,7 @@
         (c.qualifyingStartS ?? null) !== qualifyingStartS || JSON.stringify(c.gridOrder) !== JSON.stringify(grid))
         throw Error("Die Wiederherstellung darf das gespeicherte Renn- oder Fahrzeugmodell nicht ändern.");
       if(JSON.stringify(c.driving || null)!==JSON.stringify(driving))throw Error('Die Wiederherstellung darf das gespeicherte Fahrermodell nicht ändern.');
+      if(JSON.stringify(c.progression || null)!==JSON.stringify(progression))throw Error('Die Wiederherstellung darf die gespeicherte Run-Progression nicht ändern.');
     }
     let playerTeam = options.playerTeam || teams[0].id,
       driverSeeds,
@@ -55,7 +63,7 @@
       playerContacts;
     if (!teams.some((t) => t.id === playerTeam))
       throw Error("Unbekanntes Spielerteam.");
-    controller = A.Opponents.create(surface, parameters, { difficulty: difficulty.id, diagnostics: !!options.diagnostics, parametersByTeam,drivingVersion:driving?.version });
+    controller = A.Opponents.create(surface, parameters, { difficulty: difficulty.id, diagnostics: !!options.diagnostics, parametersByTeam,drivingVersion:driving?.version, progression });
     function pose(s, lane) {
       const car = A.Physics.spawn(surface, s),
         at = surface.at(s, lane);
@@ -111,7 +119,7 @@
       }
     }
     function selectTeam(id) {
-      if (phase !== "grid" || !teams.some((t) => t.id === id)) return false;
+      if (progression || phase !== "grid" || !teams.some((t) => t.id === id)) return false;
       playerTeam = id;
       restart();
       return true;
@@ -119,7 +127,7 @@
     function selectDifficulty(id) {
       if (phase !== "grid" || !A.AIDifficulty.profiles.some((p) => p.id === id)) return false;
       difficulty = A.AIDifficulty.get(id);
-      controller = A.Opponents.create(surface, parameters, { difficulty: id, diagnostics: !!options.diagnostics, parametersByTeam,drivingVersion:driving?.version });
+      controller = A.Opponents.create(surface, parameters, { difficulty: id, diagnostics: !!options.diagnostics, parametersByTeam,drivingVersion:driving?.version, progression });
       restart();
       return true;
     }
@@ -363,6 +371,7 @@
           isolated, qualifying: !!options.qualifyingDrivers, laps, gridOrder: grid, diagnostics: !!options.diagnostics,
           ...(performance ? { performance } : {}),
           ...(driving ? { driving } : {}),
+          ...(progression ? { progression } : {}),
           ...(qualifyingFormat ? { qualifyingFormat } : {}),
           ...(qualifyingStartS !== null ? { qualifyingStartS } : {}) },
         state: { phase, countdown, elapsed, accumulator, paused, tick, pairs: [...pairs], playerContacts,

@@ -58,5 +58,29 @@
       developmentPotential: team.developmentPotential, factors, parameters });
     cache.set(key, profile); return profile;
   }
-  A.VehiclePerformance = Object.freeze({ version: 2, historical, campaign, current, validate, get });
+  const developmentCache = new WeakMap();
+  function develop(profile, modifiers) {
+    const names = ['acceleration','topSpeed','braking','handling','grip','highSpeedGrip'];
+    if (!modifiers || Object.keys(modifiers).length !== names.length || names.some(k =>
+      !Number.isFinite(modifiers[k]) || (k === 'highSpeedGrip'
+        ? modifiers[k] < 0 || modifiers[k] > .08 : modifiers[k] < .8 || modifiers[k] > 1.25)))
+      throw Error('Ungültige technische Fahrzeugentwicklung.');
+    if (names.every(k => modifiers[k] === (k === 'highSpeedGrip' ? 0 : 1))) return profile;
+    if (!developmentCache.has(profile)) developmentCache.set(profile, new Map());
+    const cache = developmentCache.get(profile), key = JSON.stringify(names.map(k => modifiers[k]));
+    if (!cache.has(key)) {
+      const p = profile.parameters;
+      cache.set(key, Object.freeze({ ...profile, development: Object.freeze({...modifiers}),
+        parameters: Object.freeze({ ...p,
+          acceleration: p.acceleration * modifiers.acceleration, maxSpeed: p.maxSpeed * modifiers.topSpeed,
+          braking: p.braking * modifiers.braking,
+          steerResponse: p.steerResponse * modifiers.handling, steerReturnResponse: p.steerReturnResponse * modifiers.handling,
+          maxLateralAcceleration: p.maxLateralAcceleration * modifiers.grip,
+          highSpeedGrip: p.highSpeedGrip + modifiers.highSpeedGrip,
+          gripSpeedReference: p.gripSpeedReference * modifiers.topSpeed,
+        }) }));
+    }
+    return cache.get(key);
+  }
+  A.VehiclePerformance = Object.freeze({ version: 2, historical, campaign, current, validate, get, develop });
 })();

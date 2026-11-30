@@ -201,3 +201,19 @@ Messprotokoll, unveränderte Quellen, vollständige 64 Vergleichswochenenden,
 Provenienz und Resultate vor der Tabellenerzeugung. Optionales Matplotlib
 ist ausschließlich für exportierte Diagramme erforderlich. Browserprüfungen
 verwenden Chromium; ein echter iPhone-/Safari-Test wird damit nicht behauptet.
+
+## Roguelite-Gegnerentwicklung
+
+```sh
+npx vitest run tests/unit/run-progression.test.js tests/unit/run-progression-measurements.test.js
+npx playwright test tests/browser/run-progression.spec.js
+npm run measure:run-progression -- --levels=1,2,3,4 --output=dist/run-progression/all-levels.json
+```
+
+Die neue Kennung wird in nativen Qualifying-/Renn-Checkpoints aller Stufen
+exakt wiederhergestellt. Level 1 bleibt gegenüber dem unveränderten PR-63-Stand
+identisch; ein manuell gesteuertes isoliertes Spielerauto bleibt über alle Stufen
+identisch. Die Messdatentests prüfen Herkunft, echte 13er-Zieleinläufe und strengere
+Grenzzeiten auf den tatsächlichen Knotenstufen. Browserfälle prüfen online/offline,
+Reload, alte Wochenenden, Importfehler und getrennte freie Rennen/POV-Meisterschaft.
+Messprotokoll und Aussagegrenzen: [ROGUELITE_DIFFICULTY_PROGRESSION.md](ROGUELITE_DIFFICULTY_PROGRESSION.md).
