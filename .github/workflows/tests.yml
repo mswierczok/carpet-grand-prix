@@ -27,9 +27,13 @@ jobs:
 
   tests:
     needs: vitest
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
+      - name: Require both Vitest shards to pass
+        if: ${{ needs.vitest.result != 'success' }}
+        run: exit 1
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0

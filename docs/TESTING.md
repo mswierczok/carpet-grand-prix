@@ -69,8 +69,9 @@ entfernt. Historische Voransichten sind über den Archiv-Tag wiederherstellbar.
 Zwei getrennte Runner führen `npm test -- --exclude tests/unit/pov-calendar.test.js`
 mit `--shard=1/2` bzw. `--shard=2/2` aus. Vitest teilt die Dateien auf.
 Die Ausführung je Runner bleibt seriell und behält die normale Testisolation.
-Der bestehende Job `tests` benötigt beide erfolgreichen Shards und führt die
-Generatorprüfungen, Builds und Review-Artefakte aus. Die Kalenderdatei
+Der bestehende Job `tests` meldet einen Fehler, wenn ein Shard fehlschlägt
+oder ausfällt. Bei erfolgreichen Shards führt er die Generatorprüfungen,
+Builds und Review-Artefakte aus. Die Kalenderdatei
 `pov-calendar.test.js` läuft vollständig in vier eigenen Jobs mit
 `CGP_POV_TEST_GROUP=0`, `1`, `2`, `3`. Deren Browserfälle laufen auf beiden Profilen.
 
