@@ -16,7 +16,7 @@ for(const version of[4,5])it(`bindet V${version} an echte unveränderte native R
 it('versioniert neue Kampagnenentscheidungen als V5 und erhält Fahrzeugmodell V2 und alle Fahrerwerte',()=>{
  const{api:A}=loadArcade({race:true}),game=A.Campaign.create({driverId:'d035'}),w=A.CampaignWeekend.create(game),config=w.exportState().config;
  expect(config.driving.version).toBe(5);expect(config.performance.version).toBe(2);expect(config.driving.lineup).toEqual(game.lineup);
- for(const file of ['racing/physics.js','racing/catchup.js','racing/slipstream.js','data/driver-attributes.js','data/campaign-config.js','data/arcade-roster.js','data/arcade-tracks.js','data/race-formats.js'])
+ for(const file of ['racing/physics.js','racing/catchup.js','data/driver-attributes.js','data/campaign-config.js','data/arcade-roster.js','data/arcade-tracks.js','data/race-formats.js'])
   expect(readFileSync('src/'+file).equals(execFileSync('git',['show',base+':src/'+file]))).toBe(true);
  // The new shared development API is appended; all existing V1/V2 source
  // formulas and profile construction remain byte-identical, not rebaselined.

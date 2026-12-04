@@ -9,7 +9,7 @@
     const node = A.RunMap.get(run.phase.currentNode),
       progression = run.campaign.weekend ? run.campaign.weekend.config.progression || null
         : A.RunProgression.validate({ version: 1, level: node.level }),
-      native = A.CampaignWeekend.create(run.campaign, {...options, driverSeed:run.seed, progression});
+      native = A.CampaignWeekend.create(run.campaign, {...options, driverSeed:run.seed, progression, teamAbilities:run.version===2?A.TeamAbilityStrategy.descriptor(run):null});
     let committed = run.raceCommitted;
     const canRestart = () => {
       if (committed) return false;

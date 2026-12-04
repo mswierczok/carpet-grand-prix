@@ -13,10 +13,18 @@
       progression = options.progression == null ? null : A.RunProgression.validate(options.progression);
     if (progression && (performance?.context !== 'campaign' || performance.version !== 2 || driving?.version !== 5))
       throw Error('Run-Progression benötigt das gespeicherte Kampagnen-Fahrzeug-/Fahrermodell.');
+    const teamAbilities = options.teamAbilities == null ? null : A.TeamAbilities.validateDescriptor(options.teamAbilities);
+    if(teamAbilities)A.TeamAbilityRacing.validateForSession(teamAbilities,options.playerTeam||teams[0].id,track.id);
+    if (teamAbilities && (performance?.version!==2||performance.context!=='campaign'||driving?.version!==5))throw Error('Teamfähigkeiten benötigen das gespeicherte Kampagnenmodell.');
     const profilesByTeam = Object.freeze(Object.fromEntries(teams.map(t => {
         const base = A.VehiclePerformance.get(t.id, performance);
-        return [t.id, progression && t.id !== (options.playerTeam || teams[0].id)
-          ? A.VehiclePerformance.develop(base, A.RunProgression.get(progression).development) : base];
+        let profile=progression && t.id !== (options.playerTeam || teams[0].id)
+          ? A.VehiclePerformance.develop(base,A.RunProgression.get(progression).development) : base;
+        if(teamAbilities&&t.id===(options.playerTeam||teams[0].id)){
+          const u=teamAbilities.playerUpgrades;
+          profile=A.VehiclePerformance.develop(profile,{acceleration:1+u.acceleration,topSpeed:1,braking:1+u.braking,handling:1,grip:1+u.grip,highSpeedGrip:0});
+        }
+        return [t.id,profile];
       }))),
       parametersByTeam = Object.freeze(Object.fromEntries(teams.map(t => [t.id, profilesByTeam[t.id].parameters])));
     const qualifyingFormat = options.qualifyingFormat || null,
@@ -48,6 +56,7 @@
         (c.qualifyingStartS ?? null) !== qualifyingStartS || JSON.stringify(c.gridOrder) !== JSON.stringify(grid))
         throw Error("Die Wiederherstellung darf das gespeicherte Renn- oder Fahrzeugmodell nicht ändern.");
       if(JSON.stringify(c.driving || null)!==JSON.stringify(driving))throw Error('Die Wiederherstellung darf das gespeicherte Fahrermodell nicht ändern.');
+      if(JSON.stringify(c.teamAbilities || null)!==JSON.stringify(teamAbilities))throw Error('Das gespeicherte Teamfähigkeitsmodell darf sich nicht ändern.');
       if(JSON.stringify(c.progression || null)!==JSON.stringify(progression))throw Error('Die Wiederherstellung darf die gespeicherte Run-Progression nicht ändern.');
     }
     let playerTeam = options.playerTeam || teams[0].id,
@@ -103,6 +112,7 @@
           lastSafe: car.s,
           driver: driverMemory(team, lane),
           command: neutral,
+          ...(teamAbilities ? {ability:A.TeamAbilityRacing.fresh(team.id===playerTeam&&teamAbilities.challenge!==null)} : {}),
           ...(slipstreamEnabled ? { slipstream: A.Slipstream.empty() } : {}),
           ...(catchupEnabled ? { catchup: A.Catchup.empty() } : {}),
         };
@@ -119,7 +129,7 @@
       }
     }
     function selectTeam(id) {
-      if (progression || phase !== "grid" || !teams.some((t) => t.id === id)) return false;
+      if (teamAbilities || progression || phase !== "grid" || !teams.some((t) => t.id === id)) return false;
       playerTeam = id;
       restart();
       return true;
@@ -173,15 +183,17 @@
           : A.Slipstream.update(entries, surface, parameters, fixedStep, e => parametersByTeam[e.id]))
         : null;
       if (wakes) entries.forEach((entry, i) => { entry.slipstream = wakes[i]; });
+      const abilitySteps=teamAbilities?entries.map(e=>A.TeamAbilityRacing.prepare(e,entries,e.player&&e.finishTime===null?input:e.command,surface,parametersByTeam[e.id],elapsed,fixedStep,{isolated})):null,
+        abilityWakes=teamAbilities?entries.map((e,i)=>{const context=catchupEnabled?{...(wakes?.[i]||{strength:0}),catchup:e.catchup.pace}:wakes?.[i]||null;return abilitySteps[i].wakeGain!==1?{...context,abilityGain:abilitySteps[i].wakeGain}:context;}):null;
       const previous = entries.map((e) => e.car),
         proposed = entries.map((e, i) =>
           A.Physics.step(
             e.car,
             e.player && e.finishTime === null ? input : e.command,
             surface,
-            parametersByTeam[e.id],
+            abilitySteps?.[i].parameters || parametersByTeam[e.id],
             fixedStep,
-            catchupEnabled ? { ...(wakes?.[i] || { strength: 0 }), catchup: e.catchup.pace } : wakes?.[i] || null,
+            teamAbilities ? abilityWakes[i] : catchupEnabled ? { ...(wakes?.[i] || { strength: 0 }), catchup: e.catchup.pace } : wakes?.[i] || null,
           ),
         ),
         // Each isolated run has its own track: cars may occupy identical world
@@ -193,9 +205,14 @@
           surface,
           parameters,
           tick,
+          teamAbilities ? {shares:(a,b,n,i,j)=>A.TeamAbilityRacing.collisionShares(a,b,n,entries[i].finishTime===null?entries[i].id:null,entries[j].finishTime===null?entries[j].id:null)} : null,
         ),
         currentPairs = new Set(resolved.contacts.map((c) => c.key));
       for (const contact of resolved.contacts) {
+        if(teamAbilities&&contact.ability)for(const i of contact.pair)if(A.TeamAbilities.get(entries[i].id).id==='red-wall'){
+          entries[i].ability.activeUntil=elapsed+.15;
+          if(!pairs.has(contact.key)){entries[i].ability.activations++;entries[i].ability.wallContacts++;}
+        }
         if (
           !pairs.has(contact.key) &&
           contact.pair.some((i) => entries[i].player)
@@ -210,6 +227,7 @@
         if (!e.car.offroad && !e.car.hitWall && !e.car.hitCar)
           e.lastSafe = e.car.s;
         if (e.finishTime !== null) return;
+        const previousTiming=e.timing;
         e.timing = A.Timing.step(
           e.timing,
           e.previous,
@@ -217,6 +235,7 @@
           surface,
           fixedStep,
         );
+        if(teamAbilities)A.TeamAbilityRacing.observe(e,previousTiming,!!options.qualifyingDrivers);
         if (e.timing.completed >= laps) {
           e.finishTime = e.timing.lapStart;
           e.driver = driverMemory(e.team, 0);
@@ -261,6 +280,7 @@
           )
             continue;
           entry.car = entry.previous = car;
+          if(teamAbilities)A.TeamAbilityRacing.recover(entry.ability);
           if (slipstreamEnabled) entries.forEach((e) => { e.slipstream = A.Slipstream.empty(); });
           accumulator = 0;
           return true;
@@ -291,6 +311,7 @@
             ...(performance ? { performance: profilesByTeam[e.id] } : {}),
             ...(driving ? {driverId:driving.lineup[e.id],driverAttributes:A.DriverPersonalities.get(driving.lineup[e.id])} : {}),
             car: { ...e.car },
+            ...(teamAbilities ? {teamAbility:{id:A.TeamAbilities.get(e.id).id,active:e.ability.active,activations:e.ability.activations,activeSeconds:e.ability.activeSeconds,cooldown:Math.max(0,e.ability.cooldownUntil-elapsed)}} : {}),
             visual: {
               ...e.car,
               x: e.previous.x + (e.car.x - e.previous.x) * alpha,
@@ -331,6 +352,7 @@
       });
       const player = visible.find((e) => e.player);
       return {
+        ...(teamAbilities ? {teamAbilityHint:isolated?null:A.TeamAbilityRacing.hint(entries.find(e=>e.player),entries,surface,parametersByTeam[playerTeam])} : {}),
         car: player.car,
         visual: player.visual,
         timing: player.timing,
@@ -372,12 +394,14 @@
           ...(performance ? { performance } : {}),
           ...(driving ? { driving } : {}),
           ...(progression ? { progression } : {}),
+          ...(teamAbilities ? { teamAbilities } : {}),
           ...(qualifyingFormat ? { qualifyingFormat } : {}),
           ...(qualifyingStartS !== null ? { qualifyingStartS } : {}) },
         state: { phase, countdown, elapsed, accumulator, paused, tick, pairs: [...pairs], playerContacts,
           gaps: gapHistory ? gapHistory.exportState() : null,
           entries: entries.map(e => ({ id: e.id, car: e.car, previous: e.previous, timing: e.timing,
             finishTime: e.finishTime, lastSafe: e.lastSafe, driver: e.driver, command: e.command,
+            ...(teamAbilities ? {ability:e.ability} : {}),
             ...(slipstreamEnabled ? { slipstream: e.slipstream } : {}),
             ...(catchupEnabled ? { catchup: { ...e.catchup,
               recoveryUntil: e.catchup.recoveryUntil === -Infinity ? "~negative-infinity" : e.catchup.recoveryUntil,

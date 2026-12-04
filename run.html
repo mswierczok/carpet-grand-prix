@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#263b3c"><title>Carpet Grand Prix · Dein Run</title>
   <link rel="stylesheet" href="./styles/arcade.css"><link rel="stylesheet" href="./styles/campaign.css?v=hud-2">
-  <link rel="stylesheet" href="./styles/racing-hud.css?v=run-1"><link rel="stylesheet" href="./styles/run.css?v=campaign-return-1">
+  <link rel="stylesheet" href="./styles/racing-hud.css?v=team-abilities-1"><link rel="stylesheet" href="./styles/run.css?v=team-abilities-1">
 </head>
 <body class="run-page">
 <main id="runApp">
@@ -27,16 +27,17 @@
       <p class="eyebrow">03 · DEIN START</p><h2>Eine Option für deinen Weg.</h2>
       <div id="runAbilityIdentity" class="run-identity"></div><p id="runTeamAbility" class="run-placeholder-note"></p>
       <p>Wähle genau eine zusätzliche Startfähigkeit. Sie bleibt für diesen Run vorgemerkt. Die drei Angebote sind bereits gespeichert.</p>
-      <p class="run-placeholder-note">Entwicklungsplatzhalter: Team- und Startfähigkeiten haben in Phase 1 noch keine Gameplay-Effekte.</p>
+      <p class="run-placeholder-note">Entwicklungsplatzhalter: Zusätzliche Startfähigkeiten sind weiterhin Platzhalter ohne Effekt. Die feste Teamfähigkeit ist davon getrennt.</p>
       <div id="runAbilityOffers" class="run-offers"></div>
     </section>
     <section id="runJourney" hidden>
       <div id="runIdentity" class="run-identity run-panel"></div>
+      <section id="runTeamDevelopment" class="run-panel" hidden aria-labelledby="runTeamDevelopmentTitle"><p class="eyebrow">DEINE TEAMFÄHIGKEIT</p><h2 id="runTeamDevelopmentTitle"></h2><p id="runTeamDevelopmentStatus"></p><div id="runTeamDevelopmentChoices" class="run-offers"></div></section>
       <section id="runOutcome" class="run-panel run-outcome" hidden aria-labelledby="runOutcomeTitle"><p id="runOutcomeEyebrow" class="eyebrow"></p><h2 id="runOutcomeTitle"></h2><p id="runOutcomeReason"></p><div id="runOutcomeDetails"></div><button id="runNewAfterOutcome" class="primary">Neuen Run vorbereiten</button> <a href="./play.html">Zum Hauptmenü</a></section>
       <section class="run-paper" aria-labelledby="runMapTitle"><div class="run-map-heading"><p class="eyebrow">PHASE 1 · DEIN WEG NACH OBEN ↑</p><h2 id="runMapTitle">Die Kinderzimmer-Tour</h2><p id="runMapNote"></p></div>
         <div class="run-map-legend"><span>● Rennen</span><span>▣ Event</span><span>✓ Abgeschlossen</span><span>★ Finale</span></div>
         <div id="runMapScroll" class="run-map-scroll" tabindex="0" aria-label="Run-Map, von unten nach oben"><div id="runMapBoard" class="run-map-board"></div></div>
-        <p class="run-map-foot">Gestrichelte Wege verbinden die Knoten. Ein gewähltes Event legt deine Route fest. Fähigkeiten und Events sind vorerst Testinhalte ohne Effekte.</p>
+        <p class="run-map-foot">Gestrichelte Wege verbinden die Knoten. Ein gewähltes Event legt deine Route fest. Startfähigkeiten und Testevents besitzen noch keine Belohnungseffekte. Deine feste Teamfähigkeit wird separat angezeigt.</p>
       </section>
     </section>
   </section>
@@ -52,11 +53,14 @@
 <script src="./src/persistence/pov-preferences.js?v=steering-settings-1"></script><script src="./src/racing/ai-difficulty.js?v=racing-v3-driver5"></script>
 <script src="./src/racing/vehicle-performance.js?v=run-progression-1"></script>
 <script src="./src/racing/run-progression.js?v=run-progression-1"></script>
+<script src="./src/data/team-abilities.js?v=team-abilities-1"></script>
+<script src="./src/championship/team-ability-strategy.js?v=team-abilities-1"></script>
+<script src="./src/racing/team-ability-racing.js?v=team-abilities-1"></script>
     <script src="./src/data/driver-attributes.js?v=driver-3"></script>
     <script src="./src/racing/driver-personalities.js?v=racing-v3-driver5"></script>
     <script src="./src/racing/obstacle-avoidance.js?v=driver-3"></script>
-    <script src="./src/persistence/pov-checkpoint.js?v=run-progression-1"></script><script src="./src/data/campaign-config.js?v=campaign-1"></script>
+    <script src="./src/persistence/pov-checkpoint.js?v=team-abilities-1"></script><script src="./src/data/campaign-config.js?v=campaign-1"></script>
 <script src="./src/persistence/campaign-v1.js?v=driver-3"></script><script src="./src/championship/campaign.js?v=hud-2"></script><script src="./src/persistence/campaign-store.js?v=hud-2"></script>
-<script src="./src/data/run-map.js?v=run-1"></script><script src="./src/championship/roguelite-run.js?v=run-progression-1"></script><script src="./src/persistence/run-store.js?v=run-result-save-3"></script>
-<script src="./src/ui/campaign-view.js?v=hud-2"></script><script src="./src/ui/result-details.js?v=run-1"></script><script src="./src/ui/run-map-ui.js?v=run-map-2"></script><script src="./src/ui/run-launch.js?v=campaign-result-2"></script>
+<script src="./src/data/run-map.js?v=run-1"></script><script src="./src/championship/roguelite-run.js?v=team-abilities-1"></script><script src="./src/persistence/run-store.js?v=run-result-save-3"></script>
+<script src="./src/ui/campaign-view.js?v=hud-2"></script><script src="./src/ui/result-details.js?v=run-1"></script><script src="./src/ui/run-map-ui.js?v=run-map-2"></script><script src="./src/ui/run-launch.js?v=team-abilities-1"></script>
 </body></html>

@@ -46,7 +46,7 @@
     }
     return best;
   }
-  function resolve(proposed, previous, surface, p, tick = 0) {
+  function resolve(proposed, previous, surface, p, tick = 0, effects = null) {
     const cars = proposed.map((car) => ({ ...car, hitCar: false })),
       contacts = new Map(),
       count = cars.length;
@@ -70,8 +70,10 @@
               x: car.x + hit.x * amount * scale,
               y: car.y + hit.y * amount * scale,
             });
-          let ca = shifted(a, 0.5),
-            cb = shifted(b, -0.5);
+          let weights=effects?.shares(a,b,hit,i,j)||null;
+          let ca = shifted(a, weights?weights[0]:0.5),
+            cb = shifted(b, -(weights?weights[1]:0.5));
+          if(weights&&!(clear(ca)&&clear(cb))){weights=null;ca=shifted(a,.5);cb=shifted(b,-.5);}
           if (!(clear(ca) && clear(cb))) {
             if (clear(shifted(a, 1))) {
               ca = shifted(a, 1);
@@ -103,12 +105,13 @@
           const relative = (a.vx - b.vx) * hit.x + (a.vy - b.vy) * hit.y;
           if (relative < 0) {
             const impulse = -relative * 0.525;
-            a.vx += impulse * hit.x;
-            a.vy += impulse * hit.y;
-            b.vx -= impulse * hit.x;
-            b.vy -= impulse * hit.y;
+            a.vx += impulse * hit.x * (weights?2*weights[0]:1);
+            a.vy += impulse * hit.y * (weights?2*weights[0]:1);
+            b.vx -= impulse * hit.x * (weights?2*weights[1]:1);
+            b.vy -= impulse * hit.y * (weights?2*weights[1]:1);
           }
-          contacts.set(Math.min(i, j) + ":" + Math.max(i, j), [i, j]);
+          const key=Math.min(i,j)+':'+Math.max(i,j);
+          contacts.set(key,{pair:[i,j],...(weights||contacts.get(key)?.ability?{ability:true}:{})});
         }
       }
       if (!changed) break;
@@ -130,7 +133,7 @@
     }
     return {
       cars,
-      contacts: [...contacts.entries()].map(([key, pair]) => ({ key, pair })),
+      contacts: [...contacts.entries()].map(([key, value]) => ({ key, ...value })),
     };
   }
   A.VehicleContacts = Object.freeze({ footprint, overlap, resolve });

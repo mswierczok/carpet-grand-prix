@@ -20,9 +20,10 @@ it('liefert getrennte feste V1/V2-Profile und erhält Daten, Schwerpunkte sowie 
  }
  expect(V.get('t13',V.current.campaign).strength).toBe(64);expect(V.get('t12',V.current.campaign).strength).toBe(72);
  expect(V.get('t13').strength).toBe(72);expect(V.get('t12').strength).toBe(64);
- // V4 deliberately adds new decisions; native V1/V2/V3 and V2-vehicle
- // checkpoint replays above/in driver-personalities retain exact old states.
- for(const f of ['racing/physics','racing/catchup','racing/slipstream','data/driver-attributes','data/campaign-config'])expect(createHash('sha256').update(readFileSync('src/'+f+'.js')).digest('hex')).toBe(createHash('sha256').update(execFileSync('git',['show',source+':src/'+f+'.js'])).digest('hex'));
+ // V4 deliberately adds new decisions; Team Abilities V1 separately extends
+ // the optional slipstream context. Frozen native vehicle/driver and PR64
+ // checkpoint replays retain the exact untagged paths, not a new baseline.
+ for(const f of ['racing/physics','racing/catchup','data/driver-attributes','data/campaign-config'])expect(createHash('sha256').update(readFileSync('src/'+f+'.js')).digest('hex')).toBe(createHash('sha256').update(execFileSync('git',['show',source+':src/'+f+'.js'])).digest('hex'));
  for(const value of [{version:3,context:'campaign'},{version:2,context:'bogus'},{version:2,context:'campaign',bonus:1}])expect(()=>V.validate(value)).toThrow();
 });
 it('verwendet V2 nur beim neuen Wochenende aller Modi und behält V1 bei Fortsetzung und Neustart',()=>{
@@ -32,7 +33,11 @@ it('verwendet V2 nur beim neuen Wochenende aller Modi und behält V1 bei Fortset
  const old=A.RaceWeekend.create(track,{playerTeam:game.teamId,...game.options,performance:A.VehiclePerformance.campaign,driving:A.DriverPersonalities.create(game.lineup,17)}),saved=A.Campaign.capture(game,old.exportState(),1000),restored=A.CampaignWeekend.create(saved);
  expect(restored.exportState().config.performance.version).toBe(1);expect(restored.restart()).toBe(true);expect(restored.exportState().config.performance.version).toBe(1);
  restored.startQualifying();expect(restored.exportState().session.race.config.performance.version).toBe(1);
- const r=A.RogueliteRun.create({id:'run-balance-version-0001',seed:42,driverId:'d035'}),entered=A.RogueliteRun.beginRace(A.RogueliteRun.chooseAbility(r,r.startOffers[0]));
+ const r=A.RogueliteRun.create({id:'run-balance-version-0001',seed:42,driverId:'d035'});
+ // Explicit legacy-format DTO: a genuinely new Format-2 run requires V2
+ // vehicle/team-ability parameters; only old Format-1 runs may carry V1.
+ r.version=1;r.teamAbility='team-placeholder-t13';A.RogueliteRun.validate(r);
+ const entered=A.RogueliteRun.beginRace(A.RogueliteRun.chooseAbility(r,r.startOffers[0]));
  expect(A.RunWeekend.create(entered).exportState().config.performance.version).toBe(2);
  const oldRunWeekend=A.RaceWeekend.create(track,{playerTeam:entered.campaign.teamId,...entered.campaign.options,performance:A.VehiclePerformance.campaign,driving:A.DriverPersonalities.create(entered.campaign.lineup,17)}),oldRun=A.RogueliteRun.capture(entered,oldRunWeekend.exportState(),2000);
  const resumed=A.RunWeekend.create(oldRun);expect(resumed.exportState().config.performance.version).toBe(1);expect(resumed.restart()).toBe(true);expect(resumed.exportState().config.performance.version).toBe(1);

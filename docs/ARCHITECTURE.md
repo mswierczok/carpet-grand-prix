@@ -122,7 +122,7 @@ Fortschritt, `RunWeekend` ausschließlich Sessionzugang und Neustartsperre.
 `RunStore` speichert aktive und archivierte Runs in einem neuen Bereich.
 Rennphysik und KI werden gemeinsam genutzt; das aktuelle versionierte
 Fahrzeug-/Qualifying-System gilt auch hier. Rendering und historische Daten bleiben erhalten.
-Start-/Eventangebote werden einmal pro Run erzeugt, Fähigkeiten bleiben Platzhalter.
+Start-/Eventangebote werden einmal pro Run erzeugt, zusätzliche Startfähigkeiten bleiben Platzhalter. Neue Teamfähigkeiten sind separat versioniert.
 Team, Fahrer und Build-Slots liegen außerhalb der Phase; Phasenabschluss und
 Prototyp-Abschluss sind getrennte Metadaten. Details: [ROGUELITE_RUN_SYSTEM.md](ROGUELITE_RUN_SYSTEM.md).
 
@@ -136,3 +136,14 @@ und KI-Bremsplanung. Manuelle Eingaben und Spielerparameter werden nicht
 reduziert. Fehlende Kennungen bleiben altes Verhalten; normale Kampagne, freie
 Rennen und POV-Meisterschaft haben keine automatische Progression.
 [Vertrag, Messungen und Grenzen](ROGUELITE_DIFFICULTY_PROGRESSION.md).
+
+## Teamfähigkeiten V1
+
+`data/team-abilities.js` definiert IDs, Werte, Rechte und Status aller Teams.
+`racing/team-ability-racing.js` verarbeitet reale Situationen und gespeicherte
+120-Hz-Manöverzustände; `championship/team-ability-strategy.js` verarbeitet nur
+Spielerentscheidungen. Native Sessions erhalten optional `teamAbilities` V1.
+Alte Sessions ohne Kennung bleiben unverändert. Neue Runs besitzen Format 2;
+Format 1 bleibt vollständig erhalten. Werkstattjournal und unveränderlicher
+Wochenend-Deskriptor verhindern doppelte Vergabe und Parameterwechsel im Rennen.
+KI besitzt weiterhin keine Builds. [Vertrag und Status](TEAM_ABILITIES_V1.md).

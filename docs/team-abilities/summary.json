@@ -1,0 +1,219 @@
+{
+  "sourceCommit": "949b4f4a976972682e30ce37400305185bc3137d",
+  "totalWeekends": 16,
+  "tracks": [
+    {
+      "trackId": "bahrain",
+      "level": 1,
+      "before": {
+        "count": 2,
+        "qMedian": 32.47583977239245,
+        "raceMean": 267.79335179185637,
+        "firstFive": 7.63221387975986,
+        "span": 17.05743157239121,
+        "neighbor": 0.5136779385462038,
+        "passes": 12.5,
+        "latePasses": 3,
+        "contacts": 141,
+        "alone": 0.24592589880840748,
+        "redWallContacts": 0
+      },
+      "after": {
+        "count": 2,
+        "qMedian": 32.47583977239245,
+        "raceMean": 267.5841019167033,
+        "firstFive": 7.241773078815896,
+        "span": 15.728837855023812,
+        "neighbor": 0.5025870440476581,
+        "passes": 13,
+        "latePasses": 4.5,
+        "contacts": 115,
+        "alone": 0.2985543634425067,
+        "redWallContacts": 2
+      }
+    },
+    {
+      "trackId": "korea",
+      "level": 2,
+      "before": {
+        "count": 2,
+        "qMedian": 34.49958481080187,
+        "raceMean": 183.77705833135258,
+        "firstFive": 4.748460380323991,
+        "span": 14.70872533877899,
+        "neighbor": 0.5934321580903372,
+        "passes": 20.5,
+        "latePasses": 5.5,
+        "contacts": 47.5,
+        "alone": 0.27735791224771256,
+        "redWallContacts": 0
+      },
+      "after": {
+        "count": 2,
+        "qMedian": 34.49958481080187,
+        "raceMean": 184.22108096146889,
+        "firstFive": 5.779907327117996,
+        "span": 14.148787905139855,
+        "neighbor": 0.5504544894264356,
+        "passes": 23,
+        "latePasses": 8,
+        "contacts": 69.5,
+        "alone": 0.2671844475247372,
+        "redWallContacts": 6.5
+      }
+    },
+    {
+      "trackId": "england",
+      "level": 3,
+      "before": {
+        "count": 2,
+        "qMedian": 27.233334895095094,
+        "raceMean": 172.5253552006033,
+        "firstFive": 5.2318291523005485,
+        "span": 13.349410154873283,
+        "neighbor": 0.6703544813866387,
+        "passes": 24,
+        "latePasses": 4.5,
+        "contacts": 127.5,
+        "alone": 0.2710921925325649,
+        "redWallContacts": 0
+      },
+      "after": {
+        "count": 2,
+        "qMedian": 27.233334895095094,
+        "raceMean": 172.2712666155134,
+        "firstFive": 5.176948113726439,
+        "span": 12.938227373023807,
+        "neighbor": 0.6572814779241511,
+        "passes": 18.5,
+        "latePasses": 6,
+        "contacts": 103,
+        "alone": 0.29087227851076963,
+        "redWallContacts": 10.5
+      }
+    },
+    {
+      "trackId": "italy",
+      "level": 4,
+      "before": {
+        "count": 2,
+        "qMedian": 30.27156259486012,
+        "raceMean": 190.65803180947546,
+        "firstFive": 6.216518567937797,
+        "span": 11.982808773483725,
+        "neighbor": 0.3210208357996507,
+        "passes": 40.5,
+        "latePasses": 22,
+        "contacts": 140.5,
+        "alone": 0.16443857658824867,
+        "redWallContacts": 0
+      },
+      "after": {
+        "count": 2,
+        "qMedian": 30.27156259486012,
+        "raceMean": 190.4586691619178,
+        "firstFive": 6.985691958415686,
+        "span": 11.184089147254653,
+        "neighbor": 0.3281014582759312,
+        "passes": 36,
+        "latePasses": 17.5,
+        "contacts": 133,
+        "alone": 0.14204863572527354,
+        "redWallContacts": 27.5
+      }
+    }
+  ],
+  "teams": [
+    {
+      "id": "t01",
+      "qDelta": 0,
+      "raceDelta": 0.3939046467688314,
+      "activations": 0,
+      "activeSeconds": 0
+    },
+    {
+      "id": "t02",
+      "qDelta": 0,
+      "raceDelta": -0.7698072922576529,
+      "activations": 0,
+      "activeSeconds": 0
+    },
+    {
+      "id": "t03",
+      "qDelta": 0,
+      "raceDelta": -0.08634327215427007,
+      "activations": 0,
+      "activeSeconds": 0
+    },
+    {
+      "id": "t04",
+      "qDelta": 0,
+      "raceDelta": 0.37810973464875985,
+      "activations": 11.625,
+      "activeSeconds": 0.902083333333332
+    },
+    {
+      "id": "t05",
+      "qDelta": 0,
+      "raceDelta": 1.2509967595880909,
+      "activations": 0,
+      "activeSeconds": 0
+    },
+    {
+      "id": "t06",
+      "qDelta": -0.008325642761903396,
+      "raceDelta": 0.10302918367170832,
+      "activations": 6.875,
+      "activeSeconds": 1.3885416666666657
+    },
+    {
+      "id": "t07",
+      "qDelta": -0.041468547789114574,
+      "raceDelta": -1.8920516137016499,
+      "activations": 17,
+      "activeSeconds": 25.35520833333253
+    },
+    {
+      "id": "t08",
+      "qDelta": 0,
+      "raceDelta": 0.48540711138187476,
+      "activations": 85.75,
+      "activeSeconds": 77.85625000000924
+    },
+    {
+      "id": "t09",
+      "qDelta": 0,
+      "raceDelta": -0.08206797982211,
+      "activations": 0,
+      "activeSeconds": 0
+    },
+    {
+      "id": "t10",
+      "qDelta": 0,
+      "raceDelta": 0.2969009985811901,
+      "activations": 5.125,
+      "activeSeconds": 6.067708333333421
+    },
+    {
+      "id": "t11",
+      "qDelta": 0,
+      "raceDelta": -0.5239410455772564,
+      "activations": 40.125,
+      "activeSeconds": 27.574999999999058
+    },
+    {
+      "id": "t12",
+      "qDelta": 0,
+      "raceDelta": -0.21017266418054703,
+      "activations": 47.625,
+      "activeSeconds": 13.402083333333213
+    },
+    {
+      "id": "t13",
+      "qDelta": 0,
+      "raceDelta": -0.005105989432824032,
+      "activations": 0,
+      "activeSeconds": 0
+    }
+  ]
+}

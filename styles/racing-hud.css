@@ -605,3 +605,5 @@ body.racing-page {
 #raceOrder .is-eliminated > span:nth-child(2) > strong,
 .racing-dialog tr.is-eliminated > td:nth-child(1),
 .racing-dialog tr.is-eliminated > td:nth-child(2) { color: #ff9083; }
+
+.team-ability-hint { max-width:32ch; margin:6px 0 0; color:#f4d18c; font-size:12px; line-height:1.3; }

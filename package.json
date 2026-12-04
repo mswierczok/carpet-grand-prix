@@ -23,6 +23,7 @@
     "measure:arcade3d": "node scripts/measure-arcade3d.js",
     "measure:race-duration": "node scripts/measure-race-duration.js",
     "measure:race-field": "node scripts/measure-race-field.js",
+    "measure:team-abilities": "node scripts/measure-team-abilities.js",
     "measure:run-progression": "node scripts/measure-run-progression.js",
     "measure:ai-balance": "node scripts/measure-ai-balance.js",
     "measure:slipstream": "node scripts/measure-slipstream.js",

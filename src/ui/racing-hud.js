@@ -80,6 +80,8 @@
       el("acceptQualifying").click();
     };
     function update(s) {
+      const abilityHint=el('teamAbilityHint');
+      if(abilityHint){abilityHint.hidden=!s.teamAbilityHint;write(abilityHint,s.teamAbilityHint||'');}
       latest = s;
       model = presentation.update(s);
       const q = s.qualifying,

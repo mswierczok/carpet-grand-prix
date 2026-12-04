@@ -217,3 +217,20 @@ identisch. Die Messdatentests prüfen Herkunft, echte 13er-Zieleinläufe und str
 Grenzzeiten auf den tatsächlichen Knotenstufen. Browserfälle prüfen online/offline,
 Reload, alte Wochenenden, Importfehler und getrennte freie Rennen/POV-Meisterschaft.
 Messprotokoll und Aussagegrenzen: [ROGUELITE_DIFFICULTY_PROGRESSION.md](ROGUELITE_DIFFICULTY_PROGRESSION.md).
+
+## Teamfähigkeiten V1
+
+```sh
+npm test -- tests/unit/team-abilities.test.js tests/unit/team-ability-run.test.js tests/unit/team-ability-checkpoints.test.js tests/unit/team-ability-measurements.test.js
+npx playwright test tests/browser/team-abilities.spec.js
+node scripts/summarize-team-abilities.js
+```
+
+Alle 13 Fähigkeiten, explizite KI-Ausschlüsse, gültige/ungültige Auslöser, echte
+Sektor-Poker-Passagen und einmalige Redwood-Entscheidungen werden geprüft.
+Native aktive Cooldowns werden exakt wiederhergestellt; vier zusätzliche
+PR64-Referenzen schützen Verkehr, Kontakte und die alten Progressionsstufen.
+Die Messungen sind 16 vollständige echte Wochenenden mit Standarddistanzen.
+Die längeren UI-Fahrten verwenden weiterhin nur im Test-Realm die öffentliche
+Ein-Runden-Option und einen festen initialen Run-Seed. Keine Pose-/Zeitzuweisung.
+[Protokoll, Status und Grenzen](TEAM_ABILITIES_V1.md).
