@@ -85,10 +85,12 @@ it("erhält Neustart, Teamwechsel und explizite Test-Rundenzahlen ohne Speicherz
 });
 
 it("schützt Physik, Grafik und Daten trotz freigegebener KI-Änderungen bytegenau", () => {
+  // Team Abilities V1 explicitly adds an optional lateral-contact response.
+  // Its untagged path is replayed against frozen PR64 native checkpoints;
+  // the original physics, timing, geometry and rendering remain byte-protected.
   const files = [
     "src/racing/physics.js",
     "src/racing/bridge-physics.js",
-    "src/racing/vehicle-contacts.js",
     "src/racing/track-surface.js",
     "src/racing/bridge-surface.js",
     "src/racing/track-shape.js",

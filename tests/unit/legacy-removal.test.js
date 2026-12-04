@@ -27,6 +27,9 @@ it("bewahrt das aktuelle Rennspiel samt 3D-Welt, Daten, Assets, Speicher und bes
   runHosts.add('src/racing/ai-difficulty.js');runHosts.add('src/racing/opponent-line.js');
   // Explicit campaign-return UI work; gameplay/physics replay stays unchanged.
   runHosts.add('src/ui/campaign-race-ui.js');
+  // Explicit V1 team abilities add gated contact redistribution. The old
+  // solver path is replayed against native PR64 checkpoints, not rebaselined.
+  runHosts.add('src/racing/vehicle-contacts.js');
   // Protect every original library file (including deletion), while permitting
   // new development diagnostics. A directory-wide diff would also forbid new
   // independent tools and is not a check of the preserved historical sources.

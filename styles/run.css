@@ -55,3 +55,9 @@
 @media(prefers-reduced-motion:reduce) { .run-map-scroll { scroll-behavior:auto; } }
 
 @media(max-width:700px) { #runDrivers { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:12px; } #runDrivers .campaign-driver-card { flex:0 0 88%; scroll-snap-align:start; } }
+
+.run-team-entry { min-width:0; } .run-team-entry>.run-team { width:100%; min-height:170px; } .run-team-ability-name { display:block; margin-top:8px; color:#edc572; } .run-team-entry details { font-size:12px; padding:8px 4px; line-height:1.5; } .run-team-entry summary { cursor:pointer; padding:6px 0; }
+
+.run-team-ability-name { overflow-wrap:anywhere; }
+
+#runTeamDevelopmentChoices .run-offer { min-height:64px; justify-content:center; font-weight:700; }

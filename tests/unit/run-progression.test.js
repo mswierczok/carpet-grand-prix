@@ -15,7 +15,7 @@ function campaignAt(trackId){
  const paths={canada:['event-a'],korea:['event-b'],
   france:['event-a','canada','event-c'],england:['event-a','canada','event-d'],russia:['event-b','korea','event-e'],
   italy:['event-a','canada','event-c','france','event-f'],japan:['event-b','korea','event-e','russia','event-g']};
- let r=clone(finished);
+ let r=clone(finished);if(A.TeamAbilityStrategy.pendingWorkshop(r))r=R.chooseWorkshop(r,'acceleration');
  for(const id of paths[trackId]){
   if(A.RunMap.get(id).kind==='event'){
    r=R.enterEvent(r,id);r=R.completeEvent(r,r.eventContents[id].offers[0].id);
@@ -56,7 +56,7 @@ it('leitet neue Wochenenden ausschließlich vom festen Rennknoten ab und ignorie
  }
 });
 it('behält alte höhere Wochenenden ohne Kennung auch beim Neustart ohne Progression',()=>{
- const run=campaignAt('canada'),legacy=A.CampaignWeekend.create(run.campaign),saved=A.RogueliteRun.capture(run,legacy.exportState());
+ const run=campaignAt('canada'),legacy=A.CampaignWeekend.create(run.campaign,{teamAbilities:A.TeamAbilityStrategy.descriptor(run)}),saved=A.RogueliteRun.capture(run,legacy.exportState());
  const restored=A.RunWeekend.create(saved);expect(restored.exportState().config.progression).toBeUndefined();expect(restored.restart()).toBe(true);expect(restored.exportState().config.progression).toBeUndefined();
  const fresh=A.RunWeekend.create(run);expect(fresh.exportState().config.progression.level).toBe(2);fresh.restart();expect(fresh.exportState().config.progression.level).toBe(2);
  const upgraded=A.RogueliteRun.capture(run,fresh.exportState());

@@ -14,6 +14,8 @@
       : options.performance === null ? null : A.VehiclePerformance.validate(options.performance ?? A.VehiclePerformance.current.historical);
     config.progression = restored ? restored.config.progression || null
       : options.progression == null ? null : A.RunProgression.validate(options.progression);
+    config.teamAbilities = restored ? restored.config.teamAbilities || null
+      : options.teamAbilities == null ? null : A.TeamAbilities.validateDescriptor(options.teamAbilities);
     if (options.qualifyingFormat !== undefined && options.qualifyingFormat !== null && options.qualifyingFormat !== "flying-one-v1")
       throw Error("Unbekanntes Qualifying-Format.");
     config.qualifyingFormat = restored ? restored.config.qualifyingFormat || null

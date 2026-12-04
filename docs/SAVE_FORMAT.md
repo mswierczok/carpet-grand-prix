@@ -131,3 +131,16 @@ Fahrer-V5 voraus; fehlende Kennung bleibt altes Verhalten. Capture/Import dürfe
 sie im selben laufenden Wochenende nicht wechseln. Erst der nächste wirklich
 neue Grand Prix erhält die Stufe des Run-Knotens. Rootformate und Archivzeiten
 bleiben unverändert. Details: [Run-Progression](ROGUELITE_DIFFICULTY_PROGRESSION.md).
+
+## Teamfähigkeiten V1 / Run-Format 2
+
+Der Speicherbereich und die Save-Hülle bleiben Version 1. Neue aktive Runs tragen
+`version: 2` und `teamAbility: {version: 1, id, state}`. Format-1-Runs mit
+Platzhalterkennung werden unverändert weitergelesen und nicht migriert.
+Werkstattentscheidungen sind ein unveränderliches Journal; permanente Parameter
+werden erst beim nächsten Wochenende abgeleitet. Das native Untermodell
+`teamAbilities: {version: 1, playerUpgrades, challenge}` und 13 getrennte
+`ability`-Manöverzustände speichern genaue Aktivierungen und Cooldowns.
+Widersprüchliche Modelle und ungültige/fremde Aufgaben werden vor Start abgewiesen.
+Die Build-Slots für Items/Crew bleiben im aktuellen Run-Format leer; vorbereitete
+Hybrid-Transaktionen sind kein erfundener Item-Katalog. Details: [TEAM_ABILITIES_V1.md](TEAM_ABILITIES_V1.md).

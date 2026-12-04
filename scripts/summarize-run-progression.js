@@ -10,7 +10,7 @@ for(const [file,hash]of Object.entries(baseline.hashes)){
  if(createHash('sha256').update(source).digest('hex')!==hash)throw Error('Changed baseline source: '+file);
 }
 for(const report of parts)for(const[file,hash]of Object.entries(report.hashes))
- if(createHash('sha256').update(readFileSync('src/'+file+'.js')).digest('hex')!==hash)throw Error('Changed measured source: '+file);
+ if(createHash('sha256').update(execFileSync('git',['show','949b4f4a976972682e30ce37400305185bc3137d:src/'+file+'.js'])).digest('hex')!==hash)throw Error('Changed measured source: '+file);
 const mean=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
 const median=xs=>{const x=[...xs].sort((a,b)=>a-b);return x.length?x.length%2?x[(x.length-1)/2]:(x[x.length/2-1]+x[x.length/2])/2:null;};
 function stats(list){

@@ -48,7 +48,7 @@ for (const path of routes) it('gewinnt die gültige Route ' + path.filter(id => 
   expect(run.status).toBe('won'); expect(run.phase.status).toBe('completed'); expect(run.outcome.reason).toBe('prototype-complete');
   expect(run.campaign.completed).toHaveLength(4); expect(run.decisions).toHaveLength(3); expect(run.visited).toEqual(path);
   expect(run.phaseHistory[0].results).toHaveLength(4); expect(A.RogueliteRun.reachable(run)).toEqual([]);
-  expect(run.build).toEqual(initial.build); expect(run.startAbility).toBe(initial.startOffers[0]); expect(run.teamAbility).toBe(initial.teamAbility);
+  expect(run.build.vehicleUpgrades).toHaveLength(3);for(const key of ['items','crew','driverDevelopment','passiveAbilities','synergies'])expect(run.build[key]).toEqual(initial.build[key]); expect(run.startAbility).toBe(initial.startOffers[0]); expect(run.teamAbility.id).toBe(initial.teamAbility.id);
 });
 for (const [track, pass, fail] of [['bahrain',10,11],['canada',8,9],['korea',8,9],['france',5,6],['england',5,6],['russia',5,6],['italy',1,2],['japan',1,2]]) {
   it(`${track}: P${pass} führt weiter, P${fail} beendet unwiderruflich den Run`, () => {

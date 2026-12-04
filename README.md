@@ -9,7 +9,7 @@ Im [Hauptmenü](play.html) stehen Kampagne, freies Rennen, die POV-Meisterschaft
 und Einstellungen bereit. Die Kampagne startet mit Redwood GP und einem von
 drei festen Fahrern. Phase 1 führt über vier Rennen und drei Events durch einen
 Pool von acht Strecken. Bahrain ist der Einstieg; im Finale zählt nur P1.
-Fähigkeiten und Events sind klar markierte Platzhalter ohne Gameplay-Effekte.
+Zusätzliche Startfähigkeiten und Event-Inhalte sind weiterhin klar markierte Platzhalter. Neue Runs besitzen feste Teamfähigkeiten und echte Redwood-Werkstattentscheidungen.
 Alle 22 Originalstrecken,
 13 Teams und 92 historischen Fahreridentitäten bleiben technisch erhalten.
 Frühere Kampagnenspielstände und Ergebnisse bleiben über einen getrennten
@@ -107,3 +107,13 @@ weiter. Bahrain bleibt unverändert; spätere Stufen verbinden bessere Planung m
 kleinen technischen Verbesserungen. Begonnene alte Wochenenden behalten ihr Modell.
 Formeln, native Vergleiche und offene Balancing-Punkte:
 [ROGUELITE_DIFFICULTY_PROGRESSION.md](docs/ROGUELITE_DIFFICULTY_PROGRESSION.md).
+
+## Teamfähigkeiten V1
+
+Neue Runs verwenden 13 feste Teamfähigkeiten. Situative Rennwirkungen gelten
+mit denselben Regeln für Spieler und KI; nur der Spieler trifft strategische
+Entscheidungen. Redwood kann nach bestandenem Rennen eine dauerhafte kleine
+Verbesserung wählen. Hybrid-Konstruktion und Upgrade-Verstärkung sind für die
+spätere echte Item-Auswahl vorbereitet und werden nicht als bereits nutzbare
+Item-Inhalte ausgegeben. Alte Runs bleiben unverändert.
+[Regeln, Status aller Teams, Speicherung und Messungen](docs/TEAM_ABILITIES_V1.md).

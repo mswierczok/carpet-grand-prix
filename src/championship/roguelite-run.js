@@ -19,7 +19,7 @@
   }
   function validate(run, clone = true) {
     keys(run, fields);
-    need(run.version === 1 && run.kind === "roguelite-run" && run.configVersion === M.version);
+    need([1,2].includes(run.version) && run.kind === "roguelite-run" && run.configVersion === M.version);
     need(typeof run.id === "string" && /^run-[a-zA-Z0-9-]{8,100}$/.test(run.id));
     need(Number.isInteger(run.seed) && run.seed >= 0 && run.seed <= 0xffffffff);
     need(Number.isFinite(run.savedAt) && run.savedAt >= 0 && run.savedAt < 1e16);
@@ -27,14 +27,15 @@
     if (c.weekend?.config.progression) need(c.weekend.config.progression.level === nodeForRecord({trackId:c.trackId}).level,
       'Die gespeicherte Gegnerentwicklung passt nicht zum Rennknoten.');
     need(!c.legacyWeekend && c.completed.every(record => record.qualifying !== null), "Run-Wochenenden verlangen immer ein vollständiges Qualifying.");
-    need(equal(run.startOffers, generated.startOffers) && equal(run.eventContents, generated.events));
-    need(run.teamAbility === "team-placeholder-" + c.teamId);
+    if(run.version===2)A.TeamAbilityStrategy.validateRun(run);
+    else{need(run.teamAbility==='team-placeholder-'+c.teamId);need(!c.weekend?.config.teamAbilities);}
+    need(equal(run.startOffers,generated.startOffers)&&equal(run.eventContents,A.TeamAbilityStrategy.generatedEvents(run,generated.events)));
     need(run.startAbility === null || run.startOffers.includes(run.startAbility));
     keys(run.phase, ["id", "status", "currentNode"]);
     need(run.phase.id === M.phase.id && typeof run.raceCommitted === "boolean");
     keys(run.build, buildKeys);
     // Reserved, versioned slots. No invented effects or arbitrary item payloads.
-    need(buildKeys.every(k => Array.isArray(run.build[k]) && run.build[k].length === 0));
+    if(run.version===1)need(buildKeys.every(k => Array.isArray(run.build[k]) && run.build[k].length === 0));
     need(Array.isArray(run.route) && run.route.length <= M.phase.nodes.length && new Set(run.route).size === run.route.length);
     need(Array.isArray(run.visited) && equal(run.visited, run.route.slice(0, run.visited.length)));
     need(run.visited.length === run.route.length || run.visited.length === run.route.length - 1);
@@ -72,15 +73,16 @@
   }
   function create({ id, seed, ...options }) {
     const generated = M.generate(seed);
-    return validate({ version: 1, kind: "roguelite-run", configVersion: M.version, id, seed,
+    const draft={ version: 2, kind: "roguelite-run", configVersion: M.version, id, seed,
       status: "active", phase: { id: M.phase.id, status: "active", currentNode: null },
-      teamAbility: "team-placeholder-" + (options.teamId || A.CampaignConfig.initialTeam),
+      teamAbility:A.TeamAbilityStrategy.initial(options.teamId||A.CampaignConfig.initialTeam),
       startOffers: generated.startOffers, startAbility: null, eventContents: generated.events,
       decisions: [], visited: [], route: [], raceCommitted: false, outcome: null, phaseHistory: [],
-      build: Object.fromEntries(buildKeys.map(k => [k, []])), campaign: A.Campaign.create(options), savedAt: 0 });
+      build: Object.fromEntries(buildKeys.map(k => [k, []])), campaign: A.Campaign.create(options), savedAt: 0 };
+    draft.eventContents=A.TeamAbilityStrategy.generatedEvents(draft,generated.events);return validate(draft);
   }
   function reachable(run) {
-    if (run.status !== "active" || run.startAbility === null) return [];
+    if (run.status !== "active" || run.startAbility === null || A.TeamAbilityStrategy.pendingWorkshop(run)) return [];
     const current = M.get(run.phase.currentNode);
     if (current.kind === "event" || run.campaign.stage !== "interim") return [current.id];
     return M.outgoing(current.id);
@@ -96,11 +98,12 @@
     need(reachable(r).includes(id) && M.get(id)?.kind === "event", "Dieser Event-Knoten ist nicht erreichbar.");
     if (r.phase.currentNode === id) return r;
     r.phase.currentNode = id; r.route.push(id); r.visited.push(id);
+    r.eventContents=A.TeamAbilityStrategy.generatedEvents(r,M.generate(r.seed).events);
     return validate(r, false);
   }
   function completeEvent(run, choiceId) {
     const r = validate(run), id = r.phase.currentNode;
-    need(r.status === "active" && M.get(id)?.kind === "event" && r.eventContents[id].offers.some(o => o.id === choiceId), "Diese Event-Entscheidung ist nicht verfügbar.");
+    need(!A.TeamAbilityStrategy.pendingWorkshop(r)&&r.status === "active" && M.get(id)?.kind === "event" && r.eventContents[id].offers.some(o => o.id === choiceId), "Diese Event-Entscheidung ist nicht verfügbar.");
     const next = M.outgoing(id)[0];
     r.decisions.push({ nodeId: id, choiceId }); r.route.push(next); r.phase.currentNode = next;
     r.campaign = A.Campaign.next(r.campaign, M.get(next).trackId); r.raceCommitted = false;
@@ -122,9 +125,11 @@
   function capture(run, weekend, now = Date.now()) {
     const r = validate(run);
     need(M.get(r.phase.currentNode)?.kind === "race" && r.visited.at(-1) === r.phase.currentNode, "Kein geöffnetes Run-Wochenende.");
+    if(r.campaign.weekend)need(equal(r.campaign.weekend.config.teamAbilities||null,weekend.config.teamAbilities||null),'Die Teamfähigkeit darf während eines Wochenendes nicht wechseln.');
     if (r.campaign.weekend) need(equal(r.campaign.weekend.config.progression || null, weekend.config.progression || null),
       'Die Gegnerentwicklung darf während eines Wochenendes nicht wechseln.');
     r.campaign = A.Campaign.capture(r.campaign, weekend, now);
+    A.TeamAbilityStrategy.settle(r,weekend);
     r.raceCommitted ||= !weekend.qualifying && weekend.session.state.phase !== "grid";
     r.outcome = outcome(r.campaign);
     if (r.outcome) {
@@ -153,6 +158,8 @@
     if (before.id !== after.id) return true;
     const sameWeekend = before.campaign.trackId === after.campaign.trackId && before.campaign.weekend && after.campaign.weekend;
     if (sameWeekend && !equal(before.campaign.weekend.config.progression || null, after.campaign.weekend.config.progression || null)) return false;
+    if(!A.TeamAbilityStrategy.compatible(before,after))return false;
+    if(sameWeekend&&!equal(before.campaign.weekend.config.teamAbilities||null,after.campaign.weekend.config.teamAbilities||null))return false;
     return before.seed === after.seed && before.campaign.teamId === after.campaign.teamId && before.campaign.driverId === after.campaign.driverId &&
       (before.startAbility === null || before.startAbility === after.startAbility) &&
       equal(before.route, after.route.slice(0, before.route.length)) && equal(before.visited, after.visited.slice(0, before.visited.length)) &&
@@ -162,5 +169,7 @@
       (!(before.raceCommitted && before.campaign.trackId === after.campaign.trackId) || (after.raceCommitted &&
         after.campaign.weekend.session.state.elapsed >= before.campaign.weekend.session.state.elapsed));
   }
-  A.RogueliteRun = Object.freeze({ version: 1, create, validate, chooseAbility, reachable, enterEvent, completeEvent, beginRace, canRace, canOpenWeekend, capture, cutoff, canRestart, nodeState, compatibleProgress });
+  const chooseWorkshop=(run,stat)=>validate(A.TeamAbilityStrategy.chooseWorkshop(validate(run),stat));
+  const chooseChallenge=run=>validate(A.TeamAbilityStrategy.chooseChallenge(validate(run)));
+  A.RogueliteRun = Object.freeze({ version: 2, chooseWorkshop,chooseChallenge, create, validate, chooseAbility, reachable, enterEvent, completeEvent, beginRace, canRace, canOpenWeekend, capture, cutoff, canRestart, nodeState, compatibleProgress });
 })();

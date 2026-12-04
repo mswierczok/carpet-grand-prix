@@ -45,6 +45,13 @@
   Neustart/Reload behalten Kennung und Parameter. Formeln/Entwicklung nur mit
   neuer Version ändern. Keine Kopplung an menschliche Zeiten oder Spielerbuilds.
   Vertrag und Messdaten: `docs/ROGUELITE_DIFFICULTY_PROGRESSION.md`.
+- Neue Runs verwenden Format 2 und Teamfähigkeiten V1; alte Runs im Format 1
+  bleiben ohne nachträgliche Fähigkeitsmigration. Rennwirkungen sind gemeinsame
+  Spieler-/KI-Physik, Strategien ausschließlich Spielerentscheidungen. Keine
+  KI-Inventare, Itemauswahl, Hybrid-Items, Crew oder Ersatzboni. RunProgression V1
+  bleibt unverändert. V1-Werte und Zustände nur über neue Modellversionen ändern.
+  Vertrag/Tests: `docs/TEAM_ABILITIES_V1.md`. Echte Event-Items bleiben ein eigener
+  Auftrag; keine wirkungslosen Testbelohnungen als aktive Upgrades darstellen.
 - Run-Speicher (`carpet_gp_roguelite_run_v1`) und frühere Kampagne niemals
   automatisch ineinander migrieren. Gespeicherte Angebote/Route/Ergebnisse und
   Niederlagen schützen; gewertete Run-Rennen können nicht neu gestartet werden.

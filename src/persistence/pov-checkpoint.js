@@ -21,7 +21,8 @@
     return signatures.get(trackId);
   }
   function config(v) {
-    keys(v, ["playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving", "progression"]);
+    keys(v, ["playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving", "progression", "teamAbilities"]);
+    if ('teamAbilities' in v) { A.TeamAbilities.validateDescriptor(v.teamAbilities); need(v.performance?.version===2&&v.performance.context==='campaign'&&v.driving?.version===5); }
     if ('progression' in v) { A.RunProgression.validate(v.progression); need(v.performance?.version === 2 && v.performance.context === 'campaign' && v.driving?.version === 5); }
     if ("driving" in v) { A.DriverPersonalities.validate(v.driving); need(v.performance?.context==='campaign'); }
     if ("performance" in v) A.VehiclePerformance.validate(v.performance);
@@ -119,6 +120,7 @@
     const v = value;
     keys(v, ["kind", "version", "trackId", "signature", "config", "state"]);
     need(v.kind === "race" && v.version === 1 && v.signature === signature(v.trackId)); config(v.config);
+    if(v.config.teamAbilities)A.TeamAbilityRacing.validateForSession(v.config.teamAbilities,v.config.playerTeam,v.trackId);
     const s = v.state;
     keys(s, ["phase", "countdown", "elapsed", "accumulator", "paused", "tick", "pairs", "playerContacts", "entries", "gaps"]);
     need(["grid", "countdown", "racing", "finishing", "finished"].includes(s.phase));
@@ -131,7 +133,13 @@
     const expectedOrder = v.config.gridOrder || defaultOrder;
     need(s.entries.every((e,i) => e.id === expectedOrder[i]));
     for (const e of s.entries) {
-      keys(e, ["id", "car", "previous", "timing", "finishTime", "lastSafe", "driver", "command", "slipstream", "catchup"]);
+      keys(e, ["id", "car", "previous", "timing", "finishTime", "lastSafe", "driver", "command", "slipstream", "catchup", "ability"]);
+      if(v.config.teamAbilities){
+        A.TeamAbilityRacing.validateState(e.ability,s.elapsed,e.id);
+        const challenge=e.id===v.config.playerTeam&&v.config.teamAbilities.challenge!==null;
+        need(challenge?e.ability.challenge!=='none':e.ability.challenge==='none');
+        if(v.config.qualifying&&challenge)need(e.ability.challenge==='waiting');
+      }else need(!('ability' in e));
       need(ids().includes(e.id) && e.driver?.index === defaultOrder.indexOf(e.id)); car(e.car, CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); car(e.previous, CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); timing(e.timing, v.config.laps); driver(e.driver, v.config.qualifying, v.config.driving ? {id:v.config.driving.lineup[e.id],seed:v.config.driving.seed,version:v.config.driving.version} : null); command(e.command);
       need(number(e.lastSafe) && (e.finishTime === null || number(e.finishTime, 0, s.elapsed + 1e-6)));
       need((e.finishTime !== null) === (e.timing.completed === v.config.laps));
@@ -181,6 +189,7 @@
       (r.config.performance?.context || null) === (v.config.performance?.context || null));
     need((r.config.qualifyingFormat || null) === (v.config.qualifyingFormat || null));
     need(JSON.stringify(r.config.driving||null)===JSON.stringify(v.config.driving||null));
+    need(JSON.stringify(r.config.teamAbilities||null)===JSON.stringify(v.config.teamAbilities||null));
     need(JSON.stringify(r.config.progression||null)===JSON.stringify(v.config.progression||null));
     need(r.trackId === v.trackId && r.config.playerTeam === v.config.playerTeam && r.config.difficulty === v.config.difficulty);
     if (!v.qualifying) need(r.config.catchup === v.config.catchup && r.config.slipstream === v.config.slipstream && r.config.laps === v.config.laps);

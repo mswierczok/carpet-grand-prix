@@ -17,7 +17,7 @@ export function driveNative(A, weekend, stop, maxSeconds = 400) {
   }
   throw Error('Native Run-Testfahrt nicht abgeschlossen');
 }
-export function finishDTO(A, template, trackId, position) {
+export function finishDTO(A, template, trackId, position, teamAbilities = template.config.teamAbilities) {
   const w = clone(template);
   w.trackId = w.session.trackId = trackId; w.session.signature = A.POVCheckpoint.signature(trackId);
   if(w.config.progression){
@@ -32,6 +32,7 @@ export function finishDTO(A, template, trackId, position) {
     const lineup=A.CampaignConfig.lineup(w.config.playerTeam,w.config.driving.lineup[w.config.playerTeam],trackId);
     retargetDriverDTO(A,w,lineup);
   }
+  if(teamAbilities){w.config.teamAbilities=clone(teamAbilities);w.session.config.teamAbilities=clone(teamAbilities);}
   // Bridge DTOs require explicit elevation/pitch, unlike the flat Bahrain seed.
   if (A.TrackCatalog.get(trackId).bridgeU?.length) for (const e of w.session.state.entries) {
     Object.assign(e.car, { elevation: 0, pitch: 0 }); Object.assign(e.previous, { elevation: 0, pitch: 0 });
@@ -50,5 +51,9 @@ export function advanceFixture(A, run, template, position) {
   const native = A.RunWeekend.create(entered);
   if (native.pause(false) !== false) throw Error("Pflichtqualifying umgangen");
   A.POVCheckpoint.weekend(native.exportState(), false);
-  return A.RogueliteRun.capture(entered, finishDTO(A, template, entered.campaign.trackId, position), 2000 + entered.route.length);
+  let captured=A.RogueliteRun.capture(entered,finishDTO(A,template,entered.campaign.trackId,position,native.exportState().config.teamAbilities),2000+entered.route.length);
+  // Explicit domain-fixture choice, never automatic gameplay. Keep graph/rank
+  // cases moving after the real player now receives a mandatory decision.
+  if(A.TeamAbilityStrategy?.pendingWorkshop(captured))captured=A.RogueliteRun.chooseWorkshop(captured,'acceleration');
+  return captured;
 }

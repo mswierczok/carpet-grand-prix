@@ -15,6 +15,8 @@
     const c = run.campaign, driver = C.getDriver(c.driverId), info = n("div", undefined, "run-identity-copy");
     info.append(n("p", C.getTeam(c.teamId).name, "eyebrow"), n("h3", driver.name), n("p", `${driver.age} Jahre · ${driver.nationality}`));
     if (run.startAbility) info.append(n("p", "Start: " + M.abilities.find(a => a.id === run.startAbility).name + " · Platzhalter", "hint"));
+    info.append(n('p',run.version===2?'Team: '+A.TeamAbilities.get(c.teamId).name:'Historischer Run · ohne Teamfähigkeiten', 'hint'));
+    if(run.version===2&&run.teamAbility.state.workshop.length)info.append(n('p','Werkstatt: '+run.teamAbility.state.workshop.map(w=>({acceleration:'Beschleunigung',braking:'Bremsen',grip:'Grip'})[w.stat]+' +0,75 %').join(' · '),'hint'));
     target.replaceChildren(V.portrait(driver), V.car(c.teamId), info);
   }
   function save(next) {
@@ -89,6 +91,28 @@
       el("runArchive").append(group);
     }
   }
+  function renderTeamDevelopment(run){
+    const panel=el('runTeamDevelopment'),choices=el('runTeamDevelopmentChoices');panel.hidden=run.version!==2;choices.replaceChildren();if(run.version!==2)return;
+    const ability=A.TeamAbilities.get(run.campaign.teamId),pending=A.TeamAbilityStrategy.pendingWorkshop(run);
+    el('runTeamDevelopmentTitle').textContent=ability.name;
+    el('runTeamDevelopmentStatus').textContent=pending?'Ziel erreicht! Wähle genau eine Verbesserung. Sie gilt ab dem nächsten Wochenende für den restlichen Run.':ability.description;
+    if(pending)for(const [stat,label]of [['acceleration','Beschleunigung'],['braking','Bremsleistung'],['grip','Kurvengrip']]){
+      const button=n('button',label+' +'+(ability.values.bonus*100).toLocaleString('de-DE')+' %','run-offer');button.type='button';button.dataset.workshopStat=stat;
+      button.onclick=()=>{try{if(save(R.chooseWorkshop(stored.game,stat))){render(false);tab('journey');}}catch(e){message(e.message);}};choices.append(button);
+    }
+    if(ability.id==='workshop-miracle'&&!pending)el('runTeamDevelopmentStatus').textContent=run.status==='failed'?'Run beendet. Nach einer Niederlage gibt es keine weitere Verbesserung.':`Gewählt: ${run.teamAbility.state.workshop.length}/${ability.values.maxUses} Verbesserungen. Vor Bahrain gibt es keine Vergabe; nach jedem bestandenen Nicht-Finalrennen entscheidest du selbst.`;
+    if(ability.id==='constructor'){
+      el('runTeamDevelopmentStatus').textContent='Einmalige Konstruktion ungenutzt. Aktivierung erst bei einer echten Item-Auswahl möglich. Testevents enthalten noch keine Items.';
+      const button=n('button','Wartet auf echte Item-Auswahl');button.disabled=true;choices.append(button);
+    }
+    if(ability.id==='sector-poker'){
+      const chosen=run.teamAbility.state.challenges.find(c=>c.trackId===run.campaign.trackId);
+      el('runTeamDevelopmentStatus').textContent=chosen?`Sektor 2 der ersten Rennrunde auf der Fahrbahn ohne Fahrzeug-/Wandkontakt: ${chosen.status==='pending'?'angenommen':chosen.status==='passed'?'geschafft · zusätzlicher Angebotsplatz vorgemerkt':'nicht geschafft'}. Echte Eventbelohnungen folgen später.`:'Optionale Herausforderung: Sektor 2 der ersten Rennrunde auf der Fahrbahn ohne Kontakt. Ein Zusatzplatz im nächsten Event ist vorbereitet; echte Belohnungen folgen mit dem Item-System.';
+      if(!chosen&&run.campaign.stage==='ready'&&run.startAbility){const button=n('button','Sektor-Poker annehmen');button.onclick=()=>{try{if(save(R.chooseChallenge(stored.game)))render(false);}catch(e){message(e.message);}};choices.append(button);}
+    }
+    if(ability.id==='development-lab')el('runTeamDevelopmentStatus').textContent='Verstärkt geeignete erworbene Upgrade-Boni um 10 %. Die echte technische Item-Auswahl ist noch nicht verfügbar; aktuell kein zusätzlicher Bonus.';
+    if(ability.id==='improviser')el('runTeamDevelopmentStatus').textContent='Ein zusätzlicher Angebotsplatz pro Event ist gespeichert. Aktuell sind dies weiterhin ausdrücklich wirkungslose Testangebote; echte Belohnungen folgen später.';
+  }
   function render(reveal = true) {
     const run = stored.game, valid = stored.status === "valid";
     el("runReset").hidden = !valid || preparing;
@@ -103,7 +127,9 @@
       resultArchive(); return;
     }
     identity(el("runAbilityIdentity"), run); identity(el("runIdentity"), run);
-    el("runTeamAbility").textContent = `${C.getTeam(run.campaign.teamId).name} · individuelle Teamfähigkeit vorgemerkt. Entwicklungsplatzhalter ohne Wirkung; die Startfähigkeit ersetzt sie nicht.`;
+    const ability=A.TeamAbilities.get(run.campaign.teamId);
+    el('runTeamAbility').textContent=run.version===2?`${ability.name} · ${ability.description} ${ability.status==='items-required'?'Erst mit echter Item-Auswahl nutzbar.':''}`:'Historischer Run: Die damalige Teamfähigkeit bleibt ein Platzhalter ohne Wirkung.';
+    renderTeamDevelopment(run);
     el("runAbilityOffers").replaceChildren();
     if (!run.startAbility) for (const id of run.startOffers) {
       const ability = M.abilities.find(a => a.id === id), button = n("button", undefined, "run-offer"); button.type = "button"; button.dataset.ability = id;
@@ -116,8 +142,12 @@
       const pendingFinish = run.campaign.weekend && !run.campaign.weekend.qualifying &&
         run.campaign.weekend.session.state.entries.some(e => e.id === run.campaign.teamId && e.finishTime !== null);
       el("runMapNote").textContent = run.status !== "active" ? "Dieser Run ist beendet. Die Karte und alle Ergebnisse bleiben lesbar." : M.get(run.phase.currentNode).kind === "event" ? "Route festgelegt. Schließe dein Test-Event ab, um weiterzufahren." : run.campaign.stage === "interim" ? `P${own.position} in ${CGPArcadeData.tracks[record.trackId].name} · Ziel erreicht. Wähle einen verbundenen Event-Knoten.` : pendingFinish ? "Dein Zieleinlauf ist gespeichert. Öffne den aktuellen Grand Prix, um das übrige Feld und das Gesamtergebnis abzuschließen; dein Rennen wird nicht neu gestartet." : "Öffne dein aktuelles Rennwochenende. Das Qualifying ist verpflichtend.";
+      if(A.TeamAbilityStrategy.pendingWorkshop(run))el('runMapNote').textContent='Werkstattwunder wartet auf deine Wahl. Wähle oben eine Verbesserung, bevor du deine Route fortsetzt.';
       A.RunMapUI.render(el("runMapBoard"), run, enter);
-      if (reveal) A.RunMapUI.reveal(el("runMapBoard"), run.phase.currentNode);
+      if (reveal) {
+        if(A.TeamAbilityStrategy.pendingWorkshop(run))requestAnimationFrame(()=>el("runTeamDevelopment").scrollIntoView({block:"start"}));
+        else A.RunMapUI.reveal(el("runMapBoard"), run.phase.currentNode);
+      }
     }
     el("runOutcome").hidden = run.status === "active";
     if (run.status !== "active") {
@@ -133,7 +163,14 @@
   for (const team of teams) {
     const b = n("button", undefined, "run-team"); b.type = "button"; b.dataset.team = team.id; b.disabled = !team.initiallyUnlocked;
     b.setAttribute("aria-pressed", String(team.id === selectedTeam)); b.append(n("small", team.initiallyUnlocked ? "FREIGESCHALTET" : "🔒 GESPERRT"), V.car(team.id), n("strong", team.name));
-    b.onclick = () => { selectedTeam = team.id; }; el("runTeams").append(b);
+    const ability=A.TeamAbilities.get(team.id),entry=n('article',undefined,'run-team-entry'),detail=n('details');
+    b.append(n('span',ability.name,'run-team-ability-name'));
+    detail.append(n('summary','Fähigkeit erklären'),n('p',ability.description),n('p',ability.condition),n('p',ability.permission.ai?'Rennwirkung gilt für Spieler und KI.':'Strategie/Information nur für Spieler. Die KI erhält keinen Ersatzbonus.'));
+    if(ability.id==='constructor')detail.append(n('p',`Einmal pro Run: Jede der beiden Komponenten behält ${ability.values.retention*100} % ihrer ursprünglichen Wirkung. Ohne echte Item-Auswahl bleibt die Aktivierung gesperrt.`));
+    if(ability.id==='red-wall')detail.append(n('p',`${ability.values.displacementReduction*100} % weniger seitliche Kontaktverdrängung; keine allgemeine Grip- oder Geschwindigkeitssteigerung.`));
+    if(ability.id==='workshop-miracle')detail.append(n('p',`Eine Wahl: +${(ability.values.bonus*100).toLocaleString('de-DE')} % Beschleunigung, Bremsleistung oder Grip. Höchstens ${ability.values.maxUses} Anwendungen vor dem Finale.`));
+    if(ability.status!=='implemented')detail.append(n('p','Benötigt teilweise noch echte Event-Items. Vorbereitete Plätze sind keine wirksamen Belohnungen.','hint'));
+    b.onclick = () => { selectedTeam = team.id; };entry.append(b,detail);el('runTeams').append(entry);
   }
   el("runTeams").before(el("runChooseDriver"));
   for (const id of C.starters) {

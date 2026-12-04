@@ -2,7 +2,11 @@
 // replaces these orchestration modules; native legacy checkpoint replays and
 // current profile/session tests now guard their behavior. Keep every other
 // module/asset/data comparison, including the unchanged base physics kernel.
+// Team Abilities V1 also adds an opt-in lateral-contact response. Its default
+// path is protected by frozen PR64 native replays, alongside the 30% contact
+// unit cases; unrelated world/asset byte comparisons stay active.
 const replaced = new Set([
+  'src/racing/vehicle-contacts.js',
   'src/racing/opponents.js','src/racing/race-session.js','src/racing/race-weekend.js',
   'src/racing/qualifying-session.js','src/racing/qualifying-drivers.js','src/racing/slipstream.js',
   'src/persistence/pov-checkpoint.js','src/championship/campaign-weekend.js',

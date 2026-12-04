@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {choosePendingWorkshop} from '../helpers/team-ability-browser.js';
 import {runProgressFixture} from '../helpers/run-progress-fixture.js';
 import {capture3D} from '../helpers/arcade-browser.js';
 import {openRaceMenu} from '../helpers/racing-menu.js';
@@ -35,6 +36,7 @@ async function assertResult(page){
  expect(run.campaign.result.order.find(e=>e.teamId==='t13').finishTime).toBe(states.finishing.campaign.weekend.session.state.entries.find(e=>e.id==='t13').finishTime);
  expect(run.campaign.weekend.session.state.phase).toBe('finished');
  expect(await page.evaluate(()=>localStorage.getItem('carpet_gp_pov_game_v1'))).toBe('unrelated-save');
+ await choosePendingWorkshop(page);
  await expect(page.locator('[data-node="bahrain"]')).toBeDisabled();
  await expect(page.locator('[data-node="event-a"]')).toBeEnabled();
  await expect(page.locator('[data-node="event-b"]')).toBeEnabled();

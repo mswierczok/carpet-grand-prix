@@ -9,6 +9,8 @@ const old = { carpet_gp_campaign_v1:'original-campaign-sentinel', carpet_gp_v072
 async function prepare(page, { threeD = false } = {}) {
   if (threeD) await capture3D(page, { renderEvery:30 }); else await capture2D(page, { renderEvery:30 });
   await page.addInitScript(({ old, threeD }) => {
+    // Stable initial Run seed in this test realm only; physics and results remain native.
+    const rng=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=view=>{if(view instanceof Uint32Array&&view.length===1){view[0]=42;return view;}return rng(view);};
     for (const [k,v] of Object.entries(old)) if (localStorage.getItem(k) === null) localStorage.setItem(k,v);
     if (!threeD) { const original = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function(type,...args) { return type === 'webgl2' ? null : original.call(this,type,...args); }; }
     // Existing public one-lap option only in the temporary test realm. All
@@ -55,7 +57,7 @@ test('Roguelite: einmalige Startangebote, feste komplette Karte, erreichbarer Fo
   test.setTimeout(180000); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
   await prepare(page,{threeD:true}); await create(page);
   const before=await current(page); expect(before.startOffers).toHaveLength(3);
-  await expect(page.locator('#runTeamAbility')).toContainText('ohne Wirkung');
+  await expect(page.locator('#runTeamAbility')).toContainText('Werkstattwunder');
   mkdirSync('docs/roguelite',{recursive:true});
   await page.screenshot({path:`docs/roguelite/${info.project.name}-abilities.png`,fullPage:true});
   await page.reload(); expect((await current(page)).startOffers).toEqual(before.startOffers); expect((await current(page)).eventContents).toEqual(before.eventContents);
@@ -98,6 +100,8 @@ test('Roguelite: vier echte Wochenenden, drei bindende Testevents und endgültig
     if(event)expect(run.campaign.result.order.find(r=>r.teamId===run.campaign.teamId).position).toBeLessThanOrEqual(CGPRule(track));
     await page.locator('#continueCampaignAfterRace').click();
     if(event) {
+      await page.locator('[data-workshop-stat=grip]').click();
+      const beforeEvent=await current(page);
       await page.locator(`[data-node="${event}"]`).click();
       const chosen=await current(page); expect(chosen.phase.currentNode).toBe(event);
       await page.locator('#runEventClose').click();
@@ -105,7 +109,7 @@ test('Roguelite: vier echte Wochenenden, drei bindende Testevents und endgültig
       await page.reload(); await page.locator(`[data-node="${event}"]`).click();
       await page.screenshot({path:`docs/roguelite/${info.project.name}-event.png`});
       await page.locator('#runEventOffers button').first().click();
-      const complete=await current(page); expect(complete.build).toEqual(run.build);
+      const complete=await current(page); expect(complete.build).toEqual(beforeEvent.build);
     }
   }
   const done=await current(page),place=done.campaign.result.order.find(r=>r.teamId===done.campaign.teamId).position;
