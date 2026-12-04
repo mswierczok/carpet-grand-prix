@@ -25,6 +25,13 @@
   22 Strecken, acht Kampagnenstrecken und Originalillustrationen erhalten.
   Datenquelle: `src/data/historical/`; versionierte Exporte mit
   `npm run check:arcade-data` prüfen. Kein Build liest Simulations-HTML.
+- Aktuelle menschliche Bahrain-Referenz: 31,903 s Qualifying / 256,261 s über
+  acht Runden, Redwood/S. Colbe im neu gestarteten freien Rennen (historisch 72).
+  Kampagnen-Redwood hat Stärke 64. Gegnerzeiten/-plätze aus freien Screenshots
+  nicht zur Roguelite-Kalibrierung verwenden; Zeiten nicht still in den anderen
+  Kontext umrechnen. Ziele für unverändertes Kampagnen-Redwood: nahezu perfekt
+  P5–P8, gut mit kleinen Fehlern P8–P10. Quelle und kontrollierte Messungen:
+  `docs/HUMAN_PERFORMANCE_REFERENCE.md`. Alte PR-59-Vergleiche sind historisch.
 - Fahrzeugmodell v2 und `flying-one-v1` gelten für neue Wochenenden.
   Gespeicherte v1-Wochenenden und deren Neustarts bleiben v1; explizite alte
   API-Deskriptoren bleiben gepinnt, aktuelle stehen unter `VehiclePerformance.current`.
