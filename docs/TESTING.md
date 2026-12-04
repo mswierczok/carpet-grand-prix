@@ -66,8 +66,8 @@ entfernt. Historische Voransichten sind über den Archiv-Tag wiederherstellbar.
 ## CI-Aufteilung
 
 `.github/workflows/tests.yml` verwendet die vollständige aktuelle Suite.
-Zwei getrennte Runner führen `npm test -- --exclude tests/unit/pov-calendar.test.js`
-mit `--shard=1/2` bzw. `--shard=2/2` aus. Vitest teilt die Dateien auf.
+Drei getrennte Runner führen `npm test -- --exclude tests/unit/pov-calendar.test.js`
+mit `--shard=1/3`, `--shard=2/3` und `--shard=3/3` aus. Vitest teilt die Dateien auf.
 Die Ausführung je Runner bleibt seriell und behält die normale Testisolation.
 Der bestehende Job `tests` meldet einen Fehler, wenn ein Shard fehlschlägt
 oder ausfällt. Bei erfolgreichen Shards führt er die Generatorprüfungen,
