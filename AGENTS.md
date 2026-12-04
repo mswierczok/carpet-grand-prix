@@ -4,8 +4,8 @@
   `index.html` führt zu `play.html`; `run.html` verwaltet die Run-Kampagne,
   `campaign.html` erhält frühere Kampagnenspielstände,
   `race.html` das gemeinsame Rennwochenende. `arcade.html` / `arcade3d.html`
-  sind technische Fahrtests. Orientierung: `docs/ARCHITECTURE.md`,
-  `docs/TESTING.md`, `docs/CAMPAIGN.md`, `docs/SAVE_FORMAT.md`.
+  sind technische Fahrtests. Der [Modulindex](docs/ARCHITECTURE.md#modulindex)
+  führt zu den Dateien, Fachverträgen und Testbefehlen des betroffenen Bereichs.
 - Auf einem neuen `codex/*`-Branch vom aktuellen `main` arbeiten.
   Keine direkten Änderungen auf `main`. Jeder PR benötigt vor dem Merge
   die ausdrückliche Nutzerfreigabe für diesen konkreten PR.
@@ -78,3 +78,32 @@
   in temporären Testkopien; keine Sonderphysik oder Testzufälle im Spiel.
 - Auf Deutsch kommunizieren. Änderungen, Prüfergebnisse und Grenzen im PR
   nennen; mobile Chromium-Emulation ausdrücklich von echtem Safari trennen.
+
+## Entwicklungsstufen
+
+Die Stufe ergibt sich aus der tatsächlichen Wirkung der Änderung. Maßgeblich
+ist der am stärksten betroffene Bereich. Bei neuen Abhängigkeiten oder Folgen
+die Stufe und den Prüfumfang neu bestimmen.
+
+- **Level 1 – Quick Development.** Isolierte UI-, Design- und Textänderungen.
+  Nur unmittelbar relevante Dateien und Tests verwenden. Bei sichtbaren
+  Änderungen die betroffenen Ansichten und Viewports gezielt prüfen.
+- **Level 2 – Standard Development.** Neue Funktionen und Bugfixes. Betroffene
+  Module, direkte Aufrufer, Abhängigkeiten und relevante Regressionstests
+  prüfen. Bei Browser- oder Speicherverhalten den betroffenen echten Ablauf
+  einschließlich relevanter Fehler- und Reload-Pfade testen.
+- **Level 3 – Core Development.** Physik, KI, Balancing, zentrale
+  Spielmechaniken und Speicherformate. Breite Regressionen, versionierte
+  Checkpoint- und Kompatibilitätsprüfungen sowie die fachlich relevanten
+  Vergleichsmessungen gegen einen unveränderten Ausgangsstand durchführen.
+
+In neuen Chats mit diesen Regeln und dem Modulindex beginnen. Suche auf
+relevante Pfade eingrenzen und passende Abschnitte lesen. Historische
+Dokumentation, Rohmessungen, generierte Dateien und Bildmaterial nur bei
+konkretem Bedarf einlesen. Reguläre Testläufe dürfen weiterhin alle benötigten
+Referenzen und Assets verwenden.
+
+Die [lokale Prüfschleife](docs/TESTING.md#gezielte-prüfungen) auf die Änderung
+zuschneiden und vollständige Läufe pro unverändertem Prüfstand nur bei einem
+konkreten Anlass wiederholen. Die vollständige CI für den konkreten PR-Stand
+und die ausdrückliche Freigabe vor dem Merge gelten für jede Stufe.

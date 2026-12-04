@@ -7,7 +7,26 @@ on:
 permissions:
   contents: read
 jobs:
+  vitest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --exclude tests/unit/pov-calendar.test.js --shard=${{ matrix.shard }}/2
+
   tests:
+    needs: vitest
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -23,7 +42,6 @@ jobs:
       - run: npm run check:driver-art
       - run: npm run check:arcade3d-engine
       - run: npm run check:arcade-boundaries
-      - run: npm test -- --exclude tests/unit/pov-calendar.test.js
       - run: npm run build:offline
       - run: node scripts/build-bahrain-review.js
       - run: node scripts/build-calendar-review.js
