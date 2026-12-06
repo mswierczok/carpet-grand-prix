@@ -65,20 +65,28 @@ export function createArcadeOffline({ threeD = false, race = false } = {}) {
     'href="./carpet-grand-prix-menu-offline.html"',
   );
 }
-export function createPOVMenuOffline() {
+export function createPOVMenuOffline({ redirectLocalFile = true } = {}) {
   let html = readFileSync(new URL("play.html", root), "utf8");
   html = html.replace(/<link\s+rel="stylesheet"\s+href="\.\/(styles\/[^"?]+)(?:\?[^" ]*)?"\s*\/?>/g,
     (_, path) => `<style>${readFileSync(new URL(path, root), "utf8")}</style>`);
   for (const match of [...html.matchAll(/<script src="\.\/(src\/[^"?]+)(?:\?[^" ]*)?"><\/script>/g)])
     html = html.replace(match[0], () => `<script>\n${source(match[1]).replace(/<\/script/gi, "<\\/script")}\n</script>`);
-  for (let i = 1; i <= 13; i++) {
-    const path = `assets/cars/team-t${String(i).padStart(2, "0")}.webp`;
-    html = html.replaceAll("./" + path, `data:image/webp;base64,${readFileSync(new URL(path, root)).toString("base64")}`);
-  }
-  return html.replaceAll("./race.html", "./carpet-grand-prix-race-offline.html")
-    .replaceAll("./campaign.html", "./carpet-grand-prix-campaign-offline.html")
-    .replaceAll("./run.html", "./carpet-grand-prix-run-offline.html")
-    .replaceAll("./archive.html", "./carpet-grand-prix-classic-archive.html");
+  html = html.replaceAll("./run.html", "./carpet-grand-prix-run-offline.html");
+  if (!redirectLocalFile) return html;
+  // Keep the original offline Run filename as the storage location for
+  // browsers that give each file:// document its own localStorage.
+  return html.replace("</body>", `<script>
+    if (location.protocol === "file:") {
+      const target = new URL("./carpet-grand-prix-run-offline.html?view=menu", location.href);
+      const preferences = CGPArcade.POVPreferences;
+      try {
+        const saved = JSON.parse(localStorage.getItem(preferences.key));
+        if (saved?.version === 1)
+          target.hash = new URLSearchParams({ menuPreferences: JSON.stringify({ ...preferences.load(), version: 1 }) });
+      } catch { /* Older settings may be unavailable. */ }
+      location.replace(target.href);
+    }
+  </script></body>`);
 }
 export function createClassicArchiveOffline() {
   return readFileSync(new URL("archive.html", root), "utf8")
@@ -86,7 +94,8 @@ export function createClassicArchiveOffline() {
       (_, file) => `<style>${readFileSync(new URL(file, root), "utf8")}</style>`)
     .replace(/<script src="\.\/(src\/[^"?]+)(?:\?[^" ]*)?"><\/script>/g,
       (_, file) => `<script>${readFileSync(new URL(file, root), "utf8")}</script>`)
-    .replaceAll("./play.html", "./carpet-grand-prix-menu-offline.html");
+    .replaceAll("./play.html", "./carpet-grand-prix-menu-offline.html")
+    .replaceAll("./race.html", "./carpet-grand-prix-race-offline.html");
 }
 export function createCampaignOffline() {
   let html = readFileSync(new URL("campaign.html", root), "utf8");
@@ -113,10 +122,15 @@ export function createRunOffline() {
     html = html.replace(match[0], () => `<script>\n${source(match[1]).replace(/<\/script/gi, "<\\/script")}\n</script>`);
   html = html.replaceAll("./race.html", "./carpet-grand-prix-run-offline.html")
     .replaceAll("./campaign.html", "./carpet-grand-prix-campaign-offline.html")
+    .replaceAll("./archive.html", "./carpet-grand-prix-classic-archive.html")
     .replaceAll("./play.html", "./carpet-grand-prix-menu-offline.html");
   const race = createArcadeOffline({ race: true }).replaceAll("./carpet-grand-prix-race-offline.html?mode=run", "./carpet-grand-prix-run-offline.html?mode=run");
+  const menu = createPOVMenuOffline({ redirectLocalFile: false });
   const literal = value => JSON.stringify(value).replaceAll("<", "\\u003c");
-  return `<!doctype html><html lang="de"><meta charset="utf-8"><title>Carpet Grand Prix · Run offline</title><script>document.write(new URLSearchParams(location.search).get("mode")==="run"?${literal(race)}:${literal(html)});</script></html>`;
+  return `<!doctype html><html lang="de"><meta charset="utf-8"><title>Carpet Grand Prix · Run offline</title><script>
+    const query = new URLSearchParams(location.search);
+    document.write(query.get("view") === "menu" ? ${literal(menu)} : query.get("mode") === "run" ? ${literal(race)} : ${literal(html)});
+  </script></html>`;
 }
 export function writeArcadeOffline() {
   mkdirSync(new URL("dist/", root), { recursive: true });

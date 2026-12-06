@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 import { capture2D } from "../helpers/arcade-browser.js";
 import { pilotRace } from "../helpers/arcade-race-browser.js";
 import { loadArcade } from "../helpers/arcade.js";
-import { createArcadeOffline, createPOVMenuOffline } from "../../scripts/build-arcade-offline.js";
+import { createArcadeOffline, createPOVMenuOffline, createClassicArchiveOffline } from "../../scripts/build-arcade-offline.js";
 const key = "carpet_gp_pov_game_v1";
 async function prepare(page, shortRace = false) {
   await capture2D(page);
@@ -34,11 +34,10 @@ async function finish(page) {
   }
   throw Error("Rennwochenende nicht beendet");
 }
-test("POV-Karriere: speichert ein reales Feld und setzt über Hauptmenü und Neuladen pausiert fort", async ({ page }) => {
+test("POV-Karriere: speichert ein reales Feld und setzt über den Archivzugang und Neuladen pausiert fort", async ({ page }) => {
   test.setTimeout(120000); const errors = []; page.on("pageerror", e => errors.push(e.message));
   await prepare(page);
-  await page.goto("play.html"); await page.locator("#newDrive").click();
-  await page.locator("#menuTeam").selectOption("t05"); await page.locator("#startDrive").click(); await ready(page);
+  await page.goto("race.html?new=single&team=t05"); await ready(page);
   await driveButton(page); await page.keyboard.down("w"); await page.clock.runFor(6200);
   await openLegacySettings(page, "save"); await page.keyboard.up("w"); await page.clock.runFor(32);
   const before = await page.evaluate(() => __driveSnapshot);
@@ -47,6 +46,10 @@ test("POV-Karriere: speichert ein reales Feld und setzt über Hauptmenü und Neu
   expect(await page.evaluate(() => __driveSnapshot.entries)).toEqual(before.entries);
   expect(await page.evaluate(() => __driveSnapshot.paused)).toBe(true);
   await backToMenu(page);
+  await expect(page).toHaveURL(/play\.html$/);
+  await expect(page.locator("#continueCampaign")).toBeDisabled();
+  await expect(page.locator("#continuePOV")).toHaveCount(0);
+  await page.goto("index.html?legacy=1");
   await expect(page.locator("#continuePOV")).toBeEnabled(); await page.locator("#continuePOV").click(); await ready(page);
   expect(await page.evaluate(() => __driveSnapshot.entries)).toEqual(before.entries);
   await driveButton(page); await page.clock.runFor(100);
@@ -75,8 +78,7 @@ test("POV-Karriere: erhält Qualifying-Bestzeiten und übernommene Startaufstell
 test("POV-Karriere: verbucht ein echtes Rennen einmalig und geht mit unverändertem Team zur nächsten Strecke", async ({ page }) => {
   test.setTimeout(180000); const errors = []; page.on("pageerror", e => errors.push(e.message));
   await prepare(page,true);
-  await page.goto("play.html"); await page.locator("#newChampionship").click();
-  await expect(page.locator("#menuTrack")).toBeDisabled(); await page.locator("#startDrive").click(); await ready(page);
+  await page.goto("race.html?new=championship"); await ready(page);
   await expect(page.locator("#team")).toBeDisabled(); await expect(page.locator("#track")).toBeDisabled();
   await driveButton(page); await finish(page);
   await raceAction(page, "commitPOVResult", { close: false });
@@ -103,10 +105,10 @@ function fundedGame() {
 }
 test("POV-Karriere: importiert Sicherungen, entwickelt das Teamfahrzeug und schützt einen gültigen Stand vor beschädigtem Import", async ({ page }) => {
   test.setTimeout(120000); await prepare(page);
-  await page.goto("play.html"); await openLegacySettings(page, "save");
+  await page.goto("archive.html");
   const game = fundedGame();
   await page.locator("#importMenuPOV").setInputFiles({ name:"pov.json", mimeType:"application/json", buffer:Buffer.from(JSON.stringify(game)) });
-  await expect(page.locator("#menuMessage")).toContainText("importiert"); await page.locator("#closeSettings").click();
+  await expect(page.locator("#menuMessage")).toContainText("importiert");
   await page.locator("#menuWorkshop").click(); await page.locator('[data-upgrade="power"]').click();
   await expect(page.locator("#workshopMessage")).toContainText("gespeichert");
   await page.locator("[data-workshop-close]").click(); await page.reload();
@@ -128,15 +130,18 @@ test("POV-Karriere: speichert und setzt mit vollständig abgeschaltetem Netzwerk
   await page.route("**/__arcade_race_offline__/index.html*", route => route.fulfill({ contentType:"text/html", body:createArcadeOffline({ race:true }) }));
   await page.route("**/carpet-grand-prix-race-offline.html*", route => route.fulfill({ contentType:"text/html", body:createArcadeOffline({ race:true }) }));
   await page.route("**/carpet-grand-prix-menu-offline.html*", route => route.fulfill({ contentType:"text/html", body:createPOVMenuOffline() }));
+  await page.route("**/carpet-grand-prix-classic-archive.html*", route => route.fulfill({ contentType:"text/html", body:createClassicArchiveOffline() }));
   await context.setOffline(true);
   await page.goto("__arcade_race_offline__/index.html?new=single"); await ready(page);
   await driveButton(page); await page.keyboard.down("w"); await page.clock.runFor(6200);
   await openLegacySettings(page, "save"); await page.keyboard.up("w"); await page.clock.runFor(32);
   const before = await page.evaluate(() => __driveSnapshot.entries);
   await page.reload(); await ready(page); expect(await page.evaluate(() => __driveSnapshot.entries)).toEqual(before);
-  await backToMenu(page); await page.locator("#continuePOV").click(); await ready(page);
+  await backToMenu(page); await expect(page.locator("#continuePOV")).toHaveCount(0);
+  await page.goto("carpet-grand-prix-classic-archive.html");
+  await page.locator("#continuePOV").click(); await ready(page);
   expect(await page.evaluate(() => __driveSnapshot.entries)).toEqual(before);
-  expect(requests).toHaveLength(4);
+  expect(requests).toHaveLength(5);
 });
 test("POV-Karriere: sperrt Fortsetzen bei beschädigtem lokalen Stand ohne ihn zu überschreiben", async ({ page }) => {
   await prepare(page);
@@ -145,6 +150,8 @@ test("POV-Karriere: sperrt Fortsetzen bei beschädigtem lokalen Stand ohne ihn z
   await expect(page.locator("#povLoadProblem")).toBeVisible(); await expect(page.locator("#pause")).toBeDisabled();
   await page.keyboard.press("p"); await page.clock.runFor(500);
   expect(await page.evaluate(k => localStorage.getItem(k),key)).toBe("{broken");
-  await backToMenu(page); await expect(page.locator("#continuePOV")).toBeDisabled();
+  await backToMenu(page); await expect(page).toHaveURL(/play\.html$/);
+  await page.goto("archive.html");
+  await expect(page.locator("#continuePOV")).toBeDisabled();
   expect(await page.evaluate(k => localStorage.getItem(k),key)).toBe("{broken");
 });

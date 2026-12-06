@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { ROOT } from "../helpers/project.js";
 const baseline = "fc338593c33c8e25063fc5ffd22511f7ded9b3c9";
 it("bewahrt das aktuelle Rennspiel samt 3D-Welt, Daten, Assets, Speicher und bestehenden Referenzen bytegenau", () => {
-  const pages = ["play.html", "race.html", "campaign.html", "arcade.html", "arcade3d.html"];
+  const pages = ["play.html", "archive.html", "race.html", "campaign.html", "arcade.html", "arcade3d.html"];
   const paths = ["race.html", "campaign.html", "arcade.html", "arcade3d.html", "assets", ":(exclude)assets/manifest.json", ":(exclude)assets/backgrounds/studio-event.webp", "scripts/lib",
     "scripts/export-arcade-data.js", "scripts/build-arcade-boundaries.js", "src/data/historical/master.json",
     "src/data/historical/tracks.json", "src/data/historical/track-defs.json", "src/data/driver-identities.js",
@@ -16,7 +16,7 @@ it("bewahrt das aktuelle Rennspiel samt 3D-Welt, Daten, Assets, Speicher und bes
   // The only retired asset is the classic studio background; its sole CSS
   // consumer has been removed. The catalog is validated against its original
   // entries in assets.test.js. All other art, game code and fixtures stay exact.
-  // The only earlier view changes were index.html and the menu archive link.
+  // The current main menu is explicitly authorized to change its own UI.
   // Explicitly authorized vehicle/one-lap changes. Data, artwork, track geometry
   // and all other active modules remain protected. Native old-weekend replay is
   // separately verified against immutable PR55 fixtures with source hashes.
@@ -27,6 +27,8 @@ it("bewahrt das aktuelle Rennspiel samt 3D-Welt, Daten, Assets, Speicher und bes
   runHosts.add('src/racing/ai-difficulty.js');runHosts.add('src/racing/opponent-line.js');
   // Explicit campaign-return UI work; gameplay/physics replay stays unchanged.
   runHosts.add('src/ui/campaign-race-ui.js');
+  runHosts.add('src/ui/pov-launch.js');
+  runHosts.add('styles/pov-launch.css');
   // Explicit V1 team abilities add gated contact redistribution. The old
   // solver path is replayed against native PR64 checkpoints, not rebaselined.
   runHosts.add('src/racing/vehicle-contacts.js');

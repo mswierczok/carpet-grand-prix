@@ -24,7 +24,8 @@ test("Archiv: Root und alte Links laden ausschließlich aktuelle Menüs und lass
   await page.goto("./");
   await expect(page).toHaveURL(/play.html$/);
   await expect(page.locator("#openCampaign")).toBeVisible();
-  await expect(page.locator("#newDrive")).toBeVisible();
+  await expect(page.locator("#continueCampaign")).toBeDisabled();
+  await expect(page.locator("#newDrive, #continuePOV")).toHaveCount(0);
   await unchanged(page);
   await page.goto("./?legacy=1");
   await expect(page).toHaveURL(/archive.html$/);
