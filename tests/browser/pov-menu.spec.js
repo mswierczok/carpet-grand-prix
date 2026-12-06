@@ -60,14 +60,16 @@ test("Hauptmenü: drei Aktionen, responsives Layout und Erststart über Team und
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const panel = await page.locator("#menuHome").boundingBox();
+    expect(panel.y + panel.height).toBeLessThanOrEqual(viewport.height);
     for (const action of await page.locator(".menu-action").all())
       expect((await action.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await page.getByRole("button", { name: "Einstellungen", exact: true }).click();
     await expect(page.locator("#raceSettings")).toBeVisible();
     expect(await page.locator("#raceSettings").evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
     await page.getByRole("button", { name: "Schließen" }).click();
+    await page.screenshot({ path: info.outputPath(`hauptmenue-${viewport.width}.png`) });
   }
-  await page.screenshot({ path: info.outputPath("hauptmenue.png") });
   await page.getByRole("link", { name: "Kampagne starten", exact: true }).click();
   await expect(page).toHaveURL(/run\.html/);
   await expect(page.locator("#runSetup")).toBeVisible();

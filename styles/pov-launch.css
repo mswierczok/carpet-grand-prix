@@ -48,3 +48,10 @@ body {
 .menu-actions .menu-action:disabled { opacity: .58; }
 .menu-actions .menu-action:focus-visible { outline: 3px solid #fff3d2; outline-offset: 3px; }
 #menuSaveInfo { margin: 16px 0 0; }
+
+@media (max-height: 440px) and (orientation: landscape) {
+  #povMenu { padding-block: 16px; }
+  .menu-brand h1 { font-size: clamp(32px, 8vh, 40px); margin-bottom: 16px; }
+  .menu-panel { padding-block: 16px; }
+  .menu-actions { gap: 8px; }
+}
