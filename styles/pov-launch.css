@@ -48,6 +48,10 @@ body {
 .menu-actions .menu-action:disabled { opacity: .58; }
 .menu-actions .menu-action:focus-visible { outline: 3px solid #fff3d2; outline-offset: 3px; }
 #menuSaveInfo { margin: 16px 0 0; }
+#povMenu .settings-heading { flex-wrap: wrap; }
+#povMenu .settings-field { grid-template-columns: minmax(0, 1fr); }
+#povMenu #raceSettings :is(select, input) { min-width: 0; max-width: 100%; }
+#povMenu #raceSettings { overflow-wrap: anywhere; }
 
 @media (max-height: 440px) and (orientation: landscape) {
   #povMenu { padding-block: 16px; }

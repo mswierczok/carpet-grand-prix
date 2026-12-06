@@ -66,7 +66,10 @@ test("Hauptmenü: drei Aktionen, responsives Layout und Erststart über Team und
       expect((await action.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await page.getByRole("button", { name: "Einstellungen", exact: true }).click();
     await expect(page.locator("#raceSettings")).toBeVisible();
-    expect(await page.locator("#raceSettings").evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
+    await expect.poll(
+      () => page.locator("#raceSettings").evaluate(dialog => dialog.scrollWidth - dialog.clientWidth),
+      { message: `Einstellungen passen horizontal in ${viewport.width} px` },
+    ).toBeLessThanOrEqual(0);
     await page.getByRole("button", { name: "Schließen" }).click();
     await page.screenshot({ path: info.outputPath(`hauptmenue-${viewport.width}.png`) });
   }
