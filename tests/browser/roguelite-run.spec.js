@@ -1,3 +1,4 @@
+import { selectRunDriver, confirmFirstRunAbility } from "../helpers/run-selector.js";
 import { test, expect } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { capture2D, capture3D } from '../helpers/arcade-browser.js';
@@ -23,10 +24,10 @@ async function create(page, url='play.html') {
   await page.goto(url);
   await page.evaluate(() => CGPArcade.POVPreferences.update({ difficulty:'beginner', quality:'low' }));
   await page.locator('#openCampaign').click();
-  await expect(page.locator('#runTeams button')).toHaveCount(13);
-  await expect(page.locator('#runTeams button:disabled')).toHaveCount(12);
+  await expect(page.locator('#runTeamCount')).toHaveText('1 / 13');
+  await expect(page.locator('#runChooseDriver')).toBeEnabled();
   await page.locator('#runChooseDriver').click();
-  await page.locator('[data-driver="d012"]').click();
+  await selectRunDriver(page, "d012");
   await page.locator('#runCreate').click();
   await expect(page.locator('#runAbilityOffers button')).toHaveCount(3);
 }
@@ -61,14 +62,14 @@ test('Roguelite: einmalige Startangebote, feste komplette Karte, erreichbarer Fo
   mkdirSync('docs/roguelite',{recursive:true});
   await page.screenshot({path:`docs/roguelite/${info.project.name}-abilities.png`,fullPage:true});
   await page.reload(); expect((await current(page)).startOffers).toEqual(before.startOffers); expect((await current(page)).eventContents).toEqual(before.eventContents);
-  await page.locator('#runAbilityOffers button').first().click();
+  await confirmFirstRunAbility(page);
   await expect(page.locator('#runMapBoard .is-race')).toHaveCount(8); await expect(page.locator('#runMapBoard .is-event')).toHaveCount(7);
-  await expect(page.locator('#runMapBoard path')).toHaveCount(17); await expect(page.locator('#runMapBoard button:enabled')).toHaveCount(1);
+  await expect(page.locator('#runMapBoard path')).toHaveCount(17); await expect(page.locator('#runMapBoard [data-playable=true]')).toHaveCount(1);
   for (const viewport of [{width:1280,height:720},{width:390,height:844},{width:844,height:390},{width:320,height:640}]) {
-    await page.setViewportSize(viewport); await page.evaluate(()=>CGPArcade.RunMapUI.reveal(document.getElementById('runMapBoard'),'bahrain')); await page.clock.runFor(300);
+    await page.setViewportSize(viewport); await page.clock.runFor(300);
     await expect(page.locator('[data-node="bahrain"]')).toBeInViewport();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    await page.evaluate(()=>window.scrollTo(0,0));
+    expect(await page.evaluate(()=>window.scrollY)).toBe(0);
     await page.screenshot({path:`docs/roguelite/${info.project.name}-${viewport.width}x${viewport.height}-map.png`,fullPage:true});
   }
   const selected=await current(page); await page.reload(); expect((await current(page)).startAbility).toBe(selected.startAbility);
@@ -81,7 +82,7 @@ test('Roguelite: einmalige Startangebote, feste komplette Karte, erreichbarer Fo
 });
 test('Roguelite: vier echte Wochenenden, drei bindende Testevents und endgültige Finaleentscheidung', async({page},info)=>{
   test.setTimeout(600000); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
-  await prepare(page); await create(page); await page.locator('#runAbilityOffers button').first().click();
+  await prepare(page); await create(page); await confirmFirstRunAbility(page);
   const route=[['bahrain','event-a'],['canada','event-d'],['england','event-f'],['italy',null]];
   let identity;
   for (const [track,event] of route) {
@@ -99,22 +100,26 @@ test('Roguelite: vier echte Wochenenden, drei bindende Testevents und endgültig
     expect(run.campaign.driverId).toBe(identity.driver); expect(run.startAbility).toBe(identity.ability);
     if(event)expect(run.campaign.result.order.find(r=>r.teamId===run.campaign.teamId).position).toBeLessThanOrEqual(CGPRule(track));
     await page.locator('#continueCampaignAfterRace').click();
+    await expect(page.locator('#runMapBoard')).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => [window.scrollY, document.documentElement.scrollHeight - innerHeight])).toEqual([0, 0]);
     if(event) {
       await page.locator('[data-workshop-stat=grip]').click();
       const beforeEvent=await current(page);
       await page.locator(`[data-node="${event}"]`).click();
       const chosen=await current(page); expect(chosen.phase.currentNode).toBe(event);
+      await expect(page.locator('#runEventDialog')).toBeInViewport({ ratio: 1 });
       await page.locator('#runEventClose').click();
-      const alternatives=await page.locator('#runMapBoard button:enabled').getAttribute('data-node'); expect(alternatives).toBe(event);
+      const alternatives=await page.locator('#runMapBoard [data-playable=true]').getAttribute('data-node'); expect(alternatives).toBe(event);
       await page.reload(); await page.locator(`[data-node="${event}"]`).click();
       await page.screenshot({path:`docs/roguelite/${info.project.name}-event.png`});
       await page.locator('#runEventOffers button').first().click();
       const complete=await current(page); expect(complete.build).toEqual(beforeEvent.build);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
     }
   }
   const done=await current(page),place=done.campaign.result.order.find(r=>r.teamId===done.campaign.teamId).position;
   expect(done.status).toBe(place===1?'won':'failed');expect(done.phase.status).toBe(place===1?'completed':'failed');expect(done.outcome.reason).toBe(place===1?'prototype-complete':'eliminated');expect(done.campaign.completed).toHaveLength(4);expect(done.decisions).toHaveLength(3);
-  await expect(page.locator('#runOutcomeTitle')).toContainText(place===1?'oben':'hier'); await expect(page.locator('#runMapBoard button:enabled')).toHaveCount(0);
+  await expect(page.locator('#runOutcomeTitle')).toContainText(place===1?'oben':'hier'); await expect(page.locator('#runMapBoard [data-playable=true]')).toHaveCount(0);
   await page.screenshot({path:`docs/roguelite/${info.project.name}-phase-finale.png`,fullPage:true});
   await page.locator('[data-run-tab="results"]').click(); await expect(page.locator('#runArchive .run-result-card')).toHaveCount(4);
   await page.locator('#runArchive button').first().click(); await expect(page.locator('[data-archive-rows="race"] tr')).toHaveCount(13);
@@ -129,7 +134,7 @@ test('Roguelite: tatsächlich gewonnener PR55-Run bleibt mit allen vier Ergebnis
   await page.addInitScript(({key,save})=>localStorage.setItem(key,JSON.stringify(save)),{key,save:fixture.save});
   await page.goto('run.html');await expect(page.locator('#runOutcomeTitle')).toContainText('oben');
   const run=await current(page);expect(run.status).toBe('won');expect(run.campaign.completed).toHaveLength(4);expect(run.campaign.weekend.config.performance).toBeUndefined();
-  await expect(page.locator('#runMapBoard button:enabled')).toHaveCount(0);
+  await expect(page.locator('#runMapBoard [data-playable=true]')).toHaveCount(0);
   const before=await page.evaluate(k=>localStorage.getItem(k),key);
   await page.locator('[data-run-tab="results"]').click();await expect(page.locator('#runArchive .run-result-card')).toHaveCount(4);
   await page.locator('#runArchive button').first().click();await expect(page.locator('[data-archive-rows="race"] tr')).toHaveCount(13);
@@ -137,7 +142,7 @@ test('Roguelite: tatsächlich gewonnener PR55-Run bleibt mit allen vier Ergebnis
   expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);await unchanged(page);
 });
 test('Roguelite: echte Niederlage, rote eigene Zeile, Reload-Schutz und Archiv beim neuen Run',async({page},info)=>{
-  test.setTimeout(300000); await prepare(page,{threeD:true}); await create(page); await page.locator('#runAbilityOffers button').first().click();
+  test.setTimeout(300000); await prepare(page,{threeD:true}); await create(page); await confirmFirstRunAbility(page);
   const original=await current(page); await enterRace(page,'bahrain'); await page.locator('#startQualifying').click();
   // Driver personalities can now qualify behind the reference pilot. Drive an
   // actually slow qualifying lap instead of assuming Redwood always starts last.
@@ -153,18 +158,19 @@ test('Roguelite: echte Niederlage, rote eigene Zeile, Reload-Schutz und Archiv b
   await page.locator('[data-menu-screen="classification"] [data-menu-back]').click(); await closeRaceMenu(page); await drive(page);
   const lost=await current(page); expect(lost.status).toBe('failed'); expect(lost.outcome.position).toBe(13);
   await page.locator('#continueCampaignAfterRace').click(); await expect(page.locator('#runOutcomeTitle')).toContainText('hier');
-  await expect(page.locator('#runMapBoard button:enabled')).toHaveCount(0);
+  await expect(page.locator('#runMapBoard [data-playable=true]')).toHaveCount(0);
   await page.screenshot({path:`docs/roguelite/${info.project.name}-phase-failure.png`,fullPage:true});
   await page.reload(); expect((await current(page)).status).toBe('failed');
   expect(await page.evaluate(({key,old})=>CGPArcade.RunStore.replace(old,localStorage.getItem(key)),{key,old:original})).toBe(false);
-  await page.locator('#runNewAfterOutcome').click(); await page.locator('#runChooseDriver').click(); await page.locator('[data-driver="d035"]').click();
-  page.once('dialog',d=>d.accept()); await page.locator('#runCreate').click();
+  await page.locator('#runOutcomeOpen').click(); await page.locator('#runNewAfterOutcome').click();
+  await page.locator('#runRestartDialog button[value=prepare]').click(); await page.locator('#runChooseDriver').click(); await selectRunDriver(page, "d035");
+  await page.locator('#runCreate').click();
   const file=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key); expect(file.active.id).not.toBe(lost.id); expect(file.archive[0].id).toBe(lost.id);
   await page.locator('[data-run-tab="results"]').click(); await expect(page.locator('#runArchive .run-result-card')).toHaveCount(1); await page.locator('#runArchive button').click(); await expect(page.locator('[data-archive-rows="race"] tr')).toHaveCount(13);
   await unchanged(page);
 });
 test('Roguelite: fehlgeschlagene Speicherung blockiert den gewerteten Rennstart vor dem ersten Frame',async({page})=>{
-  test.setTimeout(240000); await prepare(page); await create(page); await page.locator('#runAbilityOffers button').first().click();
+  test.setTimeout(240000); await prepare(page); await create(page); await confirmFirstRunAbility(page);
   await enterRace(page,'bahrain'); await page.locator('#startQualifying').click(); await drive(page,true);
   const before=await page.evaluate(k=>localStorage.getItem(k),key);
   await page.evaluate(k=>{
@@ -195,7 +201,7 @@ test('Roguelite: Offline-Datei hält Auswahl und Race unter derselben Datei; Alt
   await context.route('**/*',async route=>{const id=/carpet-grand-prix-(menu|run|campaign)-offline\.html/.exec(route.request().url())?.[1];if(id)return route.fulfill({status:200,contentType:'text/html',body:files[id]});requests.push(route.request().url());return route.abort();});
   await context.setOffline(true); await create(page,'http://127.0.0.1:4173/carpet-grand-prix/carpet-grand-prix-menu-offline.html');
   const before=await current(page); await page.reload(); expect((await current(page)).startOffers).toEqual(before.startOffers);
-  await page.locator('#runAbilityOffers button').first().click(); await enterRace(page,'bahrain'); await page.locator('#startQualifying').click(); await page.clock.runFor(4000);
+  await confirmFirstRunAbility(page); await enterRace(page,'bahrain'); await page.locator('#startQualifying').click(); await page.clock.runFor(4000);
   await openRaceMenu(page,'save'); await page.locator('#savePOV').click(); await page.reload(); await page.clock.runFor(64);
   expect(await page.evaluate(()=>__driveSnapshot.paused)).toBe(true); expect((await current(page)).campaign.weekend.qualifying).toBe(true);
   const saved=await current(page);

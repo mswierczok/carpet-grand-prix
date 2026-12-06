@@ -18,7 +18,7 @@ die vollständige CI.
 | Rennanzeige, Pause, Bedienung | `race.html`, `src/arcade-main.js`, `src/ui/{racing-hud,race-presentation,resume-countdown}.js`, `styles/racing-hud.css` | Session-Snapshots, Timing, Eingaben, Kamera | [HUD](RACING_HUD.md), [Einstellungen und Touch](POV_SETTINGS_TOUCH.md) | `npx playwright test tests/browser/racing-hud.spec.js` |
 | Qualifying und Rennablauf | `src/racing/{race-weekend,qualifying-session,race-session,timing}.js` | Fahrzeugphysik, Boxengasse, Startliste, Checkpoints | [Leistungsmodell und Qualifying](VEHICLE_PERFORMANCE_AND_QUALIFYING.md) | `npm test -- tests/unit/qualifying.test.js tests/unit/one-lap-qualifying.test.js` |
 | Physik, KI, Balancing | `src/racing/{physics,opponents,driver-personalities,vehicle-performance,run-progression,team-ability-racing}.js` | Streckengeometrie, Fahrerattribute, Modellkennungen, Verkehr | [Fahrzeugbalance](VEHICLE_BALANCE_V2.md), [KI](RACING_BALANCE_V3.md), [Run-Progression](ROGUELITE_DIFFICULTY_PROGRESSION.md) | `npm test -- tests/unit/arcade-race.test.js tests/unit/racing-balance-v3.test.js` |
-| Run-Kampagne, Karte und Teamfähigkeiten | `run.html`, `src/ui/{run-launch,run-map-ui,run-race-ui}.js`, `src/championship/{roguelite-run,run-weekend,team-ability-strategy}.js`, `src/data/{run-map,team-abilities}.js` | Rennwochenende, Progression, Run-Store | [Run-System](ROGUELITE_RUN_SYSTEM.md), [Fähigkeiten](TEAM_ABILITIES_V1.md), [Rücknavigation](CAMPAIGN_NAVIGATION.md) | `npm test -- tests/unit/roguelite-run.test.js tests/unit/team-ability-run.test.js` |
+| Run-Kampagne, Karte und Teamfähigkeiten | `run.html`, `styles/run.css`, `src/ui/{run-launch,run-map-ui,run-race-ui}.js`, `src/championship/{roguelite-run,run-weekend,team-ability-strategy}.js`, `src/data/{run-map,team-abilities}.js` | Rennwochenende, Progression, Run-Store | [Kampagnenoberfläche](#kampagnenoberfläche), [Run-System](ROGUELITE_RUN_SYSTEM.md), [Fähigkeiten](TEAM_ABILITIES_V1.md), [Rücknavigation](CAMPAIGN_NAVIGATION.md) | `npx playwright test tests/browser/run-one-screen.spec.js`, `npm test -- tests/unit/roguelite-run.test.js tests/unit/team-ability-run.test.js` |
 | Frühere Kampagne, POV-Meisterschaft und Werkstatt | `campaign.html`, `src/ui/campaign-launch.js`, `src/championship/{campaign,campaign-weekend,pov-career}.js`, `src/management/pov-workshop.js` | Gemeinsames Rennwochenende, Kalender, getrennte Speicher | [Kampagne](CAMPAIGN.md), [POV-Karriere](POV_CAREER.md) | `npm test -- tests/unit/campaign.test.js tests/unit/pov-career.test.js` |
 | Speicher, Migration und Archivexport | `src/persistence/{run-store,campaign-store,campaign-v1,pov-game-store,pov-checkpoint}.js`, `archive.html`, `src/ui/{classic-archive,pov-archive}.js` | Versionierte Modelle, Browser-Speicher, Validierung, historische Checkpoints | [Speicherformat](SAVE_FORMAT.md), [Referenz-Fixtures](../tests/fixtures/README.md) | `npm test -- tests/unit/run-save-quota.test.js tests/unit/performance-legacy-compatibility.test.js` |
 | Strecke, Fahrtests und Rendering | `arcade.html`, `arcade3d.html`, `src/racing/{track-catalog,track-surface,boundary-field}.js`, `src/rendering/{arcade3d,tracks3d,track-environments}.js` | Geometrie, lokale Three.js-Version, Assetkatalog und Renderposen | [Streckenwelten](CALENDAR_ENVIRONMENTS.md), [Begrenzungen](ARCADE_BOUNDARIES.md) | `npm test -- tests/unit/arcade-boundaries.test.js` |
@@ -152,6 +152,30 @@ Fahrzeug-/Qualifying-System gilt auch hier. Rendering und historische Daten blei
 Start-/Eventangebote werden einmal pro Run erzeugt, zusätzliche Startfähigkeiten bleiben Platzhalter. Neue Teamfähigkeiten sind separat versioniert.
 Team, Fahrer und Build-Slots liegen außerhalb der Phase; Phasenabschluss und
 Prototyp-Abschluss sind getrennte Metadaten. Details: [ROGUELITE_RUN_SYSTEM.md](ROGUELITE_RUN_SYSTEM.md).
+
+### Kampagnenoberfläche
+
+`run.html` und `styles/run.css` teilen die sichtbare Höhe zwischen Kopfzeile,
+Tabs und Inhalt auf. Mobil berücksichtigt die Oberfläche dynamische
+Browserleisten und Safe Areas. `run-launch.js` zeigt im Tab „Dein Run“ genau
+einen Schritt an: Team, Fahrer, Startfähigkeit oder Karte. Ergebnisse und
+Spielstand haben eigene Ansichten. Ergebnislisten und lange Dialoginhalte
+scrollen innerhalb ihres jeweiligen Bereichs.
+
+`run-map-ui.js` nutzt für Knoten und SVG-Pfade dieselbe Projektion der festen
+Topologie aus `RunMap`. Kurze Querformate lesen die Route von links nach rechts.
+Erreichbare Stationen öffnen Rennen oder Entscheidungen. Die übrigen
+Stationen öffnen Informationen oder gespeicherte Ergebnisse. Tastaturfokus
+auf der Karte setzt `preventScroll`. Die Werkstattentscheidung lässt sich
+schließen und wieder öffnen. Die Freigabe der nächsten Route bestimmt weiter
+`RogueliteRun`.
+
+Die Viewport-Matrix in `tests/browser/run-one-screen.spec.js` prüft die
+sichtbaren Aktionen, Dokumenthöhe und Scrollposition in zehn Formaten. Sie
+vergleicht die Endpunkte der 17 SVG-Verbindungen mit den Positionen aller
+15 Stationsschaltflächen. `roguelite-run.spec.js` und
+`run-progress-regression.spec.js` decken die Übergänge zu Rennen,
+Ergebnisarchiv und Fortsetzung im Web- und Offline-Einstieg ab.
 
 ## Run-Gegnerentwicklung
 

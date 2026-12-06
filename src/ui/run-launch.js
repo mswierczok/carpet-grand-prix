@@ -1,60 +1,245 @@
 (() => {
   "use strict";
-  const A = globalThis.CGPArcade, C = A.CampaignConfig, R = A.RogueliteRun, M = A.RunMap,
-    S = A.RunStore, V = A.CampaignView, n = V.node, el = id => document.getElementById(id),
-    details = A.ResultDetails.attach(el("runApp"));
+  const A = globalThis.CGPArcade, C = A.CampaignConfig, R = A.RogueliteRun, M = A.RunMap;
+  const S = A.RunStore, V = A.CampaignView, n = V.node, el = id => document.getElementById(id);
+  const root = el("runApp"), results = A.ResultDetails.attach(root);
   const entryURL = new URL(location.href), query = entryURL.searchParams;
   const graphics = query.get("quality"), steering = Number(query.get("steeringSensitivity"));
   const difficulty = query.get("difficulty"), catchup = query.get("catchup");
-  let stored = S.load(), selectedTeam = C.initialTeam, selectedDriver = null, preparing = false, resetConfirmedRaw;
-  const message = text => { el("runMessage").textContent = text; };
-  function tab(name) {
-    document.querySelectorAll("[data-run-view]").forEach(e => e.hidden = e.dataset.runView !== name);
-    document.querySelectorAll("[data-run-tab]").forEach(b => b.dataset.runTab === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-    if (name === "journey" && stored.game?.startAbility) A.RunMapUI.reveal(el("runMapBoard"), stored.game.phase.currentNode);
+  const teams = [...C.teams].sort((a, b) => Number(b.initiallyUnlocked) - Number(a.initiallyUnlocked));
+  const stats = { acceleration: "Beschleunigung", braking: "Bremsleistung", grip: "Kurvengrip" };
+  const views = [...root.querySelectorAll("[data-run-view]")], tabs = [...root.querySelectorAll("[data-run-tab]")];
+  const screenTitles = {
+    runSetup: "runTeamTitle", runDriverStep: "runDriverTitle", runAbilities: "runAbilityTitle",
+    runJourney: "runMapTitle", runUnavailable: "runUnavailableTitle",
+  };
+
+  let stored = S.load(), view = "journey", step = "runSetup", preparing = false;
+  let teamIndex = teams.findIndex(team => team.id === C.initialTeam), driverIndex = 0, selectedAbility = null;
+  let resetConfirmedRaw, offeredRaw;
+  const map = A.RunMapUI.attach(el("runMapBoard"), { onEnter: enter, onInspect: inspectStation });
+  const focus = element => element?.focus({ preventScroll: true });
+
+  function message(text) {
+    el("runMessage").textContent = text;
+    const modalMessage = root.querySelector("dialog[open] [data-run-dialog-message]");
+    if (modalMessage) modalMessage.textContent = text;
   }
-  document.querySelectorAll("[data-run-tab]").forEach(b => b.onclick = () => tab(b.dataset.runTab));
-  function identity(target, run) {
-    const c = run.campaign, driver = C.getDriver(c.driverId), info = n("div", undefined, "run-identity-copy");
-    info.append(n("p", C.getTeam(c.teamId).name, "eyebrow"), n("h3", driver.name), n("p", `${driver.age} Jahre · ${driver.nationality}`));
-    if (run.startAbility) info.append(n("p", "Start: " + M.abilities.find(a => a.id === run.startAbility).name + " · Platzhalter", "hint"));
-    info.append(n('p',run.version===2?'Team: '+A.TeamAbilities.get(c.teamId).name:'Historischer Run · ohne Teamfähigkeiten', 'hint'));
-    if(run.version===2&&run.teamAbility.state.workshop.length)info.append(n('p','Werkstatt: '+run.teamAbility.state.workshop.map(w=>({acceleration:'Beschleunigung',braking:'Bremsen',grip:'Grip'})[w.stat]+' +0,75 %').join(' · '),'hint'));
-    target.replaceChildren(V.portrait(driver), V.car(c.teamId), info);
-  }
+
   function save(next) {
-    if (!S.save(next)) { message("Nicht gespeichert. Der bisherige Stand bleibt erhalten. Bitte exportieren oder den geänderten Stand neu laden."); return false; }
-    stored = S.load(); message(""); return true;
+    if (!S.save(next)) {
+      message("Nicht gespeichert. Der bisherige Stand bleibt erhalten. Bitte exportieren oder neu laden.");
+      return false;
+    }
+    stored = S.load();
+    message("");
+    return true;
   }
+
+  function activeScreen() {
+    if (preparing || stored.status === "empty") return step;
+    if (stored.status !== "valid") return "runUnavailable";
+    return stored.game.startAbility === null ? "runAbilities" : "runJourney";
+  }
+
+  function focusScreen() {
+    focus(el(view === "journey" ? screenTitles[activeScreen()] : view === "results" ? "runResultsTitle" : "runSaveTitle"));
+  }
+
+  function showTab(name, moveFocus = true) {
+    view = name;
+    for (const section of views) section.hidden = section.dataset.runView !== name;
+    for (const button of tabs) {
+      if (button.dataset.runTab === name) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    if (name === "results") resultArchive();
+    if (moveFocus) focusScreen();
+    if (name === "journey") promptWorkshop();
+  }
+
+  for (const button of tabs) button.onclick = () => showTab(button.dataset.runTab);
+  el("runOpenSave").onclick = () => showTab("save");
+
+  function openDialog(dialog) {
+    if (dialog.open) return;
+    dialog.querySelector("[data-run-dialog-message]")?.replaceChildren();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+
+  function info(title, ...content) {
+    el("runInfoTitle").textContent = title;
+    el("runInfoContent").replaceChildren(...content);
+    openDialog(el("runInfoDialog"));
+  }
+
+  function selector(id, prev, next, move) {
+    const target = el(id);
+    el(prev).onclick = () => move(-1);
+    el(next).onclick = () => move(1);
+    target.addEventListener("keydown", event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      move(event.key === "ArrowLeft" ? -1 : 1);
+    });
+    let gesture;
+    target.addEventListener("pointerdown", event => {
+      if (event.pointerType === "touch" && event.isPrimary && !event.target.closest("button"))
+        gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+    target.addEventListener("pointercancel", () => { gesture = undefined; });
+    target.addEventListener("pointerup", event => {
+      if (gesture?.id !== event.pointerId) return;
+      const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+      gesture = undefined;
+      if (Math.abs(dx) >= 30 && Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? -1 : 1);
+    });
+  }
+
+  function profile(target, art, ...content) {
+    const image = n("div", undefined, "run-profile-art"), copy = n("div", undefined, "run-profile-copy");
+    image.append(art);
+    copy.append(...content);
+    target.replaceChildren(image, copy);
+  }
+
+  function teamDetails(ability) {
+    const paragraphs = [
+      n("p", ability.description), n("p", ability.condition),
+      n("p", ability.permission.ai ? "Rennwirkung gilt für Spieler und KI." : "Strategie und Informationen stehen nur Spielern zur Verfügung."),
+    ];
+    if (ability.id === "constructor") paragraphs.push(n("p", `Je Komponente bleiben ${ability.values.retention * 100} % ihrer ursprünglichen Wirkung erhalten. Ohne Item-Auswahl bleibt die Aktivierung gesperrt.`));
+    if (ability.id === "red-wall") paragraphs.push(n("p", `${ability.values.displacementReduction * 100} % weniger seitliche Kontaktverdrängung bei passender Kollision.`));
+    if (ability.id === "workshop-miracle") paragraphs.push(n("p", `Je Wahl +${bonus(ability)} % Beschleunigung, Bremsleistung oder Kurvengrip. Höchstens ${ability.values.maxUses} Verbesserungen vor dem Finale.`));
+    if (ability.status !== "implemented") paragraphs.push(n("p", "Teamfähigkeiten mit Item-Voraussetzung benötigen echte Item-Angebote. Testangebote haben keinen Effekt."));
+    return paragraphs;
+  }
+
+  function showTeam() {
+    const team = teams[teamIndex], ability = A.TeamAbilities.get(team.id), target = el("runTeams");
+    target.dataset.team = team.id;
+    el("runTeamCount").textContent = `${teamIndex + 1} / ${teams.length}`;
+    el("runChooseDriver").disabled = !team.initiallyUnlocked;
+    profile(target, V.car(team.id), n("h3", team.name), n("p", ability.name), n("p", team.initiallyUnlocked ? "Freigeschaltet" : "Gesperrt", "run-tag"));
+  }
+
+  function showDriver() {
+    const driver = C.getDriver(C.starters[driverIndex]), target = el("runDrivers");
+    target.dataset.driver = driver.id;
+    el("runDriverCount").textContent = `${driverIndex + 1} / ${C.starters.length}`;
+    const points = n("ul");
+    for (const text of driver.profile.strengths) points.append(n("li", "+ " + text));
+    points.append(n("li", "− " + driver.profile.weaknesses[0]));
+    profile(target, V.portrait(driver), n("h3", driver.name), n("p", driver.profile.archetype, "run-tag"), points);
+  }
+
+  selector("runTeamSelector", "runPrevTeam", "runNextTeam", delta => {
+    teamIndex = (teamIndex + delta + teams.length) % teams.length;
+    showTeam();
+  });
+  selector("runDriverSelector", "runPrevDriver", "runNextDriver", delta => {
+    driverIndex = (driverIndex + delta + C.starters.length) % C.starters.length;
+    showDriver();
+  });
+  el("runTeamInfo").onclick = () => {
+    const team = teams[teamIndex], ability = A.TeamAbilities.get(team.id);
+    info(team.name, n("p", ability.name, "run-tag"), ...teamDetails(ability));
+  };
+  el("runDriverInfo").onclick = () => {
+    const driver = C.getDriver(C.starters[driverIndex]), p = driver.profile;
+    info(driver.name, n("p", `${p.archetype} · ${driver.age} Jahre · ${driver.nationality}`),
+      n("p", p.description), n("p", "Stärken: " + p.strengths.join(" · ")),
+      n("p", "Schwächen: " + p.weaknesses.join(" · ")));
+  };
+  el("runChooseDriver").onclick = () => {
+    if (!teams[teamIndex].initiallyUnlocked) return;
+    step = "runDriverStep";
+    showDriver(); render(); focusScreen();
+  };
+  el("runBackTeam").onclick = () => {
+    step = "runSetup";
+    render(); focusScreen();
+  };
+
+  const startAbility = id => M.abilities.find(ability => ability.id === id);
+  function showAbilities(run) {
+    el("runTeamAbility").textContent = run.version === 2 ? A.TeamAbilities.get(run.campaign.teamId).name : "Historischer Run";
+    const choices = el("runAbilityOffers");
+    choices.replaceChildren();
+    for (const id of run.startOffers) {
+      const button = n("button");
+      button.type = "button";
+      button.dataset.ability = id;
+      button.append(n("strong", startAbility(id).name), n("small", "Vorgemerkt · ohne Effekt"));
+      button.onclick = () => { selectedAbility = id; markAbility(); };
+      choices.append(button);
+    }
+    markAbility();
+  }
+  function markAbility() {
+    for (const button of el("runAbilityOffers").children)
+      button.setAttribute("aria-pressed", String(button.dataset.ability === selectedAbility));
+    el("runAbilityInfo").disabled = el("runConfirmAbility").disabled = selectedAbility === null;
+  }
+  el("runAbilityInfo").onclick = () => {
+    const ability = startAbility(selectedAbility);
+    if (ability) info(ability.name, n("p", ability.description));
+  };
+  el("runConfirmAbility").onclick = () => {
+    if (selectedAbility === null) return;
+    try {
+      if (save(R.chooseAbility(stored.game, selectedAbility))) {
+        selectedAbility = null;
+        render(); map.focus(stored.game.phase.currentNode);
+      }
+    } catch (error) { message(error.message); }
+  };
+
+  function inspectStation(node, station, state) {
+    const run = stored.game, record = run.campaign.completed.find(item => item.trackId === node.id);
+    if (record) {
+      results.open(record, run.campaign.teamId, node.cutoff);
+      return;
+    }
+    const choice = run.decisions.find(item => item.nodeId === node.id);
+    const offer = choice && run.eventContents[node.id].offers.find(item => item.id === choice.choiceId);
+    info(station.title, n("p", state, "run-tag"), n("p", station.detail),
+      ...(offer ? [n("p", "Gespeicherte Wahl: " + offer.label)] : []));
+  }
+
   function eventDialog() {
-    const run = stored.game, id = run.phase.currentNode, content = run.eventContents[id], type = M.eventTypes.find(t => t.id === content.typeId);
+    const run = stored.game, id = run.phase.currentNode, content = run.eventContents[id];
+    const type = M.eventTypes.find(t => t.id === content.typeId), dialog = el("runEventDialog");
     el("runEventTitle").textContent = `${type.symbol} ${type.name} · Event ${M.get(id).letter}`;
-    el("runEventDescription").textContent = `${type.future} werden später entwickelt. Die Route ist bereits festgelegt: Danach geht es nach ${CGPArcadeData.tracks[M.outgoing(id)[0]].name}.`;
-    el("runEventOffers").replaceChildren();
+    el("runEventDescription").textContent = A.RunMapUI.describe(run, M.get(id)).detail;
+    const choices = el("runEventOffers");
+    choices.replaceChildren();
     for (const offer of content.offers) {
-      const b = n("button", undefined, "run-offer"); b.type = "button"; b.dataset.choice = offer.id;
-      b.append(n("small", "TESTANGEBOT · OHNE EFFEKT"), n("strong", offer.label), n("span", offer.description));
-      b.onclick = () => {
+      const button = n("button");
+      button.type = "button";
+      button.dataset.choice = offer.id;
+      button.append(n("strong", offer.label), n("small", offer.description));
+      button.onclick = () => {
         try {
           if (!save(R.completeEvent(stored.game, offer.id))) return;
-          el("runEventDialog").close(); render(); tab("journey");
+          dialog.close(); render();
         } catch (error) { message(error.message); }
       };
-      el("runEventOffers").append(b);
+      choices.append(button);
     }
-    if (!el("runEventDialog").open) el("runEventDialog").showModal();
+    openDialog(dialog);
   }
-  el("runEventClose").onclick = () => el("runEventDialog").close();
   el("runEventDialog").addEventListener("close", () => {
-    const current = [...el("runMapBoard").querySelectorAll("[data-node]")].find(node => node.dataset.node === stored.game?.phase.currentNode);
-    current?.focus({ preventScroll: true });
+    if (!root.querySelector("dialog[open]")) map.focus(stored.game?.phase.currentNode);
   });
+
   function enter(id) {
     try {
       if (!R.reachable(stored.game).includes(id)) throw Error("Dieser Knoten ist nicht erreichbar.");
       if (M.get(id).kind === "event") {
         if (!save(R.enterEvent(stored.game, id))) return;
-        render(false); eventDialog();
+        render(); eventDialog();
       } else {
         if (!save(R.beginRace(stored.game))) return;
         const url = new URL("./race.html", location.href);
@@ -65,6 +250,69 @@
       }
     } catch (error) { message(error.message); }
   }
+
+  const bonus = ability => (ability.values.bonus * 100).toLocaleString("de-DE");
+  const versionedAbility = run => run.version === 2 ? A.TeamAbilities.get(run.campaign.teamId) : null;
+  function canChallenge(run) {
+    return versionedAbility(run)?.id === "sector-poker" && run.campaign.stage === "ready" &&
+      !run.teamAbility.state.challenges.some(choice => choice.trackId === run.campaign.trackId);
+  }
+  function promptWorkshop() {
+    if (view === "journey" && activeScreen() === "runJourney" && A.TeamAbilityStrategy.pendingWorkshop(stored.game))
+      openDialog(el("runTeamDevelopment"));
+  }
+
+  function development(run) {
+    const action = el("runTeamAction"), choices = el("runTeamDevelopmentChoices");
+    const ability = versionedAbility(run), pending = A.TeamAbilityStrategy.pendingWorkshop(run), challenge = canChallenge(run);
+    action.hidden = !pending && !challenge;
+    el("runIdentityDetails").hidden = !action.hidden;
+    choices.replaceChildren();
+    if (action.hidden) return;
+    action.textContent = pending ? "Verbesserung wählen" : "Sektor-Poker";
+    el("runTeamDevelopmentTitle").textContent = ability.name;
+    el("runTeamDevelopmentStatus").textContent = pending
+      ? "Wähle eine Verbesserung für den restlichen Run. Sie gilt ab dem nächsten Rennwochenende."
+      : ability.description + " " + ability.condition;
+    for (const [stat, label] of pending ? Object.entries(stats) : [["challenge", "Sektor-Poker annehmen"]]) {
+      const button = n("button", pending ? `${label} +${bonus(ability)} %` : label);
+      button.type = "button";
+      if (pending) button.dataset.workshopStat = stat;
+      button.onclick = () => {
+        try {
+          const next = pending ? R.chooseWorkshop(stored.game, stat) : R.chooseChallenge(stored.game);
+          if (save(next)) {
+            el("runTeamDevelopment").close();
+            render();
+          }
+        } catch (error) { message(error.message); }
+      };
+      choices.append(button);
+    }
+  }
+  el("runTeamAction").onclick = () => openDialog(el("runTeamDevelopment"));
+  el("runTeamDevelopment").addEventListener("close", () => {
+    if (root.querySelector("dialog[open]")) return;
+    if (!el("runTeamAction").hidden) focus(el("runTeamAction"));
+    else {
+      const next = el("runMapBoard").querySelector('[data-playable="true"]');
+      if (next) focus(next);
+      else map.focus(stored.game?.phase.currentNode);
+    }
+  });
+
+  el("runIdentityDetails").onclick = () => {
+    const run = stored.game, c = run.campaign, driver = C.getDriver(c.driverId), ability = versionedAbility(run);
+    const upgrades = run.teamAbility?.state.workshop.map(choice => stats[choice.stat] + " +" + bonus(ability) + " %") ?? [];
+    const challenge = run.teamAbility?.state.challenges.find(choice => choice.trackId === c.trackId);
+    info(`${driver.name} · ${C.getTeam(c.teamId).name}`,
+      n("p", `${driver.age} Jahre · ${driver.nationality} · ${driver.profile.archetype}`),
+      n("p", startAbility(run.startAbility).name + " · Startfähigkeit ohne Effekt"),
+      ...(ability ? [n("p", ability.name, "run-tag"), ...teamDetails(ability)] : [n("p", "Historischer Run ohne Teamfähigkeiten.")]),
+      ...(upgrades.length ? [n("p", "Werkstatt: " + upgrades.join(" · "))] : []),
+      ...(challenge ? [n("p", "Sektor-Poker: " + { pending: "angenommen", passed: "geschafft", failed: "nicht geschafft" }[challenge.status])] : []));
+  };
+
   function summary(run, target) {
     const list = n("ol", undefined, "run-summary-route");
     for (const id of run.route) {
@@ -77,119 +325,78 @@
         list.append(n("li", `Event ${node.letter} · ${type.name}${choice ? " ✓" : " · offen"}`));
       }
     }
-    target.replaceChildren(n("p", `Rennebene ${M.get(run.phase.currentNode)?.level || run.campaign.completed.length} · ${run.campaign.completed.length} abgeschlossene Wochenenden · ${run.visited.filter(id => M.get(id).kind === "event").length} besuchte Events`), list);
+    target.replaceChildren(n("p", `${run.campaign.completed.length} abgeschlossene Wochenenden · ${run.visited.filter(id => M.get(id).kind === "event").length} besuchte Events`), list);
   }
+
   function resultArchive() {
-    el("runArchive").replaceChildren();
-    const runs = [...(stored.game ? [stored.game] : []), ...[...(stored.archive || [])].reverse()];
-    if (!runs.length) el("runArchive").append(n("p", "Noch kein Run gespeichert."));
+    const archive = el("runArchive"), runs = [...(stored.game ? [stored.game] : []), ...(stored.archive || []).slice().reverse()];
+    archive.replaceChildren();
+    const races = runs.reduce((count, run) => count + run.campaign.completed.length, 0);
+    el("runResultsSummary").textContent = runs.length ? `${runs.length} ${runs.length === 1 ? "Run" : "Runs"} · ${races} Rennwochenenden` : "Noch kein Run gespeichert.";
     for (const run of runs) {
-      const group = n("section"); group.dataset.runId = run.id;
-      group.append(n("h3", `${C.getDriver(run.campaign.driverId).name} · ${run.status === "won" ? "Phase 1 geschafft" : run.status === "failed" ? "Ausgeschieden" : run.id === stored.game?.id ? "Aktueller Run" : "Archivierter Zwischenstand"}`), n("p", run.savedAt ? "Zuletzt gesichert: " + new Date(run.savedAt).toLocaleString("de-DE") : "Vorbereiteter Run", "hint"));
+      const group = n("section");
+      group.dataset.runId = run.id;
+      group.append(n("h3", `${C.getDriver(run.campaign.driverId).name} · ${run.status === "won" ? "Phase 1 geschafft" : run.status === "failed" ? "Ausgeschieden" : run.id === stored.game?.id ? "Aktueller Run" : "Archivierter Zwischenstand"}`),
+        n("p", run.savedAt ? "Zuletzt gesichert: " + new Date(run.savedAt).toLocaleString("de-DE") : "Vorbereiteter Run", "hint"));
       summary(run, group.appendChild(n("div")));
       for (const record of run.campaign.completed) {
-        const own = record.order.find(e => e.teamId === run.campaign.teamId), q = record.qualifying?.find(e => e.teamId === run.campaign.teamId), card = n("article", undefined, "run-result-card");
-        card.dataset.track = record.trackId;
-        card.append(n("h4", CGPArcadeData.tracks[record.trackId].name), n("p", `Qualifying P${q?.position ?? "—"} · Rennen P${own.position} · ${own.teamName}`));
-        const b = n("button", "Ergebnis ansehen"); b.type = "button";
-        b.onclick = () => details.open(record, run.campaign.teamId, M.get(record.trackId).cutoff);
-        card.append(b); group.append(card);
+        const own = record.order.find(e => e.teamId === run.campaign.teamId), q = record.qualifying?.find(e => e.teamId === run.campaign.teamId);
+        const card = n("article", undefined, "run-result-card"), button = n("button", "Ergebnis ansehen");
+        card.dataset.track = record.trackId; button.type = "button";
+        card.append(n("h4", CGPArcadeData.tracks[record.trackId].name), n("p", `Qualifying P${q?.position ?? "—"} · Rennen P${own.position} · ${own.teamName}`), button);
+        button.onclick = () => results.open(record, run.campaign.teamId, M.get(record.trackId).cutoff);
+        group.append(card);
       }
-      el("runArchive").append(group);
+      archive.append(group);
     }
   }
-  function renderTeamDevelopment(run){
-    const panel=el('runTeamDevelopment'),choices=el('runTeamDevelopmentChoices');panel.hidden=run.version!==2;choices.replaceChildren();if(run.version!==2)return;
-    const ability=A.TeamAbilities.get(run.campaign.teamId),pending=A.TeamAbilityStrategy.pendingWorkshop(run);
-    el('runTeamDevelopmentTitle').textContent=ability.name;
-    el('runTeamDevelopmentStatus').textContent=pending?'Ziel erreicht! Wähle genau eine Verbesserung. Sie gilt ab dem nächsten Wochenende für den restlichen Run.':ability.description;
-    if(pending)for(const [stat,label]of [['acceleration','Beschleunigung'],['braking','Bremsleistung'],['grip','Kurvengrip']]){
-      const button=n('button',label+' +'+(ability.values.bonus*100).toLocaleString('de-DE')+' %','run-offer');button.type='button';button.dataset.workshopStat=stat;
-      button.onclick=()=>{try{if(save(R.chooseWorkshop(stored.game,stat))){render(false);tab('journey');}}catch(e){message(e.message);}};choices.append(button);
-    }
-    if(ability.id==='workshop-miracle'&&!pending)el('runTeamDevelopmentStatus').textContent=run.status==='failed'?'Run beendet. Nach einer Niederlage gibt es keine weitere Verbesserung.':`Gewählt: ${run.teamAbility.state.workshop.length}/${ability.values.maxUses} Verbesserungen. Vor Bahrain gibt es keine Vergabe; nach jedem bestandenen Nicht-Finalrennen entscheidest du selbst.`;
-    if(ability.id==='constructor'){
-      el('runTeamDevelopmentStatus').textContent='Einmalige Konstruktion ungenutzt. Aktivierung erst bei einer echten Item-Auswahl möglich. Testevents enthalten noch keine Items.';
-      const button=n('button','Wartet auf echte Item-Auswahl');button.disabled=true;choices.append(button);
-    }
-    if(ability.id==='sector-poker'){
-      const chosen=run.teamAbility.state.challenges.find(c=>c.trackId===run.campaign.trackId);
-      el('runTeamDevelopmentStatus').textContent=chosen?`Sektor 2 der ersten Rennrunde auf der Fahrbahn ohne Fahrzeug-/Wandkontakt: ${chosen.status==='pending'?'angenommen':chosen.status==='passed'?'geschafft · zusätzlicher Angebotsplatz vorgemerkt':'nicht geschafft'}. Echte Eventbelohnungen folgen später.`:'Optionale Herausforderung: Sektor 2 der ersten Rennrunde auf der Fahrbahn ohne Kontakt. Ein Zusatzplatz im nächsten Event ist vorbereitet; echte Belohnungen folgen mit dem Item-System.';
-      if(!chosen&&run.campaign.stage==='ready'&&run.startAbility){const button=n('button','Sektor-Poker annehmen');button.onclick=()=>{try{if(save(R.chooseChallenge(stored.game)))render(false);}catch(e){message(e.message);}};choices.append(button);}
-    }
-    if(ability.id==='development-lab')el('runTeamDevelopmentStatus').textContent='Verstärkt geeignete erworbene Upgrade-Boni um 10 %. Die echte technische Item-Auswahl ist noch nicht verfügbar; aktuell kein zusätzlicher Bonus.';
-    if(ability.id==='improviser')el('runTeamDevelopmentStatus').textContent='Ein zusätzlicher Angebotsplatz pro Event ist gespeichert. Aktuell sind dies weiterhin ausdrücklich wirkungslose Testangebote; echte Belohnungen folgen später.';
-  }
-  function render(reveal = true) {
-    const run = stored.game, valid = stored.status === "valid";
-    el("runReset").hidden = !valid || preparing;
-    el("runCancelNew").hidden = !valid || !preparing;
-    el("runSetup").hidden = !(preparing || stored.status === "empty");
-    el("runDriverStep").hidden = true;
-    el("runAbilities").hidden = !valid || preparing || run.startAbility !== null;
-    el("runJourney").hidden = !valid || preparing || run.startAbility === null;
-    el("runSave").disabled = !valid; el("runExport").disabled = S.raw() === null;
-    el("runNew").disabled = !valid && stored.status !== "empty";
-    if (!valid) {
-      if (stored.status !== "empty") message(stored.message);
-      resultArchive(); return;
-    }
-    identity(el("runAbilityIdentity"), run); identity(el("runIdentity"), run);
-    const ability=A.TeamAbilities.get(run.campaign.teamId);
-    el('runTeamAbility').textContent=run.version===2?`${ability.name} · ${ability.description} ${ability.status==='items-required'?'Erst mit echter Item-Auswahl nutzbar.':''}`:'Historischer Run: Die damalige Teamfähigkeit bleibt ein Platzhalter ohne Wirkung.';
-    renderTeamDevelopment(run);
-    el("runAbilityOffers").replaceChildren();
-    if (!run.startAbility) for (const id of run.startOffers) {
-      const ability = M.abilities.find(a => a.id === id), button = n("button", undefined, "run-offer"); button.type = "button"; button.dataset.ability = id;
-      button.append(n("small", "PASSIVER PLATZHALTER · NOCH OHNE EFFEKT"), n("strong", ability.name), n("span", ability.description));
-      button.onclick = () => { try { if (save(R.chooseAbility(stored.game, id))) { render(); tab("journey"); } } catch (error) { message(error.message); } };
-      el("runAbilityOffers").append(button);
-    }
-    if (run.startAbility) {
-      const record = run.campaign.completed.at(-1), own = record?.order.find(r => r.teamId === run.campaign.teamId);
-      const pendingFinish = run.campaign.weekend && !run.campaign.weekend.qualifying &&
-        run.campaign.weekend.session.state.entries.some(e => e.id === run.campaign.teamId && e.finishTime !== null);
-      el("runMapNote").textContent = run.status !== "active" ? "Dieser Run ist beendet. Die Karte und alle Ergebnisse bleiben lesbar." : M.get(run.phase.currentNode).kind === "event" ? "Route festgelegt. Schließe dein Test-Event ab, um weiterzufahren." : run.campaign.stage === "interim" ? `P${own.position} in ${CGPArcadeData.tracks[record.trackId].name} · Ziel erreicht. Wähle einen verbundenen Event-Knoten.` : pendingFinish ? "Dein Zieleinlauf ist gespeichert. Öffne den aktuellen Grand Prix, um das übrige Feld und das Gesamtergebnis abzuschließen; dein Rennen wird nicht neu gestartet." : "Öffne dein aktuelles Rennwochenende. Das Qualifying ist verpflichtend.";
-      if(A.TeamAbilityStrategy.pendingWorkshop(run))el('runMapNote').textContent='Werkstattwunder wartet auf deine Wahl. Wähle oben eine Verbesserung, bevor du deine Route fortsetzt.';
-      A.RunMapUI.render(el("runMapBoard"), run, enter);
-      if (reveal) {
-        if(A.TeamAbilityStrategy.pendingWorkshop(run))requestAnimationFrame(()=>el("runTeamDevelopment").scrollIntoView({block:"start"}));
-        else A.RunMapUI.reveal(el("runMapBoard"), run.phase.currentNode);
-      }
-    }
-    el("runOutcome").hidden = run.status === "active";
-    if (run.status !== "active") {
-      el("runOutcome").dataset.status = run.status;
-      el("runOutcomeEyebrow").textContent = run.status === "won" ? "PHASE 1 · ERFOLGREICH" : "RUN BEENDET";
+
+  function journey(run) {
+    const c = run.campaign, node = M.get(run.phase.currentNode), last = c.completed.at(-1), ability = versionedAbility(run);
+    const driver = C.getDriver(c.driverId), copy = n("div", undefined, "run-identity-copy");
+    copy.append(n("strong", `${driver.name} · ${C.getTeam(c.teamId).name}`),
+      n("span", `${ability?.name || "Historischer Run"} · ${startAbility(run.startAbility).name}`));
+    el("runIdentity").replaceChildren(V.portrait(driver), copy);
+    const level = node.level || M.get(M.outgoing(node.id)[0]).level;
+    const ended = run.status !== "active";
+    const pendingFinish = c.weekend && !c.weekend.qualifying &&
+      c.weekend.session.state.entries.some(e => e.id === c.teamId && e.finishTime !== null);
+    el("runMapNote").hidden = ended;
+    el("runMapNote").textContent = pendingFinish && c.stage !== "interim" ? "Zieleinlauf ist gespeichert" :
+      node.kind === "event" ? `Event ${node.letter} · Rennen ${level}/4 folgt` :
+      c.stage === "interim" ? `Rennen ${level}/4 · P${last.order.find(e => e.teamId === c.teamId).position}` :
+      `Rennen ${level}/4 · Pflichtqualifying`;
+    el("runOutcome").hidden = el("runOutcomeOpen").hidden = !ended;
+    if (ended) {
       el("runOutcomeTitle").textContent = run.status === "won" ? "Ganz nach oben gefahren." : "Diesmal endet dein Weg hier.";
-      el("runOutcomeReason").textContent = run.status === "won" ? "P1 im Finale! Phase 1 und der spielbare Prototyp sind abgeschlossen. Weitere Run-Phasen folgen später; es gibt noch keine Meta-Belohnungen." : `Ausgeschieden in Rennen ${M.get(run.outcome.nodeId).level}: P${run.outcome.position}. Erforderlich war P${run.outcome.required} oder besser. Keine zweite Chance in diesem Run.`;
+      el("runOutcomeReason").textContent = run.status === "won" ? "P1 im Finale. Du hast Phase 1 gewonnen." :
+        `Ausgeschieden in Rennen ${M.get(run.outcome.nodeId).level}: P${run.outcome.position}. Erforderlich war P${run.outcome.required} oder besser.`;
       summary(run, el("runOutcomeDetails"));
     }
-    resultArchive();
+    development(run);
+    map.render(run);
   }
-  const teams = [...C.teams].sort((a, b) => Number(b.initiallyUnlocked) - Number(a.initiallyUnlocked));
-  for (const team of teams) {
-    const b = n("button", undefined, "run-team"); b.type = "button"; b.dataset.team = team.id; b.disabled = !team.initiallyUnlocked;
-    b.setAttribute("aria-pressed", String(team.id === selectedTeam)); b.append(n("small", team.initiallyUnlocked ? "FREIGESCHALTET" : "🔒 GESPERRT"), V.car(team.id), n("strong", team.name));
-    const ability=A.TeamAbilities.get(team.id),entry=n('article',undefined,'run-team-entry'),detail=n('details');
-    b.append(n('span',ability.name,'run-team-ability-name'));
-    detail.append(n('summary','Fähigkeit erklären'),n('p',ability.description),n('p',ability.condition),n('p',ability.permission.ai?'Rennwirkung gilt für Spieler und KI.':'Strategie/Information nur für Spieler. Die KI erhält keinen Ersatzbonus.'));
-    if(ability.id==='constructor')detail.append(n('p',`Einmal pro Run: Jede der beiden Komponenten behält ${ability.values.retention*100} % ihrer ursprünglichen Wirkung. Ohne echte Item-Auswahl bleibt die Aktivierung gesperrt.`));
-    if(ability.id==='red-wall')detail.append(n('p',`${ability.values.displacementReduction*100} % weniger seitliche Kontaktverdrängung; keine allgemeine Grip- oder Geschwindigkeitssteigerung.`));
-    if(ability.id==='workshop-miracle')detail.append(n('p',`Eine Wahl: +${(ability.values.bonus*100).toLocaleString('de-DE')} % Beschleunigung, Bremsleistung oder Grip. Höchstens ${ability.values.maxUses} Anwendungen vor dem Finale.`));
-    if(ability.status!=='implemented')detail.append(n('p','Benötigt teilweise noch echte Event-Items. Vorbereitete Plätze sind keine wirksamen Belohnungen.','hint'));
-    b.onclick = () => { selectedTeam = team.id; };entry.append(b,detail);el('runTeams').append(entry);
+  el("runOutcomeOpen").onclick = () => openDialog(el("runOutcomeDialog"));
+
+  function render() {
+    const run = stored.game, valid = stored.status === "valid", screen = activeScreen();
+    for (const id of Object.keys(screenTitles)) el(id).hidden = id !== screen;
+    el("runCancelNew").hidden = !valid || !preparing;
+    el("runReset").hidden = !valid || preparing;
+    el("runSave").disabled = !valid;
+    el("runExport").disabled = S.raw() === null;
+    el("runNew").hidden = stored.status !== "empty" || preparing;
+    el("runSaveStatus").textContent = valid ? (run.status === "active" ? "Kampagne gespeichert" : "Ergebnis gespeichert")
+      : { empty: "Noch kein Run gespeichert", invalid: "Sicherung kann nicht geladen werden", unavailable: "Speicher nicht verfügbar" }[stored.status];
+    if (!valid && stored.status !== "empty") message(stored.message);
+    if (screen === "runAbilities") showAbilities(run);
+    if (screen === "runJourney") journey(run);
+    if (view === "results") resultArchive();
   }
-  el("runTeams").before(el("runChooseDriver"));
-  for (const id of C.starters) {
-    const driver = C.getDriver(id), b = n("button", undefined, "campaign-driver-card"), info = n("div", undefined, "campaign-driver-info"); b.type = "button"; b.dataset.driver = id; b.setAttribute("aria-pressed", "false");
-    info.append(n("span", driver.profile.archetype, "campaign-tag"), n("h3", driver.name), n("p", `${driver.age} Jahre · ${driver.nationality}`), n("p", driver.profile.description), n("p", "+ " + driver.profile.strengths.join(" · ")), n("p", "− " + driver.profile.weaknesses.join(" · ")));
-    b.append(V.portrait(driver), info); b.onclick = () => { selectedDriver = id; [...el("runDrivers").children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); el("runCreate").disabled = false; }; el("runDrivers").append(b);
-  }
-  el("runChooseDriver").onclick = () => { el("runSetup").hidden = true; el("runDriverStep").hidden = false; el("runDriverStep").scrollIntoView({ block: "start" }); };
-  el("runBackTeam").onclick = () => { el("runDriverStep").hidden = true; el("runSetup").hidden = false; };
+
   el("runCreate").onclick = () => {
-    if (!selectedDriver) return;
+    const team = teams[teamIndex], driverId = C.starters[driverIndex];
+    if (!team.initiallyUnlocked || !driverId) return;
     const previous = S.raw(), current = S.load();
     if (["invalid", "unavailable"].includes(current.status)) { message(current.message); return; }
     if (resetConfirmedRaw !== undefined && previous !== resetConfirmedRaw) {
@@ -200,31 +407,41 @@
     try {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0], prefs = A.POVPreferences.load();
       const next = R.create({
-        id: "run-" + crypto.randomUUID(), seed, teamId: selectedTeam, driverId: selectedDriver,
+        id: "run-" + crypto.randomUUID(), seed, teamId: team.id, driverId,
         difficulty: A.AIDifficulty.profiles.some(profile => profile.id === difficulty) ? difficulty : prefs.difficulty,
         catchup: catchup === "on" || (catchup !== "off" && prefs.catchup),
       });
       if (!S.replace(next, previous)) { message("Start nicht gespeichert. Der bisherige Stand bleibt erhalten."); return; }
-      stored = S.load(); preparing = false; resetConfirmedRaw = undefined; render(); el("runAbilities").scrollIntoView({ block: "start" });
+      stored = S.load(); preparing = false; resetConfirmedRaw = undefined;
+      message(""); render(); focusScreen();
     } catch (error) { message(error.message); }
   };
-  function prepareNew() { preparing = true; selectedDriver = null; el("runCreate").disabled = true; [...el("runDrivers").children].forEach(c => c.setAttribute("aria-pressed", "false")); render(); tab("journey"); el("runSetup").scrollIntoView({ block: "start" }); }
-  el("runNew").onclick = el("runNewAfterOutcome").onclick = prepareNew;
+
+  function prepareNew() {
+    preparing = true; step = "runSetup"; driverIndex = 0; selectedAbility = null;
+    teamIndex = teams.findIndex(team => team.id === C.initialTeam);
+    showTeam(); message(""); render(); showTab("journey");
+  }
+
   const restartDialog = el("runRestartDialog");
-  let offeredRaw;
   function offerRestart() {
     const raw = S.raw();
-    stored = S.load(); render(false);
+    stored = S.load(); render();
     if (stored.status !== "valid" || raw === null) return;
     offeredRaw = raw;
     restartDialog.returnValue = "";
-    restartDialog.showModal();
+    openDialog(restartDialog);
   }
   el("runReset").onclick = offerRestart;
+  el("runNew").onclick = prepareNew;
+  el("runNewAfterOutcome").onclick = () => {
+    el("runOutcomeDialog").close();
+    offerRestart();
+  };
   restartDialog.addEventListener("close", () => {
     const raw = offeredRaw;
     offeredRaw = undefined;
-    if (restartDialog.returnValue !== "prepare") return;
+    if (restartDialog.returnValue !== "prepare") { promptWorkshop(); return; }
     if (S.raw() !== raw) {
       stored = S.load(); render();
       message("Der Spielstand wurde inzwischen geändert. Bitte prüfe die aktuelle Kampagne.");
@@ -234,15 +451,24 @@
     prepareNew();
   });
   el("runCancelNew").onclick = () => {
-    stored = S.load(); preparing = false; resetConfirmedRaw = undefined; message(""); render(); tab("journey");
+    stored = S.load(); preparing = false; resetConfirmedRaw = undefined;
+    step = "runSetup"; selectedAbility = null;
+    message(""); render(); showTab("journey");
   };
-  el("runSave").onclick = () => { if (save(stored.game)) message("Run gespeichert."); };
+  el("runSave").onclick = () => {
+    if (save(stored.game)) { render(); message("Run gespeichert."); }
+  };
   el("runExport").onclick = () => {
-    const raw = S.raw(); if (raw === null) return;
-    const url = URL.createObjectURL(new Blob([raw], { type: "application/json" })), link = n("a"); link.href = url; link.download = "carpet-grand-prix-run-archiv.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const raw = S.raw();
+    if (raw === null) return;
+    const url = URL.createObjectURL(new Blob([raw], { type: "application/json" })), link = n("a");
+    link.href = url; link.download = "carpet-grand-prix-run-archiv.json";
+    link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  el("runImportOpen").onclick = () => el("runImport").click();
   el("runImport").onchange = async event => {
-    const file = event.target.files[0]; if (!file) return;
+    const file = event.target.files[0];
+    if (!file) return;
     const previous = S.raw();
     try {
       if (file.size > S.maxBytes) throw Error("Die Sicherung ist zu groß.");
@@ -250,15 +476,20 @@
       if (previous !== null && !confirm("Diese geprüfte Run-Sicherung laden? Bereits gesicherte Ergebnisse können nicht zurückgesetzt werden.")) return;
       if (!S.replace(value, previous)) throw Error("Nicht geladen: Der Fortschritt würde zurückgesetzt oder der Speicher wurde inzwischen geändert.");
       stored = S.load(); preparing = false; resetConfirmedRaw = undefined;
-      render(); tab("journey"); message("Run-Sicherung geladen.");
+      selectedAbility = null; step = "runSetup";
+      render(); showTab("journey"); message("Run-Sicherung geladen.");
     } catch (error) { message("Import abgebrochen: " + error.message); }
     finally { event.target.value = ""; }
   };
+
+  showTeam();
   render();
-  if (query.get("new") === "1") {
+  const newRun = query.get("new") === "1";
+  if (newRun) {
     query.delete("new");
     try { history.replaceState(null, "", entryURL.href); } catch { /* Standalone browser policy. */ }
-    if (stored.status === "valid") offerRestart();
-    else if (stored.status !== "empty") tab("save");
   }
+  if (newRun && stored.status === "valid") offerRestart();
+  else if (stored.status === "invalid" || stored.status === "unavailable") showTab("save", false);
+  else promptWorkshop();
 })();

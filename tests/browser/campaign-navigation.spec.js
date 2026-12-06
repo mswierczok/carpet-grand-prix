@@ -1,3 +1,4 @@
+import { selectRunDriver } from "../helpers/run-selector.js";
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {loadArcade} from '../helpers/arcade.js';
@@ -27,14 +28,15 @@ test('Kampagnen-Navigation: sichtbarer Neustart bestätigt Auswahl neu und erhä
  if(info.project.name==='mobile-chromium')await page.setViewportSize({width:320,height:700});
  const save=JSON.parse(readFileSync(new URL('../fixtures/vehicle-performance-legacy-won-run.json',import.meta.url))).save;
  await page.addInitScript(({key,save})=>{if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify(save));},{key,save});
- await page.goto('run.html');await expect(page.locator('#runReset')).toBeVisible();
+ await page.goto('run.html');await page.locator('[data-run-tab=save]').click();await expect(page.locator('#runReset')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:info.outputPath('campaign-reset.png')});
  const before=await page.evaluate(key=>localStorage.getItem(key),key);
  await page.locator('#runReset').click();await page.locator('#runRestartDialog button[value=cancel]').click();expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(before);
  await page.locator('#runReset').click();await page.locator('#runRestartDialog button[value=prepare]').click();await expect(page.locator('#runSetup')).toBeVisible();
  await page.locator('#runCancelNew').click();expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(before);
- await page.locator('#runReset').click();await page.locator('#runRestartDialog button[value=prepare]').click();await page.locator('#runChooseDriver').click();await page.locator('[data-driver="d035"]').click();await page.locator('#runCreate').click();
+ await page.locator('[data-run-tab=save]').click();
+ await page.locator('#runReset').click();await page.locator('#runRestartDialog button[value=prepare]').click();await page.locator('#runChooseDriver').click();await selectRunDriver(page, "d035");await page.locator('#runCreate').click();
  const after=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);expect(after.active.id).not.toBe(save.active.id);expect(after.active.route).toEqual([]);expect(after.active.campaign.completed).toEqual([]);expect(after.active.campaign.driverId).toBe('d035');
  expect(after.archive.find(r=>r.id===save.active.id)).toEqual(save.active);
  await page.locator('[data-run-tab="results"]').click();await expect(page.locator('#runArchive .run-result-card')).toHaveCount(4);
