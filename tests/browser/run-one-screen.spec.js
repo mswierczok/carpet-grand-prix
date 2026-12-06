@@ -5,12 +5,17 @@ const key = "carpet_gp_roguelite_run_v1";
 const historical = JSON.parse(readFileSync(new URL("../fixtures/vehicle-performance-legacy-won-run.json", import.meta.url))).save;
 const viewports = [
   [320, 568], [375, 667], [390, 844], [393, 852], [430, 932], [768, 1024],
-  [1366, 768], [1920, 1080], [568, 320], [844, 390],
+  [1366, 768], [1920, 1080], [568, 320], [844, 390], [568, 270],
 ];
 
 async function documentFits(page, screen) {
   await expect(page.locator(".run-header")).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".run-tabs")).toBeInViewport({ ratio: 1 });
+  const [back, title] = await page.locator(".run-header :is(a, h1)").evaluateAll(elements => elements.map(element => {
+    const rect = element.getBoundingClientRect();
+    return { left: rect.left, right: rect.right };
+  }));
+  expect(back.right).toBeLessThanOrEqual(title.left + 1);
   if (screen) await expect(page.locator(screen)).toBeInViewport({ ratio: .99 });
   await expect.poll(() => page.evaluate(() => {
     const doc = document.documentElement, body = document.body;
@@ -122,6 +127,14 @@ for (const [width, height] of viewports) {
     await documentFits(page, "#runJourney");
     await shot("04-karte-mobil");
     await shot("07-karte-desktop", desktopShot);
+    if (mobileShot) {
+      await page.setViewportSize({ width: 844, height: 390 });
+      await expect(page.locator("#runMapBoard")).toHaveAttribute("data-direction", "across");
+      await checkMap(page);
+      await documentFits(page, "#runJourney");
+      await page.setViewportSize({ width, height });
+      await expect(page.locator("#runMapBoard")).toHaveAttribute("data-direction", "up");
+    }
 
     await page.evaluate(({ key, historical }) => localStorage.setItem(key, JSON.stringify(historical)), { key, historical });
     const raw = await page.evaluate(key => localStorage.getItem(key), key);
@@ -151,3 +164,30 @@ for (const [width, height] of viewports) {
     expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
   });
 }
+
+test("One-Screen: Kampagne wird nach einem Browserneustart unverändert fortgesetzt", async ({ browser, baseURL }, info) => {
+  const profile = info.outputPath("browser-profile");
+  const options = { ...info.project.use.launchOptions, viewport: { width: 390, height: 844 } };
+  const start = () => browser.browserType().launchPersistentContext(profile, options);
+  let context = await start();
+  try {
+    let [page] = context.pages();
+    await page.goto(new URL("play.html", baseURL).href);
+    await page.locator("#openCampaign").click();
+    await page.locator("#runChooseDriver").click();
+    await page.locator("#runCreate").click();
+    await page.locator("#runAbilityOffers button").first().click();
+    await page.locator("#runConfirmAbility").click();
+    const raw = await page.evaluate(key => localStorage.getItem(key), key);
+    await context.close();
+    context = await start();
+    [page] = context.pages();
+    await page.goto(new URL("play.html", baseURL).href);
+    await page.getByRole("button", { name: "Kampagne fortsetzen" }).click();
+    await documentFits(page, "#runJourney");
+    await checkMap(page);
+    expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
+  } finally {
+    await context.close();
+  }
+});

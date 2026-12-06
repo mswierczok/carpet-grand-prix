@@ -205,6 +205,7 @@
     const choice = run.decisions.find(item => item.nodeId === node.id);
     const offer = choice && run.eventContents[node.id].offers.find(item => item.id === choice.choiceId);
     info(station.title, n("p", state, "run-tag"), n("p", station.detail),
+      ...(node.kind === "event" ? [n("p", "Test-Event ohne Gameplay-Effekt.", "run-placeholder-note")] : []),
       ...(offer ? [n("p", "Gespeicherte Wahl: " + offer.label)] : []));
   }
 

@@ -3,14 +3,13 @@
   const A = globalThis.CGPArcade, M = A.RunMap, n = A.CampaignView.node;
   const svgNS = "http://www.w3.org/2000/svg";
   const rows = [...new Set(M.phase.nodes.map(node => node.y))].sort((a, b) => a - b);
-  const names = { france: "Frankreich", england: "England", canada: "Kanada", korea: "Korea", russia: "Russland", italy: "Italien" };
   const labels = {
     locked: "gesperrt", unreachable: "außerhalb deiner Route", current: "aktuelle Station",
     reachable: "erreichbar", completed: "abgeschlossen", won: "gewonnen", failed: "ausgeschieden",
   };
   const marks = { completed: "✓", won: "★", failed: "×", locked: "·", unreachable: "–" };
   const landscape = matchMedia("(orientation: landscape) and (max-height: 540px)");
-  const raceName = node => names[node.id] || CGPArcadeData.tracks[node.trackId].name;
+  const raceName = node => CGPArcadeData.tracks[node.trackId].name;
 
   function position(node, across) {
     // Keep the published lane relationships and place each station in its
@@ -45,7 +44,7 @@
     const type = M.eventTypes.find(t => t.id === run.eventContents[node.id].typeId);
     return {
       title: type.name, icon: type.symbol, subtitle: `Event ${node.letter}`,
-      detail: `Event ${node.letter}. Danach führt die Route nach ${raceName(M.get(M.outgoing(node.id)[0]))}. Das Test-Event hat keinen Gameplay-Effekt.`,
+      detail: `Event ${node.letter}. Danach führt die Route nach ${raceName(M.get(M.outgoing(node.id)[0]))}.`,
     };
   }
 

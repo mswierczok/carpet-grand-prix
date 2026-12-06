@@ -171,11 +171,15 @@ schließen und wieder öffnen. Die Freigabe der nächsten Route bestimmt weiter
 `RogueliteRun`.
 
 Die Viewport-Matrix in `tests/browser/run-one-screen.spec.js` prüft die
-sichtbaren Aktionen, Dokumenthöhe und Scrollposition in zehn Formaten. Sie
+sichtbaren Aktionen, Dokumenthöhe und Scrollposition in elf Formaten. Sie
 vergleicht die Endpunkte der 17 SVG-Verbindungen mit den Positionen aller
 15 Stationsschaltflächen. `roguelite-run.spec.js` und
 `run-progress-regression.spec.js` decken die Übergänge zu Rennen,
 Ergebnisarchiv und Fortsetzung im Web- und Offline-Einstieg ab.
+Die CI prüft die Matrix zusätzlich im iPhone-Profil von WebKit. Lokal ist
+dieses Profil nach `npx playwright install webkit` über
+`CGP_TEST_WEBKIT=1 npx playwright test tests/browser/run-one-screen.spec.js --project=mobile-webkit`
+aufrufbar.
 
 ## Run-Gegnerentwicklung
 
