@@ -157,8 +157,8 @@ Prototyp-Abschluss sind getrennte Metadaten. Details: [ROGUELITE_RUN_SYSTEM.md](
 
 `run.html` und `styles/run.css` teilen die sichtbare Höhe zwischen Kopfzeile,
 Tabs und Inhalt auf. Mobil berücksichtigt die Oberfläche dynamische
-Browserleisten und Safe Areas. `run-launch.js` zeigt im Tab „Dein Run“ genau
-einen Schritt an: Team, Fahrer, Startfähigkeit oder Karte. Ergebnisse und
+Browserleisten und Safe Areas. `run-launch.js` zeigt im Tab „Dein Run“ jeweils
+die Teamwahl, Fahrerwahl, Startfähigkeit oder Karte an. Ergebnisse und
 Spielstand haben eigene Ansichten. Ergebnislisten und lange Dialoginhalte
 scrollen innerhalb ihres jeweiligen Bereichs.
 

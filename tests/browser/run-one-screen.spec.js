@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const key = "carpet_gp_roguelite_run_v1";
 const historical = JSON.parse(readFileSync(new URL("../fixtures/vehicle-performance-legacy-won-run.json", import.meta.url))).save;
@@ -166,11 +169,13 @@ for (const [width, height] of viewports) {
 }
 
 test("One-Screen: Kampagne wird nach einem Browserneustart unverändert fortgesetzt", async ({ browser, baseURL }, info) => {
-  const profile = info.outputPath("browser-profile");
+  // WebKit's Linux launcher can reject arguments with localized path names.
+  const profile = await mkdtemp(join(tmpdir(), "cgp-run-profile-"));
   const options = { ...info.project.use.launchOptions, viewport: { width: 390, height: 844 } };
   const start = () => browser.browserType().launchPersistentContext(profile, options);
-  let context = await start();
+  let context;
   try {
+    context = await start();
     let [page] = context.pages();
     await page.goto(new URL("play.html", baseURL).href);
     await page.locator("#openCampaign").click();
@@ -188,6 +193,7 @@ test("One-Screen: Kampagne wird nach einem Browserneustart unverändert fortgese
     await checkMap(page);
     expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
   } finally {
-    await context.close();
+    try { await context?.close(); }
+    finally { await rm(profile, { recursive: true, force: true }); }
   }
 });
