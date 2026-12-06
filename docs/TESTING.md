@@ -5,11 +5,41 @@ Node.js 24 LTS und die Lockdatei verwenden. `npm ci`, anschließend
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium`.
 Ein mobiles Chromium-Profil ersetzt keinen echten iPhone-/Safari-Test.
 
-Fahrerprofile/Touch: `npx vitest run tests/unit/driver-personalities.test.js` und
-`npx playwright test tests/browser/driver-touch.spec.js`. Neue native PR-56-
-Referenzen schützen die bisherigen KI-Entscheidungen. Getrennte native Referenzen prüfen Fahrer-Modell v1/v2/v3; die Stillstandsprobe prüft Vorbeifahren und exaktes Wiederherstellen beim Rangieren. Messungen, alle 39 Profile,
-vollständige Vorher-/Nachher-Wochenenden und Solofahrten stehen unter
-[DRIVER_PERSONALITIES_AND_DYNAMIC_RACING.md](DRIVER_PERSONALITIES_AND_DYNAMIC_RACING.md).
+## Gezielte Prüfungen
+
+Die Entwicklungsstufe nach [AGENTS.md](../AGENTS.md#entwicklungsstufen) bestimmen
+und den Einstieg im [Modulindex](ARCHITECTURE.md#modulindex) wählen. Für die
+Entwicklung den betroffenen Fall vor und nach der Änderung ausführen. Den
+gleichen Lauf bei unverändertem Prüfstand erst bei einem konkreten Anlass
+wiederholen, etwa um einen sporadischen Fehler einzugrenzen.
+
+```sh
+npm test -- tests/unit/pov-menu.test.js
+npm test -- tests/unit/run-save-quota.test.js -t 'Quotenfehlern'
+npx playwright test tests/browser/pov-menu.spec.js --project=chromium --grep 'verweigerter Speicher'
+CGP_POV_TEST_GROUP=0 npm test -- tests/unit/pov-calendar.test.js
+```
+
+Bei Änderungen an Touch oder responsiver Darstellung auch die betroffenen
+Fälle mit `--project=mobile-chromium` prüfen. Gemeinsames Verhalten bei Bedarf
+auf beiden Profilen ausführen. Offline-Prüfungen der Kalendergalerie lesen
+die fertig gebauten Dateien unter `dist/calendar-review/`. Dafür zuvor
+`npm run build:offline && npm run build:calendar-review` ausführen.
+
+Playwright verwendet einen Worker und führt Tests innerhalb einer Datei
+seriell aus. Mehrere Aufrufe im selben Checkout können bei Testserver, Berichten
+und Screenshot- oder Buildzielen kollidieren. Einige Specs schreiben auch unter
+`docs/`. Für Läufe mit solchen Belegen einen temporären Checkout verwenden.
+Die Streckenwelt-Tests unterstützen zusätzlich `CGP_ENV_ARTIFACT_DIR` für einen
+eigenen Ausgabeordner. Die bestehenden CI-Shards und Profile laufen auf
+getrennten Runnern.
+
+Für lokale Wiederverwendung einer Prüfung den Stand samt relevanten
+uncommitteten Eingaben, Befehl, Filtern und Laufzeitumgebung festhalten.
+Bei Änderungen der Eingaben neu prüfen. Offline-Artefakte innerhalb derselben
+Prüfschleife erneut verwenden, solange Quellen, Assets, Build-Optionen und
+Werkzeugversionen übereinstimmen. Vor der Freigabe gilt die vollständige CI
+für den konkreten PR-Stand, inklusive Generatorprüfungen und Artefakten.
 
 ## Standardbefehle
 
@@ -36,10 +66,14 @@ entfernt. Historische Voransichten sind über den Archiv-Tag wiederherstellbar.
 ## CI-Aufteilung
 
 `.github/workflows/tests.yml` verwendet die vollständige aktuelle Suite.
-Der zentrale Job führt `npm test -- --exclude tests/unit/pov-calendar.test.js`
-aus. Die ausgeschlossene Kalenderdatei wird vollständig in vier eigenen Jobs
-mit `CGP_POV_TEST_GROUP=0`, `1`, `2`, `3` ausgeführt. Deren Browserfälle laufen
-auf beiden Profilen. Das ist eine Aufteilung, keine Kürzung der Abdeckung.
+Drei getrennte Runner führen `npm test -- --exclude tests/unit/pov-calendar.test.js`
+mit `--shard=1/3`, `--shard=2/3` und `--shard=3/3` aus. Vitest teilt die Dateien auf.
+Die Ausführung je Runner bleibt seriell und behält die normale Testisolation.
+Der bestehende Job `tests` meldet einen Fehler, wenn ein Shard fehlschlägt
+oder ausfällt. Bei erfolgreichen Shards führt er die Generatorprüfungen,
+Builds und Review-Artefakte aus. Die Kalenderdatei
+`pov-calendar.test.js` läuft vollständig in vier eigenen Jobs mit
+`CGP_POV_TEST_GROUP=0`, `1`, `2`, `3`. Deren Browserfälle laufen auf beiden Profilen.
 
 Allgemeine Browserprüfungen sind pro Geräteprofil in zwei Shards aufgeteilt.
 Qualifying, POV-Meisterschaft, Kampagne, Bahrain und die übrigen Umgebungen
@@ -192,6 +226,11 @@ Gezielte Verträge: `npx vitest run tests/unit/racing-balance-v3.test.js
  tests/unit/vehicle-balance-v2.test.js` (als ein Shell-Befehl).
 Die historischen Testdateinamen sind keine Versionsauswahl: neue Sessions
 verwenden KI V5, native Referenzen schützen getrennt die Versionen 1–5.
+`tests/unit/driver-personalities.test.js` schützt historische native PR-56-
+Fortsetzungen, die Fahrermodelle V1–V3 und die exakte Wiederherstellung beim
+Rangieren. Die 39 Profile und Vergleichswochenenden sind in
+[DRIVER_PERSONALITIES_AND_DYNAMIC_RACING.md](DRIVER_PERSONALITIES_AND_DYNAMIC_RACING.md)
+dokumentiert.
 `driver-touch.spec.js` und `vehicle-balance.spec.js` prüfen auf Desktop/Mobil
 neue Fahrerwochenenden bzw. die unveränderte alte V1/KI3-Wiederherstellung.
 

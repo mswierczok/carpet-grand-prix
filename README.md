@@ -25,20 +25,17 @@ Das Spiel läuft statisch auf GitHub Pages; Spieler benötigen keine Installatio
 
 ## Entwicklung
 
-Node.js 24 LTS verwenden:
+Für die Einrichtung Node.js 24 LTS und die Lockdatei verwenden.
 
 ```sh
 npm ci
 npx playwright install --with-deps chromium
-npm run check:arcade-data
-npm run check:driver-art
-npm test
-npm run test:browser
 ```
 
-Der Testserver (`npm run serve:test`) stellt ausschließlich
-`http://127.0.0.1:4173/carpet-grand-prix/` bereit. Die CI verteilt längere
-Kalender-/Browserfahrten auf eigene Gruppen, ohne deren Inhalt zu verkürzen.
+Für Änderungen zuerst die [Entwicklerregeln](AGENTS.md) und die passende Zeile
+im [Modulindex](docs/ARCHITECTURE.md#modulindex) lesen. Dort stehen Quellpfade,
+Fachverträge und passende Tests. Die [Testanleitung](docs/TESTING.md#gezielte-prüfungen)
+beschreibt die lokale Prüfschleife und die vollständige CI.
 
 ```sh
 npm run build:offline
@@ -48,21 +45,6 @@ npm run build:offline
 Die Ausgaben in `dist/` enthalten das aktuelle Hauptmenü, Kampagne, Rennen,
 freie Fahrtests und eine portable Archivinformationsseite. Die CI stellt
 spielbare Offline-/Review-Pakete bereit. Alle benötigten Assets sind eingebettet.
-
-## Orientierung
-
-- [Architektur und aktive Einstiegspunkte](docs/ARCHITECTURE.md)
-- [Fahrzeugleistung, Ein-Runden-Qualifying und Messdaten](docs/VEHICLE_PERFORMANCE_AND_QUALIFYING.md)
-- [Tests und reproduzierbare Builds](docs/TESTING.md)
-- [Run-System, feste Karte und Ergebnisarchiv](docs/ROGUELITE_RUN_SYSTEM.md)
-- [Frühere Kampagne und ihr Ergebnisarchiv](docs/CAMPAIGN.md)
-- [Speicherbereiche](docs/SAVE_FORMAT.md)
-- [Vollbild-HUD und Pause](docs/RACING_HUD.md)
-- [Modulare Welt aller 22 Strecken](docs/CALENDAR_ENVIRONMENTS.md)
-- [Aktive Assets, Generatoren und Prüfsummen](docs/ASSETS.md)
-- [Unabhängige Stammdaten](src/data/historical/README.md)
-- [Cleanup, Archivierung und Messungen](docs/LEGACY_CLEANUP.md)
-- [Entwicklerregeln](AGENTS.md)
 
 ## Klassische Simulation
 
