@@ -31,10 +31,10 @@ test('Kampagnen-Navigation: sichtbarer Neustart bestätigt Auswahl neu und erhä
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:info.outputPath('campaign-reset.png')});
  const before=await page.evaluate(key=>localStorage.getItem(key),key);
- page.once('dialog',d=>d.dismiss());await page.locator('#runReset').click();expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(before);
- page.once('dialog',d=>d.accept());await page.locator('#runReset').click();await expect(page.locator('#runSetup')).toBeVisible();
+ await page.locator('#runReset').click();await page.locator('#runRestartDialog button[value=cancel]').click();expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(before);
+ await page.locator('#runReset').click();await page.locator('#runRestartDialog button[value=prepare]').click();await expect(page.locator('#runSetup')).toBeVisible();
  await page.locator('#runCancelNew').click();expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(before);
- page.once('dialog',d=>d.accept());await page.locator('#runReset').click();await page.locator('#runChooseDriver').click();await page.locator('[data-driver="d035"]').click();await page.locator('#runCreate').click();
+ await page.locator('#runReset').click();await page.locator('#runRestartDialog button[value=prepare]').click();await page.locator('#runChooseDriver').click();await page.locator('[data-driver="d035"]').click();await page.locator('#runCreate').click();
  const after=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);expect(after.active.id).not.toBe(save.active.id);expect(after.active.route).toEqual([]);expect(after.active.campaign.completed).toEqual([]);expect(after.active.campaign.driverId).toBe('d035');
  expect(after.archive.find(r=>r.id===save.active.id)).toEqual(save.active);
  await page.locator('[data-run-tab="results"]').click();await expect(page.locator('#runArchive .run-result-card')).toHaveCount(4);

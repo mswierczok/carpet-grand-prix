@@ -1,5 +1,8 @@
 # POV als normaler Spieleinstieg
 
+Historischer Stand von PR #37. Den aktuellen Spieleinstieg beschreibt
+[Kampagneneinstieg](ARCHITECTURE.md#kampagneneinstieg).
+
 Ausgangsbasis: `590f57a14328e9b7ab505b6f7e125705b63446ad` (PR #37).
 Auftrag: POV-Einstieg mit zentralen Einstellungen und gespeicherter Team-/
 Streckenauswahl; den bisherigen Simulationsmodus im normalen Einstieg ersetzen.

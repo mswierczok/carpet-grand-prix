@@ -5,15 +5,16 @@ Die Roguelite-Kampagne besitzt eine feste verzweigte Run-Map mit verbindlichen P
 
 [Spiel öffnen](https://mswierczok.github.io/carpet-grand-prix/)
 
-Im [Hauptmenü](play.html) stehen Kampagne, freies Rennen, die POV-Meisterschaft
-und Einstellungen bereit. Die Kampagne startet mit Redwood GP und einem von
+Im [Hauptmenü](play.html) kannst du die Roguelite-Kampagne starten oder
+fortsetzen und die Einstellungen öffnen. Die Kampagne startet mit Redwood GP und einem von
 drei festen Fahrern. Phase 1 führt über vier Rennen und drei Events durch einen
 Pool von acht Strecken. Bahrain ist der Einstieg; im Finale zählt nur P1.
 Zusätzliche Startfähigkeiten und Event-Inhalte sind weiterhin klar markierte Platzhalter. Neue Runs besitzen feste Teamfähigkeiten und echte Redwood-Werkstattentscheidungen.
 Alle 22 Originalstrecken,
 13 Teams und 92 historischen Fahreridentitäten bleiben technisch erhalten.
-Frühere Kampagnenspielstände und Ergebnisse bleiben über einen getrennten
-Kompatibilitätszugang lesbar und fortsetzbar; sie werden nicht in Runs umgerechnet.
+Frühere Kampagnen und POV-Spielstände sind über den Spielstandbereich der
+Kampagne und das [Archiv](archive.html) zugänglich. Sie behalten ihre eigenen
+Speicherbereiche.
 
 `race.html` nutzt eine gemeinsame Engine für Qualifying und Rennen mit
 13 Fahrzeugen, manueller Steuerung, Verfolgungskamera und Touchbedienung.

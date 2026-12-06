@@ -2,6 +2,7 @@ import { it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { ROOT } from "../helpers/project.js";
+import { createPOVMenuOffline, createRunOffline } from "../../scripts/build-arcade-offline.js";
 const read = path => readFileSync(new URL(path, ROOT), "utf8");
 function setup(initial = {}) {
   const context = {};
@@ -54,6 +55,28 @@ it("verwendet einen schlanken Einstieg ohne eingebettete Simulation oder alte St
   expect(html).toContain("./play.html");
   expect(html).toContain("./archive.html");
   expect(html).not.toMatch(/const MASTER|digitizedTracks|createRace|stylesheet/);
+});
+
+it("öffnet die Offline-Menüansicht unter dem unveränderten Run-Dateinamen", () => {
+  const { POVPreferences, storage } = setup();
+  storage.setItem(POVPreferences.key, '{"version":1,"steeringSensitivity":65}');
+  const scripts = html => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
+  let destination;
+  runInNewContext(scripts(createPOVMenuOffline()).at(-1), {
+    URL, URLSearchParams, CGPArcade: { POVPreferences: { ...POVPreferences, load: () => POVPreferences.load(storage) } },
+    localStorage: storage,
+    location: { protocol: "file:", href: "file:///cg/carpet-grand-prix-menu-offline.html", replace: url => { destination = new URL(url); } },
+  });
+  expect(destination.pathname).toBe("/cg/carpet-grand-prix-run-offline.html");
+  expect(destination.searchParams.get("view")).toBe("menu");
+  expect(JSON.parse(new URLSearchParams(destination.hash.slice(1)).get("menuPreferences")).steeringSensitivity).toBe(65);
+  let menu;
+  runInNewContext(scripts(createRunOffline())[0], {
+    URLSearchParams, location: destination, document: { write: html => { menu = html; } },
+  });
+  expect(menu).toContain('id="continueCampaign"');
+  expect(menu).toContain('href="./carpet-grand-prix-run-offline.html?new=1"');
+  expect(menu).not.toContain('id="runSetup"');
 });
 
 it("ergänzt die Lenkempfindlichkeit ohne Spielstandmigration und verwirft ungültige Prozentwerte", () => {

@@ -8,60 +8,21 @@
   <title>Carpet Grand Prix · Hauptmenü</title>
   <link rel="stylesheet" href="./styles/arcade.css?v=mobile-settings-1">
   <link rel="stylesheet" href="./styles/arcade-race.css?v=steering-settings-1">
-  <link rel="stylesheet" href="./styles/pov-launch.css?v=campaign-1">
+  <link rel="stylesheet" href="./styles/pov-launch.css?v=run-menu-1">
 </head>
 <body>
   <main id="povMenu">
     <header class="menu-brand">
-      <span class="eyebrow">DEIN RENNWAGEN. DEINE LINIE.</span>
       <h1>CARPET<br>GRAND PRIX</h1>
-      <p>13 Teams · 22 Strecken · Du am Steuer</p>
     </header>
     <section id="menuHome" class="menu-panel" aria-label="Hauptmenü">
-      <h2>Dein nächster Grand Prix.</h2>
       <div class="menu-actions">
-        <a id="openCampaign" class="campaign-menu-link" href="./run.html">KAMPAGNE <small>Dein Run beginnt bei Redwood GP</small></a>
-        <button id="continuePOV" type="button" disabled>Fortsetzen</button>
-        <button id="newChampionship" type="button">Meisterschaft starten</button>
-        <button id="newDrive" class="primary" type="button">Rennen fahren</button>
-        <button id="loadSelection" type="button" disabled>Letzte Auswahl laden</button>
-        <button id="openSettings" type="button" aria-haspopup="dialog" aria-controls="raceSettings">Einstellungen</button>
+        <a id="openCampaign" class="menu-action primary" href="./run.html?new=1">Kampagne starten</a>
+        <button id="continueCampaign" class="menu-action" type="button" disabled>Kampagne fortsetzen</button>
+        <button id="openSettings" class="menu-action" type="button" aria-haspopup="dialog" aria-controls="raceSettings">Einstellungen</button>
       </div>
-      <p id="menuSaveInfo" class="hint" role="status"></p>
-      <button id="menuWorkshop" type="button" hidden>Werkstatt</button>
-      <p id="selectionSummary" class="hint">Wähle dein Team und deine nächste Strecke.</p>
-      <p class="hint">Starte mit einem Qualifying oder direkt ins Rennen.</p>
+      <p id="menuSaveInfo" class="hint" role="status" hidden></p>
     </section>
-    <section id="menuSetup" class="menu-panel" aria-labelledby="setupTitle" hidden>
-      <div class="setup-heading"><h2 id="setupTitle" tabindex="-1">Dein Team. Deine Strecke.</h2><span id="teamCounter"></span></div>
-      <div class="menu-car-stage" tabindex="0" role="group" aria-label="Teamfahrzeuge. Mit Pfeiltasten oder Wischgeste wechseln."><img id="teamCar" alt="" width="960" height="540" draggable="false"></div>
-      <h3 id="teamName"></h3><p id="teamCountry" class="hint"></p>
-      <div class="team-navigation">
-        <button id="previousTeam" type="button" aria-label="Vorheriges Team">←</button>
-        <label class="sr-only" for="menuTeam">Dein Team</label><select id="menuTeam"></select>
-        <button id="nextTeam" type="button" aria-label="Nächstes Team">→</button>
-      </div>
-      <div class="menu-track"><label for="menuTrack">Strecke</label><select id="menuTrack"></select></div>
-      <p class="hint">Ein Fahrzeug pro Team · Qualifying und Rennen wählst du im Rennwochenende.</p>
-      <div class="menu-actions"><button id="startDrive" class="primary" type="button">Zum Rennwochenende</button><button id="menuBack" type="button">Zurück zum Hauptmenü</button></div>
-    </section>
-    <template id="menuCarImages">
-      <img data-team-image="t01" src="./assets/cars/team-t01.webp" alt="">
-      <img data-team-image="t02" src="./assets/cars/team-t02.webp" alt="">
-      <img data-team-image="t03" src="./assets/cars/team-t03.webp" alt="">
-      <img data-team-image="t04" src="./assets/cars/team-t04.webp" alt="">
-      <img data-team-image="t05" src="./assets/cars/team-t05.webp" alt="">
-      <img data-team-image="t06" src="./assets/cars/team-t06.webp" alt="">
-      <img data-team-image="t07" src="./assets/cars/team-t07.webp" alt="">
-      <img data-team-image="t08" src="./assets/cars/team-t08.webp" alt="">
-      <img data-team-image="t09" src="./assets/cars/team-t09.webp" alt="">
-      <img data-team-image="t10" src="./assets/cars/team-t10.webp" alt="">
-      <img data-team-image="t11" src="./assets/cars/team-t11.webp" alt="">
-      <img data-team-image="t12" src="./assets/cars/team-t12.webp" alt="">
-      <img data-team-image="t13" src="./assets/cars/team-t13.webp" alt="">
-    </template>
-    <p id="menuMessage" class="hint" role="status" aria-live="polite"></p>
-    <p class="menu-archive"><a href="./archive.html">Klassische Version · Archiv</a><br><small>Alte Spielstände exportieren und archivierte Version öffnen.</small></p>
     <dialog id="raceSettings" aria-labelledby="settingsTitle">
       <div class="settings-heading"><h2 id="settingsTitle">Einstellungen</h2><button id="closeSettings" type="button" autofocus>Schließen</button></div>
       <div class="settings-field"><label for="quality">Grafik</label><select id="quality"><option value="auto">Automatisch</option><option value="low">Sparsam</option></select></div>
@@ -72,31 +33,29 @@
         <input id="steeringSensitivity" type="range" min="40" max="100" step="5" value="100" aria-describedby="steeringSensitivityHelp">
         <p class="hint" id="steeringSensitivityHelp">40 %: sanfter · 100 %: bisherige Steuerung. Kurze Lenkimpulse werden sanfter, langes Halten lenkt weiterhin voll ein. Gilt für Tastatur und Touch.</p>
       </div>
-      <div class="settings-field"><button id="exportMenuPOV" type="button">POV-Spielstand als Datei sichern</button><label for="importMenuPOV">POV-Sicherung laden</label><input id="importMenuPOV" type="file" accept=".json,application/json"></div>
-      <p id="menuPreferenceNote" class="hint" role="status">Gilt für deine nächsten POV-Rennen. Auch im Rennen unter Einstellungen erreichbar.</p>
+      <p id="menuPreferenceNote" class="hint" role="status">Schwierigkeit und Aufholhilfe gelten für neue Kampagnen. Grafik und Lenkung kannst du auch im Rennen ändern.</p>
     </dialog>
   </main>
-  <script src="./src/rendering/race-sprites.js"></script>
-  <script src="./src/rendering/pilot-vehicles.js?v=2"></script>
   <script src="./src/data/arcade-roster.js"></script>
-  <script src="./src/data/arcade-tracks.js?v=south-extension-1"></script>
+  <script src="./src/data/arcade-tracks.js?v=bahrain-iteration-2"></script>
   <script src="./src/persistence/pov-preferences.js?v=steering-settings-1"></script>
   <script src="./src/racing/ai-difficulty.js?v=racing-v3-driver5"></script>
-  <script src="./src/persistence/pov-selection.js?v=pov-menu-1"></script>
   <script src="./src/racing/vehicle-performance.js?v=run-progression-1"></script>
   <script src="./src/racing/run-progression.js?v=run-progression-1"></script>
   <script src="./src/data/team-abilities.js?v=team-abilities-1"></script>
   <script src="./src/championship/team-ability-strategy.js?v=team-abilities-1"></script>
   <script src="./src/racing/team-ability-racing.js?v=team-abilities-1"></script>
-    <script src="./src/data/driver-attributes.js?v=driver-3"></script>
-    <script src="./src/racing/driver-personalities.js?v=racing-v3-driver5"></script>
-    <script src="./src/racing/obstacle-avoidance.js?v=driver-3"></script>
-    <script src="./src/persistence/pov-checkpoint.js?v=team-abilities-1"></script>
-  <script src="./src/championship/pov-career.js?v=driver-3"></script>
-  <script src="./src/management/pov-workshop.js?v=career-1"></script>
-  <script src="./src/persistence/pov-game-store.js?v=career-1"></script>
+  <script src="./src/data/driver-attributes.js?v=driver-3"></script>
+  <script src="./src/racing/driver-personalities.js?v=racing-v3-driver5"></script>
+  <script src="./src/racing/obstacle-avoidance.js?v=driver-3"></script>
+  <script src="./src/persistence/pov-checkpoint.js?v=team-abilities-1"></script>
+  <script src="./src/data/campaign-config.js?v=campaign-1"></script>
+  <script src="./src/persistence/campaign-v1.js?v=driver-3"></script>
+  <script src="./src/championship/campaign.js?v=hud-2"></script>
+  <script src="./src/data/run-map.js?v=run-1"></script>
+  <script src="./src/championship/roguelite-run.js?v=team-abilities-1"></script>
+  <script src="./src/persistence/run-store.js?v=run-result-save-3"></script>
   <script src="./src/ui/race-settings.js?v=resume-countdown-1"></script>
-  <script src="./src/ui/pov-workshop-ui.js?v=career-1"></script>
-  <script src="./src/ui/pov-launch.js?v=steering-settings-1"></script>
+  <script src="./src/ui/pov-launch.js?v=run-menu-1"></script>
 </body>
 </html>

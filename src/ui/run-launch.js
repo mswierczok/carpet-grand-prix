@@ -3,6 +3,9 @@
   const A = globalThis.CGPArcade, C = A.CampaignConfig, R = A.RogueliteRun, M = A.RunMap,
     S = A.RunStore, V = A.CampaignView, n = V.node, el = id => document.getElementById(id),
     details = A.ResultDetails.attach(el("runApp"));
+  const entryURL = new URL(location.href), query = entryURL.searchParams;
+  const graphics = query.get("quality"), steering = Number(query.get("steeringSensitivity"));
+  const difficulty = query.get("difficulty"), catchup = query.get("catchup");
   let stored = S.load(), selectedTeam = C.initialTeam, selectedDriver = null, preparing = false, resetConfirmedRaw;
   const message = text => { el("runMessage").textContent = text; };
   function tab(name) {
@@ -54,7 +57,11 @@
         render(false); eventDialog();
       } else {
         if (!save(R.beginRace(stored.game))) return;
-        const url = new URL("./race.html", location.href); url.search = "mode=run"; location.href = url.href;
+        const url = new URL("./race.html", location.href);
+        url.searchParams.set("mode", "run");
+        if (["auto", "low"].includes(graphics)) url.searchParams.set("quality", graphics);
+        if (A.POVPreferences.isSteeringSensitivity(steering)) url.searchParams.set("steeringSensitivity", steering);
+        location.href = url.href;
       }
     } catch (error) { message(error.message); }
   }
@@ -122,6 +129,7 @@
     el("runAbilities").hidden = !valid || preparing || run.startAbility !== null;
     el("runJourney").hidden = !valid || preparing || run.startAbility === null;
     el("runSave").disabled = !valid; el("runExport").disabled = S.raw() === null;
+    el("runNew").disabled = !valid && stored.status !== "empty";
     if (!valid) {
       if (stored.status !== "empty") message(stored.message);
       resultArchive(); return;
@@ -184,22 +192,50 @@
     if (!selectedDriver) return;
     const previous = S.raw(), current = S.load();
     if (["invalid", "unavailable"].includes(current.status)) { message(current.message); return; }
-    if (previous !== null && previous !== resetConfirmedRaw && !confirm("Einen neuen Run beginnen? Der bisherige Run bleibt im Ergebnisarchiv erhalten.")) return;
+    if (resetConfirmedRaw !== undefined && previous !== resetConfirmedRaw) {
+      message("Der Spielstand wurde inzwischen geändert. Kehre zur aktuellen Kampagne zurück, bevor du neu beginnst.");
+      return;
+    }
+    if (previous !== null && resetConfirmedRaw === undefined && !confirm("Einen neuen Run beginnen? Der bisherige Run bleibt im Ergebnisarchiv erhalten.")) return;
     try {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0], prefs = A.POVPreferences.load();
-      const next = R.create({ id: "run-" + crypto.randomUUID(), seed, teamId: selectedTeam, driverId: selectedDriver, difficulty: prefs.difficulty, catchup: prefs.catchup });
+      const next = R.create({
+        id: "run-" + crypto.randomUUID(), seed, teamId: selectedTeam, driverId: selectedDriver,
+        difficulty: A.AIDifficulty.profiles.some(profile => profile.id === difficulty) ? difficulty : prefs.difficulty,
+        catchup: catchup === "on" || (catchup !== "off" && prefs.catchup),
+      });
       if (!S.replace(next, previous)) { message("Start nicht gespeichert. Der bisherige Stand bleibt erhalten."); return; }
       stored = S.load(); preparing = false; resetConfirmedRaw = undefined; render(); el("runAbilities").scrollIntoView({ block: "start" });
     } catch (error) { message(error.message); }
   };
   function prepareNew() { preparing = true; selectedDriver = null; el("runCreate").disabled = true; [...el("runDrivers").children].forEach(c => c.setAttribute("aria-pressed", "false")); render(); tab("journey"); el("runSetup").scrollIntoView({ block: "start" }); }
   el("runNew").onclick = el("runNewAfterOutcome").onclick = prepareNew;
-  el("runReset").onclick = () => {
+  const restartDialog = el("runRestartDialog");
+  let offeredRaw;
+  function offerRestart() {
+    const raw = S.raw();
     stored = S.load(); render(false);
-    if (stored.status !== "valid" || !confirm("Die Kampagne von vorn beginnen? Du wählst Team und Fahrer neu. Bis zum neuen Start bleibt die aktuelle Kampagne erhalten; danach findest du sie samt Ergebnissen im Archiv.")) return;
-    resetConfirmedRaw = S.raw(); prepareNew();
+    if (stored.status !== "valid" || raw === null) return;
+    offeredRaw = raw;
+    restartDialog.returnValue = "";
+    restartDialog.showModal();
+  }
+  el("runReset").onclick = offerRestart;
+  restartDialog.addEventListener("close", () => {
+    const raw = offeredRaw;
+    offeredRaw = undefined;
+    if (restartDialog.returnValue !== "prepare") return;
+    if (S.raw() !== raw) {
+      stored = S.load(); render();
+      message("Der Spielstand wurde inzwischen geändert. Bitte prüfe die aktuelle Kampagne.");
+      return;
+    }
+    resetConfirmedRaw = raw;
+    prepareNew();
+  });
+  el("runCancelNew").onclick = () => {
+    stored = S.load(); preparing = false; resetConfirmedRaw = undefined; message(""); render(); tab("journey");
   };
-  el("runCancelNew").onclick = () => { preparing = false; resetConfirmedRaw = undefined; render(); tab("journey"); };
   el("runSave").onclick = () => { if (save(stored.game)) message("Run gespeichert."); };
   el("runExport").onclick = () => {
     const raw = S.raw(); if (raw === null) return;
@@ -213,9 +249,16 @@
       const value = S.inspect(await file.text());
       if (previous !== null && !confirm("Diese geprüfte Run-Sicherung laden? Bereits gesicherte Ergebnisse können nicht zurückgesetzt werden.")) return;
       if (!S.replace(value, previous)) throw Error("Nicht geladen: Der Fortschritt würde zurückgesetzt oder der Speicher wurde inzwischen geändert.");
-      stored = S.load(); preparing = false; render(); tab("journey"); message("Run-Sicherung geladen.");
+      stored = S.load(); preparing = false; resetConfirmedRaw = undefined;
+      render(); tab("journey"); message("Run-Sicherung geladen.");
     } catch (error) { message("Import abgebrochen: " + error.message); }
     finally { event.target.value = ""; }
   };
   render();
+  if (query.get("new") === "1") {
+    query.delete("new");
+    try { history.replaceState(null, "", entryURL.href); } catch { /* Standalone browser policy. */ }
+    if (stored.status === "valid") offerRestart();
+    else if (stored.status !== "empty") tab("save");
+  }
 })();

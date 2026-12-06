@@ -1,4 +1,4 @@
-import { openLegacySettings, backToMenu } from "../helpers/racing-menu.js";
+import { openLegacySettings } from "../helpers/racing-menu.js";
 import { driveButton, pauseControl, raceAction } from "../helpers/racing-menu.js";
 import { test, expect } from "@playwright/test";
 import { capture2D } from "../helpers/arcade-browser.js";
@@ -79,6 +79,17 @@ test("Lenkempfindlichkeit: sanfte Tastaturtipps, voller Einschlag, sofortige Fre
   expect(await page.evaluate(() => __input)).toEqual(neutral);
 });
 
+async function enterFirstCampaignRace(page) {
+  await page.locator("#openCampaign").click();
+  await page.locator("#runChooseDriver").click();
+  await page.locator('[data-driver="d012"]').click();
+  await page.locator("#runCreate").click();
+  await page.locator("#runAbilityOffers button").first().click();
+  await page.locator('[data-node="bahrain"]').click();
+  await expect(page.locator("#startQualifying")).toBeVisible();
+  await page.clock.runFor(32);
+}
+
 test("Lenkempfindlichkeit: Hauptmenü, Rennen, Neuladen und alte Speicher bleiben kompatibel", async ({ page }, info) => {
   await openRace(page);
   await page.goto("play.html");
@@ -90,13 +101,12 @@ test("Lenkempfindlichkeit: Hauptmenü, Rennen, Neuladen und alte Speicher bleibe
   await openLegacySettings(page, "settings");
   await expect(page.locator("#steeringSensitivity")).toHaveValue("60");
   await page.locator("#closeSettings").click();
-  await page.locator("#newDrive").click(); await page.locator("#startDrive").click();
-  await page.clock.runFor(32);
+  await enterFirstCampaignRace(page);
   await expect(page.locator("#steeringSensitivity")).toHaveValue("60");
   await openLegacySettings(page, "settings"); await setSensitivity(page, 75);
   await page.locator("#closeSettings").click(); await page.reload(); await page.clock.runFor(32);
   await expect(page.locator("#steeringSensitivity")).toHaveValue("75");
-  await backToMenu(page);
+  await page.goto("play.html");
   await openLegacySettings(page, "settings");
   await expect(page.locator("#steeringSensitivity")).toHaveValue("75");
   expect(await page.evaluate(() => localStorage.getItem("carpet_gp_v072"))).toBe("settings-classic-sentinel");
@@ -115,12 +125,13 @@ test("Lenkempfindlichkeit: verweigerter Speicher erhält die Auswahl beim Start 
   await page.goto("play.html"); await openLegacySettings(page, "settings");
   await setSensitivity(page, 65);
   await expect(page.locator("#menuPreferenceNote")).toContainText("nicht gespeichert");
-  await page.locator("#closeSettings").click(); await page.locator("#newDrive").click();
-  await page.locator("#startDrive").click(); await page.clock.runFor(32);
+  await page.locator("#closeSettings").click();
+  await enterFirstCampaignRace(page);
   await expect(page.locator("#steeringSensitivity")).toHaveValue("65");
   await openLegacySettings(page, "settings"); await setSensitivity(page, 40);
   await expect(page.locator("#preferencesNote")).toContainText("nicht gespeichert");
   await page.locator("#closeSettings").click();
+  await page.locator("#startQualifying").click();
   await page.keyboard.down("d"); await page.clock.runFor(60);
   const steer = await page.evaluate(() => __input.steer);
   expect(steer).toBeGreaterThan(0); expect(steer).toBeLessThan(0.25);

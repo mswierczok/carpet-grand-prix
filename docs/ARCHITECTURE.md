@@ -14,13 +14,13 @@ die vollständige CI.
 
 | Modul und Funktion | Einstieg und relevante Dateien | Abhängigkeiten | Fachvertrag | Gezielte Prüfung |
 | --- | --- | --- | --- | --- |
-| Hauptmenü, Auswahl, Einstellungen | `index.html`, `play.html`, `src/ui/{main-entry,pov-launch}.js`, `styles/pov-launch.css` | Streckenkatalog, `src/persistence/pov-preferences.js`, Renn-/Run-Navigation | [Hauptmenü](POV_MAIN_MENU.md), [Einstellungen und Touch](POV_SETTINGS_TOUCH.md) | `npm test -- tests/unit/pov-menu.test.js` |
+| Hauptmenü und Einstellungen | `index.html`, `play.html`, `src/ui/{main-entry,pov-launch}.js`, `styles/pov-launch.css` | RunStore, gemeinsame Einstellungen, Run-Navigation | [Kampagneneinstieg](#kampagneneinstieg), [Einstellungen und Touch](POV_SETTINGS_TOUCH.md) | `npx playwright test tests/browser/pov-menu.spec.js` |
 | Rennanzeige, Pause, Bedienung | `race.html`, `src/arcade-main.js`, `src/ui/{racing-hud,race-presentation,resume-countdown}.js`, `styles/racing-hud.css` | Session-Snapshots, Timing, Eingaben, Kamera | [HUD](RACING_HUD.md), [Einstellungen und Touch](POV_SETTINGS_TOUCH.md) | `npx playwright test tests/browser/racing-hud.spec.js` |
 | Qualifying und Rennablauf | `src/racing/{race-weekend,qualifying-session,race-session,timing}.js` | Fahrzeugphysik, Boxengasse, Startliste, Checkpoints | [Leistungsmodell und Qualifying](VEHICLE_PERFORMANCE_AND_QUALIFYING.md) | `npm test -- tests/unit/qualifying.test.js tests/unit/one-lap-qualifying.test.js` |
 | Physik, KI, Balancing | `src/racing/{physics,opponents,driver-personalities,vehicle-performance,run-progression,team-ability-racing}.js` | Streckengeometrie, Fahrerattribute, Modellkennungen, Verkehr | [Fahrzeugbalance](VEHICLE_BALANCE_V2.md), [KI](RACING_BALANCE_V3.md), [Run-Progression](ROGUELITE_DIFFICULTY_PROGRESSION.md) | `npm test -- tests/unit/arcade-race.test.js tests/unit/racing-balance-v3.test.js` |
 | Run-Kampagne, Karte und Teamfähigkeiten | `run.html`, `src/ui/{run-launch,run-map-ui,run-race-ui}.js`, `src/championship/{roguelite-run,run-weekend,team-ability-strategy}.js`, `src/data/{run-map,team-abilities}.js` | Rennwochenende, Progression, Run-Store | [Run-System](ROGUELITE_RUN_SYSTEM.md), [Fähigkeiten](TEAM_ABILITIES_V1.md), [Rücknavigation](CAMPAIGN_NAVIGATION.md) | `npm test -- tests/unit/roguelite-run.test.js tests/unit/team-ability-run.test.js` |
 | Frühere Kampagne, POV-Meisterschaft und Werkstatt | `campaign.html`, `src/ui/campaign-launch.js`, `src/championship/{campaign,campaign-weekend,pov-career}.js`, `src/management/pov-workshop.js` | Gemeinsames Rennwochenende, Kalender, getrennte Speicher | [Kampagne](CAMPAIGN.md), [POV-Karriere](POV_CAREER.md) | `npm test -- tests/unit/campaign.test.js tests/unit/pov-career.test.js` |
-| Speicher, Migration und Archivexport | `src/persistence/{run-store,campaign-store,campaign-v1,pov-game-store,pov-checkpoint}.js`, `archive.html`, `src/ui/classic-archive.js` | Versionierte Modelle, Browser-Speicher, Validierung, historische Checkpoints | [Speicherformat](SAVE_FORMAT.md), [Referenz-Fixtures](../tests/fixtures/README.md) | `npm test -- tests/unit/run-save-quota.test.js tests/unit/performance-legacy-compatibility.test.js` |
+| Speicher, Migration und Archivexport | `src/persistence/{run-store,campaign-store,campaign-v1,pov-game-store,pov-checkpoint}.js`, `archive.html`, `src/ui/{classic-archive,pov-archive}.js` | Versionierte Modelle, Browser-Speicher, Validierung, historische Checkpoints | [Speicherformat](SAVE_FORMAT.md), [Referenz-Fixtures](../tests/fixtures/README.md) | `npm test -- tests/unit/run-save-quota.test.js tests/unit/performance-legacy-compatibility.test.js` |
 | Strecke, Fahrtests und Rendering | `arcade.html`, `arcade3d.html`, `src/racing/{track-catalog,track-surface,boundary-field}.js`, `src/rendering/{arcade3d,tracks3d,track-environments}.js` | Geometrie, lokale Three.js-Version, Assetkatalog und Renderposen | [Streckenwelten](CALENDAR_ENVIRONMENTS.md), [Begrenzungen](ARCADE_BOUNDARIES.md) | `npm test -- tests/unit/arcade-boundaries.test.js` |
 | Stammdaten, Exporte und Assets | `src/data/historical/`, `assets/manifest.json`, `scripts/{export-arcade-data,build-arcade-boundaries,build-driver-art}.js` | Originaldaten und Assetquellen, versionierte Exporte | [Datenquellen](../src/data/historical/README.md), [Assets](ASSETS.md) | `npm run check:arcade-data` und bei betroffenen Konturen `npm run check:arcade-boundaries` |
 | Offline, Pages und Testinfrastruktur | `scripts/{build-offline,build-arcade-offline}.js`, `tests/helpers/server.js`, `playwright.config.js`, `.github/workflows/tests.yml` | Statische Eingänge, Script-/Style-Reihenfolge, Assets, Pages-Prefix | [Tests und Builds](TESTING.md), [Freigabe](WORKFLOW.md) | `npm run build:offline` und `npx playwright test tests/browser/pov-menu.spec.js --grep Offline` |
@@ -43,6 +43,26 @@ für relatives HUD und vollständiges Klassement auf. `RaceGaps` liefert echte
 Passageabstände; historische Ergebnisse verwenden gespeicherte Zeiten.
 `resume-countdown.js` hält die Session während 3–2–1 pausiert und gehört nicht
 zum Spielstand. Fokusverlust/erneute Menüöffnung verwerfen den UI-Timer.
+
+## Kampagneneinstieg
+
+`index.html` führt zu `play.html`. Das Hauptmenü bietet Kampagne starten,
+Kampagne fortsetzen und Einstellungen. `RunStore.load()` validiert den aktiven
+Spielstand und sein Archiv. Fortsetzen öffnet `run.html` mit dem gespeicherten
+Fortschritt oder dem Ergebnis eines beendeten Runs. Das Rennwochenende öffnet
+sich erst bei einer Auswahl auf der Run-Map.
+
+`run.html?new=1` öffnet bei leerem Speicher die Team- und Fahrerwahl. Bei einem
+gültigen Run nutzt die Seite dieselbe Bestätigung und Vorbereitung wie
+„Kampagne zurücksetzen“ in der Kampagne. Erst der erfolgreiche Start mit
+`RunStore.replace()` archiviert den vorherigen Run. Der Vergleich mit dem
+bestätigten Speicherstand schützt Änderungen aus einem anderen Tab.
+
+Run-Sicherungen und Zugänge zu früheren Kampagnen stehen im Run-Bereich
+„Spielstand“. `archive.html` bzw. `index.html?legacy=1` bietet die klassischen
+Exporte und die Kompatibilität für frühere POV-Wochenenden und Meisterschaften.
+Die vier Einstellungen verwenden weiterhin `POVPreferences`. Schwierigkeit
+und Aufholhilfe für einen laufenden Run bleiben in dessen Spielstand verankert.
 
 ## Datenweg
 
@@ -110,6 +130,11 @@ Ausgangscommit. Bereits bestehende historische Fixtures bleiben unverändert.
 Teamfahrzeuge und Kampagnenporträts ein. `build-offline.js` ist der kompatible
 Befehl für das aktuelle Hauptmenü, nicht mehr für die klassische Simulation.
 Der portable Kampagneneinstieg hält Menü und Rennen wie bisher in einer Datei.
+Bei direkt geöffneten Offline-Dateien teilen Menü, Run-Übersicht und Rennansicht
+die bestehende `carpet-grand-prix-run-offline.html` mit unterschiedlichen
+Ansichtsparametern. Die vorhandenen Offline-Menüdateien führen zum Menü in
+dieser Datei, damit Run-Speicher auch bei getrennter Speicherung je Datei
+fortsetzbar bleibt.
 
 Der Legacy-Cleanup ist abgeschlossen. Klassische Rendering-/UI-/CSS-Module
 und deren zwei alte Vorschaugalerien sind entfernt. Alle aktuellen Einstiegspunkte
