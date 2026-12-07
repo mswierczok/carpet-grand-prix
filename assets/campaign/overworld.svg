@@ -1,35 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 2450 560">
-<defs>
-  <linearGradient id="carpet"><stop stop-color="#756648"/><stop offset=".18" stop-color="#555945"/><stop offset=".52" stop-color="#3b584e"/><stop offset=".81" stop-color="#344b4d"/><stop offset="1" stop-color="#293744"/></linearGradient>
-  <linearGradient id="light"><stop stop-color="#efd795" stop-opacity=".26"/><stop offset="1" stop-color="#0e202d" stop-opacity=".30"/></linearGradient>
-  <pattern id="weave" width="12" height="10" patternUnits="userSpaceOnUse"><path d="M1 0v5m6 0v5m4-8v4" stroke="#fff1c1" opacity=".18"/><path d="M4 3v6m4-8v5M0 7h3m5 1h4" stroke="#121e24" opacity=".37"/></pattern>
-  <pattern id="checker" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#e2cea0"/><path d="M0 0h9v9H0zm9 9h9v9H9z" fill="#35464a"/></pattern>
-  <g id="tree"><ellipse cx="9" cy="33" rx="13" ry="5" fill="#1e3033" opacity=".63"/><path d="M6 17v16" stroke="#775638" stroke-width="4"/><path d="m6 1 11 22Q7 31-5 24z" fill="#253b3c"/><path d="m6 1-8 22 9 2z" fill="#7b8058"/></g>
-  <g id="tyre"><ellipse cx="11" cy="17" rx="12" ry="5" fill="#142427" opacity=".65"/><path d="M0 5v9c1 6 18 7 20 0V5z" fill="#263338"/><ellipse cx="10" cy="5" rx="10" ry="5" fill="#59605a"/><ellipse cx="10" cy="5" rx="5" ry="2.4" fill="#202c2e"/><path d="M1 10q8 6 18 0" fill="none" stroke="#909283" opacity=".5"/></g>
-  <g id="cone"><path d="m1 18 12 3 10-5-13-3z" fill="#293d3c"/><path d="M7 16 11 1l8 14z" fill="#e59b65"/><path d="m8 11 6-2 2 4-9 2z" fill="#f3d9a1"/></g>
-  <g id="crate"><path d="m0 7 19-6 14 7-20 6z" fill="#d0a774"/><path d="M0 7v17l13 7V14z" fill="#9b7354"/><path d="M13 14v17l20-7V8z" fill="#674f40"/><path d="m3 11 7 15m6-10 14 4M2 19l9-4" stroke="#e2b580" opacity=".46"/></g>
-  <g id="pit"><path d="m0 65 34-65 128 8 38 61-67 31z" fill="#263d3f" opacity=".48"/><path d="m6 35 50-16 101 14 14 40-48 18L6 72z" fill="#374c4b"/><path d="m6 35 44-23 108 19-37 23z" fill="#aeb296"/><path d="m6 35 115 19v27L6 62z" fill="#c6a37b"/><path d="m121 54 37-23v29l-37 21z" fill="#747e65"/><path d="m19 41 25 4v24l-25-4zm34 6 25 4v24l-25-4zm34 6 25 4v24l-25-4z" fill="#293e3f"/><path d="m13 38 107 19" stroke="#d9856f" stroke-width="5"/><path d="m33 26 69 12m-58-18 77 13" stroke="#566761" stroke-width="2" opacity=".65"/></g>
-  <g id="van"><ellipse cx="48" cy="43" rx="46" ry="10" fill="#25363b"/><path d="M5 10 54 0l32 9-51 14z" fill="#c77763"/><path d="M5 10v27l30 11V23z" fill="#8f5446"/><path d="m35 23 51-14v25L35 48z" fill="#b16752"/><path d="m65 17 21-7 11 10v11l-32 10z" fill="#e0b083"/><path d="m73 19 10-3 10 6-21 7z" fill="#354956"/><path d="m39 31 22-6" stroke="#ecd29b" stroke-width="4"/><circle cx="45" cy="43" r="6" fill="#243335"/><circle cx="82" cy="34" r="6" fill="#243335"/></g>
-  <g id="stand"><path d="m0 91 45-64 146-24 34 61-73 53z" fill="#25364a" opacity=".75"/><path d="M6 66 44 31 183 8l20 38-41 41z" fill="#6a7e7b"/><path d="m16 59 145 22 36-36m-174 6 147 21 21-24m-155-5 142 21 11-13m-142-11 138 17" fill="none" stroke="#ddc79a" stroke-width="3"/><path d="m19 53 130 21m-111-31 125 20m-113-31 127 17" stroke="#ce846d" stroke-width="7" stroke-dasharray="2 8"/><path d="M45 31V13L177 0l18 11-145 18z" fill="#b49778"/><path d="m55 13 113-11" stroke="#f3d194" stroke-width="2"/></g>
-  <g id="lamp"><ellipse cx="7" cy="42" rx="19" ry="6" fill="#d8ae5b" opacity=".45"/><path d="M7 42V4h15" stroke="#a4a28a" stroke-width="3" fill="none"/><circle cx="22" cy="5" r="4" fill="#efdb9e"/></g>
-</defs>
-<path fill="url(#carpet)" d="M0 0h2450v560H0z"/>
-<path fill="url(#weave)" d="M0 0h2450v560H0z" opacity=".72"/>
-<path d="M-50 97C120 179 242 39 402 66S640 140 840 67 1160 117 1366 64 1481 108 1647 63 1880 181 2058 74 2269 160 2507 30M-50 525c139-19 228-95 370-60s247 99 398 43 325-14 451 15 275-61 468-40 284 73 424 1 245 39 428-27" fill="none" stroke="#1b2b30" stroke-width="62" opacity=".52"/>
-<path d="M-50 97C120 179 242 39 402 66S640 140 840 67 1160 117 1366 64 1481 108 1647 63 1880 181 2058 74 2269 160 2507 30M-50 525c139-19 228-95 370-60s247 99 398 43 325-14 451 15 275-61 468-40 284 73 424 1 245 39 428-27" fill="none" stroke="#a4a28a" stroke-width="49" opacity=".42"/>
-<path d="M-50 97C120 179 242 39 402 66S640 140 840 67 1160 117 1366 64 1481 108 1647 63 1880 181 2058 74 2269 160 2507 30M-50 525c139-19 228-95 370-60s247 99 398 43 325-14 451 15 275-61 468-40 284 73 424 1 245 39 428-27" fill="none" stroke="#dacba4" stroke-width="2.5" stroke-dasharray="14 12" opacity=".69"/>
-<path d="M46 177q70-16 111-46l77 36-126 56zM502 429l92-69 121 32-87 55zM1133 134l98-63 153 38-125 63zM1638 422l123-57 122 42-119 60zM2131 158l109-50 165 44-127 63z" fill="#434a43" stroke="#a8a284" stroke-width="2" opacity=".55"/>
-<path d="m19 434 38-11 24 13-38 14zm284-280 40-14 23 13-44 16zm930 298 42-17 21 14-43 16zm1035-281 58-19 21 13-64 21z" fill="url(#checker)" opacity=".67"/>
-<g opacity=".95">
-  <use href="#pit" x="48" y="106" transform="rotate(-8 131 150)"/><use href="#tyre" x="194" y="191"/><use href="#tyre" x="207" y="195"/><use href="#tyre" x="227" y="199"/>
-  <use href="#crate" x="36" y="440"/><use href="#crate" x="60" y="434"/><use href="#cone" x="110" y="435"/><use href="#cone" x="141" y="451"/><use href="#van" x="174" y="420"/>
-  <use href="#tree" x="299" y="110"/><use href="#tree" x="322" y="105"/><use href="#tree" x="341" y="109"/><use href="#tree" x="380" y="462"/>
-  <use href="#crate" x="574" y="449"/><use href="#van" x="630" y="457"/><use href="#tyre" x="730" y="480"/><use href="#tree" x="736" y="84"/><use href="#tree" x="768" y="97"/>
-  <use href="#pit" x="804" y="3"/><use href="#pit" x="964" y="8"/><use href="#van" x="1076" y="42"/><use href="#cone" x="1124" y="116"/><use href="#cone" x="1151" y="100"/><use href="#cone" x="1180" y="108"/>
-  <use href="#stand" x="1197" y="400"/><use href="#tyre" x="1430" y="455"/><use href="#van" x="1455" y="439"/><use href="#tree" x="1589" y="475"/><use href="#tree" x="1609" y="477"/>
-  <use href="#pit" x="1688" y="18"/><use href="#crate" x="1814" y="110"/><use href="#lamp" x="1854" y="112"/><use href="#lamp" x="1894" y="127"/>
-  <use href="#stand" x="2002" y="393"/><use href="#stand" x="2190" y="391"/><use href="#stand" x="2160" y="52"/><use href="#lamp" x="2023" y="417"/><use href="#lamp" x="2387" y="431"/><use href="#lamp" x="2425" y="442"/>
-</g>
-<path d="M0 10h2450M0 549h2450" stroke="#ebcc91" stroke-width="15" opacity=".31"/>
-<path d="M0 9h2450M0 550h2450" stroke="#eecc86" stroke-width="3" stroke-dasharray="5 6" opacity=".69"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="216" viewBox="0 0 216 216">
+  <title>Feine Fasern der hellen Bahrain-Spielmatte</title>
+  <defs>
+    <filter id="fibres" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".67 .79" numOctaves="3" seed="41" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 .38
+        0 0 0 0 .27
+        0 0 0 0 .15
+        .20 .14 .09 0 -.16"/>
+    </filter>
+  </defs>
+  <rect width="216" height="216" filter="url(#fibres)"/>
 </svg>

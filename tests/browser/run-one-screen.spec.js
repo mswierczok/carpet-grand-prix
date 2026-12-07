@@ -47,6 +47,8 @@ async function visibleControls(page, selectors) {
 async function checkMap(page) {
   await expect(page.locator("#runMapBoard [data-node]")).toHaveCount(15);
   await expect(page.locator("#runMapBoard path")).toHaveCount(17);
+  for (const layer of ["shadow", "curb", "grain", "center"])
+    await expect(page.locator(`#runMapBoard .run-road-${layer} use`)).toHaveCount(17);
   await expect(page.locator('[data-node="bahrain"]')).toHaveAttribute("aria-current", "step");
   const map = await page.locator("#runMapBoard").evaluate(board => {
     const frame = board.getBoundingClientRect(), buttons = [...board.querySelectorAll("[data-node]")];
@@ -79,8 +81,8 @@ async function checkMap(page) {
 
 for (const [width, height] of viewports) {
   test(`One-Screen: Teamgalerie, horizontale Karte und Tabs passen bei ${width} × ${height}`, async ({ page }, info) => {
-    const mobileShot = info.project.name === "mobile-chromium" && width === 390 && height === 844;
-    const desktopShot = info.project.name === "chromium" && width === 1366 && height === 768;
+    const mobileShot = info.project.name === "mobile-chromium" && width === 393 && height === 852;
+    const desktopShot = info.project.name === "chromium" && width === 1920 && height === 1080;
     async function shot(name, capture = mobileShot) {
       if (capture) await page.screenshot({ path: info.outputPath(name + ".png"), scale: "css" });
     }
@@ -152,6 +154,14 @@ for (const [width, height] of viewports) {
     await visibleControls(page, ["#runMapPrevious", "#runMapNext"]);
     await shot("overworld-start-mobil");
     await shot("overworld-start-desktop", desktopShot);
+    if (mobileShot || desktopShot) {
+      await viewport.evaluate(area => {
+        const station = area.querySelector('[data-node="england"]');
+        area.scrollLeft = parseFloat(station.style.left) - area.clientWidth * .66;
+      });
+      await shot(mobileShot ? "overworld-mitte-mobil" : "overworld-mitte-desktop", true);
+      await viewport.press("Home");
+    }
     const beforeInspect = await page.evaluate(key => localStorage.getItem(key), key);
     await first.click();
     await expect(page.locator("#runStationDialog")).toContainText("Bahrain Grand Prix");
@@ -188,6 +198,7 @@ for (const [width, height] of viewports) {
     await page.reload();
     await expect(page.locator("#runOutcomeTitle")).toBeVisible();
     await expect(page.locator('#runMapBoard [aria-current="step"]')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#runMapBoard .run-road-curb .is-chosen")).toHaveCount(historical.active.route.length - 1);
     await documentFits(page, "#runJourney");
     await page.locator('[data-run-tab="results"]').click();
     await documentFits(page, "#runResultsView");

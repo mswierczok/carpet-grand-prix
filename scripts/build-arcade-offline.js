@@ -7,9 +7,12 @@ function source(file) {
   if (file === "src/ui/run-map-ui.js") {
     const directory = "./assets/campaign/";
     const paths = readdirSync(new URL(directory, root)).filter(name => name.endsWith(".svg")).sort();
-    const images = Object.fromEntries(paths.map(name => {
+    const stations = readdirSync(new URL(directory + "stations/", root))
+      .filter(name => name.endsWith(".webp")).sort().map(name => "stations/" + name);
+    const images = Object.fromEntries([...paths, ...stations].map(name => {
       const path = directory + name;
-      return [path, "data:image/svg+xml;base64," + readFileSync(new URL(path, root)).toString("base64")];
+      const type = name.endsWith(".webp") ? "image/webp" : "image/svg+xml";
+      return [path, `data:${type};base64,` + readFileSync(new URL(path, root)).toString("base64")];
     }));
     return "CGPArcade.OverworldImages = Object.freeze(" + JSON.stringify(images) + ");\n" + code;
   }

@@ -18,10 +18,11 @@
   const raceName = node => CGPArcadeData.tracks[node.trackId].name;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
+  const asset = (path, revision = "") => A.OverworldImages?.[path] || path + revision;
+
   function image(name, className) {
     const img = n("img", undefined, className);
-    const path = `./assets/campaign/${name}.svg`;
-    img.src = A.OverworldImages?.[path] || path;
+    img.src = asset(name === "garage" ? "./assets/campaign/garage.svg" : `./assets/campaign/stations/${name}.webp`);
     img.alt = "";
     img.draggable = false;
     return img;
@@ -46,8 +47,40 @@
     };
   }
 
+  function svgNode(name, attributes = {}) {
+    const node = document.createElementNS(svgNS, name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  }
+
+  function roads(route, states) {
+    const svg = svgNode("svg", { class: "run-map-lines", "aria-hidden": "true", preserveAspectRatio: "none" });
+    const defs = svgNode("defs");
+    const grain = svgNode("pattern", { id: "run-asphalt-grain", patternUnits: "userSpaceOnUse", width: "9", height: "8" });
+    grain.append(svgNode("circle", { cx: "1.5", cy: "2", r: ".5", fill: "#b9b3a5" }),
+      svgNode("circle", { cx: "6", cy: "5", r: ".65", fill: "#1d2020" }));
+    defs.append(grain);
+    const layers = ["shadow", "curb", "surface", "grain", "center"].map(layer => svgNode("g", { class: "run-road-" + layer }));
+    for (const [i, [from, to]] of M.phase.edges.entries()) {
+      const id = "run-road-" + i;
+      const path = svgNode("path", { id, "data-from": from, "data-to": to, "vector-effect": "non-scaling-stroke" });
+      const index = route.indexOf(from), chosen = index >= 0 && route[index + 1] === to;
+      const pruned = states.get(to) === "unreachable";
+      for (const layer of layers) {
+        const segment = layer.classList.contains("run-road-surface") ? path : svgNode("use", { href: "#" + id });
+        segment.classList.toggle("is-chosen", chosen);
+        segment.classList.toggle("is-pruned", pruned);
+        layer.append(segment);
+      }
+    }
+    svg.append(defs, ...layers);
+    return svg;
+  }
+
   function attach(board, { viewport, previous, next, onInspect }) {
-    const land = image("overworld", "run-map-land");
+    const land = n("div", undefined, "run-map-land");
+    land.setAttribute("aria-hidden", "true");
+    land.style.setProperty("--run-mat", `url("${asset("./assets/campaign/overworld.svg", "?v=daylight-2")}")`);
     let step = 0, currentId, positionedWidth = 0, drag;
     const column = id => columns.indexOf(M.get(id).y);
     const x = id => (column(id) + .5) * step;
@@ -76,14 +109,15 @@
       board.style.width = step * columns.length + "px";
       board.style.setProperty("--station-height", Math.max(44, Math.min(156, Math.floor(height * .30))) + "px");
       const svg = board.querySelector("svg");
-      svg.setAttribute("viewBox", `0 0 ${step * columns.length} 100`);
+      svg.setAttribute("viewBox", `0 0 ${step * columns.length} ${height}`);
       for (const button of board.querySelectorAll("[data-node]")) {
         button.style.left = x(button.dataset.node) + "px";
         button.style.top = y(button.dataset.node) + "%";
       }
       for (const path of svg.querySelectorAll("path")) {
         const { from, to } = path.dataset, start = x(from), end = x(to);
-        path.setAttribute("d", `M${start} ${y(from)} C${start + step * .46} ${y(from)} ${end - step * .46} ${y(to)} ${end} ${y(to)}`);
+        const startY = y(from) * height / 100, endY = y(to) * height / 100;
+        path.setAttribute("d", `M${start} ${startY} C${start + step * .46} ${startY} ${end - step * .46} ${endY} ${end} ${endY}`);
       }
       if (previousCenter) camera(previousCenter * step - width / 2);
       updateArrows();
@@ -139,21 +173,8 @@
 
     function render(run, { smoothCamera = false } = {}) {
       currentId = run.phase.currentNode;
-      const svg = document.createElementNS(svgNS, "svg");
-      svg.setAttribute("preserveAspectRatio", "none");
-      svg.setAttribute("aria-hidden", "true");
-      svg.classList.add("run-map-lines");
       const states = new Map(M.phase.nodes.map(node => [node.id, A.RogueliteRun.nodeState(run, node.id)]));
       const playable = new Set(A.RogueliteRun.reachable(run));
-      for (const [from, to] of M.phase.edges) {
-        const path = document.createElementNS(svgNS, "path");
-        path.dataset.from = from;
-        path.dataset.to = to;
-        const index = run.route.indexOf(from);
-        path.classList.toggle("is-chosen", index >= 0 && run.route[index + 1] === to);
-        path.classList.toggle("is-pruned", states.get(to) === "unreachable");
-        svg.append(path);
-      }
       const buttons = M.phase.nodes.map(node => {
         const state = states.get(node.id), available = playable.has(node.id);
         const info = describe(run, node);
@@ -167,13 +188,14 @@
         caption.setAttribute("aria-hidden", "true");
         const marker = n("span", marks[state] || (available ? "→" : "·"), "run-node-marker");
         marker.setAttribute("aria-hidden", "true");
-        button.append(image(info.motif, "run-node-art"), caption, marker);
+        caption.append(marker);
+        button.append(image(info.motif, "run-node-art"), caption);
         button.setAttribute("aria-label", `${info.title} · ${info.subtitle} · ${available ? "erreichbar" : labels[state]}`);
         button.setAttribute("aria-haspopup", "dialog");
         button.onclick = () => onInspect(node, info, labels[state], button);
         return button;
       });
-      board.replaceChildren(land, svg, ...buttons);
+      board.replaceChildren(land, roads(run.route, states), ...buttons);
       layout();
       lookAt(currentId, smoothCamera);
     }

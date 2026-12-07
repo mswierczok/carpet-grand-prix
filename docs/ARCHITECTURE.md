@@ -167,7 +167,10 @@ Vorschau eines gesperrten Teams verwendet eine abgedunkelte Kontur seines
 Originalmotivs. Die Auswahl prüft die Freischaltung aus `CampaignConfig`.
 
 `run-map-ui.js` projiziert die Knoten und SVG-Pfade aus `RunMap` auf sieben
-Spalten eines gemeinsamen Dioramas. Die Kamera verschiebt nur den lokalen
+Spalten eines gemeinsamen Dioramas. Die Asphaltstraßen setzen sich aus
+mehreren Darstellungen derselben 17 Pfade zusammen. Die Teppichtextur
+kachelt in fester Größe und die Stations-WebPs behalten ihr Seitenverhältnis.
+Die Kamera verschiebt nur den lokalen
 horizontalen Ausschnitt. Touch nutzt natives Scrollen mit Momentum, die Maus
 eine Ziehschwelle. Pfeiltasten und sichtbare Schaltflächen bewegen dieselbe
 Kamera. Ein Stationsdialog zeigt Informationen und bietet für erreichbare
