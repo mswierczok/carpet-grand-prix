@@ -227,7 +227,7 @@ test("Hauptmenü: gespeicherte Einstellungen bleiben auch offline verfügbar", a
   await expect(page).toHaveURL(/carpet-grand-prix-run-offline\.html$/);
   await expect(page.locator("#runJourney")).toBeVisible();
   expect(await stored(page)).toBe(before);
-  await page.getByRole("link", { name: "← Hauptmenü" }).click();
+  await page.getByRole("link", { name: "Zum Hauptmenü" }).click();
   await page.locator("#openCampaign").click();
   await expect(page.locator("#runRestartDialog")).toBeVisible();
   await page.locator('#runRestartDialog button[value="cancel"]').click();
