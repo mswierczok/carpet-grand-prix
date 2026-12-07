@@ -168,7 +168,7 @@
 @keyframes run-team-arrive { from { opacity: .73; transform: translateX(7px); } }
 
 .run-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.run-overworld { position: relative; min-width: 0; min-height: 0; overflow: hidden; isolation: isolate; background: #45554a; border: 1px solid #948774; border-radius: 10px; }
+.run-overworld { position: relative; min-width: 0; min-height: 0; overflow: hidden; isolation: isolate; background: #d1bd98; border: 1px solid #a48a65; border-radius: 10px; }
 .run-map-viewport {
   position: absolute;
   inset: 0;
@@ -184,11 +184,23 @@
 #runApp .run-map-viewport:focus-visible { outline-offset: -3px; }
 .run-map-world { position: relative; min-width: 100%; height: 100%; user-select: none; }
 .run-map-land, .run-map-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.run-map-land { object-fit: fill; }
-.run-map-lines path { fill: none; stroke: #1d3133; stroke-opacity: .83; stroke-width: 11; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.run-map-lines path:not(.is-chosen) { stroke-dasharray: 9 8; stroke-width: 4; stroke: #e4d7a8; stroke-opacity: .76; }
-.run-map-lines path.is-chosen { stroke: #dfab5e; stroke-width: 6; }
-.run-map-lines path.is-pruned { opacity: .38; }
+.run-map-land {
+  background: var(--run-mat) 0 0 / 216px 216px repeat,
+    linear-gradient(158deg, #f3e5bf, #dfc79e 48%, #e8d5ad 81%, #f1dfb6);
+  box-shadow: inset 0 0 34px #845a2926, inset 0 0 0 1px #fff3d2a6;
+}
+.run-map-lines {
+  --road-width: clamp(11px, 1.4vw, 22px);
+  fill: none;
+  stroke-linecap: round;
+}
+.run-road-shadow { stroke: #795b37; stroke-width: calc(var(--road-width) + 8px); opacity: .28; transform: translateY(3px); }
+.run-road-curb { stroke: #f9edcf; stroke-width: calc(var(--road-width) + 3px); }
+.run-road-curb .is-chosen { stroke: #c58835; stroke-width: calc(var(--road-width) + 6px); }
+.run-road-surface { stroke: #656360; stroke-width: var(--road-width); }
+.run-road-surface .is-pruned { stroke: #857f74; }
+.run-road-grain { stroke: url(#run-asphalt-grain); stroke-width: var(--road-width); opacity: .40; }
+.run-road-center { stroke: #f3e4c3; stroke-width: 1.25px; stroke-dasharray: 5 6; opacity: .81; }
 #runApp .run-map-controls {
   position: absolute;
   top: 5px;
@@ -206,7 +218,7 @@
   grid-template-rows: auto auto;
   align-content: center;
   justify-items: center;
-  width: clamp(116px, 16vw, 230px);
+  width: clamp(128px, 16vw, 230px);
   height: var(--station-height, 44px);
   min-height: 44px;
   padding: 0;
@@ -217,20 +229,19 @@
   text-align: center;
   cursor: inherit;
 }
-.run-node-art { width: 100%; height: auto; max-height: calc(var(--station-height) - 19px); min-height: 0; object-fit: contain; pointer-events: none; filter: drop-shadow(1px 5px 3px #162c2bb0); }
-.run-node-caption { align-self: start; max-width: 100%; padding: 2px 8px; border-radius: 4px; background: #243d40; border: 1px solid #8e9177; color: #f6e5bb; font-size: clamp(.65rem, 1.25vw, .91rem); line-height: 1.1; font-weight: 700; }
-.run-node-marker { position: absolute; top: 5%; right: 9%; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border-radius: 50%; background: #253f42; border: 1px solid #9a9d83; color: #f3e5b7; font-size: .78rem; font-weight: 800; pointer-events: none; }
-.run-node:is([data-state="unreachable"], [data-state="locked"]) .run-node-art { filter: saturate(.62) brightness(.85) drop-shadow(1px 4px 3px #162c2bb0); }
-.run-node[data-state="unreachable"] .run-node-art { opacity: .63; }
-.run-node[data-playable="true"] .run-node-art { filter: drop-shadow(0 1px 9px #ffd171aa); }
-.run-node:is([data-playable="true"], [aria-current]) :is(.run-node-caption, .run-node-marker) { background: #efc579; border-color: #ffdda0; color: #263637; }
+.run-node-art { width: 100%; height: auto; max-height: calc(var(--station-height) - 19px); min-height: 0; object-fit: contain; pointer-events: none; filter: drop-shadow(2px 6px 4px #56402a63); }
+.run-node-caption { display: inline-flex; align-items: center; gap: 5px; align-self: start; max-width: 100%; padding: 2px 7px; border-radius: 4px; background: #fff3d2; border: 1px solid #b39a75; color: #44392e; font-size: clamp(.65rem, 1.25vw, .91rem); line-height: 1.1; font-weight: 700; box-shadow: 0 1px 2px #64452533; }
+.run-node-marker { display: grid; place-items: center; flex: none; width: 15px; height: 15px; border-radius: 50%; background: #f0dfb8; border: 1px solid #a08864; color: #554334; font-size: .68rem; font-weight: 800; }
+.run-node[data-state="unreachable"] .run-node-art { filter: saturate(.68) drop-shadow(2px 5px 4px #56402a47); }
+.run-node[data-state="unreachable"] .run-node-caption { background: #e5d8ba; }
+.run-node:is([data-playable="true"], [aria-current]) :is(.run-node-caption, .run-node-marker) { background: #ffdb82; border-color: #90632c; color: #483014; }
 .run-node[data-state="completed"] .run-node-marker { background: #b7d4a9; border-color: #e1efc9; color: #233a30; }
 .run-node[data-state="failed"] .run-node-marker { background: #ce856e; color: #231d1b; }
 #runApp .run-node:hover, #runApp .run-node:focus-visible { cursor: pointer; }
 #runApp .run-node:focus-visible { z-index: 2; }
 #runApp .run-map-viewport.is-dragging, #runApp .is-dragging .run-node { cursor: grabbing; }
-.run-station-art { display: grid; place-items: center; height: clamp(84px, 29dvh, 220px); background: radial-gradient(ellipse at 50% 70%, #987d50, #304845 68%, #263c3c); border-radius: 8px; }
-.run-station-art img { max-width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.run-station-art { display: grid; place-items: center; height: clamp(84px, 29dvh, 220px); background: radial-gradient(ellipse at 50% 22%, #fff3d2, #d5b68f); border-radius: 8px; }
+.run-station-art img { max-width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(3px 8px 6px #64482564); }
 @media (min-width: 700px) {
   .run-team-layout { grid-template: minmax(0, 1fr) / minmax(196px, .7fr) minmax(0, 2fr); align-items: stretch; }
   .run-team-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -244,7 +255,7 @@
   #runApp .run-team-tile { min-height: 44px; }
   .run-team-preview { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 2px; }
   .run-team-profile p { display: inline-block; font-size: .75rem; }
-  .run-node-marker { width: 14px; height: 14px; font-size: .62rem; }
+  .run-node-marker { width: 12px; height: 12px; font-size: .60rem; }
   .run-node-caption { padding: 1px 5px; }
 }
 @media (orientation: landscape) and (max-height: 420px) {
