@@ -125,6 +125,28 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+  campaign-webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test tests/browser/run-one-screen.spec.js --project=mobile-webkit
+        env:
+          CGP_TEST_WEBKIT: '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: campaign-webkit-diagnostics
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
   bahrain-world:
     runs-on: ubuntu-latest
     timeout-minutes: 20

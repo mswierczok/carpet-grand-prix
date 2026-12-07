@@ -37,15 +37,15 @@ async function assertResult(page){
  expect(run.campaign.weekend.session.state.phase).toBe('finished');
  expect(await page.evaluate(()=>localStorage.getItem('carpet_gp_pov_game_v1'))).toBe('unrelated-save');
  await choosePendingWorkshop(page);
- await expect(page.locator('[data-node="bahrain"]')).toBeDisabled();
- await expect(page.locator('[data-node="event-a"]')).toBeEnabled();
- await expect(page.locator('[data-node="event-b"]')).toBeEnabled();
+ await expect(page.locator('[data-node="bahrain"]')).toHaveAttribute("data-playable", "false");
+ await expect(page.locator('[data-node="event-a"]')).toHaveAttribute("data-playable", "true");
+ await expect(page.locator('[data-node="event-b"]')).toHaveAttribute("data-playable", "true");
  return run.campaign.result;
 }
 async function nextGrandPrix(page,record){
  await page.reload();await page.locator('[data-node="event-a"]').click();
  await page.locator('[data-choice]').first().click();
- await expect(page.locator('[data-node="canada"]')).toBeEnabled();
+ await expect(page.locator('[data-node="canada"]')).toHaveAttribute("data-playable", "true");
  await page.reload();await page.locator('[data-node="canada"]').click();await page.clock.runFor(100);
  await expect(page.locator('#startQualifying')).toBeVisible();
  const run=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).active,key);
@@ -68,7 +68,8 @@ for(const offline of[false,true])test('Run-Fortschritt: Rückweg nach Spieler-Zi
  await expect(page.locator('#pause')).toBeHidden();
  await expect(page.locator('#raceSettings')).not.toHaveAttribute('open','');
  await waitForMap(page);const record=await assertResult(page);
- await page.locator('[data-node="event-a"]').scrollIntoViewIfNeeded();await page.clock.runFor(300);
+ await expect(page.locator('[data-node="event-a"]')).toBeInViewport({ratio:1});await page.clock.runFor(300);
+ expect(await page.evaluate(()=>[window.scrollY,document.documentElement.scrollHeight-innerHeight])).toEqual([0,0]);
  await page.screenshot({path:info.outputPath('completed-race-unlocks-route.png')});
  if(!offline)await nextGrandPrix(page,record);
 });

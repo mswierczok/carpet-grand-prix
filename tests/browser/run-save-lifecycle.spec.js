@@ -43,7 +43,7 @@ for(const pressure of [false,true])test('Run-Speicherung: kompletter frischer Br
  const saved=await active(page);expect(saved.campaign.stage).toBe('interim');expect(saved.campaign.completed).toHaveLength(1);
  for(const entry of saved.campaign.result.order)expect(entry.finishTime).toBe(real.find(e=>e.teamId===entry.teamId).finishTime);
  if(pressure){expect(saved.campaign.weekend.session.state.gaps.every(r=>r.points.length===1)).toBe(true);expect(await page.evaluate(({pressureKey,filler})=>localStorage.getItem(pressureKey)==='x'.repeat(filler),{pressureKey,filler})).toBe(true);}
- await page.locator('#continueCampaignAfterRace').click();await choosePendingWorkshop(page);await expect(page.locator('[data-node="event-a"]')).toBeEnabled();expect(dialogs).toBe(0);
+ await page.locator('#continueCampaignAfterRace').click();await choosePendingWorkshop(page);await expect(page.locator('[data-node="event-a"]')).toHaveAttribute("data-playable", "true");expect(dialogs).toBe(0);
  await page.locator('[data-node="event-a"]').scrollIntoViewIfNeeded();await page.clock.runFor(300);
  if(pressure)await page.screenshot({path:info.outputPath('quota-result-progress.png')});
  await page.reload();await page.locator('[data-node="event-a"]').click();await page.locator('[data-choice]').first().click();await page.locator('[data-node="canada"]').click();await page.clock.runFor(100);
@@ -63,7 +63,7 @@ test('Run-Speicherung: dauerhafter Quotenfehler hält das Ergebnis offen, Export
  expect(exported.active.campaign.completed).toEqual(states.finished.campaign.completed);expect(exported.active.campaign.result.order).toHaveLength(13);
  expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(before);
  await page.evaluate(()=>{__denyRunWrites=false;});await openRaceMenu(page);await page.locator('#showResults').click();await page.locator('#continueCampaignAfterRace').click();
- await choosePendingWorkshop(page);await expect(page.locator('[data-node="event-a"]')).toBeEnabled();
+ await choosePendingWorkshop(page);await expect(page.locator('[data-node="event-a"]')).toHaveAttribute("data-playable", "true");
 });
 test('Run-Speicherung: ein fremder Tab kann nicht durch Bestätigen einer Warnung überschrieben werden',async({page})=>{
  await prepare(page,true);const other=await page.evaluate(key=>{const text=localStorage.getItem(key)+' ';localStorage.setItem(key,text);return text;},key);

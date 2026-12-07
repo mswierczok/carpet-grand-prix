@@ -1,3 +1,4 @@
+import { selectRunDriver, confirmFirstRunAbility } from "../helpers/run-selector.js";
 import { openLegacySettings } from "../helpers/racing-menu.js";
 import { driveButton, pauseControl, raceAction } from "../helpers/racing-menu.js";
 import { test, expect } from "@playwright/test";
@@ -82,9 +83,9 @@ test("Lenkempfindlichkeit: sanfte Tastaturtipps, voller Einschlag, sofortige Fre
 async function enterFirstCampaignRace(page) {
   await page.locator("#openCampaign").click();
   await page.locator("#runChooseDriver").click();
-  await page.locator('[data-driver="d012"]').click();
+  await selectRunDriver(page, "d012");
   await page.locator("#runCreate").click();
-  await page.locator("#runAbilityOffers button").first().click();
+  await confirmFirstRunAbility(page);
   await page.locator('[data-node="bahrain"]').click();
   await expect(page.locator("#startQualifying")).toBeVisible();
   await page.clock.runFor(32);

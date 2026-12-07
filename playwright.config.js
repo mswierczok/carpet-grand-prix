@@ -21,6 +21,9 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile-chromium', use: { ...devices['Pixel 7'], defaultBrowserType: 'chromium' } },
+    ...(process.env.CGP_TEST_WEBKIT === '1' ? [
+      { name: 'mobile-webkit', use: { ...devices['iPhone 13'], launchOptions: {} } },
+    ] : []),
   ],
   webServer: {
     command: 'npm run serve:test',

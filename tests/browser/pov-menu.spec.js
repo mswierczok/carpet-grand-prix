@@ -1,3 +1,4 @@
+import { selectRunDriver } from "../helpers/run-selector.js";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { loadArcade } from "../helpers/arcade.js";
@@ -29,7 +30,7 @@ async function unchangedLegacy(page) {
 }
 async function chooseDriver(page, id = "d012") {
   await page.locator("#runChooseDriver").click();
-  await page.locator(`[data-driver="${id}"]`).click();
+  await selectRunDriver(page, id);
 }
 function qualifyingRun() {
   const { api: A } = loadArcade({ race: true });
@@ -76,7 +77,7 @@ test("Hauptmenü: drei Aktionen, responsives Layout und Erststart über Team und
   await page.getByRole("link", { name: "Kampagne starten", exact: true }).click();
   await expect(page).toHaveURL(/run\.html/);
   await expect(page.locator("#runSetup")).toBeVisible();
-  await expect(page.locator("#runTeams button")).toHaveCount(13);
+  await expect(page.locator("#runTeamCount")).toHaveText("1 / 13");
   await expect(page.locator("#runRestartDialog")).toBeHidden();
   await chooseDriver(page);
   expect(await stored(page)).toBeNull();
@@ -111,9 +112,11 @@ test("Hauptmenü: Fortsetzen erhält Ergebnis, Evententscheidung und gewähltes 
   await seed(page, raw);
   await page.goto("play.html");
   await continueRun(page);
-  await expect(page.locator("#runIdentity")).toContainText("Bremsen +0,75 %");
-  await expect(page.locator('[data-node="canada"]')).toBeEnabled();
-  await expect(page.locator('[data-node="bahrain"]')).toBeDisabled();
+  await page.locator("#runIdentityDetails").click();
+  await expect(page.locator("#runInfoDialog")).toContainText("Bremsleistung +0,75 %");
+  await page.locator("#runInfoDialog button").click();
+  await expect(page.locator('[data-node="canada"]')).toHaveAttribute("data-playable", "true");
+  await expect(page.locator('[data-node="bahrain"]')).toHaveAttribute("data-playable", "false");
   await page.getByRole("button", { name: "Ergebnisse", exact: true }).click();
   await expect(page.locator("#runArchive .run-result-card")).toHaveCount(5);
   expect(await stored(page)).toBe(raw);
@@ -224,7 +227,7 @@ test("Hauptmenü: gespeicherte Einstellungen bleiben auch offline verfügbar", a
   await expect(page).toHaveURL(/carpet-grand-prix-run-offline\.html$/);
   await expect(page.locator("#runJourney")).toBeVisible();
   expect(await stored(page)).toBe(before);
-  await page.getByRole("link", { name: "← Hauptmenü" }).click();
+  await page.getByRole("link", { name: "Zum Hauptmenü" }).click();
   await page.locator("#openCampaign").click();
   await expect(page.locator("#runRestartDialog")).toBeVisible();
   await page.locator('#runRestartDialog button[value="cancel"]').click();
