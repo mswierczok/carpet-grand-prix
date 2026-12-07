@@ -7,8 +7,6 @@
 }
 
 .run-page {
-  --run-ink: #31464a;
-  --run-paper: #f2e4c4;
   --run-gold: #edc572;
   --run-line: #6e8a7d;
   height: 100vh;

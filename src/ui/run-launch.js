@@ -264,9 +264,7 @@
       button.onclick = () => {
         try {
           if (!save(R.completeEvent(stored.game, offer.id))) return;
-          dialog.close(); render();
-          const [nextRace] = M.outgoing(id);
-          if (nextRace) map.lookAt(nextRace, true);
+          dialog.close(); render({ smoothCamera: true });
         } catch (error) { message(error.message); }
       };
       choices.append(button);
@@ -396,7 +394,7 @@
     }
   }
 
-  function journey(run) {
+  function journey(run, smoothCamera) {
     const c = run.campaign, node = M.get(run.phase.currentNode), last = c.completed.at(-1), ability = versionedAbility(run);
     const driver = C.getDriver(c.driverId), copy = n("div", undefined, "run-identity-copy");
     copy.append(n("strong", `${driver.name} · ${C.getTeam(c.teamId).name}`),
@@ -419,11 +417,11 @@
       summary(run, el("runOutcomeDetails"));
     }
     development(run);
-    map.render(run);
+    map.render(run, { smoothCamera });
   }
   el("runOutcomeOpen").onclick = () => openDialog(el("runOutcomeDialog"));
 
-  function render() {
+  function render({ smoothCamera = false } = {}) {
     const run = stored.game, valid = stored.status === "valid", screen = activeScreen();
     for (const id of Object.keys(screenTitles)) el(id).hidden = id !== screen;
     el("runCancelNew").hidden = !valid || !preparing;
@@ -435,7 +433,7 @@
       : { empty: "Noch kein Run gespeichert", invalid: "Sicherung kann nicht geladen werden", unavailable: "Speicher nicht verfügbar" }[stored.status];
     if (!valid && stored.status !== "empty") message(stored.message);
     if (screen === "runAbilities") showAbilities(run);
-    if (screen === "runJourney") journey(run);
+    if (screen === "runJourney") journey(run, smoothCamera);
     if (view === "results") resultArchive();
   }
 

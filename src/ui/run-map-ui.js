@@ -137,7 +137,7 @@
       drag = undefined;
     }, true);
 
-    function render(run) {
+    function render(run, { smoothCamera = false } = {}) {
       currentId = run.phase.currentNode;
       const svg = document.createElementNS(svgNS, "svg");
       svg.setAttribute("preserveAspectRatio", "none");
@@ -175,7 +175,7 @@
       });
       board.replaceChildren(land, svg, ...buttons);
       layout();
-      lookAt();
+      lookAt(currentId, smoothCamera);
     }
     return Object.freeze({ render, lookAt, focus: id => buttonFor(id)?.focus({ preventScroll: true }) });
   }
