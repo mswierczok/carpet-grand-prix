@@ -17,7 +17,9 @@
   let stored = S.load(), view = "journey", step = "runSetup", preparing = false;
   let teamIndex = teams.findIndex(team => team.id === C.initialTeam), driverIndex = 0, selectedAbility = null;
   let resetConfirmedRaw, offeredRaw;
-  const map = A.RunMapUI.attach(el("runMapBoard"), { onEnter: enter, onInspect: inspectStation });
+  const map = A.RunMapUI.attach(el("runMapBoard"), {
+    viewport: el("runMapViewport"), previous: el("runMapPrevious"), next: el("runMapNext"), onInspect: inspectStation,
+  });
   const focus = element => element?.focus({ preventScroll: true });
 
   function message(text) {
@@ -55,7 +57,10 @@
     }
     if (name === "results") resultArchive();
     if (moveFocus) focusScreen();
-    if (name === "journey") promptWorkshop();
+    if (name === "journey") {
+      if (activeScreen() === "runJourney") map.lookAt();
+      promptWorkshop();
+    }
   }
 
   for (const button of tabs) button.onclick = () => showTab(button.dataset.runTab);
@@ -116,12 +121,34 @@
     return paragraphs;
   }
 
+  const teamTiles = teams.map((team, index) => {
+    const tile = n("button", undefined, "run-team-tile");
+    const car = V.car(team.id);
+    car.alt = "";
+    tile.type = "button";
+    tile.dataset.team = team.id;
+    tile.dataset.locked = String(!team.initiallyUnlocked);
+    tile.title = team.name;
+    tile.setAttribute("aria-label", `${team.name} · ${team.initiallyUnlocked ? "freigeschaltet" : "gesperrt"}`);
+    tile.append(car, n("span", team.name));
+    tile.onclick = () => { teamIndex = index; showTeam(); };
+    return tile;
+  });
+  el("runTeamGallery").append(...teamTiles);
+  const teamStage = el("runTeamStage");
+  teamStage.append(A.RunMapUI.image("garage", "run-stage-backdrop"));
+
   function showTeam() {
     const team = teams[teamIndex], ability = A.TeamAbilities.get(team.id), target = el("runTeams");
     target.dataset.team = team.id;
+    target.dataset.locked = String(!team.initiallyUnlocked);
     el("runTeamCount").textContent = `${teamIndex + 1} / ${teams.length}`;
     el("runChooseDriver").disabled = !team.initiallyUnlocked;
-    profile(target, V.car(team.id), n("h3", team.name), n("p", ability.name), n("p", team.initiallyUnlocked ? "Freigeschaltet" : "Gesperrt", "run-tag"));
+    for (const tile of teamTiles) tile.setAttribute("aria-pressed", String(tile.dataset.team === team.id));
+    teamStage.querySelector(".campaign-car")?.remove();
+    teamStage.append(V.car(team.id));
+    el("runTeamProfile").replaceChildren(n("h3", team.name), n("p", ability.name),
+      n("p", team.initiallyUnlocked ? "Freigeschaltet" : "Gesperrt", "run-tag"));
   }
 
   function showDriver() {
@@ -134,10 +161,6 @@
     profile(target, V.portrait(driver), n("h3", driver.name), n("p", driver.profile.archetype, "run-tag"), points);
   }
 
-  selector("runTeamSelector", "runPrevTeam", "runNextTeam", delta => {
-    teamIndex = (teamIndex + delta + teams.length) % teams.length;
-    showTeam();
-  });
   selector("runDriverSelector", "runPrevDriver", "runNextDriver", delta => {
     driverIndex = (driverIndex + delta + C.starters.length) % C.starters.length;
     showDriver();
@@ -196,17 +219,33 @@
     } catch (error) { message(error.message); }
   };
 
-  function inspectStation(node, station, state) {
+  const stationDialog = el("runStationDialog"), stationAction = el("runStationAction");
+  let stationTrigger;
+  stationDialog.addEventListener("close", () => {
+    if (document.activeElement === document.body && stationTrigger?.isConnected) focus(stationTrigger);
+  });
+
+  function inspectStation(node, station, state, trigger) {
     const run = stored.game, record = run.campaign.completed.find(item => item.trackId === node.id);
-    if (record) {
-      results.open(record, run.campaign.teamId, node.cutoff);
-      return;
-    }
     const choice = run.decisions.find(item => item.nodeId === node.id);
     const offer = choice && run.eventContents[node.id].offers.find(item => item.id === choice.choiceId);
-    info(station.title, n("p", state, "run-tag"), n("p", station.detail),
+    const available = R.reachable(run).includes(node.id);
+    stationTrigger = trigger;
+    el("runStationTitle").textContent = node.kind === "race" ? `${station.title} Grand Prix` : station.title;
+    el("runStationArt").replaceChildren(A.RunMapUI.image(station.motif));
+    el("runStationStatus").textContent = `${station.flag ? station.flag + " " : ""}${station.subtitle} · ${available ? "erreichbar" : state}`;
+    el("runStationDetails").replaceChildren(n("p", station.detail),
+      ...(node.kind === "race" ? [n("p", `Gegnerstufe ${node.level}`)] : []),
       ...(node.kind === "event" ? [n("p", "Test-Event ohne Gameplay-Effekt.", "run-placeholder-note")] : []),
       ...(offer ? [n("p", "Gespeicherte Wahl: " + offer.label)] : []));
+    stationAction.hidden = !available && !record;
+    stationAction.textContent = record ? "Ergebnis ansehen" : station.action;
+    stationAction.onclick = record ? () => {
+      stationDialog.close();
+      results.open(record, run.campaign.teamId, node.cutoff);
+    } : () => enter(node.id);
+    focus(trigger);
+    openDialog(stationDialog);
   }
 
   function eventDialog() {
@@ -225,6 +264,8 @@
         try {
           if (!save(R.completeEvent(stored.game, offer.id))) return;
           dialog.close(); render();
+          const [nextRace] = M.outgoing(id);
+          if (nextRace) map.lookAt(nextRace, true);
         } catch (error) { message(error.message); }
       };
       choices.append(button);
@@ -232,7 +273,7 @@
     openDialog(dialog);
   }
   el("runEventDialog").addEventListener("close", () => {
-    if (!root.querySelector("dialog[open]")) map.focus(stored.game?.phase.currentNode);
+    if (!root.querySelector("dialog[open]")) map.focus(R.reachable(stored.game)[0] || stored.game.phase.currentNode);
   });
 
   function enter(id) {
@@ -240,9 +281,11 @@
       if (!R.reachable(stored.game).includes(id)) throw Error("Dieser Knoten ist nicht erreichbar.");
       if (M.get(id).kind === "event") {
         if (!save(R.enterEvent(stored.game, id))) return;
+        stationDialog.close();
         render(); eventDialog();
       } else {
         if (!save(R.beginRace(stored.game))) return;
+        stationDialog.close();
         const url = new URL("./race.html", location.href);
         url.searchParams.set("mode", "run");
         if (["auto", "low"].includes(graphics)) url.searchParams.set("quality", graphics);

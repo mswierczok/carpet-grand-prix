@@ -1,4 +1,4 @@
-import { selectRunDriver, confirmFirstRunAbility } from "../helpers/run-selector.js";
+import { selectRunDriver, confirmFirstRunAbility, enterRunStation } from "../helpers/run-selector.js";
 import { test, expect } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { capture2D, capture3D } from '../helpers/arcade-browser.js';
@@ -33,7 +33,7 @@ async function create(page, url='play.html') {
 }
 async function current(page) { return page.evaluate(k => JSON.parse(localStorage.getItem(k)).active,key); }
 async function enterRace(page,id) {
-  await page.locator(`[data-node="${id}"]`).click();
+  await enterRunStation(page, id);
   await expect(page.locator('#arcadeApp')).toHaveAttribute('data-rendering',/2d|3d/);
   await page.clock.runFor(64);
   await expect(page.locator('#startQualifying')).toBeVisible();
@@ -100,17 +100,20 @@ test('Roguelite: vier echte Wochenenden, drei bindende Testevents und endgültig
     expect(run.campaign.driverId).toBe(identity.driver); expect(run.startAbility).toBe(identity.ability);
     if(event)expect(run.campaign.result.order.find(r=>r.teamId===run.campaign.teamId).position).toBeLessThanOrEqual(CGPRule(track));
     await page.locator('#continueCampaignAfterRace').click();
-    await expect(page.locator('#runMapBoard')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#runMapViewport')).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => [window.scrollY, document.documentElement.scrollHeight - innerHeight])).toEqual([0, 0]);
     if(event) {
       await page.locator('[data-workshop-stat=grip]').click();
       const beforeEvent=await current(page);
       await page.locator(`[data-node="${event}"]`).click();
+      await expect(page.locator('#runStationDialog')).toContainText('Test-Event ohne Gameplay-Effekt');
+      expect(await current(page)).toEqual(beforeEvent);
+      await page.locator('#runStationAction').click();
       const chosen=await current(page); expect(chosen.phase.currentNode).toBe(event);
       await expect(page.locator('#runEventDialog')).toBeInViewport({ ratio: 1 });
       await page.locator('#runEventClose').click();
       const alternatives=await page.locator('#runMapBoard [data-playable=true]').getAttribute('data-node'); expect(alternatives).toBe(event);
-      await page.reload(); await page.locator(`[data-node="${event}"]`).click();
+      await page.reload(); await enterRunStation(page, event);
       await page.screenshot({path:`docs/roguelite/${info.project.name}-event.png`});
       await page.locator('#runEventOffers button').first().click();
       const complete=await current(page); expect(complete.build).toEqual(beforeEvent.build);

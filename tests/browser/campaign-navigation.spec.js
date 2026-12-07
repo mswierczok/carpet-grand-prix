@@ -1,4 +1,4 @@
-import { selectRunDriver } from "../helpers/run-selector.js";
+import { selectRunDriver, enterRunStation } from "../helpers/run-selector.js";
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {loadArcade} from '../helpers/arcade.js';
@@ -49,7 +49,7 @@ for(const offline of[false,true])test('Kampagnen-Navigation: Qualifying verwerfe
  await confirmReturn(page);await expect(page.locator('#runApp')).toBeVisible();
  const reset=await active(page);expect(reset.id).toBe(before.id);expect(reset.route).toEqual(before.route);expect(reset.startOffers).toEqual(before.startOffers);expect(reset.eventContents).toEqual(before.eventContents);expect(reset.raceCommitted).toBe(false);
  expect(reset.campaign.weekend.qualifying).toBe(false);expect(reset.campaign.weekend.session.state.elapsed).toBe(0);expect(reset.campaign.weekend.result).toBeNull();
- await page.reload();await page.clock.runFor(64);await page.locator('[data-node="bahrain"]').click();await page.clock.runFor(64);await expect(page.locator('#startQualifying')).toBeVisible();
+ await page.reload();await page.clock.runFor(64);await enterRunStation(page, "bahrain");await page.clock.runFor(64);await expect(page.locator('#startQualifying')).toBeVisible();
  expect((await active(page)).campaign.weekend.session.state.entries.find(e=>e.id==='t13').car.speed).toBe(0);await expect(page.locator('#viewSpeed')).toHaveText('0 km/h');expect(await page.evaluate(()=>localStorage.getItem('carpet_gp_pov_game_v1'))).toBe(sentinel);
  await openRaceMenu(page);await page.screenshot({path:info.outputPath('campaign-return-menu.png')});
 });
@@ -60,7 +60,7 @@ test('Kampagnen-Navigation: bestätigter Rückweg aus gewertetem Rennen startet 
  const before=await active(page);expect(before.raceCommitted).toBe(true);expect(before.campaign.weekend.session.state.elapsed).toBeGreaterThan(0);await expect(page.locator('#restart')).toBeDisabled();
  await confirmReturn(page);await expect(page.locator('#runApp')).toBeVisible();const reset=await active(page);
  expect(reset.raceCommitted).toBe(false);expect(reset.campaign.weekend.result).toBeNull();expect(reset.campaign.completed).toEqual(before.campaign.completed);expect(reset.campaign.weekend.config.driving).toEqual(before.campaign.weekend.config.driving);
- await page.locator('[data-node="bahrain"]').click();await page.clock.runFor(64);await expect(page.locator('#startQualifying')).toBeVisible();await expect(page.locator('#directRace')).toBeHidden();
+ await enterRunStation(page, "bahrain");await page.clock.runFor(64);await expect(page.locator('#startQualifying')).toBeVisible();await expect(page.locator('#directRace')).toBeHidden();
 });
 test('Kampagnen-Navigation: Speicherfehler oder fremder Tab verhindert den Rückweg und lässt das Spiel pausiert',async({page})=>{
  await prepare(page);await qualifying(page);await openRaceMenu(page);

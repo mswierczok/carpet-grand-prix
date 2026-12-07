@@ -14,3 +14,9 @@ export async function confirmFirstRunAbility(page) {
   await page.locator("#runAbilityOffers button").first().click();
   await page.locator("#runConfirmAbility").click();
 }
+
+export async function enterRunStation(page, id) {
+  await page.locator(`[data-node="${id}"]`).click();
+  await expect(page.locator("#runStationDialog")).toBeVisible();
+  await page.locator("#runStationAction").click();
+}
