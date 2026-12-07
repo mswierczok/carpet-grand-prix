@@ -18,6 +18,7 @@ Die frühere zehnteilige klassische CSS-Kaskade ist entfernt.
 | `src/data/driver-identities.js`, `uploaded-portraits.js`, `src/rendering/driver-portraits.js`, 92 Fahrer-SVGs | Historische Identitäten, Portraitzuordnung und reproduzierbare Vektorfallbacks |
 | `assets/tracks/` (22 Bilder) | Bewusst erhaltene Originalzeichnungen aller Strecken, unabhängig vom Acht-Strecken-Kampagnenpool |
 | `assets/world/arcade-materials.png` | Tatsächlich geladener Materialatlas der Miniaturwelt |
+| `assets/campaign/*.svg` | Eigenständige Kampagnenillustrationen für Teppichdiorama, Garage und sieben Stationsmotive |
 | `src/rendering/*3d*`, Raum-/Kalenderkonfigurationen und Environment-Module | Aktuelle Fahrzeuge, Zimmer, Möbel, Spielzeug, Bahrain und alle Kalenderumgebungen |
 
 `assets/manifest.json` Version 2 ist ein **Integritätskatalog**, keine Preload-
@@ -40,7 +41,8 @@ Die Fahrzeug- und Porträtmanifeste behalten ihre getrennten Aufgaben.
   beauftragte Lackierungen t02–t13; keine automatische Umgestaltung im Spiel.
 - `npm run build:offline` (Alias `build:arcade-offline`): liest die aktiven
   HTML-Seiten, bettet deren Scripts, CSS, Materialatlas, Teamfahrzeuge und
-  Kampagnenporträts ein. Alle sieben Ausgaben einschließlich Archivinformation
+  Kampagnenporträts ein. Der Run-Build bettet zusätzlich das Diorama und seine
+  Stationsmotive aus `assets/campaign/` ein. Alle sieben Ausgaben einschließlich Archivinformation
   bleiben erhalten. Die Kampagnendatei enthält Menü und Rennansicht zusammen.
 
 Die aktuellen Bahrain-/Kalender-/HUD-Reviews, Messskripte und Fahrtests bleiben

@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#263b3c"><title>Carpet Grand Prix · Dein Run</title>
   <link rel="stylesheet" href="./styles/arcade.css"><link rel="stylesheet" href="./styles/campaign.css?v=hud-2">
-  <link rel="stylesheet" href="./styles/racing-hud.css?v=team-abilities-1"><link rel="stylesheet" href="./styles/run.css?v=one-screen-2">
+  <link rel="stylesheet" href="./styles/racing-hud.css?v=team-abilities-1"><link rel="stylesheet" href="./styles/run.css?v=overworld-3">
 </head>
 <body class="run-page">
 <main id="runApp">
@@ -23,10 +23,12 @@
     <div id="runJourneyView" class="run-journey-view" data-run-view="journey">
       <section id="runSetup" class="run-screen run-panel run-choice-screen" aria-labelledby="runTeamTitle" hidden>
         <div class="run-screen-heading"><h2 id="runTeamTitle" tabindex="-1">Wähle dein Team</h2><output id="runTeamCount"></output></div>
-        <div class="run-selector" id="runTeamSelector" role="group" aria-label="Team-Auswahl">
-          <button type="button" id="runPrevTeam" class="run-arrow" aria-label="Vorheriges Team">‹</button>
-          <div id="runTeams" class="run-profile" aria-live="polite"></div>
-          <button type="button" id="runNextTeam" class="run-arrow" aria-label="Nächstes Team">›</button>
+        <div class="run-team-layout">
+          <div id="runTeamGallery" class="run-team-gallery" role="group" aria-label="Rennställe"></div>
+          <div id="runTeams" class="run-team-preview" aria-live="polite">
+            <div id="runTeamStage" class="run-team-stage"></div>
+            <div id="runTeamProfile" class="run-team-profile"></div>
+          </div>
         </div>
         <div class="run-screen-actions">
           <button type="button" id="runTeamInfo">Teamdetails</button>
@@ -73,7 +75,16 @@
             <strong id="runOutcomeTitle"></strong>
           </div>
         </div>
-        <div class="run-paper"><div id="runMapBoard" class="run-map-board"></div></div>
+        <div class="run-overworld">
+          <div id="runMapViewport" class="run-map-viewport" tabindex="0" role="region" aria-label="Horizontale Run-Karte" aria-describedby="runMapHelp">
+            <div id="runMapBoard" class="run-map-world"></div>
+          </div>
+          <p id="runMapHelp" class="run-visually-hidden">Zum Erkunden seitlich wischen, ziehen oder die Pfeiltasten verwenden. Stationen öffnen zuerst ihre Details.</p>
+          <nav class="run-map-controls" aria-label="Kartenbewegung">
+            <button type="button" id="runMapPrevious" aria-label="Karte nach links" disabled>‹</button>
+            <button type="button" id="runMapNext" aria-label="Karte nach rechts" disabled>›</button>
+          </nav>
+        </div>
       </section>
       <section id="runUnavailable" class="run-screen run-panel run-choice-screen" aria-labelledby="runUnavailableTitle" hidden>
         <div class="run-screen-heading"><h2 id="runUnavailableTitle" tabindex="-1">Kampagne nicht verfügbar</h2></div>
@@ -115,6 +126,14 @@
     <div class="settings-heading"><h2 id="runInfoTitle"></h2><form method="dialog"><button autofocus>Schließen</button></form></div>
     <div id="runInfoContent"></div>
   </dialog>
+  <dialog id="runStationDialog" class="racing-dialog" aria-labelledby="runStationTitle" aria-describedby="runStationStatus">
+    <div class="settings-heading"><h2 id="runStationTitle"></h2><form method="dialog"><button autofocus>Zur Karte</button></form></div>
+    <div id="runStationArt" class="run-station-art"></div>
+    <p id="runStationStatus" class="run-tag"></p>
+    <div id="runStationDetails"></div>
+    <div class="run-dialog-actions"><button type="button" id="runStationAction" class="primary" hidden></button></div>
+    <p data-run-dialog-message role="alert"></p>
+  </dialog>
   <dialog id="runOutcomeDialog" class="racing-dialog" aria-labelledby="runOutcomeDialogTitle">
     <div class="settings-heading"><h2 id="runOutcomeDialogTitle">Run-Auswertung</h2><form method="dialog"><button autofocus>Zur Karte</button></form></div>
     <p id="runOutcomeReason"></p><div id="runOutcomeDetails"></div>
@@ -143,5 +162,5 @@
     <script src="./src/persistence/pov-checkpoint.js?v=team-abilities-1"></script><script src="./src/data/campaign-config.js?v=campaign-1"></script>
 <script src="./src/persistence/campaign-v1.js?v=driver-3"></script><script src="./src/championship/campaign.js?v=hud-2"></script><script src="./src/persistence/campaign-store.js?v=hud-2"></script>
 <script src="./src/data/run-map.js?v=run-1"></script><script src="./src/championship/roguelite-run.js?v=team-abilities-1"></script><script src="./src/persistence/run-store.js?v=run-result-save-3"></script>
-<script src="./src/ui/campaign-view.js?v=hud-2"></script><script src="./src/ui/result-details.js?v=run-1"></script><script src="./src/ui/run-map-ui.js?v=one-screen-2"></script><script src="./src/ui/run-launch.js?v=one-screen-2"></script>
+<script src="./src/ui/campaign-view.js?v=hud-2"></script><script src="./src/ui/result-details.js?v=run-1"></script><script src="./src/ui/run-map-ui.js?v=overworld-3"></script><script src="./src/ui/run-launch.js?v=overworld-3"></script>
 </body></html>

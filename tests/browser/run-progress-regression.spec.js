@@ -1,3 +1,4 @@
+import { enterRunStation } from "../helpers/run-selector.js";
 import {test,expect} from '@playwright/test';
 import {choosePendingWorkshop} from '../helpers/team-ability-browser.js';
 import {runProgressFixture} from '../helpers/run-progress-fixture.js';
@@ -43,10 +44,10 @@ async function assertResult(page){
  return run.campaign.result;
 }
 async function nextGrandPrix(page,record){
- await page.reload();await page.locator('[data-node="event-a"]').click();
+ await page.reload();await enterRunStation(page, "event-a");
  await page.locator('[data-choice]').first().click();
  await expect(page.locator('[data-node="canada"]')).toHaveAttribute("data-playable", "true");
- await page.reload();await page.locator('[data-node="canada"]').click();await page.clock.runFor(100);
+ await page.reload();await enterRunStation(page, "canada");await page.clock.runFor(100);
  await expect(page.locator('#startQualifying')).toBeVisible();
  const run=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).active,key);
  expect(run.campaign.trackId).toBe('canada');expect(run.campaign.completed).toEqual([record]);
@@ -77,7 +78,7 @@ test('Run-Fortschritt: alter pausierter Zieleinlauf wird nach Map und Reload kor
  if(info.project.name==='mobile-chromium')await page.setViewportSize({width:844,height:390});
  await prepare(page,'finishing',{map:true});
  await expect(page.locator('#runMapNote')).toContainText('Zieleinlauf ist gespeichert');
- await page.locator('[data-node="bahrain"]').click();await page.clock.runFor(100);
+ await enterRunStation(page, "bahrain");await page.clock.runFor(100);
  await page.reload();await page.clock.runFor(100);
  await expect(page.locator('#startQualifying')).toBeHidden();
  await waitForMap(page);await assertResult(page);

@@ -1,4 +1,4 @@
-import { selectRunDriver, confirmFirstRunAbility } from "../helpers/run-selector.js";
+import { selectRunDriver, confirmFirstRunAbility, enterRunStation } from "../helpers/run-selector.js";
 import { openLegacySettings } from "../helpers/racing-menu.js";
 import { driveButton, pauseControl, raceAction } from "../helpers/racing-menu.js";
 import { test, expect } from "@playwright/test";
@@ -86,7 +86,7 @@ async function enterFirstCampaignRace(page) {
   await selectRunDriver(page, "d012");
   await page.locator("#runCreate").click();
   await confirmFirstRunAbility(page);
-  await page.locator('[data-node="bahrain"]').click();
+  await enterRunStation(page, "bahrain");
   await expect(page.locator("#startQualifying")).toBeVisible();
   await page.clock.runFor(32);
 }

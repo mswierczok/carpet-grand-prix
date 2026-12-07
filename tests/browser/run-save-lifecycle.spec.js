@@ -1,3 +1,4 @@
+import { enterRunStation } from "../helpers/run-selector.js";
 import {test,expect} from '@playwright/test';
 import {choosePendingWorkshop} from '../helpers/team-ability-browser.js';
 import {readFileSync} from 'node:fs';
@@ -44,9 +45,9 @@ for(const pressure of [false,true])test('Run-Speicherung: kompletter frischer Br
  for(const entry of saved.campaign.result.order)expect(entry.finishTime).toBe(real.find(e=>e.teamId===entry.teamId).finishTime);
  if(pressure){expect(saved.campaign.weekend.session.state.gaps.every(r=>r.points.length===1)).toBe(true);expect(await page.evaluate(({pressureKey,filler})=>localStorage.getItem(pressureKey)==='x'.repeat(filler),{pressureKey,filler})).toBe(true);}
  await page.locator('#continueCampaignAfterRace').click();await choosePendingWorkshop(page);await expect(page.locator('[data-node="event-a"]')).toHaveAttribute("data-playable", "true");expect(dialogs).toBe(0);
- await page.locator('[data-node="event-a"]').scrollIntoViewIfNeeded();await page.clock.runFor(300);
+ await expect(page.locator('[data-node="event-a"]')).toBeInViewport();await page.clock.runFor(300);
  if(pressure)await page.screenshot({path:info.outputPath('quota-result-progress.png')});
- await page.reload();await page.locator('[data-node="event-a"]').click();await page.locator('[data-choice]').first().click();await page.locator('[data-node="canada"]').click();await page.clock.runFor(100);
+ await page.reload();await enterRunStation(page, "event-a");await page.locator('[data-choice]').first().click();await enterRunStation(page, "canada");await page.clock.runFor(100);
  await expect(page.locator('#startQualifying')).toBeVisible();const next=await active(page);expect(next.campaign.trackId).toBe('canada');expect(next.campaign.completed).toEqual(saved.campaign.completed);
  expect(await page.evaluate(()=>localStorage.getItem('carpet_gp_pov_game_v1'))).toBe(sentinel);
 });

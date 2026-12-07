@@ -162,18 +162,24 @@ die Teamwahl, Fahrerwahl, Startfähigkeit oder Karte an. Ergebnisse und
 Spielstand haben eigene Ansichten. Ergebnislisten und lange Dialoginhalte
 scrollen innerhalb ihres jeweiligen Bereichs.
 
-`run-map-ui.js` nutzt für Knoten und SVG-Pfade dieselbe Projektion der festen
-Topologie aus `RunMap`. Kurze Querformate lesen die Route von links nach rechts.
-Erreichbare Stationen öffnen Rennen oder Entscheidungen. Die übrigen
-Stationen öffnen Informationen oder gespeicherte Ergebnisse. Tastaturfokus
-auf der Karte setzt `preventScroll`. Die Werkstattentscheidung lässt sich
-schließen und wieder öffnen. Die Freigabe der nächsten Route bestimmt weiter
-`RogueliteRun`.
+Die Teamauswahl zeigt alle 13 vorhandenen Fahrzeuge in einer Galerie. Die
+Vorschau eines gesperrten Teams verwendet eine abgedunkelte Kontur seines
+Originalmotivs. Die Auswahl prüft die Freischaltung aus `CampaignConfig`.
+
+`run-map-ui.js` projiziert die Knoten und SVG-Pfade aus `RunMap` auf sieben
+Spalten eines gemeinsamen Dioramas. Die Kamera verschiebt nur den lokalen
+horizontalen Ausschnitt. Touch nutzt natives Scrollen mit Momentum, die Maus
+eine Ziehschwelle. Pfeiltasten und sichtbare Schaltflächen bewegen dieselbe
+Kamera. Ein Stationsdialog zeigt Informationen und bietet für erreichbare
+Orte eine ausdrückliche Bestätigung. Abgeschlossene Rennen öffnen ihre
+gespeicherten Ergebnisse über denselben Dialog. Die Freigabe jeder
+Entscheidung bestimmt weiter `RogueliteRun`.
 
 Die Viewport-Matrix in `tests/browser/run-one-screen.spec.js` prüft die
 sichtbaren Aktionen, Dokumenthöhe und Scrollposition in elf Formaten. Sie
 vergleicht die Endpunkte der 17 SVG-Verbindungen mit den Positionen aller
-15 Stationsschaltflächen. `roguelite-run.spec.js` und
+15 Stationsschaltflächen und prüft das Ziehen ohne ungewollte Aktivierung.
+`roguelite-run.spec.js` und
 `run-progress-regression.spec.js` decken die Übergänge zu Rennen,
 Ergebnisarchiv und Fortsetzung im Web- und Offline-Einstieg ab.
 Die CI prüft die Matrix zusätzlich im iPhone-Profil von WebKit. Lokal ist

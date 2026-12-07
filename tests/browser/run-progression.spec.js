@@ -1,3 +1,4 @@
+import { enterRunStation } from "../helpers/run-selector.js";
 import {test,expect} from '@playwright/test';
 import {loadArcade} from '../helpers/arcade.js';
 import {runProgressFixture} from '../helpers/run-progress-fixture.js';
@@ -37,7 +38,7 @@ for(const offline of[false,true])test('Run-Progression: neue Stufe wird angezeig
  expect(profiles.find(p=>p.id==='t13').development.acceleration).toBe(1.0075);expect(profiles.filter(p=>p.id!=='t13').every(p=>p.development.acceleration===1.015)).toBe(true);
  await page.reload();await page.clock.runFor(100);expect((await saved(page)).campaign.weekend.session.race.config.progression).toEqual({version:1,level:2});
  await openRaceMenu(page);page.once('dialog',d=>d.accept());await page.locator('#returnCampaign').click();await expect(page.locator('#runApp')).toBeVisible();
- await page.locator('[data-node="canada"]').click();await page.clock.runFor(100);await expect(page.locator('#startQualifying')).toBeVisible();expect((await saved(page)).campaign.weekend.config.progression).toEqual({version:1,level:2});
+ await enterRunStation(page, "canada");await page.clock.runFor(100);await expect(page.locator('#startQualifying')).toBeVisible();expect((await saved(page)).campaign.weekend.config.progression).toEqual({version:1,level:2});
  expect(await page.evaluate(()=>localStorage.getItem('carpet_gp_pov_game_v1'))).toBe('free-race-preserved');
 });
 test('Run-Progression: Pflichtqualifying und gewertetes Rennen nutzen dieselbe Stufe und Spielerphysik',async({page})=>{

@@ -1,4 +1,4 @@
-import { selectRunDriver } from "../helpers/run-selector.js";
+import { selectRunDriver, enterRunStation } from "../helpers/run-selector.js";
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {runProgressFixture} from '../helpers/run-progress-fixture.js';
@@ -17,7 +17,7 @@ test('Teamfähigkeiten: alle 13 Teams zeigen ehrliche Details, zwölf Teams blei
  await expect(page.locator('#runTeamCount')).toHaveText('1 / 13');
  await expect(page.locator('#runTeams')).toContainText('Redwood GP');
  for(let i=2;i<=13;i++){
-  await page.locator('#runNextTeam').click();
+  await page.locator('#runTeamGallery button').nth(i-1).click();
   await expect(page.locator('#runChooseDriver')).toBeDisabled();
   await expect(page.locator('#runTeamCount')).toHaveText(i+' / 13');
   await page.locator('#runTeamInfo').click();
@@ -25,7 +25,7 @@ test('Teamfähigkeiten: alle 13 Teams zeigen ehrliche Details, zwölf Teams blei
   if(i===3)await expect(page.locator('#runInfoDialog')).toContainText('70 %');
   await page.locator('#runInfoDialog button').click();
  }
- await page.locator('#runNextTeam').click();
+ await page.locator('#runTeamGallery button').first().click();
  await expect(page.locator('#runChooseDriver')).toBeEnabled();
  await page.screenshot({path:info.outputPath('team-cards.png'),fullPage:true});
  for(const viewport of [{width:320,height:700},{width:390,height:844},{width:844,height:390}]){await page.setViewportSize(viewport);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
@@ -44,7 +44,7 @@ test('Teamfähigkeiten: echte Redwood-Belohnung wird einmal gewählt, gespeicher
  await page.locator('#runTeamAction').click();await expect(page.locator('#runTeamDevelopment')).toBeInViewport();
  await page.locator('[data-workshop-stat=braking]').click();let run=await current(page);expect(run.teamAbility.state.workshop).toEqual([{trackId:'bahrain',stat:'braking'}]);expect(run.build.vehicleUpgrades[0].bonus).toBe(.0075);
  const originalResults=run.campaign.completed;await page.reload();await expect(page.locator('[data-workshop-stat]')).toHaveCount(0);expect((await current(page)).campaign.completed).toEqual(originalResults);
- await page.locator('[data-node=event-a]').click();await page.locator('#runEventOffers button').first().click();await page.locator('[data-node=canada]').click();await ready(page);
+ await enterRunStation(page, "event-a");await page.locator('#runEventOffers button').first().click();await enterRunStation(page, "canada");await ready(page);
  run=await current(page);expect(run.campaign.weekend.config.teamAbilities.playerUpgrades).toEqual({acceleration:0,braking:.0075,grip:0});expect(run.campaign.weekend.config.progression.level).toBe(2);
  const car=await page.evaluate(()=>__driveSnapshot.entries.find(e=>e.player).performance);expect(car.development.braking).toBe(1.0075);expect(car.development.acceleration).toBe(1);
  await page.locator('#startQualifying').click();await page.keyboard.down('w');await page.clock.runFor(3000);await page.keyboard.up('w');await openRaceMenu(page);

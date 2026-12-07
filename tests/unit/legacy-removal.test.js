@@ -9,6 +9,9 @@ it("bewahrt das aktuelle Rennspiel samt 3D-Welt, Daten, Assets, Speicher und bes
     "scripts/export-arcade-data.js", "scripts/build-arcade-boundaries.js", "src/data/historical/master.json",
     "src/data/historical/tracks.json", "src/data/historical/track-defs.json", "src/data/driver-identities.js",
     "src/data/uploaded-portraits.js", "src/rendering/driver-portraits.js"];
+  // The new Run illustrations have no counterpart in the classic archive.
+  const runArt = ["deal", "finale", "garage", "overworld", "race", "recruitment", "service", "training", "workshop"];
+  paths.push(...runArt.map(name => `:(exclude)assets/campaign/${name}.svg`));
   for (const page of pages) {
     const html = readFileSync(new URL(page, ROOT), "utf8");
     for (const match of html.matchAll(/(?:src|href)="\.\/((?:src|styles)\/[^"?]+)(?:\?[^" ]*)?"/g)) paths.push(match[1]);

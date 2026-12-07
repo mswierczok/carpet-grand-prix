@@ -53,6 +53,9 @@ async function checkMap(page) {
     const rects = new Map(buttons.map(b => [b.dataset.node, b.getBoundingClientRect()]));
     const hits = [...rects.values()];
     return {
+      columns: new Set(buttons.map(b => b.style.left)).size,
+      horizontalOnly: board.parentElement.scrollWidth >= board.parentElement.clientWidth * 2 &&
+        board.parentElement.scrollHeight <= board.parentElement.clientHeight + 1,
       clipped: buttons.filter(b => {
         const r = rects.get(b.dataset.node);
         return r.left < frame.left - 1 || r.right > frame.right + 1 || r.top < frame.top - 1 || r.bottom > frame.bottom + 1 ||
@@ -71,30 +74,50 @@ async function checkMap(page) {
       }),
     };
   });
-  expect(map).toEqual({ clipped: [], overlaps: false, misaligned: [] });
+  expect(map).toEqual({ columns: 7, horizontalOnly: true, clipped: [], overlaps: false, misaligned: [] });
 }
 
 for (const [width, height] of viewports) {
-  test(`One-Screen: Auswahl, Kartenübersicht und Tabs passen bei ${width} × ${height}`, async ({ page }, info) => {
+  test(`One-Screen: Teamgalerie, horizontale Karte und Tabs passen bei ${width} × ${height}`, async ({ page }, info) => {
     const mobileShot = info.project.name === "mobile-chromium" && width === 390 && height === 844;
     const desktopShot = info.project.name === "chromium" && width === 1366 && height === 768;
     async function shot(name, capture = mobileShot) {
       if (capture) await page.screenshot({ path: info.outputPath(name + ".png"), scale: "css" });
     }
     await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("play.html");
     await page.locator("#openCampaign").click();
     await documentFits(page, "#runSetup");
-    await expect(page.locator("#runTeams img")).toHaveCount(1);
-    await visibleControls(page, ["#runPrevTeam", "#runNextTeam", "#runChooseDriver", "#runTeamInfo"]);
-    await shot("01-team-mobil");
-    await page.locator("#runNextTeam").press("ArrowRight");
+    await expect(page.locator("#runTeamGallery button")).toHaveCount(13);
+    await expect(page.locator("#runTeamGallery [data-locked=true]")).toHaveCount(12);
+    await expect(page.locator("#runTeamStage")).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => page.locator("#runTeamStage .campaign-car").evaluate(image => {
+      const art = image.getBoundingClientRect(), stage = image.parentElement.getBoundingClientRect();
+      return image.complete && image.naturalWidth > 0 && art.left >= stage.left && art.right <= stage.right &&
+        art.top >= stage.top && art.bottom <= stage.bottom;
+    })).toBe(true);
+    const gallery = await page.locator("#runTeamGallery button").evaluateAll(buttons => {
+      const top = document.getElementById("runTeamTitle").getBoundingClientRect().bottom;
+      const bottom = document.getElementById("runTeamInfo").getBoundingClientRect().top;
+      return buttons.every(button => {
+        const hit = button.getBoundingClientRect();
+        return hit.width >= 44 && hit.height >= 44 && hit.top >= top - 1 && hit.bottom <= bottom + 1;
+      });
+    });
+    expect(gallery).toBe(true);
+    await visibleControls(page, ["#runChooseDriver", "#runTeamInfo"]);
+    await shot("overworld-team-mobil");
+    await shot("overworld-team-desktop", desktopShot);
+    await page.locator("#runTeamGallery button").nth(1).press("Enter");
     await expect(page.locator("#runChooseDriver")).toBeDisabled();
+    await expect(page.locator("#runTeams")).toHaveAttribute("data-locked", "true");
+    await shot("overworld-team-gesperrt-mobil");
     await page.locator("#runTeamInfo").click();
     await expect(page.locator("#runInfoDialog")).toBeInViewport({ ratio: .99 });
     await page.keyboard.press("Escape");
     await expect(page.locator("#runTeamInfo")).toBeFocused();
-    await page.locator("#runPrevTeam").click();
+    await page.locator("#runTeamGallery button").first().click();
     await page.locator("#runChooseDriver").click();
 
     await documentFits(page, "#runDriverStep");
@@ -121,28 +144,50 @@ for (const [width, height] of viewports) {
 
     await documentFits(page, "#runJourney");
     await checkMap(page);
-    await expect(page.locator('[data-node="bahrain"]')).toBeFocused();
-    await expect(page.locator('[data-node="japan"]')).toHaveAttribute("data-playable", "false");
-    await page.locator('[data-node="japan"]').click();
-    await expect(page.locator("#runInfoDialog")).toContainText("Nur Platz 1");
+    const first = page.locator('[data-node="bahrain"]'), last = page.locator('[data-node="japan"]');
+    const viewport = page.locator("#runMapViewport");
+    const scroll = () => viewport.evaluate(e => e.scrollLeft);
+    await expect(first).toBeFocused();
+    await expect(first).toBeInViewport({ ratio: 1 });
+    await visibleControls(page, ["#runMapPrevious", "#runMapNext"]);
+    await shot("overworld-start-mobil");
+    await shot("overworld-start-desktop", desktopShot);
+    const beforeInspect = await page.evaluate(key => localStorage.getItem(key), key);
+    await first.click();
+    await expect(page.locator("#runStationDialog")).toContainText("Bahrain Grand Prix");
+    await expect(page.locator("#runStationAction")).toHaveText("Rennwochenende öffnen");
+    expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(beforeInspect);
+    await shot("overworld-station-mobil");
     await page.keyboard.press("Escape");
-    await expect(page.locator('[data-node="japan"]')).toBeFocused();
+    await expect(first).toBeFocused();
+    await page.locator("#runMapNext").click();
+    await expect.poll(scroll).toBeGreaterThan(0);
+    await viewport.press("End");
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await shot("overworld-finale-mobil");
+    await shot("overworld-finale-desktop", desktopShot);
+    await expect(page.locator('[data-node="japan"]')).toHaveAttribute("data-playable", "false");
+    await last.click();
+    await expect(page.locator("#runStationDialog")).toContainText("Nur Platz 1");
+    await expect(page.locator("#runStationAction")).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(last).toBeFocused();
     await documentFits(page, "#runJourney");
-    await shot("04-karte-mobil");
-    await shot("07-karte-desktop", desktopShot);
     if (mobileShot) {
       await page.setViewportSize({ width: 844, height: 390 });
-      await expect(page.locator("#runMapBoard")).toHaveAttribute("data-direction", "across");
       await checkMap(page);
       await documentFits(page, "#runJourney");
       await page.setViewportSize({ width, height });
-      await expect(page.locator("#runMapBoard")).toHaveAttribute("data-direction", "up");
     }
+    await page.reload();
+    await expect(first).toBeInViewport({ ratio: 1 });
+    await expect.poll(scroll).toBe(0);
 
     await page.evaluate(({ key, historical }) => localStorage.setItem(key, JSON.stringify(historical)), { key, historical });
     const raw = await page.evaluate(key => localStorage.getItem(key), key);
     await page.reload();
     await expect(page.locator("#runOutcomeTitle")).toBeVisible();
+    await expect(page.locator('#runMapBoard [aria-current="step"]')).toBeInViewport({ ratio: 1 });
     await documentFits(page, "#runJourney");
     await page.locator('[data-run-tab="results"]').click();
     await documentFits(page, "#runResultsView");
@@ -167,6 +212,43 @@ for (const [width, height] of viewports) {
     expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw);
   });
 }
+
+test("One-Screen: Ziehen und Wischen bewegen die Karte ohne eine Station zu öffnen", async ({ page, browserName }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("run.html");
+  await page.locator("#runChooseDriver").click();
+  await page.locator("#runCreate").click();
+  await page.locator("#runAbilityOffers button").first().click();
+  await page.locator("#runConfirmAbility").click();
+  const state = () => page.evaluate(key => localStorage.getItem(key), key);
+  const before = await state();
+  const first = page.locator('[data-node="bahrain"]');
+  const bounds = await first.boundingBox();
+  const x = Math.round(bounds.x + bounds.width * .7), y = Math.round(bounds.y + bounds.height / 2);
+  const viewport = page.locator("#runMapViewport");
+  const scroll = () => viewport.evaluate(e => e.scrollLeft);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 70, y, { steps: 7 });
+  await page.mouse.up();
+  await expect.poll(scroll).toBeGreaterThan(30);
+  await expect(page.locator("#runStationDialog")).toBeHidden();
+  expect(await state()).toBe(before);
+
+  if (browserName === "chromium" && info.project.use.hasTouch) {
+    await viewport.press("Home");
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, x) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: x === undefined ? [] : [{ x, y, id: 1 }] });
+    await touch("touchStart", x);
+    for (let i = 1; i <= 8; i++) await touch("touchMove", x - i * 10);
+    await touch("touchEnd");
+    await expect.poll(scroll).toBeGreaterThan(10);
+    await expect(page.locator("#runStationDialog")).toBeHidden();
+    expect(await state()).toBe(before);
+  }
+  await documentFits(page, "#runJourney");
+});
 
 test("One-Screen: Kampagne wird nach einem Browserneustart unverändert fortgesetzt", async ({ browser, baseURL }, info) => {
   // WebKit's Linux launcher can reject arguments with localized path names.
