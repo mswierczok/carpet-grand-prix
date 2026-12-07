@@ -130,7 +130,8 @@
     tile.dataset.locked = String(!team.initiallyUnlocked);
     tile.title = team.name;
     tile.setAttribute("aria-label", `${team.name} · ${team.initiallyUnlocked ? "freigeschaltet" : "gesperrt"}`);
-    tile.append(car, n("span", team.name));
+    const galleryName = team.name.replace(/^Scuderia /, "").replace(/ (?:Motorsport|Racing)$/, "");
+    tile.append(car, n("span", galleryName));
     tile.onclick = () => { teamIndex = index; showTeam(); };
     return tile;
   });

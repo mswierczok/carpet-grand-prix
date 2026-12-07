@@ -249,6 +249,16 @@
   .run-node-marker { width: 14px; height: 14px; font-size: .62rem; }
   .run-node-caption { padding: 1px 5px; }
 }
+@media (orientation: landscape) and (max-height: 420px) {
+  .run-map-viewport { inset-inline: 46px; }
+  #runApp .run-map-controls {
+    inset: 50% 1px auto;
+    transform: translateY(-50%);
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  #runApp .run-map-controls button { pointer-events: auto; }
+}
 @media (prefers-reduced-motion: reduce) {
   #runApp .run-team-stage .campaign-car { animation: none; }
 }
