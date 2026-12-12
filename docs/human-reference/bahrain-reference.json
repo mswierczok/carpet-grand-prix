@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "bahrain-redwood-colbe-2026-11-29",
+  "status": "current",
+  "source": "player-reported",
+  "trackId": "bahrain",
+  "teamId": "t13",
+  "driverId": "d012",
+  "mode": "free-race",
+  "qualifyingMilliseconds": 31903,
+  "raceMilliseconds": 256261,
+  "raceLaps": 8,
+  "assessment": "near-perfect-by-player",
+  "freshWeekendAfterUpdate": true,
+  "performance": { "version": 2, "context": "historical" },
+  "performanceEvidence": "Player confirmed a fresh free-race weekend after PR59; the current entry point selects historical V2. No exported checkpoint or input replay was supplied.",
+  "difficulty": null,
+  "catchup": null,
+  "slipstream": null,
+  "screenshotOpponentResultsUsableForCalibration": false,
+  "campaignHumanTime": null,
+  "campaignTargets": {
+    "nearPerfectPosition": [5, 8],
+    "goodWithSmallMistakesPosition": [8, 10],
+    "multipleMajorMistakes": "high-elimination-risk",
+    "kind": "design-goals-not-result-rules"
+  },
+  "supersedes": {
+    "qualifyingMilliseconds": 32635,
+    "raceMilliseconds": 260773,
+    "historicalReportsRemainUnchanged": true
+  }
+}
