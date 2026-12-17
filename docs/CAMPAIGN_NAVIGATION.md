@@ -5,8 +5,7 @@ Fahrphysik, KI, Fahrzeugwerte, Rennlängen und Run-Ziele bleiben unverändert.
 
 ## Ganze Kampagne neu beginnen
 
-Die obere, auch auf der Karte erreichbare Navigation enthält
-**Kampagne zurücksetzen**. Nach Bestätigung folgen Team- und Fahrerwahl.
+Im Tab **Spielstand** lässt sich über **Neuen Run vorbereiten** eine neue Kampagne beginnen. Nach Bestätigung folgen Team- und Fahrerwahl.
 Bis zum tatsächlichen Start bleibt der bisherige Run unverändert gespeichert;
 **Zur aktuellen Kampagne zurück** bricht die Vorbereitung ab. Auch ein Reload
 zeigt wieder den unveränderten bisherigen Run.

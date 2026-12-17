@@ -10,9 +10,11 @@
   function refreshRun() {
     const { status, game, message } = S.load();
     resume.disabled = status !== "valid";
+    const progress = resume.disabled ? null : A.RunProgress.describe(game);
     const note = status === "empty" ? "Noch keine Kampagne gespeichert."
       : status !== "valid" ? "Kampagne kann nicht geladen werden. " + message
-      : game.status !== "active" ? "Deine letzte Kampagne ist beendet. Das Ergebnis bleibt abrufbar." : "";
+      : game.status !== "active" ? "Kampagne beendet · " + progress.detail
+      : progress.driver + " · " + progress.title + " · " + progress.detail;
     el("menuSaveInfo").textContent = note;
     el("menuSaveInfo").hidden = !note;
   }

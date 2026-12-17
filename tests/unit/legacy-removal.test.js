@@ -11,7 +11,8 @@ it("bewahrt das aktuelle Rennspiel samt 3D-Welt, Daten, Assets, Speicher und bes
     "src/data/uploaded-portraits.js", "src/rendering/driver-portraits.js"];
   // The new Run illustrations have no counterpart in the classic archive.
   const runArt = ["deal", "finale", "race", "recruitment", "service", "training", "workshop"];
-  paths.push(":(exclude)assets/campaign/garage.svg", ":(exclude)assets/campaign/overworld.svg",
+  paths.push(":(exclude)assets/campaign/redwood.webp", ":(exclude)assets/campaign/hartmann.webp",
+    ":(exclude)assets/campaign/paddock.webp", ":(exclude)assets/campaign/garage.svg", ":(exclude)assets/campaign/overworld.svg",
     ...runArt.map(name => `:(exclude)assets/campaign/stations/${name}.webp`));
   for (const page of pages) {
     const html = readFileSync(new URL(page, ROOT), "utf8");

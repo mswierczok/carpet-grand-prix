@@ -22,7 +22,8 @@
 
   function image(name, className) {
     const img = n("img", undefined, className);
-    img.src = asset(name === "garage" ? "./assets/campaign/garage.svg" : `./assets/campaign/stations/${name}.webp`);
+    const file = { paddock: "paddock.webp", garage: "garage.svg" }[name] || `stations/${name}.webp`;
+    img.src = asset("./assets/campaign/" + file);
     img.alt = "";
     img.draggable = false;
     return img;
@@ -41,7 +42,7 @@
     const [description, action] = events[type.id];
     const destination = raceName(M.get(M.outgoing(node.id)[0]));
     return {
-      title: type.name, motif: type.id, subtitle: `Event ${node.letter}`,
+      title: type.name, motif: type.id, destination, subtitle: `Event ${node.letter}`,
       detail: `${description} Danach führt die Route nach ${destination}.`,
       action,
     };
@@ -77,7 +78,7 @@
     return svg;
   }
 
-  function attach(board, { viewport, previous, next, onInspect }) {
+  function attach(board, { viewport, stages, previous, next, onInspect }) {
     const land = n("div", undefined, "run-map-land");
     land.setAttribute("aria-hidden", "true");
     land.style.setProperty("--run-mat", `url("${asset("./assets/campaign/overworld.svg", "?v=daylight-2")}")`);
@@ -190,11 +191,29 @@
         marker.setAttribute("aria-hidden", "true");
         caption.append(marker);
         button.append(image(info.motif, "run-node-art"), caption);
-        button.setAttribute("aria-label", `${info.title} · ${info.subtitle} · ${available ? "erreichbar" : labels[state]}`);
+        if (info.destination) {
+          const destination = n("span", "→ " + info.destination, "run-destination");
+          destination.setAttribute("aria-hidden", "true");
+          button.append(destination);
+        }
+        button.setAttribute("aria-label", `${info.title} · ${info.subtitle}${info.destination ? " nach " + info.destination : ""} · ${available ? "erreichbar" : labels[state]}`);
         button.setAttribute("aria-haspopup", "dialog");
         button.onclick = () => onInspect(node, info, labels[state], button);
         return button;
       });
+      const levels = [...new Set(M.phase.nodes.filter(node => node.kind === "race").map(node => node.level))];
+      stages.replaceChildren(...levels.map(level => {
+        const races = M.phase.nodes.filter(node => node.level === level);
+        const chosen = races.find(node => run.route.includes(node.id));
+        const target = chosen || races[0];
+        const stage = n("button", String(level));
+        stage.type = "button";
+        stage.title = "Rennen " + level + " · " + (chosen ? raceName(chosen) : races.map(raceName).join(" / "));
+        stage.setAttribute("aria-label", stage.title + " anzeigen");
+        if (chosen) stage.dataset.state = states.get(chosen.id);
+        stage.onclick = () => lookAt(target.id, true);
+        return stage;
+      }));
       board.replaceChildren(land, roads(run.route, states), ...buttons);
       layout();
       lookAt(currentId, smoothCamera);

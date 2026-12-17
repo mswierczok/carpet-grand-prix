@@ -91,7 +91,9 @@ test("Hauptmenü: Fortsetzen liest den validierten Run und belässt das aktive Q
   await seed(page, raw);
   await page.goto("play.html");
   await expect(page.locator("#continueCampaign")).toBeEnabled();
+  await expect(page.locator("#menuSaveInfo")).toContainText("Bahrain · Rennen 1/4 · Qualifying fortsetzen");
   await continueRun(page);
+  await expect(page.locator("#runMapNote")).toContainText("Qualifying fortsetzen");
   await expect(page).toHaveURL(/run\.html$/);
   await expect(page.locator("#runJourney")).toBeVisible();
   await expect(page.locator("#runIdentity")).toContainText("Werkstattwunder");
@@ -211,6 +213,7 @@ test("Hauptmenü: gespeicherte Einstellungen bleiben auch offline verfügbar", a
   page.on("requestfailed", request => failed.push(request.url()));
   await context.setOffline(true);
   await page.goto("carpet-grand-prix-menu-offline.html");
+  await expect.poll(() => page.locator(".menu-scene").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await page.locator("#openSettings").click();
   await expect(page.locator("#quality")).toHaveValue("low");
   await expect(page.locator("#difficulty")).toHaveValue("hard");

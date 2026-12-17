@@ -14,8 +14,8 @@ die vollständige CI.
 
 | Modul und Funktion | Einstieg und relevante Dateien | Abhängigkeiten | Fachvertrag | Gezielte Prüfung |
 | --- | --- | --- | --- | --- |
-| Hauptmenü und Einstellungen | `index.html`, `play.html`, `src/ui/{main-entry,pov-launch}.js`, `styles/pov-launch.css` | RunStore, gemeinsame Einstellungen, Run-Navigation | [Kampagneneinstieg](#kampagneneinstieg), [Einstellungen und Touch](POV_SETTINGS_TOUCH.md) | `npx playwright test tests/browser/pov-menu.spec.js` |
-| Rennanzeige, Pause, Bedienung | `race.html`, `src/arcade-main.js`, `src/ui/{racing-hud,race-presentation,resume-countdown}.js`, `styles/racing-hud.css` | Session-Snapshots, Timing, Eingaben, Kamera | [HUD](RACING_HUD.md), [Einstellungen und Touch](POV_SETTINGS_TOUCH.md) | `npx playwright test tests/browser/racing-hud.spec.js` |
+| Hauptmenü und Einstellungen | `index.html`, `play.html`, `src/ui/{main-entry,pov-launch,run-progress}.js`, `styles/pov-launch.css` | RunStore, gemeinsame Einstellungen, Run-Navigation | [Kampagneneinstieg](#kampagneneinstieg), [Einstellungen und Touch](POV_SETTINGS_TOUCH.md) | `npx playwright test tests/browser/pov-menu.spec.js` |
+| Rennanzeige, Pause, Bedienung | `race.html`, `src/arcade-main.js`, `src/ui/{racing-hud,race-presentation,circuit-map,resume-countdown}.js`, `styles/racing-hud.css` | Session-Snapshots, Timing, Eingaben, Kamera | [HUD](RACING_HUD.md), [Einstellungen und Touch](POV_SETTINGS_TOUCH.md) | `npx playwright test tests/browser/racing-hud.spec.js` |
 | Qualifying und Rennablauf | `src/racing/{race-weekend,qualifying-session,race-session,timing}.js` | Fahrzeugphysik, Boxengasse, Startliste, Checkpoints | [Leistungsmodell und Qualifying](VEHICLE_PERFORMANCE_AND_QUALIFYING.md) | `npm test -- tests/unit/qualifying.test.js tests/unit/one-lap-qualifying.test.js` |
 | Physik, KI, Balancing | `src/racing/{physics,opponents,driver-personalities,vehicle-performance,run-progression,team-ability-racing}.js` | Streckengeometrie, Fahrerattribute, Modellkennungen, Verkehr | [Fahrzeugbalance](VEHICLE_BALANCE_V2.md), [KI](RACING_BALANCE_V3.md), [Run-Progression](ROGUELITE_DIFFICULTY_PROGRESSION.md) | `npm test -- tests/unit/arcade-race.test.js tests/unit/racing-balance-v3.test.js` |
 | Run-Kampagne, Karte und Teamfähigkeiten | `run.html`, `styles/run.css`, `src/ui/{run-launch,run-map-ui,run-race-ui}.js`, `src/championship/{roguelite-run,run-weekend,team-ability-strategy}.js`, `src/data/{run-map,team-abilities}.js` | Rennwochenende, Progression, Run-Store | [Kampagnenoberfläche](#kampagnenoberfläche), [Run-System](ROGUELITE_RUN_SYSTEM.md), [Fähigkeiten](TEAM_ABILITIES_V1.md), [Rücknavigation](CAMPAIGN_NAVIGATION.md) | `npx playwright test tests/browser/run-one-screen.spec.js`, `npm test -- tests/unit/roguelite-run.test.js tests/unit/team-ability-run.test.js` |
@@ -176,7 +176,18 @@ eine Ziehschwelle. Pfeiltasten und sichtbare Schaltflächen bewegen dieselbe
 Kamera. Ein Stationsdialog zeigt Informationen und bietet für erreichbare
 Orte eine ausdrückliche Bestätigung. Abgeschlossene Rennen öffnen ihre
 gespeicherten Ergebnisse über denselben Dialog. Die Freigabe jeder
-Entscheidung bestimmt weiter `RogueliteRun`.
+Entscheidung bestimmt weiter `RogueliteRun`. Die Stufentasten und die
+Zentriertaste ändern ausschließlich die Kamera. Die Kampagnenhilfe zeigt
+die Platzierungsziele des aktiven Graphen.
+
+`RunProgress.describe` liest den validierten Run aus Menü und Karte.
+`CircuitMap` verwendet in der Stationsvorschau und im Rennbild die Punkte
+aus `Surface.g.pts`. Die Vorschau erzeugt nur die Geometrie, keine Session.
+Im Rennen werden die sichtbaren Fahrzeuge höchstens 15-mal pro Sekunde
+Rennzeit aktualisiert. Beim Qualifying liefert `visibleEntries` nur den
+Spieler. In sehr kleinen Querformaten reicht der Platz nur für das Rennziel.
+Das Ergebnisarchiv berechnet Positionsgewinne aus gespeichertem Startplatz
+und Endplatzierung. Fehlt der Startplatz, entfällt der Vergleich.
 
 Die Viewport-Matrix in `tests/browser/run-one-screen.spec.js` prüft die
 sichtbaren Aktionen, Dokumenthöhe und Scrollposition in elf Formaten. Sie
