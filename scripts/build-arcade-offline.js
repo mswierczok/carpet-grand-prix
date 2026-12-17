@@ -6,7 +6,7 @@ function source(file) {
   const code = readFileSync(new URL(file, root), "utf8");
   if (file === "src/ui/run-map-ui.js") {
     const directory = "./assets/campaign/";
-    const paths = readdirSync(new URL(directory, root)).filter(name => name.endsWith(".svg")).sort();
+    const paths = readdirSync(new URL(directory, root)).filter(name => name.endsWith(".svg") || ["hartmann.webp", "paddock.webp"].includes(name)).sort();
     const stations = readdirSync(new URL(directory + "stations/", root))
       .filter(name => name.endsWith(".webp")).sort().map(name => "stations/" + name);
     const images = Object.fromEntries([...paths, ...stations].map(name => {
@@ -78,7 +78,9 @@ export function createArcadeOffline({ threeD = false, race = false } = {}) {
   );
 }
 export function createPOVMenuOffline({ redirectLocalFile = true } = {}) {
-  let html = readFileSync(new URL("play.html", root), "utf8");
+  let html = readFileSync(new URL("play.html", root), "utf8")
+    .replace("./assets/campaign/redwood.webp", "data:image/webp;base64," +
+      readFileSync(new URL("assets/campaign/redwood.webp", root)).toString("base64"));
   html = html.replace(/<link\s+rel="stylesheet"\s+href="\.\/(styles\/[^"?]+)(?:\?[^" ]*)?"\s*\/?>/g,
     (_, path) => `<style>${readFileSync(new URL(path, root), "utf8")}</style>`);
   for (const match of [...html.matchAll(/<script src="\.\/(src\/[^"?]+)(?:\?[^" ]*)?"><\/script>/g)])

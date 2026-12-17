@@ -91,6 +91,12 @@ for (const [width, height] of viewports) {
     await page.goto("play.html");
     await page.locator("#openCampaign").click();
     await documentFits(page, "#runSetup");
+    if (width === 393 || width === 568) {
+      await page.locator("#runHelp").press("Enter");
+      await expect(page.locator("#runInfoDialog")).toContainText("P10 → P8 → P5 → P1");
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#runHelp")).toBeFocused();
+    }
     await expect(page.locator("#runTeamGallery button")).toHaveCount(13);
     await expect(page.locator("#runTeamGallery [data-locked=true]")).toHaveCount(12);
     await expect(page.locator("#runTeamStage")).toBeInViewport({ ratio: 1 });
@@ -126,6 +132,12 @@ for (const [width, height] of viewports) {
     await expect(page.locator("#runSetup")).toBeHidden();
     await expect(page.locator("#runDrivers .run-profile-copy li")).toHaveCount(3);
     await visibleControls(page, ["#runPrevDriver", "#runNextDriver", "#runDriverInfo", "#runCreate"]);
+    if (height >= 568) {
+      await page.locator('#runDriverChoices [data-driver="campaign-veteran-001"]').click();
+      await expect(page.locator("#runDrivers")).toContainText("Mika Hartmann");
+      await expect.poll(() => page.locator("#runDrivers img").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      await page.locator("#runDriverChoices button").first().click();
+    }
     await page.locator("#runNextDriver").click();
     await page.locator("#runPrevDriver").click();
     await shot("02-fahrer-mobil");
@@ -163,9 +175,20 @@ for (const [width, height] of viewports) {
       await viewport.press("Home");
     }
     const beforeInspect = await page.evaluate(key => localStorage.getItem(key), key);
+    if (height >= 568) {
+      await visibleControls(page, ["#runMapLocate", "#runStages button:first-child", "#runStages button:last-child"]);
+      await page.locator("#runStages button").last().click();
+      await expect(last).toBeInViewport({ ratio: 1 });
+      await expect(page.locator("#runStationDialog")).toBeHidden();
+      await page.locator("#runMapLocate").click();
+      await expect(first).toBeFocused();
+      await expect.poll(scroll).toBe(0);
+    }
     await first.click();
     await expect(page.locator("#runStationDialog")).toContainText("Bahrain Grand Prix");
     await expect(page.locator("#runStationAction")).toHaveText("Rennwochenende öffnen");
+    await expect(page.locator("#runStationArt .circuit-map")).toBeVisible();
+    await expect(page.locator("#runStationArt")).toContainText("8 Runden");
     expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(beforeInspect);
     await shot("overworld-station-mobil");
     await page.keyboard.press("Escape");
@@ -203,6 +226,7 @@ for (const [width, height] of viewports) {
     await page.locator('[data-run-tab="results"]').click();
     await documentFits(page, "#runResultsView");
     await expect(page.locator("#runArchive .run-result-card")).toHaveCount(4);
+    await expect(page.locator(".run-finish").last()).toHaveText("P1");
     await shot("05-ergebnisse-mobil");
     await page.locator("#runArchive .run-result-card button").first().click();
     await expect(page.locator("#campaignResultDialog")).toBeInViewport({ ratio: .99 });

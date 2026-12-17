@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="./styles/campaign.css?v=hud-2" />
     <link
       rel="stylesheet"
-      href="./styles/racing-hud.css?v=team-abilities-1"
+      href="./styles/racing-hud.css?v=grid-1"
     />
   </head>
   <body class="racing-page">
@@ -54,6 +54,9 @@
           >
             ⚙</button
           ><strong id="hudLap">Runde 1/8</strong>
+          <div id="runRadar" hidden>
+            <strong id="runTarget"></strong>
+          </div>
         </div>
         <div class="session-start" id="sessionStart">
           <p id="sessionPrompt"></p>
@@ -447,7 +450,8 @@
     <script src="./src/championship/campaign-navigation.js?v=campaign-return-1"></script>
     <script src="./src/ui/race-presentation.js?v=vehicle-qualifying-1"></script>
     <script src="./src/ui/result-details.js?v=run-1"></script>
-    <script src="./src/ui/racing-hud.js?v=team-abilities-1"></script>
+    <script src="./src/ui/circuit-map.js"></script>
+    <script src="./src/ui/racing-hud.js?v=grid-1"></script>
     <script src="./src/ui/arcade-race-ui.js?v=hud-2"></script>
     <script src="./src/ui/qualifying-ui.js?v=hud-2"></script>
     <script src="./src/racing/controls.js?v=touch-start-1"></script>

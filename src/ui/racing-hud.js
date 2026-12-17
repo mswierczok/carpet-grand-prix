@@ -79,6 +79,31 @@
       dialog.close();
       el("acceptQualifying").click();
     };
+    let circuit, circuitSurface, lastFrame;
+    function updateRadar(s, player) {
+      const radar = el("runRadar"), target = A.RogueliteRun.cutoff(getRun());
+      radar.hidden = !target;
+      if (!target) return;
+      const surface = getSurface();
+      if (surface !== circuitSurface) {
+        circuitSurface = surface;
+        circuit = A.CircuitMap.create(surface);
+        radar.replaceChildren(el("runTarget"), circuit.svg);
+        lastFrame = undefined;
+      }
+      const racing = !s.qualifying && s.race.phase !== "grid";
+      const delta = player.position - target;
+      const hint = !racing ? "Rennziel P" + target : player.finishTime != null ? "Im Ziel · P" + player.position
+        : delta > 0 ? "Noch " + delta + (delta === 1 ? " Platz" : " Plätze") : "Ziel P" + target + " ✓";
+      set("runTarget", hint);
+      radar.classList.toggle("outside-target", racing && delta > 0);
+      // Sample at 15 Hz of race time. Never advance a separate animation clock.
+      const frame = Math.floor(s.race.elapsed * 15) + ":" + s.race.phase + ":" + !!s.qualifying;
+      if (frame === lastFrame) return;
+      lastFrame = frame;
+      circuit.draw(s.visibleEntries || s.entries);
+    }
+
     function update(s) {
       const abilityHint=el('teamAbilityHint');
       if(abilityHint){abilityHint.hidden=!s.teamAbilityHint;write(abilityHint,s.teamAbilityHint||'');}
@@ -89,6 +114,7 @@
         player = model.own,
         campaign = isCampaign,
         grid = r.phase === "grid";
+      if (getRun()) updateRadar(s, player);
       if (r.elapsed < lastElapsed || !!q !== lastQualifying) {
         if (grid || q) finishedShown = false;
       }

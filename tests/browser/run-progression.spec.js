@@ -26,6 +26,8 @@ const saved=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).activ
 for(const offline of[false,true])test('Run-Progression: neue Stufe wird angezeigt, gespeichert und beim bestätigten Rückweg erhalten'+(offline?' offline':''),async({page},info)=>{
  if(offline)await page.setViewportSize({width:844,height:390});
  await prepare(page,canada,{offline});
+ await expect(page.locator('#runTarget')).toHaveText('Rennziel P8');
+ await expect(page.locator('#runRadar svg')).toHaveAttribute('aria-label','Streckenverlauf Kanada');
  const viewport=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight,
   buttons:[...document.querySelectorAll('[data-drive]')].map(e=>{const r=e.getBoundingClientRect();return r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;})}));
  expect(viewport.scroll).toBe(false);expect(viewport.buttons).toEqual([true,true,true,true]);
@@ -33,6 +35,7 @@ for(const offline of[false,true])test('Run-Progression: neue Stufe wird angezeig
  await openRaceMenu(page);await expect(page.locator('#runProgressionInfo')).toContainText('Stufe 2');
  await page.screenshot({path:info.outputPath('opponent-level-menu.png')});
  await page.locator('#closeSettings').click();await page.locator('#startQualifying').click();await page.keyboard.down('w');await page.clock.runFor(5000);await page.keyboard.up('w');await openRaceMenu(page);
+ await expect(page.locator('#runRadar circle')).toHaveCount(1);
  run=await saved(page);expect(run.campaign.weekend.session.race.config.progression).toEqual({version:1,level:2});
  const profiles=await page.evaluate(()=>__driveSnapshot.entries.map(e=>({id:e.id,development:e.performance.development||null,parameters:e.performance.parameters})));
  expect(profiles.find(p=>p.id==='t13').development.acceleration).toBe(1.0075);expect(profiles.filter(p=>p.id!=='t13').every(p=>p.development.acceleration===1.015)).toBe(true);
@@ -46,6 +49,7 @@ test('Run-Progression: Pflichtqualifying und gewertetes Rennen nutzen dieselbe S
  for(let i=0;i<120;i++){await page.clock.runFor(1000);if(await page.evaluate(()=>!!__driveSnapshot.qualifyingResult))break;}
  let run=await saved(page);expect(run.campaign.weekend.result).toHaveLength(13);expect(run.campaign.weekend.config.progression).toEqual({version:1,level:2});expect(run.campaign.weekend.qualifying).toBe(false);
  await page.locator('#pause').click();await page.keyboard.down('w');await page.clock.runFor(5000);await page.keyboard.up('w');await openRaceMenu(page);run=await saved(page);
+ await expect(page.locator('#runRadar circle')).toHaveCount(13);
  expect(run.raceCommitted).toBe(true);expect(run.campaign.weekend.session.config.progression).toEqual({version:1,level:2});await expect(page.locator('#restart')).toBeDisabled();
  await page.reload();await page.clock.runFor(100);expect((await saved(page)).campaign.weekend.session.state.elapsed).toBe(run.campaign.weekend.session.state.elapsed);
  expect(await page.evaluate(()=>__driveSnapshot.entries.find(e=>e.player).performance.development.acceleration)).toBe(1.0075);
@@ -66,6 +70,7 @@ for(const mode of ['single','championship'])test('Run-Progression: '+mode+' blei
  const file=JSON.stringify({version:1,kind:'roguelite-save',active:canada,archive:[]});
  await page.addInitScript(({key,file})=>{if(localStorage.getItem(key)===null)localStorage.setItem(key,file);},{key,file});
  await page.goto(`race.html?new=${mode}&track=bahrain&team=t13&difficulty=expert&quality=low`);await page.clock.runFor(100);
+ await expect(page.locator('#runRadar')).toBeHidden();
  let state=await page.evaluate(()=>JSON.parse(localStorage.getItem('carpet_gp_pov_game_v1')));
  expect(state.mode).toBe(mode);expect(state.weekend.config.progression).toBeUndefined();expect(state.weekend.config.performance.context).toBe('historical');
  await page.locator('#startQualifying').click();await page.clock.runFor(2000);await openRaceMenu(page);

@@ -18,8 +18,12 @@
   let teamIndex = teams.findIndex(team => team.id === C.initialTeam), driverIndex = 0, selectedAbility = null;
   let resetConfirmedRaw, offeredRaw;
   const map = A.RunMapUI.attach(el("runMapBoard"), {
-    viewport: el("runMapViewport"), previous: el("runMapPrevious"), next: el("runMapNext"), onInspect: inspectStation,
+    viewport: el("runMapViewport"), stages: el("runStages"), previous: el("runMapPrevious"), next: el("runMapNext"), onInspect: inspectStation,
   });
+  el("runMapLocate").onclick = () => {
+    map.focus(stored.game.phase.currentNode);
+    map.lookAt(undefined, true);
+  };
   const focus = element => element?.focus({ preventScroll: true });
 
   function message(text) {
@@ -56,6 +60,7 @@
       else button.removeAttribute("aria-current");
     }
     if (name === "results") resultArchive();
+    if (name === "save") savePreview();
     if (moveFocus) focusScreen();
     if (name === "journey") {
       if (activeScreen() === "runJourney") map.lookAt();
@@ -78,6 +83,22 @@
     el("runInfoContent").replaceChildren(...content);
     openDialog(el("runInfoDialog"));
   }
+
+  el("runHelp").onclick = () => {
+    const goals = new Map(M.phase.nodes.filter(node => node.kind === "race")
+      .map(node => [node.level, "P" + node.cutoff]));
+    info("So spielst du die Kampagne",
+      n("h3", "Vier Rennen bis zum Pokal"),
+      n("p", "Erreiche in jedem Rennen mindestens die geforderte Platzierung. Im Finale zählt nur der Sieg."),
+      n("p", [...goals.values()].join(" → "), "run-tag"),
+      n("h3", "Wähle deine Route"),
+      n("p", "Wische oder ziehe die Karte seitwärts. Die Zahlen springen zu den Rennstufen. Tippe auf eine Station, um die Details zu sehen. Erst wenn du ein Event betrittst, legst du die Route fest."),
+      n("h3", "Fahren und pausieren"),
+      n("p", "Das Qualifying bestimmt deinen Startplatz. Halte Gas und lenke mit dem anderen Daumen. Auf der Tastatur steuerst du mit den Pfeiltasten oder W, A, S und D. Das Zahnrad oder P öffnet die Pause."),
+      n("p", "Auf der kleinen Karte bist du der goldene Punkt. Die anderen Wagen siehst du erst im Rennen."),
+      n("h3", "Spielstand behalten"),
+      n("p", "Speichere in der Pause, um später weiterzufahren. Ein gewertetes Rennen kannst du nicht direkt neu starten. Bestätigst du vor dem Zieleinlauf die Rückkehr zur Kampagnenübersicht, beginnt das Wochenende wieder beim Qualifying."));
+  };
 
   function selector(id, prev, next, move) {
     const target = el(id);
@@ -137,7 +158,9 @@
   });
   el("runTeamGallery").append(...teamTiles);
   const teamStage = el("runTeamStage");
-  teamStage.append(A.RunMapUI.image("garage", "run-stage-backdrop"));
+  const garage = A.RunMapUI.image("garage", "run-stage-backdrop");
+  const redwood = A.RunMapUI.image("paddock", "campaign-car");
+  redwood.alt = "Redwood GP in der Werkstatt";
 
   function showTeam() {
     const team = teams[teamIndex], ability = A.TeamAbilities.get(team.id), target = el("runTeams");
@@ -146,10 +169,16 @@
     el("runTeamCount").textContent = `${teamIndex + 1} / ${teams.length}`;
     el("runChooseDriver").disabled = !team.initiallyUnlocked;
     for (const tile of teamTiles) tile.setAttribute("aria-pressed", String(tile.dataset.team === team.id));
-    teamStage.querySelector(".campaign-car")?.remove();
-    teamStage.append(V.car(team.id));
+    if (team.id === C.initialTeam) teamStage.replaceChildren(redwood);
+    else teamStage.replaceChildren(garage, V.car(team.id));
     el("runTeamProfile").replaceChildren(n("h3", team.name), n("p", ability.name),
       n("p", team.initiallyUnlocked ? "Freigeschaltet" : "Gesperrt", "run-tag"));
+  }
+
+  function portrait(driver) {
+    if (driver.id !== "campaign-veteran-001" || driver.portrait) return V.portrait(driver);
+    const path = "./assets/campaign/hartmann.webp";
+    return V.portrait({ ...driver, portrait: A.OverworldImages?.[path] || path });
   }
 
   function showDriver() {
@@ -159,8 +188,20 @@
     const points = n("ul");
     for (const text of driver.profile.strengths) points.append(n("li", "+ " + text));
     points.append(n("li", "− " + driver.profile.weaknesses[0]));
-    profile(target, V.portrait(driver), n("h3", driver.name), n("p", driver.profile.archetype, "run-tag"), points);
+    profile(target, portrait(driver), n("p", driver.profile.archetype, "run-tag"), n("h3", driver.name), points);
+    for (const tile of driverTiles) tile.setAttribute("aria-pressed", String(tile.dataset.driver === driver.id));
   }
+
+  const driverTiles = C.starters.map((id, index) => {
+    const driver = C.getDriver(id), button = n("button");
+    button.type = "button";
+    button.dataset.driver = id;
+    button.setAttribute("aria-label", driver.name + " anzeigen");
+    button.append(portrait(driver));
+    button.onclick = () => { driverIndex = index; showDriver(); };
+    return button;
+  });
+  el("runDriverChoices").append(...driverTiles);
 
   selector("runDriverSelector", "runPrevDriver", "runNextDriver", delta => {
     driverIndex = (driverIndex + delta + C.starters.length) % C.starters.length;
@@ -168,7 +209,8 @@
   });
   el("runTeamInfo").onclick = () => {
     const team = teams[teamIndex], ability = A.TeamAbilities.get(team.id);
-    info(team.name, n("p", ability.name, "run-tag"), ...teamDetails(ability));
+    info(team.name, ...(team.initiallyUnlocked ? [V.car(team.id)] : []),
+      n("p", ability.name, "run-tag"), ...teamDetails(ability));
   };
   el("runDriverInfo").onclick = () => {
     const driver = C.getDriver(C.starters[driverIndex]), p = driver.profile;
@@ -187,6 +229,15 @@
   };
 
   const startAbility = id => M.abilities.find(ability => ability.id === id);
+  // Illustrations only. Each offer still uses its saved ID and has no bonus.
+  const insignia = {
+    "start-placeholder-1": "M5 24a19 19 0 1 0 38 0 19 19 0 1 0-38 0 M7 20h34M24 24v18M9 34l15-14 15 14",
+    "start-placeholder-2": "M28 6a12 12 0 0 0-13 16L5 33a6 6 0 0 0 9 9l12-12a12 12 0 0 0 15-14L32 23l-8-8 7-9Z",
+    "start-placeholder-3": "M17 15a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M11 40v-4a13 10 0 0 1 26 0v4zM10 12a6 6 0 0 0 0 12L4 30m34-18a6 6 0 0 1 0 12l6 6",
+    "start-placeholder-4": "M3 24Q24-6 45 24Q24 54 3 24Z M16 24a8 8 0 1 0 16 0 8 8 0 1 0-16 0",
+    "start-placeholder-5": "M9 43V7c12-8 18 7 31 0v21c-13 7-19-8-31 0 M9 17c12-8 18 7 31 0 M24 8v20",
+    "start-placeholder-6": "M17 10H8v33h32V10h-9 M17 5h14v10H17Z M15 28l7 6 11-12",
+  };
   function showAbilities(run) {
     el("runTeamAbility").textContent = run.version === 2 ? A.TeamAbilities.get(run.campaign.teamId).name : "Historischer Run";
     const choices = el("runAbilityOffers");
@@ -195,7 +246,13 @@
       const button = n("button");
       button.type = "button";
       button.dataset.ability = id;
-      button.append(n("strong", startAbility(id).name), n("small", "Vorgemerkt · ohne Effekt"));
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.setAttribute("viewBox", "0 0 48 48");
+      icon.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(icon.namespaceURI, "path");
+      path.setAttribute("d", insignia[id]);
+      icon.append(path);
+      button.append(icon, n("strong", startAbility(id).name), n("small", "Vorgemerkt · ohne Effekt"));
       button.onclick = () => { selectedAbility = id; markAbility(); };
       choices.append(button);
     }
@@ -233,10 +290,23 @@
     const available = R.reachable(run).includes(node.id);
     stationTrigger = trigger;
     el("runStationTitle").textContent = node.kind === "race" ? `${station.title} Grand Prix` : station.title;
-    el("runStationArt").replaceChildren(A.RunMapUI.image(station.motif));
+    const art = el("runStationArt");
+    art.replaceChildren(A.RunMapUI.image(station.motif));
+    if (node.kind === "race") {
+      const surface = A.Surface.create(CGPArcadeData.tracks[node.trackId]);
+      const briefing = n("div", undefined, "run-circuit");
+      const weekend = run.campaign.weekend;
+      const laps = weekend?.trackId === node.id ? weekend.config.laps : A.RaceFormats.get(node.id).laps;
+      briefing.append(A.CircuitMap.create(surface).svg, n("strong", laps === 1 ? "1 Runde" : laps + " Runden"));
+      art.append(briefing);
+    }
     el("runStationStatus").textContent = `${station.flag ? station.flag + " " : ""}${station.subtitle} · ${available ? "erreichbar" : state}`;
     el("runStationDetails").replaceChildren(n("p", station.detail),
-      ...(node.kind === "race" ? [n("p", `Gegnerstufe ${node.level}`)] : []),
+      ...(node.kind === "race" ? [
+        n("p", C.tracks.find(track => track.id === node.trackId).focus + (run.campaign.weekend?.trackId === node.id && !run.campaign.weekend.config.progression
+          ? " · Historisches Wochenende" : " · Gegnerstufe " + node.level), "hint"),
+        ...(available ? [n("p", A.RunProgress.describe(run).detail, "run-tag")] : []),
+      ] : []),
       ...(node.kind === "event" ? [n("p", "Test-Event ohne Gameplay-Effekt.", "run-placeholder-note")] : []),
       ...(offer ? [n("p", "Gespeicherte Wahl: " + offer.label)] : []));
     stationAction.hidden = !available && !record;
@@ -371,22 +441,47 @@
     target.replaceChildren(n("p", `${run.campaign.completed.length} abgeschlossene Wochenenden · ${run.visited.filter(id => M.get(id).kind === "event").length} besuchte Events`), list);
   }
 
+  function savePreview() {
+    const preview = el("runSavePreview"), run = stored.game;
+    preview.hidden = !run;
+    if (!run) return;
+    const progress = A.RunProgress.describe(run);
+    const copy = n("div");
+    copy.append(n("strong", progress.driver + " · " + C.getTeam(run.campaign.teamId).name),
+      n("p", progress.title + " · " + progress.detail, "run-tag"),
+      n("p", (run.savedAt ? new Date(run.savedAt).toLocaleString("de-DE") + " · " : "") +
+        stored.archive.length + (stored.archive.length === 1 ? " Run im Archiv" : " Runs im Archiv"), "hint"));
+    preview.replaceChildren(portrait(C.getDriver(run.campaign.driverId)), copy);
+  }
+
   function resultArchive() {
     const archive = el("runArchive"), runs = [...(stored.game ? [stored.game] : []), ...(stored.archive || []).slice().reverse()];
     archive.replaceChildren();
     const races = runs.reduce((count, run) => count + run.campaign.completed.length, 0);
     el("runResultsSummary").textContent = runs.length ? `${runs.length} ${runs.length === 1 ? "Run" : "Runs"} · ${races} Rennwochenenden` : "Noch kein Run gespeichert.";
+    if (!races) {
+      archive.append(n("p", "Nach dem ersten Rennen siehst du hier Startplätze, Ergebnisse und deine Route.", "hint"));
+    }
     for (const run of runs) {
       const group = n("section");
       group.dataset.runId = run.id;
       group.append(n("h3", `${C.getDriver(run.campaign.driverId).name} · ${run.status === "won" ? "Phase 1 geschafft" : run.status === "failed" ? "Ausgeschieden" : run.id === stored.game?.id ? "Aktueller Run" : "Archivierter Zwischenstand"}`),
-        n("p", run.savedAt ? "Zuletzt gesichert: " + new Date(run.savedAt).toLocaleString("de-DE") : "Vorbereiteter Run", "hint"));
+        n("p", run.savedAt ? "Zuletzt gesichert: " + new Date(run.savedAt).toLocaleString("de-DE") : "Kein Speicherdatum hinterlegt", "hint"));
       summary(run, group.appendChild(n("div")));
       for (const record of run.campaign.completed) {
         const own = record.order.find(e => e.teamId === run.campaign.teamId), q = record.qualifying?.find(e => e.teamId === run.campaign.teamId);
         const card = n("article", undefined, "run-result-card"), button = n("button", "Ergebnis ansehen");
         card.dataset.track = record.trackId; button.type = "button";
-        card.append(n("h4", CGPArcadeData.tracks[record.trackId].name), n("p", `Qualifying P${q?.position ?? "—"} · Rennen P${own.position} · ${own.teamName}`), button);
+        const race = M.get(record.trackId);
+        const position = n("strong", "P" + own.position, "run-finish");
+        position.dataset.passed = String(own.position <= race.cutoff);
+        const places = own.startPosition - own.position;
+        const change = !own.startPosition ? "" : places === 0 ? " · Platz gehalten"
+          : " · " + Math.abs(places) + (Math.abs(places) === 1 ? " Platz" : " Plätze") + (places > 0 ? " gewonnen" : " verloren");
+        const copy = n("div");
+        copy.append(n("h4", race.flag + " " + CGPArcadeData.tracks[record.trackId].name),
+          n("p", `Qualifying ${q ? "P" + q.position : "—"} · Rennen P${own.position} · ${own.teamName}${change}`));
+        card.append(position, copy, button);
         button.onclick = () => results.open(record, run.campaign.teamId, M.get(record.trackId).cutoff);
         group.append(card);
       }
@@ -395,20 +490,14 @@
   }
 
   function journey(run, smoothCamera) {
-    const c = run.campaign, node = M.get(run.phase.currentNode), last = c.completed.at(-1), ability = versionedAbility(run);
+    const c = run.campaign, ability = versionedAbility(run);
     const driver = C.getDriver(c.driverId), copy = n("div", undefined, "run-identity-copy");
     copy.append(n("strong", `${driver.name} · ${C.getTeam(c.teamId).name}`),
       n("span", `${ability?.name || "Historischer Run"} · ${startAbility(run.startAbility).name}`));
-    el("runIdentity").replaceChildren(V.portrait(driver), copy);
-    const level = node.level || M.get(M.outgoing(node.id)[0]).level;
-    const ended = run.status !== "active";
-    const pendingFinish = c.weekend && !c.weekend.qualifying &&
-      c.weekend.session.state.entries.some(e => e.id === c.teamId && e.finishTime !== null);
+    el("runIdentity").replaceChildren(portrait(driver), copy);
+    const progress = A.RunProgress.describe(run), ended = run.status !== "active";
     el("runMapNote").hidden = ended;
-    el("runMapNote").textContent = pendingFinish && c.stage !== "interim" ? "Zieleinlauf ist gespeichert" :
-      node.kind === "event" ? `Event ${node.letter} · Rennen ${level}/4 folgt` :
-      c.stage === "interim" ? `Rennen ${level}/4 · P${last.order.find(e => e.teamId === c.teamId).position}` :
-      `Rennen ${level}/4 · Pflichtqualifying`;
+    el("runMapNote").textContent = progress.title + " · " + progress.detail;
     el("runOutcome").hidden = el("runOutcomeOpen").hidden = !ended;
     if (ended) {
       el("runOutcomeTitle").textContent = run.status === "won" ? "Ganz nach oben gefahren." : "Diesmal endet dein Weg hier.";
@@ -435,6 +524,7 @@
     if (screen === "runAbilities") showAbilities(run);
     if (screen === "runJourney") journey(run, smoothCamera);
     if (view === "results") resultArchive();
+    if (view === "save") savePreview();
   }
 
   el("runCreate").onclick = () => {

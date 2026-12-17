@@ -1,9 +1,8 @@
 # Aktive Assets und reproduzierbare Quellen
 
 Das aktuelle Arcade-Spiel lädt ausschließlich lokale Ressourcen aus seinen
-HTML-Einstiegspunkten. GitHub Pages benötigt dafür keinen Build. Die geordnete
-Scriptfolge und die fünf aktiven Stylesheets bleiben unverändert:
-`arcade.css`, `arcade-race.css`, `campaign.css`, `pov-launch.css`, `racing-hud.css`.
+HTML-Einstiegspunkten. GitHub Pages benötigt dafür keinen Build. Die aktiven Stylesheets sind
+`arcade.css`, `arcade-race.css`, `campaign.css`, `pov-launch.css`, `racing-hud.css` und `run.css`.
 Die frühere zehnteilige klassische CSS-Kaskade ist entfernt.
 
 ## Erhaltene Quellen
@@ -19,6 +18,8 @@ Die frühere zehnteilige klassische CSS-Kaskade ist entfernt.
 | `assets/tracks/` (22 Bilder) | Bewusst erhaltene Originalzeichnungen aller Strecken, unabhängig vom Acht-Strecken-Kampagnenpool |
 | `assets/world/arcade-materials.png` | Tatsächlich geladener Materialatlas der Miniaturwelt |
 | `assets/campaign/overworld.svg`, `assets/campaign/garage.svg` | Nahtlose Fasertextur der Run-Map und Hintergrund der Teamauswahl |
+| `assets/campaign/redwood.webp`, `paddock.webp` | Titelbild und Teamgarage, neue KI-Illustrationen nach dem Originalfahrzeug t13 |
+| `assets/campaign/hartmann.webp` | Neues KI-Porträt des fiktiven Routinespezialisten Mika Hartmann für den Run, gestalterisch an d012 und d035 orientiert |
 | `assets/campaign/stations/*.webp` | Sieben vorgerenderte 3D-Stationen mit gemeinsamem Licht und orthografischer Kamera |
 | `src/rendering/*3d*`, Raum-/Kalenderkonfigurationen und Environment-Module | Aktuelle Fahrzeuge, Zimmer, Möbel, Spielzeug, Bahrain und alle Kalenderumgebungen |
 
@@ -46,7 +47,7 @@ Die Fahrzeug- und Porträtmanifeste behalten ihre getrennten Aufgaben.
   ersetzen die früheren Stations-SVGs. Die Teamgarage bleibt ein eigenes SVG.
 - `npm run build:offline` (Alias `build:arcade-offline`): liest die aktiven
   HTML-Seiten, bettet deren Scripts, CSS, Materialatlas, Teamfahrzeuge und
-  Kampagnenporträts ein. Der Run-Build bettet die Fasertextur, die Teamgarage und
+  Kampagnenporträts ein. Der Run-Build bettet das Titelmotiv, die Fasertextur, beide Garagen und
   die Stations-WebPs aus `assets/campaign/` ein. Alle sieben Ausgaben einschließlich Archivinformation
   bleiben erhalten. Die Kampagnendatei enthält Menü und Rennansicht zusammen.
 
