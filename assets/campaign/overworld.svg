@@ -2,12 +2,15 @@
   <title>Feine Fasern der hellen Bahrain-Spielmatte</title>
   <defs>
     <filter id="fibres" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".67 .79" numOctaves="3" seed="41" stitchTiles="stitch"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".38 .72" numOctaves="3" seed="41" stitchTiles="stitch"/>
+      <feDiffuseLighting surfaceScale="2.2" diffuseConstant="1.25" lighting-color="#fff5e3">
+        <feDistantLight azimuth="315" elevation="46"/>
+      </feDiffuseLighting>
       <feColorMatrix type="matrix" values="
-        0 0 0 0 .38
-        0 0 0 0 .27
-        0 0 0 0 .15
-        .20 .14 .09 0 -.16"/>
+        1 0 0 0 0
+        0 1 0 0 0
+        0 0 1 0 0
+        0 0 0 .23 0"/>
     </filter>
   </defs>
   <rect width="216" height="216" filter="url(#fibres)"/>

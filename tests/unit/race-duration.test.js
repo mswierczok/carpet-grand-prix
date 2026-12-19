@@ -84,10 +84,10 @@ it("erhält Neustart, Teamwechsel und explizite Test-Rundenzahlen ohne Speicherz
     expect(() => api.RaceSession.create(track, { laps })).toThrow("Rundenzahl");
 });
 
-it("schützt Physik, Grafik und Daten trotz freigegebener KI-Änderungen bytegenau", () => {
+it("schützt Physik, Kameraführung und Daten trotz freigegebener KI-Änderungen bytegenau", () => {
   // Team Abilities V1 explicitly adds an optional lateral-contact response.
   // Its untagged path is replayed against frozen PR64 native checkpoints;
-  // the original physics, timing, geometry and rendering remain byte-protected.
+  // the original physics, timing, geometry and camera remain byte-protected.
   const files = [
     "src/racing/physics.js",
     "src/racing/bridge-physics.js",
@@ -99,7 +99,7 @@ it("schützt Physik, Grafik und Daten trotz freigegebener KI-Änderungen bytegen
     "src/data/arcade-tracks.js",
     "src/data/arcade-boundaries.js",
     "src/rendering/camera3d.js",
-    "src/rendering/vehicles3d.js",
+    // vehicles3d.js is now covered by the pose and livery comparisons in daylight.test.js.
   ];
   for (const file of files) {
     const current = withoutBahrainIteration2(file, withoutVehicleGripSource(file, read(file)), baseline),

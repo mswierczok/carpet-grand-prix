@@ -18,50 +18,39 @@
     function texture(c, repeat = false) {
       const t = materials.canvasTexture(c);
       if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping;
-      t.anisotropy = 1;
+      t.anisotropy = repeat || c === labels ? 4 : 1;
       return t;
     }
     const [carpet, c] = canvas();
     c.fillStyle = yarn.base || "#c7b28f";
     c.fillRect(0, 0, 512, 512);
-    // Broad, low-contrast loops; ordinary mipmaps remove distant thread detail.
-    for (let row = -1; row < 22; row++)
-      for (let col = -1; col < 22; col++) {
-        const x = col * 25 + (row % 2) * 12 + (random() - 0.5) * 9,
-          y = row * 25 + (random() - 0.5) * 9;
-        c.strokeStyle =
-          random() > 0.45 ? yarn.loops || "#d4c09c" : yarn.shade || "#bba581";
-        c.lineWidth = 2.6;
-        c.beginPath();
-        c.ellipse(
-          x,
-          y,
-          5 + random() * 2,
-          8 + random() * 3,
-          -0.45,
-          0,
-          Math.PI * 2,
-        );
-        c.stroke();
-        c.strokeStyle = yarn.highlight || "#e1cfa9";
-        c.lineWidth = 1.2;
-        c.beginPath();
-        c.ellipse(x - 1, y - 1, 5, 8, -0.45, Math.PI, Math.PI * 1.8);
-        c.stroke();
-      }
-    const [road, r] = canvas();
-    r.fillStyle = "#fff0cf";
-    r.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 140; i++) {
-      r.strokeStyle = i % 3 ? "#ebdfc2" : "#fff8e5";
-      r.lineWidth = 0.7 + random();
-      const x = random() * 512,
-        y = random() * 512;
-      r.beginPath();
-      r.moveTo(x, y);
-      r.quadraticCurveTo(x + 4, y - 1, x + 7 + random() * 9, y + 0.5);
-      r.stroke();
+    // Short, irregular fibres with a lit edge and shaded root. Static canvas
+    // textures keep all fine detail mipmapped, including at a grazing angle.
+    c.lineCap = "round";
+    for (let i = 0; i < 24500; i++) {
+      const x = random() * 512, y = random() * 512,
+        dx = (random() - 0.65) * 7, dy = 1 + random() * 4;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + dx, y + dy);
+      c.globalAlpha = 0.16 + random() * 0.28;
+      c.strokeStyle = i % 2 ? "#201a1b" : yarn.highlight || "#ffe8cd";
+      c.lineWidth = 0.65 + random() * 1.3;
+      c.stroke();
     }
+    c.globalAlpha = 1;
+    // A tile of fine aggregate and bigger grains for the printed racing mat.
+    const [road, r] = canvas();
+    r.fillStyle = "#808080";
+    r.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 50000; i++) {
+      const n = random();
+      r.fillStyle = i % 2 ? "#fafafa" : "#101010";
+      r.globalAlpha = 0.12 + n * 0.42;
+      const d = 0.8 + random() * 1.8;
+      r.fillRect(random() * 512, random() * 512, d, d);
+    }
+    r.globalAlpha = 1;
     const [wood, w] = canvas(256);
     w.fillStyle = "#fff4dc";
     w.fillRect(0, 0, 256, 256);
@@ -79,6 +68,15 @@
     w.beginPath();
     w.ellipse(164, 130, 17, 4, 0.03, 0, Math.PI * 2);
     w.stroke();
+    for (let i = 0; i < 800; i++) {
+      w.strokeStyle = i % 2 ? "#6d3e1a20" : "#fffcec66";
+      w.lineWidth = 0.3 + random();
+      const x = random() * 256, y = random() * 256;
+      w.beginPath();
+      w.moveTo(x, y);
+      w.quadraticCurveTo(x + 34, y + 1.5, x + random() * 120, y);
+      w.stroke();
+    }
     const [cloth, f] = canvas(256);
     f.fillStyle = "#fff5e1";
     f.fillRect(0, 0, 256, 256);
@@ -113,7 +111,7 @@
       y.stroke();
     }
     const [labels, l] = canvas(1024);
-    labels.height = 1536;
+    labels.height = 16 * 128;
     const texts = settings.labels || [
       ["CARPET DESERT", "BAHRAIN  ·  GRAND PRIX"],
       ["BLOCKWORKS", "BUILT FOR THE SMALL THINGS"],
@@ -150,6 +148,39 @@
       l.lineTo(974, cy + 81);
       l.stroke();
     });
+    // Opposite faces of the same high-contrast bend marker.
+    for (const side of [-1, 1]) {
+      const row = side < 0 ? 12 : 13;
+      l.save();
+      l.translate(side < 0 ? 1024 : 0, row * 128);
+      l.scale(side, 1);
+      l.fillStyle = "#bf3024";
+      l.fillRect(0, 0, 1024, 128);
+      l.fillStyle = "#fff8de";
+      for (let x = 26; x < 1000; x += 166) {
+        l.beginPath();
+        l.moveTo(x, 8);
+        l.lineTo(x + 65, 8);
+        l.lineTo(x + 132, 64);
+        l.lineTo(x + 65, 120);
+        l.lineTo(x, 120);
+        l.lineTo(x + 67, 64);
+        l.fill();
+      }
+      l.restore();
+    }
+    for (const [i, title] of ["CARPET GRAND PRIX", "CGP   •   RACING"].entries()) {
+      const row = (14 + i) * 128;
+      l.fillStyle = i ? "#b42d24" : "#10323b";
+      l.fillRect(0, row, 1024, 128);
+      l.fillStyle = i ? "#fff8ea" : "#ffd17c";
+      for (let x = 0; x < 1024; x += 32)
+        for (let y = 0; y < 4; y++)
+          if ((x < 128 || x >= 896) && (x / 32 + y) % 2)
+            l.fillRect(x, row + y * 32, 32, 32);
+      l.font = "italic 900 78px sans-serif";
+      l.fillText(title, 512, row + 92, 720);
+    }
     const [shadow, s] = canvas(64);
     const shade = s.createRadialGradient(32, 32, 3, 32, 32, 31);
     shade.addColorStop(0, "#493c2d75");
@@ -192,7 +223,7 @@
       cloth: texture(cloth, true),
       rope: texture(rope, true),
       labels: texture(labels),
-      labelRows: 12,
+      labelRows: 16,
       shadow: texture(shadow),
     });
   }

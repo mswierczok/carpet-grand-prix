@@ -46,7 +46,7 @@ it("südliche Verlängerungen erhalten die anderen 20 Strecken samt Seilen sowie
     "src/racing/bridge-physics.js",
     "src/racing/timing.js",
     "src/rendering/camera3d.js",
-    "src/rendering/vehicles3d.js",
+    // vehicles3d.js is now covered by the pose and livery comparisons in daylight.test.js.
   ]) {
     const current = withoutVehicleGripSource(path, readFileSync(new URL(path, ROOT), "utf8"));
     expect(

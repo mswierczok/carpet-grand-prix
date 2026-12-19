@@ -26,6 +26,50 @@
       points.forEach((p, i) =>
         i ? dividers.lineTo(p[0], p[1]) : dividers.moveTo(p[0], p[1]),
       );
+    // Tile and linework are anchored to the track, never to the moving camera.
+    function surfacePattern(rgb, spread) {
+      const tile = document.createElement("canvas");
+      tile.width = tile.height = 192;
+      const grain = tile.getContext("2d");
+      const pixels = grain.createImageData(tile.width, tile.height);
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        const hash = Math.imul(i ^ (i >>> 9), 0x45d9f3b);
+        const shade = (((hash ^ (hash >>> 13)) & 255) / 255 - 0.5) * spread;
+        pixels.data[i] = rgb[0] + shade;
+        pixels.data[i + 1] = rgb[1] + shade;
+        pixels.data[i + 2] = rgb[2] + shade;
+        pixels.data[i + 3] = 255;
+      }
+      grain.putImageData(pixels, 0, 0);
+      const pattern = ctx.createPattern(tile, "repeat");
+      pattern.setTransform(new DOMMatrix().scale(0.45));
+      return pattern;
+    }
+    const asphalt = surfacePattern([83, 90, 101], 28),
+      carpet = surfacePattern([206, 181, 139], 29),
+      shoulder = surfacePattern([160, 131, 95], 32);
+    function road(strip) {
+      ctx.strokeStyle = "#f4ecd8";
+      ctx.lineWidth = g.width;
+      ctx.stroke(strip);
+      ctx.strokeStyle = "#be382d";
+      ctx.lineCap = "butt";
+      ctx.setLineDash([4, 4]);
+      ctx.stroke(strip);
+      ctx.setLineDash([]);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#fff4df";
+      ctx.lineWidth = g.width - 2.8;
+      ctx.stroke(strip);
+      ctx.strokeStyle = asphalt;
+      ctx.lineWidth = g.width - 3.6;
+      ctx.stroke(strip);
+      ctx.strokeStyle = "#ece3c595";
+      ctx.lineWidth = 0.5;
+      ctx.setLineDash([1, 8]);
+      ctx.stroke(strip);
+      ctx.setLineDash([]);
+    }
     let width = 0,
       height = 0;
     const xs = g.pts.map((p) => p.x),
@@ -51,8 +95,6 @@
     }
     function draw(snapshot, teamId, overview = false) {
       resize();
-      ctx.fillStyle = "#c4af8b";
-      ctx.fillRect(0, 0, width, height);
       ctx.save();
       const fit = Math.min(
           (width - 24) / (bounds.right - bounds.left),
@@ -69,11 +111,16 @@
       ctx.scale(scale, scale);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
+      ctx.fillStyle = carpet;
+      ctx.fillRect(
+        focus.x - width / (2 * scale), focus.y - height / (2 * scale),
+        width / scale, height / scale,
+      );
       // Outer solid yarn rail, softer carpet shoulder, then the unchanged-width road.
       if (surface.boundary) {
-        ctx.fillStyle = "#b9a17d";
+        ctx.fillStyle = shoulder;
         if (surface.bridge) {
-          ctx.strokeStyle = "#b9a17d";
+          ctx.strokeStyle = shoulder;
           ctx.lineWidth = surface.outerRadius * 2;
           ctx.stroke(path);
         } else ctx.fill(border, "evenodd");
@@ -86,21 +133,11 @@
         ctx.strokeStyle = "#544736";
         ctx.lineWidth = surface.outerRadius * 2 + 2;
         ctx.stroke(path);
-        ctx.strokeStyle = "#b9a17d";
+        ctx.strokeStyle = shoulder;
         ctx.lineWidth = surface.outerRadius * 2 - 1;
         ctx.stroke(path);
       }
-      ctx.strokeStyle = "#f5e5bb";
-      ctx.lineWidth = g.width + 2;
-      ctx.stroke(path);
-      ctx.strokeStyle = "#d8c6a4";
-      ctx.lineWidth = g.width;
-      ctx.stroke(path);
-      ctx.strokeStyle = "#8b7657";
-      ctx.lineWidth = 0.5;
-      ctx.setLineDash([1, 8]);
-      ctx.stroke(path);
-      ctx.setLineDash([]);
+      road(path);
       const stripe = surface.at(0);
       ctx.save();
       ctx.translate(stripe.x, stripe.y);
@@ -130,7 +167,7 @@
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.ang);
-        ctx.strokeStyle = "#786449";
+        ctx.strokeStyle = "#e7daba";
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(-4, -3);
@@ -147,15 +184,10 @@
             const p = surface.at(b.center + d);
             d === -half ? deck.moveTo(p.x, p.y) : deck.lineTo(p.x, p.y);
           }
-          ctx.strokeStyle = "#b9a17d";
+          ctx.strokeStyle = shoulder;
           ctx.lineWidth = surface.outerRadius * 2;
           ctx.stroke(deck);
-          ctx.strokeStyle = "#f5e5bb";
-          ctx.lineWidth = g.width + 2;
-          ctx.stroke(deck);
-          ctx.strokeStyle = "#d8c6a4";
-          ctx.lineWidth = g.width;
-          ctx.stroke(deck);
+          road(deck);
         }
         ctx.strokeStyle = "#544736";
         ctx.lineWidth = surface.boundary.railRadius * 2;

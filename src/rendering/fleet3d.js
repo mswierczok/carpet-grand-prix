@@ -32,7 +32,8 @@
               ? node.material[range.materialIndex]
               : node.material,
             key = [
-              !!m.isMeshToonMaterial,
+              !!m.isMeshPhongMaterial,
+              !!m.userData.lacquer,
               m.side,
               m.map?.uuid || "",
               m.transparent,
@@ -82,10 +83,16 @@
             opacity: m.opacity,
             depthWrite: m.depthWrite,
           };
-        const material = m.isMeshToonMaterial
-          ? materials.toon("#ffffff", m.map, options)
+        // Preserve the shared shadow shader, clearcoat and tread response.
+        const material = m.transparent ? m
+          : m.userData.lacquer ? materials.lacquer("#ffffff", m.map, options)
+          : m.isMeshPhongMaterial ? materials.lit("#ffffff", m.map, {
+              ...options, specular: m.specular, shininess: m.shininess,
+            })
           : materials.basic("#ffffff", { ...options, map: m.map });
-        model.add(new T.Mesh(geometry, material));
+        const mesh = new T.Mesh(geometry, material);
+        mesh.receiveShadow = !!m.isMeshPhongMaterial;
+        model.add(mesh);
       }
       cache.set(id, model);
       group.add(model);

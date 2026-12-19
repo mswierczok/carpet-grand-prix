@@ -6,6 +6,7 @@
   function roadGeometry(surface, radius, height = 0.06) {
     const positions = [],
       uv = [],
+      course = [],
       pts = surface.g.pts;
     function triangle(a, b, c) {
       if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0)
@@ -13,6 +14,7 @@
       for (const p of [a, b, c]) {
         positions.push(p.x, height + (p.elevation || 0), p.y);
         uv.push(p.x / 9, p.y / 9);
+        course.push(p.s, p.lane);
       }
     }
     for (let i = 0; i < pts.length; i++) {
@@ -23,10 +25,10 @@
         ny = ((b.x - a.x) / len) * radius;
       const elevationA = surface.bridge?.heightAt(surface.g.cum[i]) || 0,
         elevationB = surface.bridge?.heightAt(surface.g.cum[i + 1]) || 0,
-        al = { x: a.x - nx, y: a.y - ny, elevation: elevationA },
-        ar = { x: a.x + nx, y: a.y + ny, elevation: elevationA },
-        bl = { x: b.x - nx, y: b.y - ny, elevation: elevationB },
-        br = { x: b.x + nx, y: b.y + ny, elevation: elevationB };
+        al = { s: surface.g.cum[i], lane: -radius, x: a.x - nx, y: a.y - ny, elevation: elevationA },
+        ar = { s: surface.g.cum[i], lane: radius, x: a.x + nx, y: a.y + ny, elevation: elevationA },
+        bl = { s: surface.g.cum[i + 1], lane: -radius, x: b.x - nx, y: b.y - ny, elevation: elevationB },
+        br = { s: surface.g.cum[i + 1], lane: radius, x: b.x + nx, y: b.y + ny, elevation: elevationB };
       triangle(al, ar, br);
       triangle(al, br, bl);
       const prev = pts[(i - 1 + pts.length) % pts.length],
@@ -43,16 +45,20 @@
           const angle = start + (turn * j) / steps,
             next = start + (turn * (j + 1)) / steps;
           triangle(
-            { ...a, elevation: elevationA },
+            { ...a, elevation: elevationA, s: surface.g.cum[i], lane: 0 },
             {
               x: a.x + Math.cos(next) * radius,
               y: a.y + Math.sin(next) * radius,
               elevation: elevationA,
+              s: surface.g.cum[i],
+              lane: -Math.sign(turn) * radius,
             },
             {
               x: a.x + Math.cos(angle) * radius,
               y: a.y + Math.sin(angle) * radius,
               elevation: elevationA,
+              s: surface.g.cum[i],
+              lane: -Math.sign(turn) * radius,
             },
           );
         }
@@ -61,8 +67,67 @@
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
     g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    g.setAttribute("course", new T.Float32BufferAttribute(course, 2));
     g.computeVertexNormals();
     return g;
+  }
+  // Printed asphalt over the local floor textile. Keep the original world UVs
+  // and use distance along/across the actual segments for paint and rubber.
+  function pavement(materials, base, grain, surface, pit = false) {
+    const m = materials.lit("#ffffff", base, {
+      shininess: 11,
+      specular: "#32353a",
+    });
+    m.customProgramCacheKey = () => "cgp-pavement-" + pit;
+    m.onBeforeCompile = (shader) => {
+      materials.daylight(shader);
+      shader.uniforms.aggregate = { value: grain };
+      shader.uniforms.band = { value: surface.roadRadius };
+      shader.uniforms.frequency = {
+        value: Math.round(surface.g.len / 7.5) / surface.g.len,
+      };
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", `#include <common>
+          attribute vec2 course;
+          varying vec2 vCourse;
+          varying vec2 vRoadPosition;`)
+        .replace("#include <begin_vertex>", `#include <begin_vertex>
+          vRoadPosition = position.xz;
+          vCourse = ${pit ? "vec2(0.0)" : "course"};`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", `#include <common>
+          uniform sampler2D aggregate;
+          uniform float band;
+          uniform float frequency;
+          varying vec2 vCourse;
+          varying vec2 vRoadPosition;`)
+        .replace("#include <map_fragment>", `
+          float grit = texture2D(aggregate, vRoadPosition / 15.0).r - 0.235;
+          float fleck = texture2D(aggregate, vRoadPosition / 123.0).r - 0.235;
+          vec3 road = vec3(0.132, 0.143, 0.161);
+          float lane = abs(vCourse.y);
+          float rim = band - lane;
+          // Inside a hairpin multiple coplanar strips overlap. Give the
+          // interior a small depth priority over another strip's painted edge.
+          // Bound the offset by distance to stay between road and markings.
+          gl_FragDepth = gl_FragCoord.z + (0.5 - smoothstep(0.0, 4.0, rim))
+            * min(0.000003, 0.00015 * gl_FragCoord.w);
+          float aa = clamp(fwidth(rim), 0.028, 0.45);
+          float rubber = 1.0 - smoothstep(0.20, 1.55, abs(lane - 2.1 + fleck * 0.24));
+          road *= 1.0 - 0.14 * rubber;
+          // Worn enamel kerbs and white edge stripe, antialiased in screen space.
+          float phase = vCourse.x * frequency;
+          float rib = smoothstep(-0.06, 0.06, sin(phase * 6.2831853));
+          vec3 kerb = mix(vec3(0.82, 0.77, 0.66), vec3(0.66, 0.034, 0.021), rib);
+          kerb *= 0.84 + 0.16 * sin(phase * 12.56637);
+          road = mix(kerb, road, smoothstep(1.48 - aa, 1.48 + aa, rim));
+          float edge = 1.0 - smoothstep(0.17 - aa, 0.17 + aa, abs(rim - 1.97));
+          road = mix(road, vec3(0.9, 0.86, 0.78), edge);
+          road *= 1.0 + grit * 0.98 + fleck * 0.33;
+          diffuseColor.rgb *= road * (0.89 + texture2D(map, vMapUv).rgb * 0.22);
+        `);
+    };
+    return m;
   }
   function boundaryGeometry(surface, height = 0.035) {
     if (!surface.boundary) throw Error("Geschlossene Streckengrenzen fehlen.");
@@ -195,7 +260,7 @@
     const ropeMap = materials.canvasTexture(ropeCanvas);
     ropeMap.wrapS = T.RepeatWrapping;
     ropeMap.repeat.set(280, 1);
-    const yarn = materials.toon("#f5e4bd", ropeMap);
+    const yarn = materials.lit("#f5e4bd", ropeMap);
     const rails = surface.bridge
       ? surface.boundary.rails
       : surface.boundary.loops.map((points) => ({ points, closed: true }));
@@ -249,7 +314,7 @@
       );
     finish.rotation.set(-Math.PI / 2, 0, 0);
     finish.rotation.z = -stripe.ang;
-    const wood = materials.toon("#d6aa6d", materials.maps.wood),
+    const wood = materials.lit("#d6aa6d", materials.maps.wood),
       ink = materials.basic("#26313a");
     function box(x, y, z, sx, sy, sz, material, rotation = 0, outline = true) {
       const m = mesh(
@@ -300,7 +365,7 @@
         8,
         7,
         8,
-        materials.toon(blockColors[i % 4], materials.maps.wood),
+        materials.lit(blockColors[i % 4], materials.maps.wood),
         i * 0.73,
       );
       if (i % 3 === 0) box(p.x + 1, 9, p.y, 6, 4, 6, wood, i * 0.73);
@@ -369,7 +434,7 @@
       18,
       36,
       maxZ - minZ + 150,
-      materials.toon("#516272", materials.maps.wood),
+      materials.lit("#516272", materials.maps.wood),
       0,
       false,
     );
@@ -412,6 +477,7 @@
   A.Tracks3D = Object.freeze({
     create,
     roadGeometry,
+    pavement,
     boundaryGeometry,
     boundaryCurve,
   });

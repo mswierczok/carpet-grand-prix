@@ -81,7 +81,7 @@
   function attach(board, { viewport, stages, previous, next, onInspect }) {
     const land = n("div", undefined, "run-map-land");
     land.setAttribute("aria-hidden", "true");
-    land.style.setProperty("--run-mat", `url("${asset("./assets/campaign/overworld.svg", "?v=daylight-2")}")`);
+    land.style.setProperty("--run-mat", `url("${asset("./assets/campaign/overworld.svg", "?v=race-daylight-1")}")`);
     let step = 0, currentId, positionedWidth = 0, drag;
     const column = id => columns.indexOf(M.get(id).y);
     const x = id => (column(id) + .5) * step;

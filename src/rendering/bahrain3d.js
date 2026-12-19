@@ -45,7 +45,7 @@
     // Same triangle coverage, same heights, same physical definitions as Tracks3D.
     mesh(
       uvScale(A.Tracks3D.boundaryGeometry(surface), 9 / 32),
-      materials.basic(sceneConfig.materials.shoulderTint, { map: maps.carpet }),
+      materials.lit(sceneConfig.materials.shoulderTint, maps.carpet),
       "unchanged-dark-shoulder",
     );
     mesh(
@@ -58,7 +58,7 @@
         A.Tracks3D.roadGeometry(surface, surface.roadRadius, 0.07),
         9 / 32,
       ),
-      materials.basic(sceneConfig.materials.roadTint, { map: maps.carpet }),
+      A.Tracks3D.pavement(materials, maps.carpet, maps.road, surface),
       "unchanged-carpet-road",
     );
 
@@ -97,30 +97,17 @@
     pitGeometry.computeVertexNormals();
     mesh(
       pitGeometry,
-      materials.basic("#f8efda", { map: maps.carpet }),
+      A.Tracks3D.pavement(materials, maps.carpet, maps.road, surface, true),
       "parallel-pitlane-carpet",
     );
 
     // Continuous physical polylines; texture U follows real distance, not vertex count.
-    const ropeFill = materials.toon("#ffffff", maps.rope),
+    const ropeFill = materials.lit("#ffffff", maps.rope),
       contact = materials.basic("#8b7556", {
         transparent: true,
         opacity: 0.25,
         depthWrite: false,
       });
-    // A view-dependent ink rim in the existing toon pass replaces a second
-    // complete rope mesh. The pinned Three.js shader exposes view-space normal.
-    ropeFill.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <opaque_fragment>",
-        `
-        float yarnEdge = smoothstep(0.08, 0.40, abs(dot(normal, normalize(vViewPosition))));
-        outgoingLight = mix(vec3(0.17789, 0.11697, 0.05781), outgoingLight, yarnEdge);
-        #include <opaque_fragment>
-      `,
-      );
-    };
-    ropeFill.customProgramCacheKey = () => "cgp-bahrain-yarn-ink-1";
     const rails = [
       ...surface.boundary.loops.map((points) => ({ points, closed: true })),
       ...surface.boundary.dividers.map((d) => ({ ...d, closed: false })),
@@ -245,12 +232,12 @@
       for (const offset of [-3, 3]) {
         const x = p.x - Math.sin(p.ang) * offset,
           z = p.y + Math.cos(p.ang) * offset;
-        markings.flat([x, 0.085, z], [10, 0.17], "#8a816f", p.ang);
+        markings.flat([x, 0.085, z], [10, 0.17], "#f3ecd5", p.ang);
       }
       markings.flat(
         [p.x + Math.cos(p.ang) * 5, 0.085, p.y + Math.sin(p.ang) * 5],
         [0.17, 6],
-        "#8a816f",
+        "#f3ecd5",
         p.ang,
       );
     }
@@ -312,7 +299,7 @@
           markings.flat(
             [p.x, 0.084, p.y],
             [1.7, 0.15 + (j % 5) * 0.018],
-            j % 6 ? "#c6b99e" : "#d4c6a9",
+            j % 6 ? "#454446" : "#505155",
             p.ang,
           );
         }
@@ -432,6 +419,7 @@
       );
     const greens = green.finish();
     group.add(greens);
+    group.add(kit.tracksideBoards(surface, layout, sceneConfig.room));
     group.add(kit.finishShadows());
     function update(camera, pose, overview, snapshot) {
       room.update(camera, overview);

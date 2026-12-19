@@ -2,19 +2,12 @@
   "use strict";
   const A = globalThis.CGPArcade,
     T = globalThis.CGPThree;
-  function create(image, invalidate = () => {}) {
+  function create(image, invalidate = () => {}, environment) {
+    const windowFrame = environment?.area === "terrace" ? null : environment?.room?.window;
+    const sun = new T.Vector3(0.82, 1, -1.15);
     const textures = [],
       materials = [],
       swatches = [];
-    const gradient = new T.DataTexture(
-      new Uint8Array([92, 174, 239, 255]),
-      4,
-      1,
-      T.RedFormat,
-    );
-    gradient.minFilter = gradient.magFilter = T.NearestFilter;
-    gradient.needsUpdate = true;
-    textures.push(gradient);
     function swatch(index) {
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 512;
@@ -64,22 +57,90 @@
     }
     image?.addEventListener("load", paintAtlas);
     paintAtlas();
-    function toon(color, map = null, options = {}) {
-      const material = new T.MeshToonMaterial({
-        color,
-        map,
-        gradientMap: gradient,
-        ...options,
+    // Project the room's existing north window along the key light. Broad
+    // penumbrae, a crossbar and cooler indirect light outside the sun patch.
+    function daylight(shader) {
+      shader.uniforms.sunVector = { value: sun };
+      // The low preset has no shadow map. Interpolate diffuse light there
+      // instead of evaluating a complete specular light model per fragment.
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", `#include <common>
+          #ifndef USE_SHADOWMAP
+            uniform vec3 sunVector;
+            varying vec3 vDaylight;
+          #endif`)
+        .replace("#include <normal_vertex>", `#include <normal_vertex>
+          #ifndef USE_SHADOWMAP
+            vec3 N = transformDirectionByInverseViewMatrix(transformedNormal, viewMatrix);
+            vec3 ambient = mix(vec3(0.35, 0.26, 0.21), vec3(0.36, 0.46, 0.58), 0.5 + 0.5 * N.y);
+            vDaylight = ambient + vec3(0.96, 0.89, 0.77) * max(dot(N, normalize(sunVector)), 0.0);
+          #endif`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", `#include <common>
+          #ifndef USE_SHADOWMAP
+            varying vec3 vDaylight;
+          #endif`)
+        .replace("#include <lights_fragment_begin>", `#ifndef USE_SHADOWMAP
+            reflectedLight.indirectDiffuse = diffuseColor.rgb * vDaylight;
+          #else
+            #include <lights_fragment_begin>`)
+        .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+          #endif`);
+      if (!windowFrame) return;
+      const frame = windowFrame;
+      shader.uniforms.windowCenter = { value: new T.Vector3(
+        frame.x, frame.bottom + frame.h / 2 - (environment.platformHeight || 0), frame.y,
+      ) };
+      shader.uniforms.windowExtent = { value: new T.Vector2(frame.w / 2, frame.h / 2) };
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", `#include <common>
+          uniform vec3 windowCenter;
+          uniform vec2 windowExtent;
+          uniform vec3 sunVector;`)
+        .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+          vec3 fromWindow = cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz - windowCenter;
+          vec2 pane = abs(fromWindow.xy - fromWindow.z * sunVector.xy / sunVector.z);
+          vec2 delta = pane - windowExtent;
+          float litArea = 1.0 - smoothstep(-8.0, 12.0, max(delta.x, delta.y));
+          float frame = smoothstep(0.0, 12.0, min(pane.x, pane.y));
+          float daylight = litArea * (0.25 + 0.75 * frame);
+          reflectedLight.directDiffuse *= mix(vec3(0.64, 0.69, 0.77), vec3(1.59, 1.40, 1.21), daylight);
+          reflectedLight.directSpecular *= 0.7 + daylight;
+          reflectedLight.indirectDiffuse *= 0.95 + 0.32 * litArea;
+        `);
+    }
+    function lit(color, map = null, options = {}) {
+      const material = new T.MeshPhongMaterial({
+        color, map, specular: "#262626", shininess: 14, ...options,
       });
+      material.onBeforeCompile = daylight;
       materials.push(material);
       return material;
     }
-    function ink() {
-      const material = new T.MeshBasicMaterial({
-        color: "#1c242b",
-        side: T.BackSide,
+    // A broad sky reflection and a bright strip of window glass in the lacquer.
+    // Evaluate in world space so the highlight moves as the car turns.
+    function lacquer(color, map = null, options = {}) {
+      const material = lit(color, map, {
+        shininess: 62, specular: "#999999", ...options,
       });
-      materials.push(material);
+      material.userData.lacquer = true;
+      material.onBeforeCompile = (shader) => {
+        daylight(shader);
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <opaque_fragment>",
+          `
+          vec3 V = normalize(vViewPosition);
+          vec3 R = transformDirectionByInverseViewMatrix(reflect(-V, normal), viewMatrix);
+          float sky = smoothstep(-0.2, 0.6, R.y);
+          float strip = 1.0 - smoothstep(0.06, 0.13, abs(R.y - 0.38));
+          float grazing = pow(1.0 - saturate(dot(normal, V)), 3.0);
+          outgoingLight += vec3(0.80, 0.91, 1.0) * (0.03 + grazing * 0.36)
+            * (sky + strip * (1.0 - R.z));
+          #include <opaque_fragment>
+          `,
+        );
+      };
+      material.customProgramCacheKey = () => "cgp-lacquer";
       return material;
     }
     function basic(color, options = {}) {
@@ -95,10 +156,21 @@
     }
     return Object.freeze({
       maps,
-      toon,
-      ink,
+      sun,
+      daylight,
+      lit,
+      lacquer,
       basic,
       canvasTexture,
+      setQuality(quality) {
+        for (const texture of textures) {
+          const max = texture.userData.anisotropy ??= texture.anisotropy;
+          const next = quality === "low" ? 1 : max;
+          if (texture.anisotropy === next) continue;
+          texture.anisotropy = next;
+          texture.needsUpdate = true;
+        }
+      },
       dispose() {
         image?.removeEventListener("load", paintAtlas);
         textures.forEach((t) => t.dispose());
