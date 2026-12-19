@@ -105,7 +105,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [chromium, mobile-chromium]
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -116,7 +116,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/2 --grep-invert 'POV-Kalender:|Qualifying:|POV-Karriere:|Kampagne:|Bahrain-Welt:|Streckenwelten:|Roguelite:'
+      - run: npm run test:browser -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3 --grep-invert 'POV-Kalender:|Qualifying:|POV-Karriere:|Kampagne:|Bahrain-Welt:|Streckenwelten:|Roguelite:'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

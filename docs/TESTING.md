@@ -75,7 +75,10 @@ Builds und Review-Artefakte aus. Die Kalenderdatei
 `pov-calendar.test.js` läuft vollständig in vier eigenen Jobs mit
 `CGP_POV_TEST_GROUP=0`, `1`, `2`, `3`. Deren Browserfälle laufen auf beiden Profilen.
 
-Allgemeine Browserprüfungen sind pro Geräteprofil in zwei Shards aufgeteilt.
+Allgemeine Browserprüfungen sind pro Geräteprofil in drei Shards aufgeteilt.
+So laufen die langen Standardrennen auf einem anderen Runner als die
+KI- und Aufholhilfeprüfungen. Pro Runner bleibt es bei einem Playwright-Worker
+und dem bisherigen Zeitlimit von 25 Minuten.
 Qualifying, POV-Meisterschaft, Kampagne, Bahrain und die übrigen Umgebungen
 haben eigene Jobs. Die Run-Kampagne besitzt zwei zusätzliche Roguelite-Jobs;
 ihre Fälle werden aus den allgemeinen Browser-Shards ausgenommen und dort vollständig gefahren. Keine Testzeitgrenzen oder Fahrbudgets wurden im Cleanup
