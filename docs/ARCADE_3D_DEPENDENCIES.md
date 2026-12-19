@@ -1,5 +1,9 @@
 # Prüfung der 3D-Abhängigkeiten
 
+Für die [aktuelle Renngrafik](CALENDAR_ENVIRONMENTS.md) exportiert das lokale
+Bundle von Three.js 0.187.0 `MeshPhongMaterial` und `LatheGeometry`. Es umfasst
+606.115 Bytes. Die MIT-Lizenz und der reproduzierbare Build bleiben erhalten.
+
 Ergänzung vom 15. November: [Seilkonturen](ARCADE_BOUNDARIES.md) dokumentiert die
 zusätzliche Bibliothek ausschließlich für den Entwicklungsbuild. Three bleibt
 0.187.0; die geänderte Exportauswahl umfasst nun 604.285 Bytes.

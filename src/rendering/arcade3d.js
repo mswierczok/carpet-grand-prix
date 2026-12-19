@@ -28,28 +28,50 @@
       180,
       480,
     );
-    scene.add(
-      new T.HemisphereLight(
-        lighting?.sky || (desert ? "#fff3d8" : "#ffedce"),
-        lighting?.ground || (desert ? "#735f50" : "#627384"),
-        lighting?.skyIntensity ?? (desert ? 1 : 1.5),
-      ),
+    // Cool skylight in the shade, direct warm light through the window.
+    const sky = new T.Color(lighting?.sky || "#ffffff").lerp(new T.Color("#b5d7ff"), 0.82);
+    const sun = new T.Color(lighting?.sun || "#ffffff").lerp(new T.Color("#ffffff"), 0.58);
+    scene.add(new T.HemisphereLight(sky, "#e1c4ae", 1.93));
+    const light = new T.DirectionalLight(sun, 3.1);
+    const bounds = environment?.room?.bounds;
+    const cx = bounds ? (bounds.minX + bounds.maxX) / 2 : 590,
+      cz = bounds ? (bounds.minY + bounds.maxY) / 2 : 374,
+      span = bounds ? Math.hypot(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY) : 1800;
+    light.target.position.set(cx, 0, cz);
+    const materials = A.Materials3D.create(
+      document.getElementById("worldAtlas"), options.invalidate, environment,
     );
-    const light = new T.DirectionalLight(
-      lighting?.sun || (desert ? "#ffecd1" : "#fff1d6"),
-      lighting?.sunIntensity ?? (desert ? 1.2 : 1.6),
-    );
-    light.position.set(-150, 200, -80);
-    scene.add(light);
+    light.position.copy(light.target.position).addScaledVector(materials.sun, span);
+    scene.add(light, light.target);
+    // Bake static scenery once. The moving cars have their own contact shadows.
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+    light.castShadow = true;
+    const shadow = light.shadow;
+    const size = window.innerWidth < 800 ? 1024 : 2048;
+    shadow.mapSize.set(size, size);
+    shadow.radius = 1.6;
+    shadow.normalBias = 0.38;
+    shadow.bias = -0.00015;
+    Object.assign(shadow.camera, {
+      left: -span / 2, right: span / 2, top: span / 2, bottom: -span / 2,
+      near: 1, far: span * 2.5,
+    });
+    shadow.camera.updateProjectionMatrix();
     const camera = new T.PerspectiveCamera(55, 1, 0.3, 2400),
       cameraRig = A.Camera3D.create(environment?.camera);
-    const materials = A.Materials3D.create(
-        document.getElementById("worldAtlas"),
-        options.invalidate,
-      ),
-      track = A.Tracks3D.create(surface, materials),
+    const track = A.Tracks3D.create(surface, materials),
       vehicle = A.Vehicles3D.create(materials);
     scene.add(track.group, vehicle.group);
+    track.group.traverse((node) => {
+      if (!node.isMesh || !node.material.isMeshPhongMaterial) return;
+      node.receiveShadow = true;
+      // Draw the opaque foreground before shading large, mostly hidden floors.
+      if (node.geometry.attributes.course) node.renderOrder = -2;
+      if (node.name === "unchanged-offroad-corridor" || node.name === "unchanged-dark-shoulder")
+        node.renderOrder = -1;
+    });
     let width = 0,
       height = 0,
       lastOverview = false,
@@ -58,12 +80,21 @@
       slowFrames = 0,
       fleet = null,
       wakes = null;
+    function setQuality(value) {
+      quality = value === "low" ? "low" : "auto";
+      slowFrames = 0;
+      // Low retains directional lighting, livery, contact shadows and kerbs
+      // without paying for filtered depth lookups on every visible surface.
+      light.castShadow = quality !== "low";
+      renderer.shadowMap.enabled = light.castShadow;
+      materials.setQuality(quality);
+    }
     function resize() {
       const rect = canvas.getBoundingClientRect(),
         dpr = Math.min(
           quality === "low" ? (desert ? 0.65 : 0.75) : 1.5,
           window.devicePixelRatio || 1,
-          Math.sqrt(1000000 / Math.max(1, rect.width * rect.height)),
+          Math.sqrt((quality === "low" ? 1000000 : 2100000) / Math.max(1, rect.width * rect.height)),
         ),
         w = Math.max(1, Math.round(rect.width)),
         h = Math.max(1, Math.round(rect.height));
@@ -98,20 +129,25 @@
         aspect: camera.aspect,
       });
       if (overview && track.overview)
-        pose = track.overview(camera.aspect, camera.fov);
+        pose = track.overview(camera.aspect, 55);
       lastOverview = overview;
       camera.position.set(pose.position.x, pose.position.y, pose.position.z);
       camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
+      // Allow space below the car for the portrait speedometer and touch controls.
+      const portrait = overview ? 0 : Math.max(0, Math.min(1, (1 - camera.aspect) * 2));
+      camera.fov = 55 + portrait * 12;
       camera.near = overview ? 50 : 0.3;
       camera.far = overview ? 6000 : lighting?.far || 800;
-      camera.updateProjectionMatrix();
+      if (portrait) camera.setViewOffset(width, height, 0, height * portrait * 0.06, width, height);
+      else if (camera.view?.enabled) camera.clearViewOffset();
+      else camera.updateProjectionMatrix();
       track.update?.(camera, snapshot.visual, overview, snapshot);
       scene.fog.far = overview
         ? 5000
-        : lighting?.fogFar || (desert ? 680 : 480);
+        : Math.min(lighting?.fogFar || 980, 1110);
       scene.fog.near = overview
         ? 1800
-        : lighting?.fogNear || (desert ? 240 : 180);
+        : Math.min(lighting?.fogNear || 80, 80);
       renderer.render(scene, camera);
       // Conservative automatic quality reduction; this measures delivered frame intervals, not GPU time.
       if (!snapshot.paused && quality === "auto") {
@@ -120,7 +156,7 @@
             ? slowFrames + Math.min(0.1, frameSeconds)
             : Math.max(0, slowFrames - frameSeconds * 0.5);
         if (slowFrames > 1.5) {
-          quality = "low";
+          setQuality("low");
           options.onQuality?.("low");
         }
       }
@@ -132,6 +168,7 @@
     };
     const contextRestored = () => {
       lost = false;
+      renderer.shadowMap.needsUpdate = true;
       cameraRig.reset();
       options.onContextRestored?.();
     };
@@ -143,8 +180,7 @@
         return quality === "low" ? 1 / 30 : 0;
       },
       setQuality(value) {
-        quality = value === "low" ? "low" : "auto";
-        slowFrames = 0;
+        setQuality(value);
         options.invalidate?.();
       },
       resetCamera() {
@@ -171,6 +207,7 @@
         fleet?.dispose();
         wakes?.dispose();
         materials.dispose();
+        light.dispose();
         renderer.dispose();
         renderer.forceContextLoss();
       },

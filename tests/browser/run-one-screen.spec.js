@@ -158,6 +158,8 @@ for (const [width, height] of viewports) {
 
     await documentFits(page, "#runJourney");
     await checkMap(page);
+    const background = await page.locator(".run-map-land").evaluate(el => getComputedStyle(el).backgroundImage);
+    expect(background).toContain(new URL("./assets/campaign/overworld.svg", page.url()).href);
     const first = page.locator('[data-node="bahrain"]'), last = page.locator('[data-node="japan"]');
     const viewport = page.locator("#runMapViewport");
     const scroll = () => viewport.evaluate(e => e.scrollLeft);

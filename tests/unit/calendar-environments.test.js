@@ -44,12 +44,10 @@ it("erhält die übrigen Rennsysteme, Daten und den abgenommenen Bahrain-Aufbau 
     ).toBe(true);
   }
   for (const file of [
-    "bahrain3d",
+    // Material and mesh assembly are covered by daylight.test.js and the WebGL tests.
     "bahrain-layout",
     "environment-scenes",
     "environment-assets3d",
-    "illustrated-kit3d",
-    "illustrated-materials3d",
   ]) {
     const path = `src/rendering/${file}.js`;
     expect(

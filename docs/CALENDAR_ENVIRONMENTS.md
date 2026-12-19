@@ -1,4 +1,44 @@
-# 21 weitere illustrierte Rennumgebungen
+# Streckenwelten und Renngrafik
+
+## Tageslicht auf allen 22 Strecken
+
+Das Modellrennen bleibt im Maßstab des Spielzimmers. Auf den jeweiligen
+Untergründen liegt ein bedrucktes Rennband. Die sichtbaren Randsteine, Spuren
+und Richtungstafeln haben keine eigene Kollisionsfläche. Die Spielphysik
+bestimmt die Fahrbahn und den Seitenstreifen wie bisher.
+
+- `tracks3d.js` versieht die originalen Dreiecke mit Längs- und Querkoordinaten.
+  Sie steuern die Lackierung an den Kanten, die Reifenspuren und die Priorität
+  der inneren Fahrfläche an engen Kehren. Die Körnung folgt den Weltkoordinaten.
+  Die Boxengasse in Bahrain bleibt an beiden Enden offen.
+- `illustrated-kit3d.js` prüft die Positionen der Tafeln mit dem vorhandenen
+  Abstandstest. Holz, Stoff, Teppich und Lack erhalten Licht aus derselben
+  Richtung. Die lokale Fensterposition bestimmt den hellen Bereich im Zimmer.
+- `arcade3d.js` berechnet die Schattenkarte der statischen Kulisse beim Laden
+  und nach einem Kontextverlust. Die Fahrzeuge verwenden einen mitbewegten
+  Kontaktschatten mit festem Sonnenwinkel. Glanzlichter und Fensterreflexe
+  sind angenähert. Die sparsame Stufe interpoliert die Beleuchtung zwischen
+  den Eckpunkten und spart die Schattenkarte und anisotrope Filterung ein.
+- `vehicles3d.js` und `fleet3d.js` verwenden dieselben Teamlackierungen wie vor
+  dem Umbau. Die neuen Reifenprofile, Spiegel und Flügeldetails sind rein
+  visuell. Im Hochformat bleibt unter dem Fahrzeug Platz für die Bedienung.
+- Die Draufsicht erhält die gleiche Farbkennung für Fahrbahn und Randsteine.
+  Für die Kampagne bleiben Menümotive, Porträts und Stationsgrafiken lokal.
+  Die Spielmatte erhält eine gerichtete Beleuchtung über `overworld.svg`.
+
+Der Test `tests/unit/daylight.test.js` vergleicht Positionen, Normalen und
+UV-Koordinaten aller Straßen mit dem unveränderten Stand von PR #71
+(`ee2dc8587a56aa933d552a5ece488435fb1cba4f`). Der WebGL-Test in
+`tests/browser/bahrain-world.spec.js` liest Bildpunkte nach einem Wechsel
+von Automatik auf sparsame Grafik und zurück. Die bisherigen Obergrenzen
+für Dreiecke, Zeichenaufrufe und Geometrien gelten weiter.
+
+[Vergleich am Start](race-graphics/start.webp) ·
+[Vergleich im Hochformat](race-graphics/mobile.webp) ·
+[Kurven und Streckenwelten](race-graphics/tracks.webp)
+
+## Ursprünglicher Ausbau um 21 illustrierte Rennumgebungen
+
 
 Ausgangspunkt: der freigegebene Bahrain-Stand `d5a9e933d648dc72e51ad3e029befecac92494db`.
 Bahrains Aufbau, Materialien, Landmarken und Streckenverlauf bleiben erhalten.

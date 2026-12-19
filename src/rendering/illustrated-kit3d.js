@@ -8,12 +8,12 @@
       geometries = [],
       shadows = [];
     // One static material pass for painted, wooden and fabric parts. A per-face
-    // selector chooses existing textures; vertex colours already contain lighting.
-    const surfaceMaterial = materials.basic("#ffffff", {
-      map: maps.wood,
+    // selector chooses textures. The light and shadow pass uses the actual normals.
+    const surfaceMaterial = materials.lit("#ffffff", maps.wood, {
       vertexColors: true,
     });
     surfaceMaterial.onBeforeCompile = (shader) => {
+      materials.daylight(shader);
       shader.uniforms.cgpCloth = { value: maps.cloth };
       shader.vertexShader = shader.vertexShader
         .replace(
@@ -36,21 +36,24 @@
           if (vCgpSurface > 1.5) cgpTexel = texture2D(cgpCloth, vMapUv);
           else if (vCgpSurface > 0.5) cgpTexel = texture2D(map, vMapUv);
           diffuseColor *= cgpTexel;
+          // Contact darkening at the feet of furniture, posts and walls.
+          float height = cameraPosition.y - (vec4(vViewPosition, 0.0) * viewMatrix).y;
+          diffuseColor.rgb *= mix(0.61, 1.0, smoothstep(0.0, 9.0, height));
+
         `,
         );
     };
     surfaceMaterial.customProgramCacheKey = () => "cgp-static-surfaces-1";
     const finishes = {
       surface: surfaceMaterial,
-      carpet: materials.basic("#ffffff", {
-        map: maps.carpet,
+      carpet: materials.lit("#ffffff", maps.carpet, {
+        specular: "#111111",
         vertexColors: true,
       }),
-      laminate: materials.basic("#ffffff", {
-        map: maps.laminate,
+      laminate: materials.lit("#ffffff", maps.laminate, {
+        specular: "#45413c",
         vertexColors: true,
       }),
-      ink: materials.basic("#39332e", { side: T.BackSide }),
       label: materials.basic("#ffffff", {
         map: maps.labels,
         side: T.DoubleSide,
@@ -114,28 +117,16 @@
           n = g.attributes.normal,
           u = g.attributes.uv,
           sourceColor = g.attributes.color;
-        const baked = ["wood", "cloth", "plain", "laminate"].includes(kind),
-          cosine = Math.cos(at.ang || 0),
-          sine = Math.sin(at.ang || 0);
         for (let i = 0; i < p.count; i++) {
           b.position.push(p.getX(i), p.getY(i), p.getZ(i));
           b.cgpSurface.push(kind === "wood" ? 1 : kind === "cloth" ? 2 : 0);
           b.normal.push(n.getX(i), n.getY(i), n.getZ(i));
           b.uv.push(u?.getX(i) || 0, u?.getY(i) || 0);
-          if (baked) {
-            // Fixed golden-hour light, baked once into the static toy geometry.
-            // Vehicles retain the existing dynamic toon materials.
-            const nx = n.getX(i) * cosine - n.getZ(i) * sine,
-              nz = n.getX(i) * sine + n.getZ(i) * cosine,
-              dot = (-150 * nx + 200 * n.getY(i) - 80 * nz) / 262.49,
-              band = dot > 0.4 ? 1.03 : dot > -0.15 ? 0.76 : 0.48;
-            b.color.push(c.r * band * 1.025, c.g * band, c.b * band * 0.94);
-          } else
-            b.color.push(
-              c.r * (sourceColor?.getX(i) ?? 1),
-              c.g * (sourceColor?.getY(i) ?? 1),
-              c.b * (sourceColor?.getZ(i) ?? 1),
-            );
+          b.color.push(
+            c.r * (sourceColor?.getX(i) ?? 1),
+            c.g * (sourceColor?.getY(i) ?? 1),
+            c.b * (sourceColor?.getZ(i) ?? 1),
+          );
         }
       }
       function part(
@@ -145,7 +136,6 @@
         scale = [1, 1, 1],
         rotation = [0, 0, 0],
         kind = "plain",
-        stroke = 0.18,
       ) {
         const g = geometry.index ? geometry.toNonIndexed() : geometry.clone(),
           m = new T.Mesh();
@@ -156,18 +146,6 @@
         g.applyMatrix4(m.matrix);
         g.applyMatrix4(frame);
         append(g, kind, color);
-        if (stroke) {
-          const p = g.attributes.position,
-            n = g.attributes.normal;
-          for (let i = 0; i < p.count; i++)
-            p.setXYZ(
-              i,
-              p.getX(i) + n.getX(i) * stroke,
-              p.getY(i) + n.getY(i) * stroke,
-              p.getZ(i) + n.getZ(i) * stroke,
-            );
-          append(g, "ink", "#ffffff");
-        }
         g.dispose();
       }
       function box(
@@ -176,7 +154,6 @@
         color,
         rotation = [0, 0, 0],
         kind = "wood",
-        stroke = 0.18,
       ) {
         part(
           roundedBox(...size),
@@ -185,7 +162,6 @@
           [1, 1, 1],
           rotation,
           kind,
-          stroke,
         );
       }
       function block(
@@ -194,7 +170,6 @@
         color,
         rotation = [0, 0, 0],
         kind = "wood",
-        stroke = 0.16,
       ) {
         part(
           source(`block:${size}`, () => new T.BoxGeometry(...size)),
@@ -203,7 +178,6 @@
           [1, 1, 1],
           rotation,
           kind,
-          stroke,
         );
       }
       function ball(
@@ -212,7 +186,6 @@
         color,
         kind = "cloth",
         rotation = [0, 0, 0],
-        stroke = 0.16,
       ) {
         const small = Math.min(...size) < 2;
         part(
@@ -225,7 +198,6 @@
           size,
           rotation,
           kind,
-          stroke,
         );
       }
       function cylinder(
@@ -235,7 +207,6 @@
         color,
         rotation = [0, 0, 0],
         kind = "wood",
-        stroke = 0.1,
       ) {
         const segments = Math.max(...radii) < 2.5 ? 8 : 16;
         part(
@@ -249,7 +220,6 @@
           [1, 1, 1],
           rotation,
           kind,
-          stroke,
         );
       }
       function label(index, position, size, rotation = [0, 0, 0]) {
@@ -317,6 +287,9 @@
           g.computeBoundingSphere();
           geometries.push(g);
           const mesh = new T.Mesh(g, finishes[kind]);
+          // Let light enter the room. Only solid props occlude the light.
+          mesh.castShadow = key === "surface" && !name.startsWith("master-")
+            && !name.endsWith("-platform");
           mesh.userData.environmentDetail = key.startsWith("detail:");
           group.add(mesh);
           if (kind === "shadow") {
@@ -368,6 +341,39 @@
       };
       return api;
     }
+    // Read the bend from the centreline. All boards share two batches and
+    // sit beyond the rails, including near other stretches and pit entrances.
+    function tracksideBoards(surface, layout, room) {
+      const boards = object("trackside-boards");
+      const reserved = [...layout.objects, ...(layout.passages || []), ...(room?.furniture || [])];
+      for (let s = 28; s < surface.g.len; s += 28) {
+        const angle = surface.at(s + 17).ang - surface.at(s - 17).ang;
+        const turn = Math.atan2(Math.sin(angle), Math.cos(angle));
+        const corner = Math.abs(turn) >= 0.41;
+        // Leave the start and pit lane legible. Fill only occasional open
+        // stretches on the straights, never a bridge or its ramps.
+        if (!corner && (s % 140 !== 0 || Math.abs(turn) > 0.12)) continue;
+        if (surface.bridge && [-12, 0, 12].some(d => surface.bridge.heightAt(s + d) > 0)) continue;
+        const side = corner ? Math.sign(turn) : (s % 280 ? 1 : -1);
+        const point = surface.at(s, -side * (surface.outerRadius + 8));
+        if (reserved.some(({ at, w, d }) => {
+          const dx = at.x - point.x, dz = at.y - point.y;
+          const c = Math.cos(at.ang), sn = Math.sin(at.ang);
+          return Math.abs(dx * c + dz * sn) < w / 2 + 11 &&
+            Math.abs(dz * c - dx * sn) < d / 2 + 11;
+        }) || layout.clearance(point, 21, 2) < 4) continue;
+        reserved.push({ at: point, w: 21, d: 2 });
+        const angleY = -point.ang + (side < 0 ? Math.PI : 0);
+        boards.withTransform([point.x, 0, point.y], [1, 1, 1], [0, angleY, 0], () => {
+          boards.block([0, 3.65, 0], [20.4, 3.65, 0.65], "#334150", [0,0,0], "plain");
+          for (const x of [-7, 7])
+            boards.block([x, 1.65, -0.24], [0.8, 3.3, 0.78], "#b98e62");
+          const row = corner ? (side < 0 ? 12 : 13) : (side < 0 ? 14 : 15);
+          boards.label(row, [0, 3.65, 0.36], [20, 3.2]);
+        });
+      }
+      return boards.finish();
+    }
     function finishShadows() {
       const g = new T.BufferGeometry();
       for (const [key, size] of [
@@ -386,6 +392,7 @@
     }
     return Object.freeze({
       object,
+      tracksideBoards,
       finishShadows,
       dispose() {
         geometries.forEach((g) => g.dispose());

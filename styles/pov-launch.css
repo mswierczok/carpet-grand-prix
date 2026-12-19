@@ -22,13 +22,17 @@ body { background: #09262b; }
   object-fit: cover;
   object-position: 64% center;
   z-index: -2;
+  filter: contrast(1.055) saturate(1.06);
 }
 #povMenu::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, #061b20f7, #06272bc4 24%, #06272b00 55%);
+  background:
+    linear-gradient(90deg, #061b20f7, #06272bc4 24%, #06272b00 55%),
+    radial-gradient(ellipse at 68% 12%, #ffdb8d26, transparent 40%),
+    radial-gradient(ellipse at 69% 52%, transparent 36%, #04161e85 88%);
 }
 .menu-brand h1 {
   margin: 0;
@@ -86,7 +90,10 @@ body { background: #09262b; }
     padding: max(5dvh, env(safe-area-inset-top)) 16px max(4dvh, env(safe-area-inset-bottom));
   }
   .menu-scene { top: 14%; height: 59%; object-position: 83% center; }
-  #povMenu::before { background: linear-gradient(#09262b 14%, transparent 33% 51%, #09262b 73%); }
+  #povMenu::before {
+    background: linear-gradient(#09262b 14%, transparent 33% 51%, #09262b 73%),
+      radial-gradient(ellipse at 30% 31%, #ffdb8d30, transparent 27%);
+  }
   .menu-brand h1 { font-size: min(15vw, 8.6dvh); }
   .menu-panel { width: min(100%, 430px); text-align: center; }
   .menu-actions .menu-action { min-height: clamp(46px, 6.8dvh, 66px); font-size: clamp(.85rem, 3.8vw, 1.05rem); }

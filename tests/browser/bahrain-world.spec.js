@@ -179,3 +179,44 @@ test("Bahrain-Welt: fährt per Tastatur durch Unterbett und offene Boxengasse mi
   expect(result.car.hitWall).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test("Bahrain-Welt: Asphalt und rote Randsteine bleiben nach Grafikwechsel sichtbar", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("console", m => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  await capture3D(page);
+  await page.goto("race.html?track=bahrain&team=t13");
+  await page.clock.runFor(64);
+  const frames = await page.evaluate(() => {
+    const gl = document.querySelector("#arcadeCanvas").getContext("webgl2");
+    const surface = CGPArcade.Surface.create(CGPArcadeData.tracks.bahrain);
+    const p = surface.at(surface.g.len * 0.12);
+    const snapshot = {
+      ...__driveSnapshot, visibleEntries: [], paused: true,
+      visual: { ...__driveSnapshot.visual, x: p.x, y: p.y, heading: p.ang },
+    };
+    return ["auto", "low", "auto"].map(quality => {
+      __inspect3D.setQuality(quality);
+      __inspect3D.draw(snapshot, "t13");
+      // Read the actual framebuffer below the horizon, before composition of the HUD.
+      const w = gl.drawingBufferWidth, h = Math.floor(gl.drawingBufferHeight * 0.62);
+      const pixels = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      let road = 0, paint = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+        if (b >= r && g > 40 && g < 150 && b - r < 50) road++;
+        if (r > 140 && r > 2 * g && r > 2 * b) paint++;
+      }
+      return { road: road / (w * h), paint: paint / (w * h), error: gl.getError() };
+    });
+  });
+  for (const frame of frames) {
+    expect(frame.error).toBe(0);
+    expect(frame.road).toBeGreaterThan(0.1);
+    expect(frame.paint).toBeGreaterThan(0.001);
+  }
+  expect(errors).toEqual([]);
+});

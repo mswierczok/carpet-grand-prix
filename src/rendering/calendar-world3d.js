@@ -182,23 +182,21 @@
     ground.translate(cx, 0.005, cz);
     mesh(
       uv(ground),
-      materials.basic(floorTint, { map: floor.map }),
+      materials.lit(floorTint, floor.map),
       "theme-playing-surface",
     );
     const shoulder = A.Tracks3D.boundaryGeometry(surface);
     uv(shoulder);
     mesh(
       shoulder,
-      materials.basic(floorTint.clone().multiplyScalar(0.66), {
-        map: floor.map,
-      }),
+      materials.lit(floorTint.clone().multiplyScalar(0.66), floor.map),
       "unchanged-offroad-corridor",
     );
     const road = A.Tracks3D.roadGeometry(surface, surface.roadRadius, 0.07);
     uv(road);
     mesh(
       road,
-      materials.basic(floorTint, { map: floor.map }),
+      A.Tracks3D.pavement(materials, floor.map, maps.road, surface),
       "unchanged-road",
     );
     if (surface.bridge)
@@ -210,7 +208,7 @@
     const yarnMap = maps.rope;
     yarnMap.wrapS = T.RepeatWrapping;
     yarnMap.repeat.set(160, 1);
-    const rope = materials.toon("#e5cf9f", yarnMap);
+    const rope = materials.lit("#e5cf9f", yarnMap);
     const rails = surface.bridge
       ? surface.boundary.rails
       : surface.boundary.loops.map((points) => ({ points, closed: true }));
@@ -396,6 +394,7 @@
           }
         group.add(o.finish());
       }
+    group.add(kit.tracksideBoards(surface, layout, config.room));
     group.add(kit.finishShadows());
     function overview(aspect, fov = 55) {
       if (room) {
