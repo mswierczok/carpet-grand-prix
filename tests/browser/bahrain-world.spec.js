@@ -68,7 +68,7 @@ test("Bahrain-Welt: echter Renderer, unveränderliche Eingabe und sicherer Wechs
   );
   expect(errors).toEqual([]);
 });
-test("Bahrain-Welt: vollständiges Standardrennen mit 13 echten Fahrzeugen und acht Runden", async ({
+test("Bahrain-Welt: vollständiges Standardrennen mit 13 echten Fahrzeugen und drei Runden", async ({
   page,
 }) => {
   test.setTimeout(240000);
@@ -100,8 +100,8 @@ test("Bahrain-Welt: vollständiges Standardrennen mit 13 echten Fahrzeugen und a
   expect(result.race.phase).toBe("finished");
   expect(result.race.finished).toBe(13);
   expect(result.race.standings).toHaveLength(13);
-  expect(result.race.laps).toBe(8);
-  expect(result.timing.completed).toBe(8);
+  expect(result.race.laps).toBe(3);
+  expect(result.timing.completed).toBe(3);
   expect(result.timing.invalid).toBe(false);
   expect(result.classic).toBe("bahrain-classic-sentinel");
   expect(result.pov).toBeNull();
@@ -219,4 +219,50 @@ test("Bahrain-Welt: Asphalt und rote Randsteine bleiben nach Grafikwechsel sicht
     expect(frame.paint).toBeGreaterThan(0.001);
   }
   expect(errors).toEqual([]);
+});
+
+test("Bahrain-Welt: die Unterlage scheint bei Kamerabewegung nicht durch den Asphalt", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 648 });
+  await capture3D(page, { reviewCamera: true });
+  await page.goto("race.html?new=single&team=t13&quality=auto");
+  await page.clock.runFor(64);
+  const frames = await page.evaluate(() => {
+    const gl = document.querySelector("#arcadeCanvas").getContext("webgl2");
+    const surface = CGPArcade.Surface.create(CGPArcadeData.tracks.bahrain);
+    const underlay = __reviewScene.getObjectByName("carpet-edge-ink").material;
+    const original = underlay.color.clone();
+    // In this bend the central strip below the horizon is entirely inside
+    // the road. Only the hidden outline changes colour between the renders.
+    const width = Math.floor(gl.drawingBufferWidth * 0.2);
+    const height = Math.floor(gl.drawingBufferHeight * 0.55);
+    const x = Math.floor(gl.drawingBufferWidth * 0.4);
+    try {
+      return [185, 225, 255].map(distance => {
+        const p = surface.at(distance);
+        const snapshot = {
+          ...__driveSnapshot, visibleEntries: [], paused: true,
+          visual: { ...__driveSnapshot.visual, x: p.x, y: p.y, heading: p.ang,
+            speed: 103, longitudinalSpeed: 103 },
+        };
+        function capture(color) {
+          underlay.color.set(color);
+          __inspect3D.draw(snapshot, "t13");
+          const pixels = new Uint8Array(width * height * 4);
+          gl.readPixels(x, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          return pixels;
+        }
+        const dark = capture(0x000000), bright = capture(0xffffff);
+        let leaks = 0;
+        for (let i = 0; i < dark.length; i += 4)
+          if (bright[i] - dark[i] > 2) leaks++;
+        return { distance, leaks, error: gl.getError() };
+      });
+    } finally {
+      underlay.color.copy(original);
+    }
+  });
+  for (const frame of frames) {
+    expect(frame.error).toBe(0);
+    expect(frame.leaks, "Streckenposition " + frame.distance).toBe(0);
+  }
 });

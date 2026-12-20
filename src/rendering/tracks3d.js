@@ -107,11 +107,9 @@
           vec3 road = vec3(0.132, 0.143, 0.161);
           float lane = abs(vCourse.y);
           float rim = band - lane;
-          // Inside a hairpin multiple coplanar strips overlap. Give the
-          // interior a small depth priority over another strip's painted edge.
-          // Bound the offset by distance to stay between road and markings.
-          gl_FragDepth = gl_FragCoord.z + (0.5 - smoothstep(0.0, 4.0, rim))
-            * min(0.000003, 0.00015 * gl_FragCoord.w);
+          // Keep the rasterizer's depth for each MSAA sample. Replacing it
+          // with the pixel centre's depth lets the underlying floor show
+          // through in horizontal bands as the camera moves.
           float aa = clamp(fwidth(rim), 0.028, 0.45);
           float rubber = 1.0 - smoothstep(0.20, 1.55, abs(lane - 2.1 + fleck * 0.24));
           road *= 1.0 - 0.14 * rubber;

@@ -1,5 +1,9 @@
 # Phase 2: Rennlänge und anschließende Rennbalance
 
+> **Historische Messung.** Die 210-Sekunden-Kalibrierung dokumentiert die
+> erste Rundentabelle. Für neue Wochenenden gilt die [aktuelle Rennlänge](ARCHITECTURE.md#modulindex)
+> von drei Runden auf allen 22 Strecken.
+
 Fortschreibung: Schritt 2.1 ist mit PR #27 übernommen. Die freigegebene Fortsetzung
 2.2 wird in [AI_DIFFICULTY.md](AI_DIFFICULTY.md) dokumentiert.
 Schritt 2.2 ist mit PR #28 übernommen. Die freigegebene Fortsetzung 2.3 steht

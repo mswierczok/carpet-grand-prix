@@ -18,9 +18,9 @@ Speicherbereiche.
 
 `race.html` nutzt eine gemeinsame Engine für Qualifying und Rennen mit
 13 Fahrzeugen, manueller Steuerung, Verfolgungskamera und Touchbedienung.
-Neue Wochenenden nutzen teamabhängige Fahrzeugwerte und eine echte Anfahrt
-mit genau einer schnellen Qualifying-Runde. Laufende ältere Wochenenden behalten
-ihr Leistungs- und Qualifying-Format.
+Auf allen 22 Strecken gehen neue Rennen über **drei Runden**. Das Qualifying
+hat eine Anfahrt und eine schnelle Runde. Bereits gespeicherte Wochenenden
+behalten ihre Rennlänge, ihre Fahrzeugwerte und ihr Qualifying-Format.
 `arcade.html` und `arcade3d.html` sind zusätzliche technische Fahrtests.
 Das Spiel läuft statisch auf GitHub Pages; Spieler benötigen keine Installation.
 

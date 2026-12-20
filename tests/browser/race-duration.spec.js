@@ -13,7 +13,9 @@ test("Rennlänge: zeigt alle 22 echten Standardformate auch offline und erhält 
   await selectDriveSetting(page, "quality", "low");
   await context.setOffline(true);
   const formats = await page.evaluate(() => CGPArcade.RaceFormats.settings.tracks);
+  expect(Object.keys(formats)).toHaveLength(22);
   for (const [id, format] of Object.entries(formats)) {
+    expect(format.laps).toBe(3);
     await selectRaceOption(page, "track", id);
     await page.clock.runFor(32);
     await expect(page.locator("#raceLap")).toHaveText(`1 / ${format.laps}`);
@@ -45,17 +47,18 @@ for (const id of ["bahrain", "france", "russia"])
     }
     await page.goto(`race.html?track=${id}`);
     await page.clock.runFor(64);
-    const { laps, lengthScale } = await page.evaluate(() => {
+    const { laps, estimatedSeconds, lengthScale } = await page.evaluate(() => {
       const track = CGPArcade.TrackCatalog.get(document.getElementById("track").value),
         surface = CGPArcade.Surface.create(track);
       return {
         laps: __driveSnapshot.race.laps,
+        estimatedSeconds: CGPArcade.RaceFormats.get(track.id).estimatedSeconds,
         lengthScale: track.pov?.originalLength
           ? surface.g.len / track.pov.originalLength : 1,
       };
     });
+    expect(laps).toBe(3);
     if (id === "bahrain") {
-      expect(laps).toBe(8);
       await expect(page.locator("#arcadeApp")).toHaveAttribute("data-rendering", "3d");
       await selectDriveSetting(page, "quality", "low");
     }
@@ -71,8 +74,8 @@ for (const id of ["bahrain", "france", "russia"])
     expect(s.race.phase).toBe("finished");
     expect(s.race.finished).toBe(13);
     expect(s.entries.every((e) => e.timing.completed === laps && e.timing.lastLap.valid)).toBe(true);
-    expect(player.finishTime).toBeGreaterThanOrEqual(180 * lengthScale);
-    expect(player.finishTime).toBeLessThanOrEqual(240 * lengthScale);
+    expect(player.finishTime).toBeGreaterThanOrEqual(estimatedSeconds * lengthScale * 0.85);
+    expect(player.finishTime).toBeLessThanOrEqual(estimatedSeconds * lengthScale * 1.15);
     await page.clock.runFor(250); // Allow the existing result UI update after pausing.
     await expect(page.locator("#raceLap")).toHaveText(`${laps} / ${laps}`);
     await expect(page.locator("#resultRows tr")).toHaveCount(13);

@@ -1,16 +1,16 @@
+import { raceFormatsV1 } from "../helpers/race-formats-v1.js";
 import{it,expect}from'vitest';
 import{readFileSync}from'node:fs';
 import{execFileSync}from'node:child_process';
 import{createHash}from'node:crypto';
 import{gunzipSync}from'node:zlib';
-import{loadArcade}from'../helpers/arcade.js';
 const read=name=>JSON.parse(gunzipSync(readFileSync(new URL('../../docs/racing-balance-v3/'+name+'.json.gz',import.meta.url)))),
  summary=()=>JSON.parse(readFileSync(new URL('../../docs/racing-balance-v3/summary.json',import.meta.url))),key=r=>[r.trackId,r.seed,r.condition].join(':');
 it('belegt 64 vollständige reale Vergleichswochenenden mit richtigen Fahrern, Standardrunden und eingefrorenen Quellen',()=>{
- const{api:A}=loadArcade({race:true}),before=read('before'),after=read('after');
+ const before=read('before'),after=read('after');
  for(const[data,version]of[[before,3],[after,5]]){expect(data.driverModel).toBe(version);expect(data.version).toBe(2);expect(data.weekends).toHaveLength(32);expect(new Set(data.weekends.map(key)).size).toBe(32);
   for(const[file,hash]of Object.entries(data.hashes))expect(createHash('sha256').update(execFileSync('git',['show',data.sourceCommit+':src/'+file+'.js'])).digest('hex')).toBe(hash);
-  for(const r of data.weekends){expect(r.laps).toBe(A.RaceFormats.get(r.trackId).laps);expect(r.qualifying).toHaveLength(13);expect(r.order).toHaveLength(13);expect(new Set(r.order.map(e=>e.id)).size).toBe(13);
+  for(const r of data.weekends){expect(r.laps).toBe(raceFormatsV1.get(r.trackId).laps);expect(r.qualifying).toHaveLength(13);expect(r.order).toHaveLength(13);expect(new Set(r.order.map(e=>e.id)).size).toBe(13);
    for(const[i,e]of r.order.entries()){expect(e.position).toBe(i+1);expect(e.completed).toBe(r.laps);expect(e.finishTime).toBeGreaterThan(0);expect(e.driverId).toBe(r.lineup[e.id]);expect(r.drivers[e.id].laps).toHaveLength(r.laps);}
    for(const e of r.qualifying){expect(e.bestLap).toBeGreaterThan(0);expect(e.driverId).toBe(r.lineup[e.id]);}
   }

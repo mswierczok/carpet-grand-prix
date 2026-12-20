@@ -24,7 +24,7 @@ it("erh채lt die 체brigen Rennsysteme, Stammdaten, Speicherformate und 35 Origina
       "src/data/arcade-tracks.js",
       "src/data/arcade-boundaries.js",
       "src/data/arcade-roster.js",
-      "src/data/race-formats.js",
+      // race-duration.test.js protects the historical V1 table.
       "src/persistence/pov-checkpoint.js",
       "src/persistence/pov-game-store.js",
       ...Array.from(
@@ -44,6 +44,14 @@ it("체bernimmt dieselben Fahrbahndreiecke und h채lt reale Requisitenfl채chen au�
   const { api, surface, materials, world } = setup();
   const road = world.group.getObjectByName("unchanged-carpet-road").geometry;
   const roadNode = world.group.getObjectByName("unchanged-carpet-road");
+  // The driver must retain per-sample depth on MSAA hardware. Check both
+  // programs, including devices where a pixel test cannot reproduce the bands.
+  for (const mesh of [roadNode, world.group.getObjectByName("parallel-pitlane-carpet")]) {
+    const shader = { ...THREE.ShaderLib.phong, uniforms: {} };
+    mesh.material.onBeforeCompile(shader);
+    expect(shader.fragmentShader).toContain("vRoadPosition");
+    expect(shader.fragmentShader).not.toContain("gl_FragDepth");
+  }
   expect(roadNode.material.map).toBe(
     world.group.getObjectByName("looped-carpet").material.map,
   );

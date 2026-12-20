@@ -50,7 +50,11 @@
     );
     mesh(
       A.Tracks3D.roadGeometry(surface, surface.roadRadius + 0.24, 0.058),
-      materials.basic("#9c8c70"),
+      // The thin outline also spans the full road. Keep it behind the
+      // asphalt even at grazing angles, without moving the driving surface.
+      materials.basic("#9c8c70", {
+        polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      }),
       "carpet-edge-ink",
     );
     mesh(
