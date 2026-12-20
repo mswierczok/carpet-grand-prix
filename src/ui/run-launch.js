@@ -152,7 +152,9 @@
     tile.title = team.name;
     tile.setAttribute("aria-label", `${team.name} · ${team.initiallyUnlocked ? "freigeschaltet" : "gesperrt"}`);
     const galleryName = team.name.replace(/^Scuderia /, "").replace(/ (?:Motorsport|Racing)$/, "");
-    tile.append(car, n("span", galleryName));
+    const label = n("span", galleryName);
+    label.dataset.code = galleryName.slice(0, 3).toUpperCase();
+    tile.append(car, label);
     tile.onclick = () => { teamIndex = index; showTeam(); };
     return tile;
   });

@@ -1,0 +1,121 @@
+/* Shared game typography and controls. Saira is licensed under the SIL OFL
+   (fonts/Saira-OFL.txt). The offline exporter includes the font and license. */
+@font-face {
+  font-family: Saira;
+  src: url("./fonts/saira-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --type: Saira, system-ui, sans-serif;
+  --ink: #0b0e16;
+  --paper: #f7f9ff;
+  --muted: #b6bfd2;
+  --line: #394252;
+  --panel: #151a25;
+  --accent: #ff644b;
+  --signal: #ff4127;
+  --go: #63ebc6;
+  --stripe: repeating-linear-gradient(116deg, #ffffff08 0 2px, transparent 2px 8px);
+  --launch: linear-gradient(110deg, #ef311b 0%, #d92919 75%, #c62015);
+}
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--type);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+button, select, input {
+  font-family: var(--type);
+  color: var(--paper);
+  background: #222a39;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-weight: 650;
+}
+button:disabled { opacity: .63; cursor: not-allowed; }
+button:enabled:hover { background-color: #303b50; }
+a { color: #d3def3; }
+:where(button, select, input, a):focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+:where(main) dialog, main #raceSettings {
+  color: var(--paper);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--signal);
+  border-radius: 8px;
+  box-shadow: 0 18px 80px #0009;
+  overscroll-behavior: contain;
+}
+main dialog::backdrop, main #raceSettings::backdrop {
+  background: #03050cd6;
+  backdrop-filter: blur(5px);
+}
+main dialog h2, main .settings-heading h2 {
+  font: 820 clamp(1.05rem, 3.8vw, 1.5rem)/1.15 var(--type);
+  text-transform: uppercase;
+  letter-spacing: -.025em;
+}
+main .settings-heading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+main .settings-heading button { background: #272e3d; font-size: .83rem; }
+main .settings-field { gap: 5px; }
+.settings-field select, #raceSettings input { width: 100%; }
+#raceSettings select { background-color: #0e131f; color: white; }
+main #raceSettings .hint { color: var(--muted); line-height: 1.4; font-size: .84rem; }
+#raceSettings .settings-field label { font-size: .92rem; }
+#raceSettings .settings-field input[type=range] { height: 38px; margin: 0; }
+#raceSettings .settings-field input { accent-color: var(--signal); }
+#raceSettings #steeringSensitivityValue { color: var(--accent); }
+main .primary, .racing-screen .session-start button {
+  background: var(--launch);
+  border: 1px solid #ff5f45;
+  border-radius: 5px 5px 14px 5px;
+  color: #fff;
+  text-shadow: 0 1px 3px #69000066;
+  font-weight: 800;
+}
+main .primary:enabled:hover, .racing-screen .session-start button:hover { filter: brightness(1.12); }
+main .primary:disabled { background: #272e3b; color: #c3ccda; border-color: var(--line); text-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: grid-appear .16s ease-out; }
+  @keyframes grid-appear { from { opacity: .4; transform: translateY(6px); } }
+}
+/* Retain the former campaign and archive as secondary entry points. */
+body.campaign-page { background: linear-gradient(124deg, #202839, var(--ink) 64%); }
+.campaign-dashboard #campaignApp :is(h1,h2,h3) { color: var(--paper); font-family: var(--type); }
+.campaign-dashboard #campaignApp .campaign-panel {
+  background: var(--panel);
+  border-color: var(--line);
+}
+.shell { max-width: 860px; line-height: 1.65; }
+.shell .kicker { color: var(--accent); letter-spacing: .14em; }
+.shell h1, .shell h2 { font-weight: 800; letter-spacing: -.025em; }
+.campaign-dashboard :is(.campaign-tabs, .campaign-steps) [aria-current],
+.campaign-result-dialog .result-tabs [aria-selected=true] {
+  background: #35212a;
+  border-color: var(--signal);
+  color: white;
+}
+.campaign-dashboard :is(.campaign-start-team, .campaign-team-card, .campaign-driver-card, .campaign-archive-card, .campaign-track-grid li) {
+  border-color: var(--line);
+  background: #1c2330;
+  color: var(--paper);
+}
+.campaign-dashboard :is(.campaign-tag, .campaign-card-action, .campaign-track-number) { color: var(--accent); }
+.campaign-dashboard .campaign-portrait { background: var(--stripe), #293144; }
+.campaign-dashboard [aria-pressed=true] { border-color: var(--signal); box-shadow: inset 0 0 0 1px var(--signal); }
+.campaign-dashboard .campaign-actions .primary {
+  background: var(--launch);
+  border-color: var(--accent);
+  color: white;
+}
+.campaign-result-dialog { background: var(--panel); color: var(--paper); border-color: var(--line); }
+.campaign-result-dialog th { background: var(--panel); }
+.campaign-result-dialog tr.is-player { color: white; background: #354156; }

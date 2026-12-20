@@ -2,28 +2,29 @@
 <html lang="de" class="run-viewport">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#263b3c"><title>Carpet Grand Prix · Dein Run</title>
+  <meta name="theme-color" content="#0b0e16"><title>Carpet Grand Prix · Dein Run</title>
   <link rel="stylesheet" href="./styles/arcade.css"><link rel="stylesheet" href="./styles/campaign.css?v=hud-2">
-  <link rel="stylesheet" href="./styles/racing-hud.css?v=team-abilities-1"><link rel="stylesheet" href="./styles/run.css?v=race-daylight-1">
+  <link rel="stylesheet" href="./styles/grid.css?v=apex-1">
+  <link rel="stylesheet" href="./styles/racing-hud.css?v=apex-1"><link rel="stylesheet" href="./styles/run.css?v=apex-1">
 </head>
 <body class="run-page">
 <main id="runApp">
   <header class="run-header">
-    <a href="./play.html" aria-label="Zum Hauptmenü">← <span>Hauptmenü</span></a>
+    <a href="./play.html" aria-label="Zum Hauptmenü"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5 5 12l7 7M5 12h15"/></svg><span>Hauptmenü</span></a>
     <h1>Carpet Grand Prix <small>Kampagne</small></h1>
     <button id="runHelp" type="button" aria-label="Kampagnenhilfe" aria-haspopup="dialog" aria-controls="runInfoDialog">?</button>
   </header>
   <nav class="run-tabs" aria-label="Run-Bereiche">
-    <button type="button" data-run-tab="journey" aria-controls="runJourneyView" aria-current="page">Dein Run</button>
-    <button type="button" data-run-tab="results" aria-controls="runResultsView">Ergebnisse</button>
-    <button type="button" data-run-tab="save" aria-controls="runSaveView">Spielstand</button>
+    <button type="button" data-run-tab="journey" aria-controls="runJourneyView" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 19h6m-3 0v-5M7 4h10v5a5 5 0 0 1-10 0ZM7 6H3v1q0 5 5 5m9-6h4v1q0 5-5 5"/></svg>Dein Run</button>
+    <button type="button" data-run-tab="results" aria-controls="runResultsView"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19V9h6v10zm6 0V4h6v15zm6 0v-7h6v7z"/></svg>Ergebnisse</button>
+    <button type="button" data-run-tab="save" aria-controls="runSaveView"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h12l4 4v14H4ZM8 3v6h7V3M8 21v-8h8v8"/></svg>Spielstand</button>
   </nav>
   <p id="runMessage" class="run-message" role="status" aria-live="polite"></p>
 
   <div class="run-screen-content">
     <div id="runJourneyView" class="run-journey-view" data-run-view="journey">
       <section id="runSetup" class="run-screen run-panel run-choice-screen" aria-labelledby="runTeamTitle" hidden>
-        <div class="run-screen-heading"><h2 id="runTeamTitle" tabindex="-1">Wähle dein Team</h2><output id="runTeamCount"></output></div>
+        <div class="run-screen-heading"><h2 id="runTeamTitle" tabindex="-1"><span class="run-step" aria-hidden="true">01</span>Wähle dein Team</h2><output id="runTeamCount"></output></div>
         <div class="run-team-layout">
           <div id="runTeamGallery" class="run-team-gallery" role="group" aria-label="Rennställe"></div>
           <div id="runTeams" class="run-team-preview" aria-live="polite">
@@ -38,7 +39,7 @@
       </section>
 
       <section id="runDriverStep" class="run-screen run-panel run-choice-screen" aria-labelledby="runDriverTitle" hidden>
-        <div class="run-screen-heading"><h2 id="runDriverTitle" tabindex="-1">Wähle deinen Fahrer</h2><output id="runDriverCount"></output></div>
+        <div class="run-screen-heading"><h2 id="runDriverTitle" tabindex="-1"><span class="run-step" aria-hidden="true">02</span>Wähle deinen Fahrer</h2><output id="runDriverCount"></output></div>
         <div class="run-selector" id="runDriverSelector" role="group" aria-label="Fahrer-Auswahl">
           <button type="button" id="runPrevDriver" class="run-arrow" aria-label="Vorheriger Fahrer">‹</button>
           <div id="runDrivers" class="run-profile" aria-live="polite"></div>
@@ -54,7 +55,7 @@
 
       <section id="runAbilities" class="run-screen run-panel run-choice-screen" aria-labelledby="runAbilityTitle" hidden>
         <div class="run-screen-heading">
-          <div><h2 id="runAbilityTitle" tabindex="-1">Wähle deine Startfähigkeit</h2><p id="runTeamAbility"></p></div>
+          <div><h2 id="runAbilityTitle" tabindex="-1"><span class="run-step" aria-hidden="true">03</span>Wähle deine Startfähigkeit</h2><p id="runTeamAbility"></p></div>
         </div>
         <div id="runAbilityOffers" class="run-ability-offers" role="group" aria-label="Drei Startangebote"></div>
         <div class="run-screen-actions">
@@ -172,5 +173,5 @@
 <script src="./src/racing/track-surface.js?v=bahrain-iteration-2"></script>
 <script src="./src/ui/circuit-map.js"></script>
 <script src="./src/ui/run-progress.js"></script>
-<script src="./src/ui/campaign-view.js?v=hud-2"></script><script src="./src/ui/result-details.js?v=run-1"></script><script src="./src/ui/run-map-ui.js?v=race-daylight-1"></script><script src="./src/ui/run-launch.js?v=grid-1"></script>
+<script src="./src/ui/campaign-view.js?v=hud-2"></script><script src="./src/ui/result-details.js?v=run-1"></script><script src="./src/ui/run-map-ui.js?v=race-daylight-1"></script><script src="./src/ui/run-launch.js?v=apex-1"></script>
 </body></html>

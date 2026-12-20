@@ -7,7 +7,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#192b33" />
+    <meta name="theme-color" content="#0b0e16" />
     <title>Carpet Grand Prix · Bahrain-Rennen</title>
     <link rel="stylesheet" href="./styles/arcade.css?v=mobile-settings-1" />
     <link
@@ -15,9 +15,10 @@
       href="./styles/arcade-race.css?v=steering-settings-1"
     />
     <link rel="stylesheet" href="./styles/campaign.css?v=hud-2" />
+  <link rel="stylesheet" href="./styles/grid.css?v=apex-1">
     <link
       rel="stylesheet"
-      href="./styles/racing-hud.css?v=grid-1"
+      href="./styles/racing-hud.css?v=apex-1"
     />
   </head>
   <body class="racing-page">
@@ -52,8 +53,8 @@
             aria-haspopup="dialog"
             aria-controls="raceSettings"
           >
-            ⚙</button
-          ><strong id="hudLap">Runde 1/8</strong>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button
+          ><div class="hud-timing"><strong id="hudLap">Runde 1/8</strong><span id="viewTime" title="Rundenzeit"></span></div>
           <div id="runRadar" hidden>
             <strong id="runTarget"></strong>
           </div>
@@ -85,6 +86,7 @@
           ><span class="start-lamp"></span>
         </div>
         <div class="hud-speed">
+          <b id="gear" title="Fahrstufe">N</b>
           <strong id="viewSpeed">0 km/h</strong
           ><span id="viewDraft" hidden>Windschatten</span>
         </div>
@@ -95,13 +97,13 @@
               data-drive="left"
               aria-label="Nach links lenken"
             >
-              ←</button
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 5l-7 7 7 7m6-14-7 7 7 7"/></svg></button
             ><button
               type="button"
               data-drive="right"
               aria-label="Nach rechts lenken"
             >
-              →
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 5l7 7-7 7M5 5l7 7-7 7"/></svg>
             </button>
           </div>
           <div>
@@ -390,8 +392,8 @@
         ><button id="resultsToPause" type="button">Zum Pausenmenü</button>
       </dialog>
       <div hidden aria-hidden="true">
-        <span id="speed"></span><span id="gear"></span><span id="laps"></span
-        ><span id="raceLap"></span><span id="viewTime"></span>
+        <span id="speed"></span><span id="laps"></span
+        ><span id="raceLap"></span>
         <p id="weekendNote"></p>
         <p id="weekendFooter"></p>
       </div>
@@ -451,7 +453,7 @@
     <script src="./src/ui/race-presentation.js?v=vehicle-qualifying-1"></script>
     <script src="./src/ui/result-details.js?v=run-1"></script>
     <script src="./src/ui/circuit-map.js"></script>
-    <script src="./src/ui/racing-hud.js?v=grid-1"></script>
+    <script src="./src/ui/racing-hud.js?v=apex-1"></script>
     <script src="./src/ui/arcade-race-ui.js?v=hud-2"></script>
     <script src="./src/ui/qualifying-ui.js?v=hud-2"></script>
     <script src="./src/racing/controls.js?v=touch-start-1"></script>

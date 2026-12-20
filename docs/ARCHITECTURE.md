@@ -44,6 +44,10 @@ Passageabstände; historische Ergebnisse verwenden gespeicherte Zeiten.
 `resume-countdown.js` hält die Session während 3–2–1 pausiert und gehört nicht
 zum Spielstand. Fokusverlust/erneute Menüöffnung verwerfen den UI-Timer.
 
+Die [gemeinsamen UI-Stile und lokalen Schriften](ASSETS.md#typografie-und-spielmenü)
+in `styles/grid.css` ergänzen die Basisstile vor den konkreten Spielansichten.
+Die Stylesheets für Hauptmenü, Kampagne und Rennanzeige stehen im Modulindex.
+
 ## Kampagneneinstieg
 
 `index.html` führt zu `play.html`. Das Hauptmenü bietet Kampagne starten,

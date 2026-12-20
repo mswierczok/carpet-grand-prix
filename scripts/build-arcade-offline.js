@@ -2,6 +2,16 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 const root = new URL("../", import.meta.url);
+function inlineStyle(_, file) {
+  let css = readFileSync(new URL(file, root), "utf8");
+  if (file === "styles/grid.css") {
+    const font = readFileSync(new URL("styles/fonts/saira-latin.woff2", root));
+    const license = readFileSync(new URL("styles/fonts/Saira-OFL.txt", root), "utf8");
+    css = "/* " + license + " */\n" + css.replace("./fonts/saira-latin.woff2", "data:font/woff2;base64," + font.toString("base64"));
+  }
+  return `<style>${css}</style>`;
+}
+
 function source(file) {
   const code = readFileSync(new URL(file, root), "utf8");
   if (file === "src/ui/run-map-ui.js") {
@@ -40,8 +50,8 @@ export function createArcadeOffline({ threeD = false, race = false } = {}) {
         `src="data:image/png;base64,${readFileSync(new URL("assets/world/arcade-materials.png", root)).toString("base64")}"`,
     );
   html = html.replace(
-    /<link\s+rel="stylesheet"\s+href="\.\/(styles\/(?:arcade(?:-race)?|campaign|racing-hud|run)\.css)(?:\?[^" ]*)?"\s*\/?>/g,
-    (_, file) => `<style>${readFileSync(new URL(file, root), "utf8")}</style>`,
+    /<link\s+rel="stylesheet"\s+href="\.\/(styles\/(?:arcade(?:-race)?|campaign|racing-hud|run|grid)\.css)(?:\?[^" ]*)?"\s*\/?>/g,
+    inlineStyle,
   );
   for (const match of [
     ...html.matchAll(
@@ -82,7 +92,7 @@ export function createPOVMenuOffline({ redirectLocalFile = true } = {}) {
     .replace("./assets/campaign/redwood.webp", "data:image/webp;base64," +
       readFileSync(new URL("assets/campaign/redwood.webp", root)).toString("base64"));
   html = html.replace(/<link\s+rel="stylesheet"\s+href="\.\/(styles\/[^"?]+)(?:\?[^" ]*)?"\s*\/?>/g,
-    (_, path) => `<style>${readFileSync(new URL(path, root), "utf8")}</style>`);
+    inlineStyle);
   for (const match of [...html.matchAll(/<script src="\.\/(src\/[^"?]+)(?:\?[^" ]*)?"><\/script>/g)])
     html = html.replace(match[0], () => `<script>\n${source(match[1]).replace(/<\/script/gi, "<\\/script")}\n</script>`);
   html = html.replaceAll("./run.html", "./carpet-grand-prix-run-offline.html");
@@ -105,7 +115,7 @@ export function createPOVMenuOffline({ redirectLocalFile = true } = {}) {
 export function createClassicArchiveOffline() {
   return readFileSync(new URL("archive.html", root), "utf8")
     .replace(/<link\s+rel="stylesheet"\s+href="\.\/(styles\/[^"?]+)(?:\?[^" ]*)?"\s*\/?>/g,
-      (_, file) => `<style>${readFileSync(new URL(file, root), "utf8")}</style>`)
+      inlineStyle)
     .replace(/<script src="\.\/(src\/[^"?]+)(?:\?[^" ]*)?"><\/script>/g,
       (_, file) => `<script>${readFileSync(new URL(file, root), "utf8")}</script>`)
     .replaceAll("./play.html", "./carpet-grand-prix-menu-offline.html")
@@ -114,7 +124,7 @@ export function createClassicArchiveOffline() {
 export function createCampaignOffline() {
   let html = readFileSync(new URL("campaign.html", root), "utf8");
   html = html.replace(/<link\s+rel="stylesheet"\s+href="\.\/(styles\/[^"?]+)(?:\?[^" ]*)?"\s*\/?>/g,
-    (_, file) => `<style>${readFileSync(new URL(file, root), "utf8")}</style>`);
+    inlineStyle);
   for (const match of [...html.matchAll(/<script src="\.\/(src\/[^"?]+)(?:\?[^" ]*)?"><\/script>/g)])
     html = html.replace(match[0], () => `<script>\n${source(match[1]).replace(/<\/script/gi, "<\\/script")}\n</script>`);
   html = html.replaceAll("./race.html", "./carpet-grand-prix-campaign-offline.html")
@@ -131,7 +141,7 @@ export function createCampaignOffline() {
 export function createRunOffline() {
   let html = readFileSync(new URL("run.html", root), "utf8");
   html = html.replace(/<link\s+rel="stylesheet"\s+href="\.\/(styles\/[^"?]+)(?:\?[^" ]*)?"\s*\/?>/g,
-    (_, file) => `<style>${readFileSync(new URL(file, root), "utf8")}</style>`);
+    inlineStyle);
   for (const match of [...html.matchAll(/<script src="\.\/(src\/[^"?]+)(?:\?[^" ]*)?"><\/script>/g)])
     html = html.replace(match[0], () => `<script>\n${source(match[1]).replace(/<\/script/gi, "<\\/script")}\n</script>`);
   html = html.replaceAll("./race.html", "./carpet-grand-prix-run-offline.html")

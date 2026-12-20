@@ -39,6 +39,14 @@
       if (cls) e.className = cls;
       return e;
     };
+    // Resolve the livery once per row. Standings can reorder every frame.
+    function timingRow(id) {
+      const row = node("li");
+      row.dataset.team = id;
+      const team = CGPArcadeData.roster.teams.find(team => team.id === id);
+      if (team) row.style.setProperty("--team", team.color);
+      return row;
+    }
     function resultsTab(kind) {
       for (const [key, id] of [
         ["race", "raceResults"],
@@ -147,8 +155,7 @@
       for (const [i, e] of model.relative.entries()) {
         let row = relative.get(e.id);
         if (!row) {
-          row = node("li");
-          row.dataset.team = e.id;
+          row = timingRow(e.id);
           row.append(node("b"), node("span", "relative-name"), node("small"));
           relative.set(e.id, row);
         }
@@ -187,8 +194,7 @@
       for (const e of model.rows) {
         let row = field.get(e.id);
         if (!row) {
-          row = node("li");
-          row.dataset.team = e.id;
+          row = timingRow(e.id);
           row.setAttribute("role", "row");
           const name = node("span");
           name.append(

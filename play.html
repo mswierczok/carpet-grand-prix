@@ -3,22 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10312c">
+  <meta name="theme-color" content="#0b0e16">
   <link rel="icon" href="data:,">
   <title>Carpet Grand Prix · Hauptmenü</title>
   <link rel="stylesheet" href="./styles/arcade.css?v=mobile-settings-1">
   <link rel="stylesheet" href="./styles/arcade-race.css?v=steering-settings-1">
-  <link rel="stylesheet" href="./styles/pov-launch.css?v=race-daylight-1">
+  <link rel="stylesheet" href="./styles/grid.css?v=apex-1">
+  <link rel="stylesheet" href="./styles/pov-launch.css?v=apex-1">
 </head>
 <body>
   <main id="povMenu">
     <img class="menu-scene" src="./assets/campaign/redwood.webp" alt="" fetchpriority="high">
     <header class="menu-brand">
-      <h1>CARPET<br><span>GRAND PRIX</span></h1>
+      <h1 aria-label="Carpet Grand Prix">
+        <svg viewBox="0 0 488 118" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+          <defs>
+            <path id="letter-a" d="M0 50 14 0h32l11 50H40l-2-9H19l-2 9Zm22-21h14l-3-16h-7Z"/>
+            <path id="letter-r" d="M0 50V0h40q12 0 12 12v10q0 10-10 11l13 17H35L24 35h-7v15Zm17-27h15q3 0 3-3v-4q0-3-3-3H17Z"/>
+            <path id="letter-p" d="M0 50V0h40q12 0 12 12v14q0 12-12 12H17v12Zm17-25h15q3 0 3-3v-6q0-3-3-3H17Z"/>
+          </defs>
+          <g transform="translate(27 4) skewX(-13)">
+            <g transform="scale(1.12 1.08)">
+              <path d="M53 0v14H22q-5 0-5 5v12q0 5 5 5h31v14H16Q0 50 0 34V16Q0 0 16 0Z"/>
+              <use href="#letter-a" x="55"/>
+              <use href="#letter-r" x="116"/>
+              <use href="#letter-p" x="174"/>
+              <path d="M230 0h50v13h-33v6h30v12h-30v6h33v13h-50Z M284 0h54v14h-18v36h-18V14h-18Z"/>
+            </g>
+            <path fill="#ff4229" d="M391 0h22v18h-22zm44 0h22v18h-22zm-22 18h22v18h-22zm-22 18h22v18h-22zm44 0h22v18h-22z"/>
+            <g transform="translate(0 61)">
+              <path d="M53 0v13H21q-4 0-4 5v14q0 5 4 5h16v-6H26V20h27v30H16Q0 50 0 34V16Q0 0 16 0Z"/>
+              <use href="#letter-r" x="58"/>
+              <use href="#letter-a" x="113"/>
+              <path d="M174 50V0h19l19 26V0h16v50h-19l-19-26v26Zm60 0V0h37q17 0 17 17v16q0 17-17 17Zm17-13h14q6 0 6-6V19q0-6-6-6h-14Z"/>
+              <g transform="translate(306) scale(.8 1)">
+                <use href="#letter-p"/>
+                <use href="#letter-r" x="57"/>
+                <path d="M116 0h18v50h-18z M137 0h20l10 13 10-13h20l-19 24 20 26h-21l-10-14-10 14h-21l20-26Z"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </h1>
     </header>
     <section id="menuHome" class="menu-panel" aria-label="Hauptmenü">
+      <div class="menu-rule" aria-hidden="true">Hauptmenü</div>
       <div class="menu-actions">
-        <a id="openCampaign" class="menu-action primary" href="./run.html?new=1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg>Kampagne starten</a>
+        <a id="openCampaign" class="menu-action primary" href="./run.html?new=1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20 7 4m.2 1c5-3 7 3 14 0l-2 10c-6 3-9-3-14 0"/><path class="flag-squares" d="m8 6 3 .3-.6 3-3-.3zm5.4 4 3 .5-.6 3-3-.5zm3.5-2.7 3-.5-.6 3-3 .5z"/></svg>Kampagne starten</a>
         <button id="continueCampaign" class="menu-action" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5v6h6 M4 10a8 8 0 1 1 1 7 M12 8v5l3 2"/></svg>Kampagne fortsetzen</button>
         <button id="openSettings" class="menu-action" type="button" aria-haspopup="dialog" aria-controls="raceSettings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3 M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg>Einstellungen</button>
       </div>
