@@ -1,9 +1,9 @@
 # Vollbild-Rennoberfläche und Kampagnenfortschritt
 
-Ausgangsbasis: `df1e716` auf main, vor dieser Überarbeitung.
-Die [Abnahmegalerie](../previews/racing-hud/index.html) enthält echte Aufnahmen
-des alten und neuen Spiels sowie direkte Zugänge zur Kampagne und zum freien
-Rennwochenende. Keine der Aufnahmen ist ein Konzeptbild.
+Die aktuellen Spielaufnahmen zeigen [Menü und Rennen auf dem Smartphone](gridline/mobil.webp),
+[die Kampagne](gridline/kampagne.webp) und [die Desktopansicht](gridline/desktop.webp).
+Die frühere [Abnahmegalerie](../previews/racing-hud/index.html) dokumentiert
+den ersten Vollbild-Umbau ausgehend von `df1e716`.
 
 ## Rennansicht
 
@@ -13,11 +13,16 @@ HUD und Touchsteuerung. Safe-Area-Abstände berücksichtigen Aussparungen und
 den Home-Indikator. Der bestehende Renderer aktualisiert beim Größenwechsel
 Zeichenpuffer und Kameraformat anhand des tatsächlichen Canvas-Rechtecks.
 
-Oben links stehen drei relative Fahrer; am Feldanfang bzw. -ende verschiebt
-sich das Fenster auf P1–P3 bzw. P11–P13. Der eigene Fahrer ist hervorgehoben.
-Oben rechts stehen Zahnrad und Sessionrunde, unten mittig die unveränderte
-Geschwindigkeit aus dem vorhandenen Snapshot. Die Touchbuttons bleiben an
-den unteren Ecken. Textauswahl, Seitengesten und verlorene Zeigereingaben
+Oben links zeigt die Zeitentabelle drei Fahrer. An den Feldenden verschiebt
+sich das Fenster auf P1–P3 bzw. P11–P13. Ein Streifen zeigt die Teamfarbe
+aus dem Kader. Die eigene Zeile bleibt hervorgehoben, die Ausscheidungsgrenze
+verwendet weiterhin die Farbe von Name und Platz.
+
+Oben rechts stehen Pause, Sessionrunde und laufende Rundenzeit. Bei sehr
+niedrigem Querformat bleibt die Rundenzeit im Pausenmenü abrufbar. Unten
+stehen die Geschwindigkeit und die tatsächliche Fahrstufe (N, D oder R).
+Die Zeit und die Fahrstufe stammen aus der bestehenden Anzeigeaktualisierung in
+`src/arcade-main.js`. Die Touchbuttons bleiben an den unteren Ecken. Textauswahl, Seitengesten und verlorene Zeigereingaben
 werden über die bestehende Eingabeschicht verhindert bzw. zurückgesetzt.
 
 Der zentrale Startknopf gehört ausschließlich zur ungestarteten Session:

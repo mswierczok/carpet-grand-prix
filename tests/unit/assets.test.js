@@ -32,6 +32,12 @@ it("liefert über den bisherigen Offline-Befehl ein vollständiges aktuelles Pak
 it("erzeugt aktuelle portable Ansichten ohne externe Scripts, Styles oder eingebettete klassische Simulation", () => {
   for (const build of [createPOVMenuOffline, createArcadeOffline, () => createArcadeOffline({ threeD: true }), () => createArcadeOffline({ race: true }), createCampaignOffline, createRunOffline, createClassicArchiveOffline]) {
     const html = build();
+    // Only the two technical driving tests omit the UI font.
+    if (!html.includes('id="arcadeApp"') || html.includes('class="racing-page"')) {
+      expect(html).toContain("data:font/woff2;base64,");
+      expect(html).toContain("SIL OPEN FONT LICENSE");
+      expect(html).not.toContain("./fonts/saira-latin.woff2");
+    }
     expect(html).not.toMatch(/<script[^>]+src=|<link[^>]+rel="stylesheet"/);
     expect(html).not.toMatch(/function (?:createQualSession|qualStep|beginNewChampionship|runRaceToEnd)\(/);
   }

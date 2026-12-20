@@ -50,6 +50,9 @@ test("Hauptmenü: drei Aktionen, responsives Layout und Erststart über Team und
   await seed(page);
   await page.goto("./");
   await expect(page).toHaveURL(/play\.html$/);
+  await expect(page.getByRole("heading", { name: "Carpet Grand Prix" })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => [...document.fonts].some(font => font.family === "Saira" && font.status === "loaded"))).toBe(true);
   await expect(page.locator("#menuHome .menu-actions > *")).toHaveText(["Kampagne starten", "Kampagne fortsetzen", "Einstellungen"]);
   await expect(page.locator("#continueCampaign")).toBeDisabled();
   await expect(page.locator("#menuSaveInfo")).toContainText("Noch keine Kampagne");
@@ -61,7 +64,11 @@ test("Hauptmenü: drei Aktionen, responsives Layout und Erststart über Team und
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const logo = await page.locator(".menu-brand svg").boundingBox();
     const panel = await page.locator("#menuHome").boundingBox();
+    expect(logo.y + logo.height).toBeLessThanOrEqual(panel.y);
+    expect(logo.x).toBeGreaterThanOrEqual(0);
+    expect(logo.x + logo.width).toBeLessThanOrEqual(viewport.width);
     expect(panel.y + panel.height).toBeLessThanOrEqual(viewport.height);
     for (const action of await page.locator(".menu-action").all())
       expect((await action.boundingBox()).height).toBeGreaterThanOrEqual(44);

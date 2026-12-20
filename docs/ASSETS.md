@@ -2,8 +2,20 @@
 
 Das aktuelle Arcade-Spiel lädt ausschließlich lokale Ressourcen aus seinen
 HTML-Einstiegspunkten. GitHub Pages benötigt dafür keinen Build. Die aktiven Stylesheets sind
-`arcade.css`, `arcade-race.css`, `campaign.css`, `pov-launch.css`, `racing-hud.css` und `run.css`.
+`arcade.css`, `arcade-race.css`, `campaign.css`, `grid.css`, `pov-launch.css`, `racing-hud.css` und `run.css`.
 Die frühere zehnteilige klassische CSS-Kaskade ist entfernt.
+
+## Typografie und Spielmenü
+
+Der Schriftzug und die Zielflagge in `play.html` sind eigens gezeichnete SVG-Pfade.
+Menü, Kampagne, Rennen und Archiv verwenden die lokalen Farben und Schriften aus
+`styles/grid.css`. Die beiden technischen Fahrtests behalten ihre bisherigen Styles.
+
+`styles/fonts/saira-latin.woff2` ist die unveränderte Datei
+`files/saira-latin-wght-normal.woff2` aus `@fontsource-variable/saira@5.3.1`
+von den Saira Project Authors. Die [SIL Open Font License 1.1](../styles/fonts/Saira-OFL.txt)
+liegt bei. `inlineStyle` in `scripts/build-arcade-offline.js` bettet die Schrift
+und ihre Lizenz direkt in jede Offline-Seite ein, die `grid.css` verwendet.
 
 ## Erhaltene Quellen
 

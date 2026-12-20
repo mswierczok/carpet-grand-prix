@@ -68,6 +68,11 @@ test("Racing-HUD: echter 3D-Viewport ohne Scrollen auf Desktop, iPhone hoch/quer
       "P12",
       "P13",
     ]);
+    await expect(page.locator("#gear")).toBeVisible();
+    await expect(page.locator("#viewTime")).toBeVisible();
+    expect(await page.locator("#relativeOrder li").evaluateAll(rows => rows.every(row =>
+      row.style.getPropertyValue("--team") === CGPArcadeData.roster.teams.find(team => team.id === row.dataset.team).color,
+    ))).toBe(true);
     await expect(page.locator("#recover")).toBeHidden();
     await expect(page.locator("#team")).toBeHidden();
     await expect(page.locator("#raceOrder")).toBeHidden();

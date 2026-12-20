@@ -91,6 +91,8 @@ for (const [width, height] of viewports) {
     await page.goto("play.html");
     await page.locator("#openCampaign").click();
     await documentFits(page, "#runSetup");
+    for (const tab of ["journey", "results", "save"])
+      await visibleControls(page, ['[data-run-tab="' + tab + '"]']);
     if (width === 393 || width === 568) {
       await page.locator("#runHelp").press("Enter");
       await expect(page.locator("#runInfoDialog")).toContainText("P10 → P8 → P5 → P1");
