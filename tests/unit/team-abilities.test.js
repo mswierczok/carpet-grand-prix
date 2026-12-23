@@ -75,7 +75,7 @@ it('Falkenheim misst vorab festgelegten Sektor 2; Kontakt führt zu keiner Zusat
  const e=vehicle(A,'t03');e.ability=A.TeamAbilityRacing.fresh(true);e.timing={nextGate:2};A.TeamAbilityRacing.observe(e,{nextGate:1},true);expect(e.ability.challenge).toBe('waiting');
 });
 it('Lincoln speichert deterministisch genau einen zusätzlichen Spieler-Angebotsplatz, ohne KI-Inventar',()=>{
- const r=futureTeamRun(A,'t09'),base=A.RunMap.generate(r.seed);for(const id of Object.keys(r.eventContents))expect(r.eventContents[id].offers.length).toBe(base.events[id].offers.length+1);
+ const r=futureTeamRun(A,'t09'),base=futureTeamRun(A,"t13");for(const id of Object.keys(r.eventContents))expect(r.eventContents[id].offers.length).toBe(base.eventContents[id].offers.length+1);
  expect(A.RogueliteRun.validate(clone(r))).toEqual(r);expect(step(vehicle(A,'t09')).parameters).toBe(p);
 });
 it('Eisenbach verstärkt nur erlaubte Bonuswerte einmalig, niemals Basisleistung',()=>{

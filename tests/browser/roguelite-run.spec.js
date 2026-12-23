@@ -80,7 +80,7 @@ test('Roguelite: einmalige Startangebote, feste komplette Karte, erreichbarer Fo
   await openRaceMenu(page,'classification'); await expect(page.locator('#raceOrder li')).toHaveCount(13); await expect(page.locator('#raceOrder .is-eliminated')).toHaveCount(0);
   await unchanged(page); expect(errors).toEqual([]);
 });
-test('Roguelite: vier echte Wochenenden, drei bindende Testevents und endgültige Finaleentscheidung', async({page},info)=>{
+test('Roguelite: vier echte Wochenenden, drei echte Belohnungen und endgültige Finaleentscheidung', async({page},info)=>{
   test.setTimeout(600000); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
   await prepare(page); await create(page); await confirmFirstRunAbility(page);
   const route=[['bahrain','event-a'],['canada','event-d'],['england','event-f'],['italy',null]];
@@ -106,7 +106,7 @@ test('Roguelite: vier echte Wochenenden, drei bindende Testevents und endgültig
       await page.locator('[data-workshop-stat=grip]').click();
       const beforeEvent=await current(page);
       await page.locator(`[data-node="${event}"]`).click();
-      await expect(page.locator('#runStationDialog')).toContainText('Test-Event ohne Gameplay-Effekt');
+      await expect(page.locator('#runStationDialog')).toContainText('Wähle eine Belohnung');
       expect(await current(page)).toEqual(beforeEvent);
       await page.locator('#runStationAction').click();
       const chosen=await current(page); expect(chosen.phase.currentNode).toBe(event);
@@ -116,7 +116,7 @@ test('Roguelite: vier echte Wochenenden, drei bindende Testevents und endgültig
       await page.reload(); await enterRunStation(page, event);
       await page.screenshot({path:`docs/roguelite/${info.project.name}-event.png`});
       await page.locator('#runEventOffers button').first().click();
-      const complete=await current(page); expect(complete.build).toEqual(beforeEvent.build);
+      const complete=await current(page); expect(complete.build.items.length+complete.build.crew.length).toBe(complete.decisions.length);expect(complete.build.vehicleUpgrades).toEqual(beforeEvent.build.vehicleUpgrades);
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
     }
   }

@@ -1,0 +1,51 @@
+{
+  "seed": 42,
+  "mode": "oracle",
+  "defense": [
+    "Verteidigt innen",
+    "Verteidigt außen"
+  ],
+  "results": [
+    {
+      "track": "bahrain",
+      "level": 1,
+      "team": "t01",
+      "laps": 3,
+      "qualifying": 32.26864475408438,
+      "position": 7,
+      "time": 105.25808214016185,
+      "winner": 99.01290525171068,
+      "ability": {
+        "version": 2,
+        "itemUpgrades": {
+          "acceleration": 0,
+          "braking": 0,
+          "grip": 0,
+          "handling": 0,
+          "topSpeed": 0
+        },
+        "playerUpgrades": {
+          "acceleration": 0,
+          "braking": 0,
+          "grip": 0
+        },
+        "challenge": null
+      },
+      "activations": {
+        "t03": 0,
+        "t02": 0,
+        "t01": 0,
+        "t04": 17,
+        "t08": 55,
+        "t11": 25,
+        "t05": 0,
+        "t12": 23,
+        "t07": 4,
+        "t10": 3,
+        "t06": 21,
+        "t09": 0,
+        "t13": 0
+      }
+    }
+  ]
+}

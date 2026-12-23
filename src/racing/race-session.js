@@ -22,7 +22,12 @@
           ? A.VehiclePerformance.develop(base,A.RunProgression.get(progression).development) : base;
         if(teamAbilities&&t.id===(options.playerTeam||teams[0].id)){
           const u=teamAbilities.playerUpgrades;
-          profile=A.VehiclePerformance.develop(profile,{acceleration:1+u.acceleration,topSpeed:1,braking:1+u.braking,handling:1,grip:1+u.grip,highSpeedGrip:0});
+          const items=teamAbilities.itemUpgrades;
+          profile=A.VehiclePerformance.develop(profile,{
+            acceleration:1+u.acceleration+(items?.acceleration??0),topSpeed:1+(items?.topSpeed??0),
+            braking:1+u.braking+(items?.braking??0),handling:1+(items?.handling??0),
+            grip:1+u.grip+(items?.grip??0),highSpeedGrip:0,
+          });
         }
         return [t.id,profile];
       }))),
@@ -311,7 +316,7 @@
             ...(performance ? { performance: profilesByTeam[e.id] } : {}),
             ...(driving ? {driverId:driving.lineup[e.id],driverAttributes:A.DriverPersonalities.get(driving.lineup[e.id])} : {}),
             car: { ...e.car },
-            ...(teamAbilities ? {teamAbility:{id:A.TeamAbilities.get(e.id).id,active:e.ability.active,activations:e.ability.activations,activeSeconds:e.ability.activeSeconds,cooldown:Math.max(0,e.ability.cooldownUntil-elapsed)}} : {}),
+            ...(teamAbilities ? {teamAbility:{id:A.TeamAbilities.get(e.id).id,...(teamAbilities.version===2?{challenge:e.ability.challenge}:{}),active:e.ability.active,activations:e.ability.activations,activeSeconds:e.ability.activeSeconds,cooldown:Math.max(0,e.ability.cooldownUntil-elapsed)}} : {}),
             visual: {
               ...e.car,
               x: e.previous.x + (e.car.x - e.previous.x) * alpha,

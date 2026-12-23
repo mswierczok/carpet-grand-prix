@@ -7,24 +7,27 @@
   const stats=['acceleration','braking','grip'];
   function initial(teamId){return {version:1,id:T.get(teamId).id,state:{workshop:[],challenges:[],constructor:{used:false,receipt:null}}};}
   function pendingWorkshop(run){
-    if(run.version!==2||run.campaign.teamId!=='t13'||run.status!=='active')return null;
+    if(run.version<2||run.campaign.teamId!=='t13'||run.status!=='active')return null;
     const last=run.campaign.completed.at(-1),node=last&&A.RunMap.get(last.trackId);
     return node&&!node.final&&last.order.find(e=>e.teamId===run.campaign.teamId).position<=node.cutoff&&
       !run.teamAbility.state.workshop.some(c=>c.trackId===last.trackId)?last.trackId:null;
   }
   function upgrades(run,excludeTrack=null){
     const result=T.emptyUpgrades();
-    if(run.version===2)for(const choice of run.teamAbility.state.workshop)if(choice.trackId!==excludeTrack)result[choice.stat]+=T.get('t13').values.bonus;
+    if(run.version>=2)for(const choice of run.teamAbility.state.workshop)if(choice.trackId!==excludeTrack)result[choice.stat]+=T.get('t13').values.bonus;
     return result;
   }
   function descriptor(run){
-    return run.version!==2?null:T.validateDescriptor({version:1,playerUpgrades:upgrades(run,run.campaign.trackId),
+    return run.version<2?null:T.validateDescriptor({
+      ...(run.version===3?{version:2,itemUpgrades:A.RunRewards.totals(run.build,run.campaign.trackId)}:{version:1}),
+      playerUpgrades:upgrades(run,run.campaign.trackId),
       challenge:run.teamAbility.state.challenges.some(c=>c.trackId===run.campaign.trackId)?{trackId:run.campaign.trackId,sector:2}:null});
   }
   function generatedEvents(run,base){
+    if(run.version===3)return A.RunRewards.events(run);
     const events=clone(base),extra=(id,suffix,label)=>events[id].offers.push({id:events[id].typeId+'-'+suffix,label,
       description:'Zusätzlicher gespeicherter Angebotsplatz. Dieses Test-Event hat noch keine wirksamen Item- oder Crew-Belohnungen.'});
-    if(run.version!==2)return events;
+    if(run.version<2)return events;
     if(run.campaign.teamId==='t09')for(const id of Object.keys(events))for(let i=0;i<T.get('t09').values.extraOffers;i++)extra(id,'improviser-'+i,'Improvisation: zusätzlicher Angebotsplatz');
     for(const c of run.teamAbility.state.challenges)if(c.status==='passed'){
       const event=run.route[run.route.indexOf(c.trackId)+1];
@@ -45,11 +48,16 @@
     need(c.teamId==='t03'||s.challenges.length===0);
     for(const q of s.challenges){keys(q,['trackId','sector','status']);need(q.sector===2&&run.route.includes(q.trackId)&&A.RunMap.get(q.trackId)?.kind==='race'&&['pending','passed','failed'].includes(q.status));
       const record=c.completed.find(r=>r.trackId===q.trackId);need((q.status==='pending')===!record);}
-    keys(s.constructor,['used','receipt']);need(s.constructor.used===false&&s.constructor.receipt===null,
+    keys(s.constructor,['used','receipt']);if(run.version===2)need(s.constructor.used===false&&s.constructor.receipt===null,
       'Der Konstrukteur benötigt eine echte Item-Auswahl. Ein vorgetäuschtes Hybrid-Item wird nicht geladen.');
     const expected=s.workshop.map(w=>({source:'workshop-miracle',trackId:w.trackId,stat:w.stat,bonus:T.get('t13').values.bonus}));
     need(equal(run.build.vehicleUpgrades,expected));
-    for(const name of ['items','crew','driverDevelopment','passiveAbilities','synergies'])need(Array.isArray(run.build[name])&&run.build[name].length===0);
+    if(run.version===3){
+      const built=A.RunRewards.replay(run);
+      need(equal(built.items,run.build.items)&&equal(built.crew,run.build.crew)&&equal(built.constructor,s.constructor),'Die Belohnungen stimmen nicht mit den Entscheidungen überein.');
+      if(c.teamId==='t13')need(s.workshop.length>=run.route.filter(id=>A.RunMap.get(id)?.kind==='event').length);
+    }else need(equal(run.build.items,[])&&equal(run.build.crew,[]));
+    for(const name of ['driverDevelopment','passiveAbilities','synergies'])need(Array.isArray(run.build[name])&&run.build[name].length===0);
     if(c.weekend&&s.challenges.some(q=>q.trackId===c.trackId&&q.status!=='pending')){const q=s.challenges.find(q=>q.trackId===c.trackId),actual=c.weekend.session.state.entries.find(e=>e.id===c.teamId)?.ability?.challenge;need(q.status===(actual==='passed'?'passed':'failed'));}
     if(c.weekend)need(equal(c.weekend.config.teamAbilities,descriptor(run)),'Das Wochenende darf seine Teamfähigkeit oder Entwicklung nicht wechseln.');
   }
@@ -59,26 +67,26 @@
     next.build.vehicleUpgrades.push({source:'workshop-miracle',trackId,stat,bonus:T.get('t13').values.bonus});return next;
   }
   function chooseChallenge(run){
-    need(run.version===2&&run.campaign.teamId==='t03'&&run.status==='active'&&run.startAbility!==null&&run.campaign.stage==='ready'&&!run.campaign.weekend,
+    need(run.version>=2&&run.campaign.teamId==='t03'&&run.status==='active'&&run.startAbility!==null&&run.campaign.stage==='ready'&&!run.campaign.weekend,
       'Sektor-Poker muss vor dem Rennwochenende angenommen werden.');
     need(!run.teamAbility.state.challenges.some(q=>q.trackId===run.campaign.trackId),'Herausforderung bereits festgelegt.');
     const next=clone(run);next.teamAbility.state.challenges.push({trackId:run.campaign.trackId,sector:2,status:'pending'});return next;
   }
   function settle(run,weekend){
-    if(run.version!==2||weekend.qualifying||weekend.session.state.phase!=='finished')return;
+    if(run.version<2||weekend.qualifying||weekend.session.state.phase!=='finished')return;
     const q=run.teamAbility.state.challenges.find(c=>c.trackId===weekend.trackId&&c.status==='pending');
     if(q){const status=weekend.session.state.entries.find(e=>e.id===run.campaign.teamId).ability.challenge;
       q.status=status==='passed'?'passed':'failed';}
   }
   function compatible(before,after){
     if(before.version!==after.version||!equal(before.teamAbility?.id,after.teamAbility?.id))return false;
-    if(before.version!==2)return true;
+    if(before.version<2)return true;
     const a=before.teamAbility.state,b=after.teamAbility.state;
     return equal(a.workshop,b.workshop.slice(0,a.workshop.length))&&a.challenges.every((q,i)=>{
       const next=b.challenges[i];return next&&q.trackId===next.trackId&&q.sector===next.sector&&(q.status==='pending'||q.status===next.status);
-    })&&equal(a.constructor,b.constructor);
+    })&&(!a.constructor.used||equal(a.constructor,b.constructor));
   }
-  // Future item-selection transaction. No fake catalog, no UI-generated items.
+  // Reconstruct from the original catalog offer, never from UI-supplied values.
   // Only additive stat bonuses have an explicitly defined 70% composition.
   const itemStats=['acceleration','topSpeed','braking','handling','grip'];
   function effect(e){keys(e,['kind','stat','bonus']);need(e.kind==='stat'&&itemStats.includes(e.stat)&&Number.isFinite(e.bonus)&&Math.abs(e.bonus)<=.25,'Dieser Effekt besitzt noch keine sichere Hybrid-Regel.');}

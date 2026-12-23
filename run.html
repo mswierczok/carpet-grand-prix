@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#0b0e16"><title>Carpet Grand Prix · Dein Run</title>
   <link rel="stylesheet" href="./styles/arcade.css"><link rel="stylesheet" href="./styles/campaign.css?v=hud-2">
   <link rel="stylesheet" href="./styles/grid.css?v=apex-1">
-  <link rel="stylesheet" href="./styles/racing-hud.css?v=apex-1"><link rel="stylesheet" href="./styles/run.css?v=apex-1">
+  <link rel="stylesheet" href="./styles/racing-hud.css?v=apex-1"><link rel="stylesheet" href="./styles/run.css?v=items-1">
 </head>
 <body class="run-page">
 <main id="runApp">
@@ -67,7 +67,7 @@
       <section id="runJourney" class="run-screen run-journey" aria-labelledby="runMapTitle" hidden>
         <div class="run-status">
           <div id="runIdentity" class="run-identity"></div>
-          <button type="button" id="runIdentityDetails">Details</button>
+          <button type="button" id="runIdentityDetails">Build</button>
           <button type="button" id="runTeamAction" class="primary" hidden></button>
           <button type="button" id="runOutcomeOpen" hidden>Auswertung</button>
         </div>
@@ -147,7 +147,7 @@
   </dialog>
   <dialog id="runEventDialog" class="racing-dialog" aria-labelledby="runEventTitle">
     <div class="settings-heading"><h2 id="runEventTitle"></h2><form method="dialog"><button id="runEventClose" autofocus>Zur Karte</button></form></div>
-    <p id="runEventDescription"></p><p class="run-placeholder-note">Test-Event ohne Gameplay-Effekt.</p>
+    <p id="runEventDescription"></p>
     <div id="runEventOffers" class="run-dialog-offers"></div><p data-run-dialog-message role="alert"></p>
   </dialog>
   <dialog id="runTeamDevelopment" class="racing-dialog" aria-labelledby="runTeamDevelopmentTitle">
@@ -159,19 +159,20 @@
 <script src="./src/persistence/pov-preferences.js?v=steering-settings-1"></script><script src="./src/racing/ai-difficulty.js?v=racing-v3-driver5"></script>
 <script src="./src/racing/vehicle-performance.js?v=run-progression-1"></script>
 <script src="./src/racing/run-progression.js?v=run-progression-1"></script>
-<script src="./src/data/team-abilities.js?v=team-abilities-1"></script>
-<script src="./src/championship/team-ability-strategy.js?v=team-abilities-1"></script>
-<script src="./src/racing/team-ability-racing.js?v=team-abilities-1"></script>
+<script src="./src/data/team-abilities.js?v=rewards-1"></script>
+<script src="./src/data/run-rewards.js?v=1"></script>
+<script src="./src/championship/team-ability-strategy.js?v=rewards-1"></script>
+<script src="./src/racing/team-ability-racing.js?v=rewards-1"></script>
     <script src="./src/data/driver-attributes.js?v=driver-3"></script>
     <script src="./src/racing/driver-personalities.js?v=racing-v3-driver5"></script>
     <script src="./src/racing/obstacle-avoidance.js?v=driver-3"></script>
     <script src="./src/persistence/pov-checkpoint.js?v=team-abilities-1"></script><script src="./src/data/campaign-config.js?v=campaign-1"></script>
 <script src="./src/persistence/campaign-v1.js?v=driver-3"></script><script src="./src/championship/campaign.js?v=hud-2"></script><script src="./src/persistence/campaign-store.js?v=hud-2"></script>
-<script src="./src/data/run-map.js?v=run-1"></script><script src="./src/championship/roguelite-run.js?v=team-abilities-1"></script><script src="./src/persistence/run-store.js?v=run-result-save-3"></script>
+<script src="./src/data/run-map.js?v=run-1"></script><script src="./src/championship/roguelite-run.js?v=rewards-1"></script><script src="./src/persistence/run-store.js?v=run-result-save-3"></script>
 <script src="./src/data/race-formats.js?v=race-duration-2"></script>
 <script src="./src/racing/track-shape.js?v=south-extension-1"></script>
 <script src="./src/racing/track-surface.js?v=bahrain-iteration-2"></script>
 <script src="./src/ui/circuit-map.js"></script>
 <script src="./src/ui/run-progress.js"></script>
-<script src="./src/ui/campaign-view.js?v=hud-2"></script><script src="./src/ui/result-details.js?v=run-1"></script><script src="./src/ui/run-map-ui.js?v=race-daylight-1"></script><script src="./src/ui/run-launch.js?v=apex-1"></script>
+<script src="./src/ui/campaign-view.js?v=hud-2"></script><script src="./src/ui/result-details.js?v=run-1"></script><script src="./src/ui/run-map-ui.js?v=rewards-1"></script><script src="./src/ui/run-launch.js?v=rewards-1"></script>
 </body></html>

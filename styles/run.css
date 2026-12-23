@@ -671,3 +671,10 @@
   #runApp dialog .settings-heading h2 { font-size: 1rem; }
   #runApp dialog .settings-heading button { padding-inline: 8px; }
 }
+
+.run-build { margin: 8px 0; border-left: 3px solid var(--selection); }
+.run-build > div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 10px; }
+.run-build > div:nth-child(odd) { background: #ffffff0b; }
+.run-build strong { font-variant-numeric: tabular-nums; color: var(--accent); }
+#runEventOffers button[aria-pressed="true"] { border-color: var(--selection); background: #343e51; }
+#runEventOffers button[hidden] { display: none; }

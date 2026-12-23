@@ -37,7 +37,7 @@ it('verwendet V2 nur beim neuen Wochenende aller Modi und behält V1 bei Fortset
  const r=A.RogueliteRun.create({id:'run-balance-version-0001',seed:42,driverId:'d035'});
  // Explicit legacy-format DTO: a genuinely new Format-2 run requires V2
  // vehicle/team-ability parameters; only old Format-1 runs may carry V1.
- r.version=1;r.teamAbility='team-placeholder-t13';A.RogueliteRun.validate(r);
+ r.version=1;r.eventContents=A.RunMap.generate(r.seed).events;r.teamAbility='team-placeholder-t13';A.RogueliteRun.validate(r);
  const entered=A.RogueliteRun.beginRace(A.RogueliteRun.chooseAbility(r,r.startOffers[0]));
  expect(A.RunWeekend.create(entered).exportState().config.performance.version).toBe(2);
  const oldRunWeekend=A.RaceWeekend.create(track,{playerTeam:entered.campaign.teamId,...entered.campaign.options,performance:A.VehiclePerformance.campaign,driving:A.DriverPersonalities.create(entered.campaign.lineup,17)}),oldRun=A.RogueliteRun.capture(entered,oldRunWeekend.exportState(),2000);

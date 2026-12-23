@@ -1,0 +1,109 @@
+(() => {
+  "use strict";
+  const A = globalThis.CGPArcade;
+  const labels = { acceleration:"Beschleunigung", braking:"Bremskraft", grip:"Kurvengrip", handling:"Lenkreaktion", topSpeed:"Höchsttempo" };
+  const names = Object.keys(labels);
+  const describe = effects => effects.map(({stat,bonus}) =>
+    labels[stat]+" "+(bonus>0?"+":"")+String(Math.round(bonus*100000)/1000).replace(".",",")+" %").join(" · ");
+  const pools = {
+    workshop: [
+      ["injection","Einspritzung",{acceleration:1.5}], ["brakes","Sportbremsen",{braking:2}],
+      ["suspension","Radaufhängung",{handling:1.5}], ["tires","Haftreifen",{grip:1.5}],
+    ],
+    training: [
+      ["apex","Scheitelpunkt",{grip:1}], ["turn","Einlenken",{handling:2}],
+      ["trail","Bremsdosierung",{braking:1.5}], ["slalom","Slalom",{handling:1,grip:.5}],
+    ],
+    recruitment: [
+      ["lea","Lea",{acceleration:1},"Motorentechnikerin"], ["noa","Noa",{grip:1},"Reifeningenieur"],
+      ["mira","Mira",{topSpeed:.75},"Aerodynamikerin"], ["leo","Leo",{braking:1,handling:.5},"Mechaniker"],
+    ],
+    deal: [
+      ["boost","Überdruck",{acceleration:2.5,grip:-1}], ["wing","Flacher Flügel",{topSpeed:1.5,grip:-1}],
+      ["downforce","Abtrieb",{grip:2.5,topSpeed:-.75}], ["bias","Bremsbalance",{braking:3,handling:-1}],
+    ],
+    service: [
+      ["warm","Reifen vorwärmen",{grip:2}], ["tune","Motor abstimmen",{acceleration:2}],
+      ["pads","Beläge einfahren",{braking:2.5}], ["align","Spur einstellen",{handling:3}],
+    ],
+  };
+  const catalog = Object.entries(pools).flatMap(([type,rows])=>rows.map(([id,name,values,role])=>{
+    const effects = Object.entries(values).map(([stat,n])=>Object.freeze({kind:"stat",stat,bonus:n/100}));
+    return Object.freeze({id,name,type,role:role||null,effects:Object.freeze(effects),
+      hybridCompatible:type!=="recruitment",labEligible:type==="workshop"});
+  }));
+  function reward(id,teamId) {
+    const item=catalog.find(i=>i.id===id);
+    if(!item) throw Error("Unbekannte Belohnung.");
+    return teamId==="t05" && item.labEligible
+      ? A.TeamAbilityStrategy.enhanceUpgrade({...item,technical:true},{player:true,teamId}) : item;
+  }
+  // Disjoint pools per stage prevent repeat components even after construction.
+  // Workshop and training are always accessible in the first fork.
+  function events(run) {
+    const team=run.campaign.teamId;
+    let seed=run.seed;
+    const take=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n);};
+    const first=take(2)?["training","workshop"]:["workshop","training"];
+    const support=take(2)?"service":"recruitment";
+    const other=support==="service"?"recruitment":"service";
+    const [left,right]=take(2)?["deal",other]:[other,"deal"];
+    // C leads to F, E to G, D to either. Swap the outside categories.
+    const types=[...first,right,support,left,left,right];
+    const nodes=A.RunMap.phase.nodes.filter(n=>n.kind==="event");
+    return Object.fromEntries(nodes.map(({id},index)=>{
+      const typeId=types[index], pool=catalog.filter(i=>i.type===typeId);
+      const previous=run.route[run.route.indexOf(id)-1];
+      const poker=run.teamAbility.state.challenges.some(c=>c.trackId===previous&&c.status==="passed");
+      const count=3+(team==="t09"?A.TeamAbilities.get(team).values.extraOffers:
+        poker?A.TeamAbilities.get("t03").values.extraOffers:0);
+      const offers=[];
+      for(let j=0;pool.length;j++){
+        const item=reward(pool.splice(take(pool.length),1)[0].id,team);
+        if(j<count)offers.push({id:item.id,label:item.name,
+          description:[item.role,describe(item.effects),typeId==="service"?"Nächstes Wochenende":"Bis Run-Ende"].filter(Boolean).join(" · ")});
+      }
+      return [id,{typeId,offers}];
+    }));
+  }
+  function constructionOffer(nodeId,content){
+    return {version:1,id:nodeId,kind:"items",consumed:false,items:content.offers.map(o=>{
+      const {id,name,hybridCompatible,effects}=reward(o.id);
+      return {id,name,hybridCompatible,effects};
+    })};
+  }
+  function replay(run){
+    const teamId=run.campaign.teamId, items=[],crew=[];
+    let constructor={used:false,receipt:null};
+    if(!Array.isArray(run.decisions)||run.decisions.length>3)throw Error("Ungültige Eventanzahl.");
+    for(const {nodeId,choiceId} of run.decisions){
+      const content=run.eventContents[nodeId], type=content.typeId;
+      let item;
+      if(Array.isArray(choiceId)){
+        const result=A.TeamAbilityStrategy.constructHybrid({version:1,...constructor,inventory:items},
+          constructionOffer(nodeId,content),choiceId,{teamId,player:true});
+        constructor={used:true,receipt:result.state.receipt};
+        item=constructor.receipt.hybrid;
+      }else{
+        if(!content.offers.some(o=>o.id===choiceId))throw Error("Ungültige Eventwahl.");
+        item=reward(choiceId,teamId);
+      }
+      const target=type==="recruitment"?crew:items;
+      target.push({...item,nodeId,type,onlyTrack:type==="service"?A.RunMap.outgoing(nodeId)[0]:null});
+    }
+    return {items,crew,constructor};
+  }
+  function totals(build,trackId){
+    const result=Object.fromEntries(names.map(k=>[k,0]));
+    for(const item of [...build.items,...build.crew]){
+      if(item.onlyTrack&&item.onlyTrack!==trackId)continue;
+      for(const effect of item.effects)result[effect.stat]+=effect.bonus;
+    }
+    return result;
+  }
+  function canCombine(run,nodeId){
+    return run.campaign.teamId==="t02" && !run.teamAbility.state.constructor.used &&
+      constructionOffer(nodeId,run.eventContents[nodeId]).items.filter(i=>i.hybridCompatible).length>=2;
+  }
+  A.RunRewards=Object.freeze({version:1,canCombine,catalog:Object.freeze(catalog),labels:Object.freeze(labels),events,replay,totals,describe,constructionOffer});
+})();

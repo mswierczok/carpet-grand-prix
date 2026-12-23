@@ -4,7 +4,7 @@ import {expect} from '@playwright/test';
 // These lifecycle tests create new runs; old Format-1 saves have no reward.
 export async function choosePendingWorkshop(page,stat='grip') {
  const run=await page.evaluate(()=>JSON.parse(localStorage.getItem('carpet_gp_roguelite_run_v1')).active);
- const pending=run.version===2&&run.teamAbility.id==='workshop-miracle'&&run.status==='active'&&
+ const pending=run.version>=2&&run.teamAbility.id==='workshop-miracle'&&run.status==='active'&&
   run.campaign.completed.some(record=>!run.teamAbility.state.workshop.some(choice=>choice.trackId===record.trackId));
  if(!pending)return;
  await expect(page.locator('[data-workshop-stat]')).toHaveCount(3);
