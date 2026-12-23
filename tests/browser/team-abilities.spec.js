@@ -44,9 +44,17 @@ test('Teamfähigkeiten: echte Redwood-Belohnung wird einmal gewählt, gespeicher
  await page.locator('#runTeamAction').click();await expect(page.locator('#runTeamDevelopment')).toBeInViewport();
  await page.locator('[data-workshop-stat=braking]').click();let run=await current(page);expect(run.teamAbility.state.workshop).toEqual([{trackId:'bahrain',stat:'braking'}]);expect(run.build.vehicleUpgrades[0].bonus).toBe(.0075);
  const originalResults=run.campaign.completed;await page.reload();await expect(page.locator('[data-workshop-stat]')).toHaveCount(0);expect((await current(page)).campaign.completed).toEqual(originalResults);
- await enterRunStation(page, "event-a");await page.locator('#runEventOffers button').first().click();await enterRunStation(page, "canada");await ready(page);
+ await enterRunStation(page, "event-a");
+ await expect(page.locator('#runEventOffers button')).toHaveCount(3);
+ await page.screenshot({path:info.outputPath('items.png')});
+ await page.locator('[data-choice=brakes]').click();
+ await page.locator('#runIdentityDetails').click();
+ await expect(page.locator('#runInfoDialog')).toContainText('+2,75 %');
+ await page.screenshot({path:info.outputPath('build.png')});
+ await page.keyboard.press('Escape');await enterRunStation(page, "canada");await ready(page);
  run=await current(page);expect(run.campaign.weekend.config.teamAbilities.playerUpgrades).toEqual({acceleration:0,braking:.0075,grip:0});expect(run.campaign.weekend.config.progression.level).toBe(2);
- const car=await page.evaluate(()=>__driveSnapshot.entries.find(e=>e.player).performance);expect(car.development.braking).toBe(1.0075);expect(car.development.acceleration).toBe(1);
+ await expect(page.locator("#teamAbilityHint")).toContainText("Werkstattwunder");
+ const car=await page.evaluate(()=>__driveSnapshot.entries.find(e=>e.player).performance);expect(car.development.braking).toBeCloseTo(1.0275);expect(car.development.acceleration).toBe(1);
  await page.locator('#startQualifying').click();await page.keyboard.down('w');await page.clock.runFor(3000);await page.keyboard.up('w');await openRaceMenu(page);
  const before=(await current(page)).campaign.weekend;const states=before.session.race.state.entries.map(e=>e.ability);
  await page.reload();await ready(page);expect((await current(page)).campaign.weekend.session.race.state.entries.map(e=>e.ability)).toEqual(states);
@@ -56,4 +64,38 @@ test('Teamfähigkeiten: alter gewonnener Run bleibt bytegleich lesbar und bekomm
  const fixture=JSON.parse(readFileSync('tests/fixtures/vehicle-performance-legacy-won-run.json','utf8')),raw=JSON.stringify(fixture.save);
  await page.addInitScript(({key,raw})=>localStorage.setItem(key,raw),{key,raw});await page.goto('run.html');await expect(page.locator('#runTeamDevelopment')).toBeHidden();
  expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(raw);await expect(page.locator('#runOutcome')).toBeVisible();
+});
+
+test('Konstrukteur: Vorschau, Abbruch, Übernahme und Reload im mobilen Offline-Build',async({page,context},info)=>{
+  test.setTimeout(180000);
+  const {execFileSync}=await import("node:child_process");
+  const {createRunOffline}=await import("../../scripts/build-arcade-offline.js");
+  const {run}=JSON.parse(execFileSync(process.execPath,["tests/helpers/team-ability-challenge.js","t02"],{encoding:"utf8",maxBuffer:8*1024*1024}));
+  await seed(page,run);
+  await page.setViewportSize({width:320,height:568});
+  const html=createRunOffline();
+  await page.route("**/carpet-grand-prix-run-offline.html",route=>route.fulfill({contentType:"text/html",body:html}));
+  await context.setOffline(true);
+  await page.goto("carpet-grand-prix-run-offline.html");
+  for(const confirm of [false,true]){
+    await enterRunStation(page,"event-a");
+    await page.getByRole("button",{name:/Konstrukteur/}).click();
+    await page.locator("[data-choice=injection]").click();
+    await page.locator("[data-choice=brakes]").click();
+    const button=page.getByRole("button",{name:/Hybrid übernehmen/});
+    await expect(button).toContainText("1,05 %");
+    await expect(button).toContainText("1,4 %");
+    await expect(page.locator("[data-choice=suspension]")).toBeDisabled();
+    expect((await current(page)).build.items).toHaveLength(0);
+    if(!confirm)await page.keyboard.press("Escape");
+    else {
+      await page.screenshot({path:info.outputPath("hybrid.png")});
+      await button.click();
+    }
+    await page.reload();
+  }
+  expect((await current(page)).build.items).toHaveLength(1);
+  await page.locator("#runIdentityDetails").click();
+  await expect(page.locator("#runInfoDialog")).toContainText("Konstrukteur verbraucht");
+  expect(await page.evaluate(()=>[window.scrollY,document.documentElement.scrollWidth])).toEqual([0,320]);
 });

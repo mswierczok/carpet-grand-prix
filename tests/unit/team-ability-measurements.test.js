@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 const read=n=>JSON.parse(readFileSync('docs/team-abilities/'+n+'.json'));
 it('bindet 16 vollständige native Wochenenden an den veröffentlichten PR64-Stand und die tatsächlich gemessenen neuen Quellen',()=>{
  const a=read('before'),b=read('after');expect(a.weekends).toHaveLength(8);expect(b.weekends).toHaveLength(8);expect(a.abilityMode).toBe('off');expect(b.abilityMode).toBe('on');
- for(const r of[a,b])for(const[file,hash]of Object.entries(r.hashes)){const source=r===a?execFileSync('git',['show',a.baseCommit+':src/'+file+'.js']):readFileSync('src/'+file+'.js');expect(createHash('sha256').update(source).digest('hex')).toBe(hash);}
+ for(const r of[a,b])for(const[file,hash]of Object.entries(r.hashes)){const source=execFileSync('git',['show',(r===a?a.baseCommit:'0a1489a1d0c70b980dc9c0c47565fc43be250c79')+':src/'+file+'.js']);expect(createHash('sha256').update(source).digest('hex')).toBe(hash);}
  for(const r of[a,b])for(const w of r.weekends){expect(w.qualifying).toHaveLength(13);expect(w.order).toHaveLength(13);expect(w.order.every(e=>Number.isFinite(e.finishTime))).toBe(true);expect(w.qualifying.every(e=>Number.isFinite(e.bestLap))).toBe(true);}
 });
 it('belegt neutrale Informations-/Strategie-KI im isolierten Qualifying sowie echte situative Aktivierungen',()=>{

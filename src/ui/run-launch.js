@@ -138,7 +138,6 @@
     if (ability.id === "constructor") paragraphs.push(n("p", `Je Komponente bleiben ${ability.values.retention * 100} % ihrer ursprünglichen Wirkung erhalten. Ohne Item-Auswahl bleibt die Aktivierung gesperrt.`));
     if (ability.id === "red-wall") paragraphs.push(n("p", `${ability.values.displacementReduction * 100} % weniger seitliche Kontaktverdrängung bei passender Kollision.`));
     if (ability.id === "workshop-miracle") paragraphs.push(n("p", `Je Wahl +${bonus(ability)} % Beschleunigung, Bremsleistung oder Kurvengrip. Höchstens ${ability.values.maxUses} Verbesserungen vor dem Finale.`));
-    if (ability.status !== "implemented") paragraphs.push(n("p", "Teamfähigkeiten mit Item-Voraussetzung benötigen echte Item-Angebote. Testangebote haben keinen Effekt."));
     return paragraphs;
   }
 
@@ -165,7 +164,7 @@
   redwood.alt = "Redwood GP in der Werkstatt";
 
   function showTeam() {
-    const team = teams[teamIndex], ability = A.TeamAbilities.get(team.id), target = el("runTeams");
+    const team = teams[teamIndex], ability = A.TeamAbilities.current(team.id), target = el("runTeams");
     target.dataset.team = team.id;
     target.dataset.locked = String(!team.initiallyUnlocked);
     el("runTeamCount").textContent = `${teamIndex + 1} / ${teams.length}`;
@@ -210,7 +209,7 @@
     showDriver();
   });
   el("runTeamInfo").onclick = () => {
-    const team = teams[teamIndex], ability = A.TeamAbilities.get(team.id);
+    const team = teams[teamIndex], ability = A.TeamAbilities.current(team.id);
     info(team.name, ...(team.initiallyUnlocked ? [V.car(team.id)] : []),
       n("p", ability.name, "run-tag"), ...teamDetails(ability));
   };
@@ -241,7 +240,7 @@
     "start-placeholder-6": "M17 10H8v33h32V10h-9 M17 5h14v10H17Z M15 28l7 6 11-12",
   };
   function showAbilities(run) {
-    el("runTeamAbility").textContent = run.version === 2 ? A.TeamAbilities.get(run.campaign.teamId).name : "Historischer Run";
+    el("runTeamAbility").textContent = run.version >= 2 ? A.TeamAbilities.get(run.campaign.teamId).name : "Historischer Run";
     const choices = el("runAbilityOffers");
     choices.replaceChildren();
     for (const id of run.startOffers) {
@@ -309,8 +308,8 @@
           ? " · Historisches Wochenende" : " · Gegnerstufe " + node.level), "hint"),
         ...(available ? [n("p", A.RunProgress.describe(run).detail, "run-tag")] : []),
       ] : []),
-      ...(node.kind === "event" ? [n("p", "Test-Event ohne Gameplay-Effekt.", "run-placeholder-note")] : []),
-      ...(offer ? [n("p", "Gespeicherte Wahl: " + offer.label)] : []));
+      ...(node.kind === "event" && !choice ? [n("p", run.version===3 ? "Wähle eine Belohnung für deinen Build." : "Test-Event ohne Gameplay-Effekt.", "run-placeholder-note")] : []),
+      ...(choice ? [n("p", "Gespeicherte Wahl: " + (offer?.label || run.teamAbility.state.constructor.receipt.hybrid.name))] : []));
     stationAction.hidden = !available && !record;
     stationAction.textContent = record ? "Ergebnis ansehen" : station.action;
     stationAction.onclick = record ? () => {
@@ -325,21 +324,60 @@
     const run = stored.game, id = run.phase.currentNode, content = run.eventContents[id];
     const type = M.eventTypes.find(t => t.id === content.typeId), dialog = el("runEventDialog");
     el("runEventTitle").textContent = `${type.symbol} ${type.name} · Event ${M.get(id).letter}`;
-    el("runEventDescription").textContent = A.RunMapUI.describe(run, M.get(id)).detail;
-    const choices = el("runEventOffers");
+    const current = run.version === 3, choices = el("runEventOffers");
+    el("runEventDescription").textContent = current
+      ? "Wähle eine Belohnung · " + (content.typeId === "service" ? "Gilt für Qualifying und Rennen des nächsten Wochenendes." : "Gilt bis Run-Ende.")
+      : "Test-Event ohne Gameplay-Effekt.";
     choices.replaceChildren();
+    function finish(choice) {
+      try {
+        if (stored.game !== run || !save(R.completeEvent(run, choice))) return;
+        dialog.close(); render({ smoothCamera: true });
+      } catch (error) { message(error.message); }
+    }
+    const canCombine = current && A.RunRewards.canCombine(run,id);
+    const toggle = n("button", "Konstrukteur · zwei Teile kombinieren");
+    const confirm = n("button", "Zwei Teile wählen"), selected = new Set();
+    const buttons = [];
+    let combining = false;
+    function refresh(){
+      toggle.textContent = combining ? "Zur Einzelwahl" : "Konstrukteur · zwei Teile kombinieren";
+      confirm.hidden = !combining;
+      confirm.disabled = selected.size !== 2;
+      for(const button of buttons){
+        const chosen = selected.has(button.dataset.choice);
+        if(combining) button.setAttribute("aria-pressed", String(chosen));
+        else button.removeAttribute("aria-pressed");
+        button.disabled = !chosen && selected.size === 2;
+      }
+      confirm.textContent = "Zwei Teile wählen · je 70 %";
+      if(selected.size === 2){
+        const item = A.TeamAbilityStrategy.combine(A.RunRewards.constructionOffer(id,content), [...selected]);
+        confirm.textContent = "Hybrid übernehmen · " + A.RunRewards.describe(item.effects);
+      }
+    }
+    if(canCombine){
+      choices.append(toggle);
+      toggle.onclick = () => { combining = !combining; selected.clear(); refresh(); };
+    }
     for (const offer of content.offers) {
       const button = n("button");
       button.type = "button";
       button.dataset.choice = offer.id;
       button.append(n("strong", offer.label), n("small", offer.description));
       button.onclick = () => {
-        try {
-          if (!save(R.completeEvent(stored.game, offer.id))) return;
-          dialog.close(); render({ smoothCamera: true });
-        } catch (error) { message(error.message); }
+        if(!combining) return finish(offer.id);
+        if(selected.has(offer.id)) selected.delete(offer.id);
+        else selected.add(offer.id);
+        refresh();
       };
+      buttons.push(button);
       choices.append(button);
+    }
+    if(canCombine){
+      confirm.onclick = () => finish([...selected]);
+      choices.append(confirm);
+      refresh();
     }
     openDialog(dialog);
   }
@@ -367,7 +405,8 @@
   }
 
   const bonus = ability => (ability.values.bonus * 100).toLocaleString("de-DE");
-  const versionedAbility = run => run.version === 2 ? A.TeamAbilities.get(run.campaign.teamId) : null;
+  const versionedAbility = run => run.version === 3 ? A.TeamAbilities.current(run.campaign.teamId)
+    : run.version === 2 ? A.TeamAbilities.get(run.campaign.teamId) : null;
   function canChallenge(run) {
     return versionedAbility(run)?.id === "sector-poker" && run.campaign.stage === "ready" &&
       !run.teamAbility.state.challenges.some(choice => choice.trackId === run.campaign.trackId);
@@ -381,7 +420,7 @@
     const action = el("runTeamAction"), choices = el("runTeamDevelopmentChoices");
     const ability = versionedAbility(run), pending = A.TeamAbilityStrategy.pendingWorkshop(run), challenge = canChallenge(run);
     action.hidden = !pending && !challenge;
-    el("runIdentityDetails").hidden = !action.hidden;
+    el("runIdentityDetails").hidden = pending !== null;
     choices.replaceChildren();
     if (action.hidden) return;
     action.textContent = pending ? "Verbesserung wählen" : "Sektor-Poker";
@@ -416,15 +455,42 @@
     }
   });
 
+  function buildDetails(run) {
+    if(run.version!==3) return [];
+    const B=A.RunRewards, team=A.TeamAbilityStrategy.upgrades(run);
+    const track=run.campaign.stage==="interim"?null:run.campaign.trackId;
+    const values=B.totals(run.build,track);
+    const group=n("div",undefined,"run-build");
+    for(const [stat,bonus] of Object.entries(values)){
+      const amount=bonus+(team[stat]||0);
+      const row=n("div");
+      row.append(n("span",B.labels[stat]),n("strong",(amount>0?"+":"")+(amount*100).toLocaleString("de-DE",{maximumFractionDigits:3})+" %"));
+      group.append(row);
+    }
+    const notes=[n("h3","Build · gegenüber Serienwerten"),group];
+    for(const item of [...run.build.items,...run.build.crew]){
+      const kind=item.role?"Crew · "+item.role:item.onlyTrack?(item.onlyTrack===track?"Service · aktiv":"Service · verbraucht"):
+        item.baseEffects?"Entwicklungslabor":item.id.startsWith("hybrid-")?"Hybrid":"Upgrade";
+      notes.push(n("h3",kind+" / "+item.name),n("p",B.describe(item.effects)));
+    }
+    if(run.campaign.teamId==="t02") notes.push(n("p",run.teamAbility.state.constructor.used?"Konstrukteur verbraucht":"Konstrukteur verfügbar"));
+    return notes;
+  }
+
   el("runIdentityDetails").onclick = () => {
     const run = stored.game, c = run.campaign, driver = C.getDriver(c.driverId), ability = versionedAbility(run);
-    const upgrades = run.teamAbility?.state.workshop.map(choice => stats[choice.stat] + " +" + bonus(ability) + " %") ?? [];
-    const challenge = run.teamAbility?.state.challenges.find(choice => choice.trackId === c.trackId);
+    const upgrades = Object.entries(A.TeamAbilityStrategy.upgrades(run)).filter(([,value])=>value)
+      .map(([stat,value])=>{
+        const count=run.teamAbility.state.workshop.filter(choice=>choice.stat===stat).length;
+        return stats[stat]+" +"+(value*100).toLocaleString("de-DE")+" %"+(count>1?" ("+count+" × "+bonus(ability)+" %)":"");
+      });
+    const challenge = run.teamAbility?.state?.challenges.find(choice => choice.trackId === c.trackId);
     info(`${driver.name} · ${C.getTeam(c.teamId).name}`,
-      n("p", `${driver.age} Jahre · ${driver.nationality} · ${driver.profile.archetype}`),
+      ...buildDetails(run),
+      ...(ability ? [n("h3", ability.name), n("p", ability.description), ...(run.version===2?[n("p",ability.condition)]:[])] : [n("p", "Historischer Run ohne Teamfähigkeiten.")]),
+      ...(upgrades.length ? [n("p", upgrades.join(" · "))] : []),
       n("p", startAbility(run.startAbility).name + " · Startfähigkeit ohne Effekt"),
-      ...(ability ? [n("p", ability.name, "run-tag"), ...teamDetails(ability)] : [n("p", "Historischer Run ohne Teamfähigkeiten.")]),
-      ...(upgrades.length ? [n("p", "Werkstatt: " + upgrades.join(" · "))] : []),
+      n("p", [`${driver.age} Jahre`,driver.nationality,driver.profile?.archetype].filter(Boolean).join(" · ")),
       ...(challenge ? [n("p", "Sektor-Poker: " + { pending: "angenommen", passed: "geschafft", failed: "nicht geschafft" }[challenge.status])] : []));
   };
 

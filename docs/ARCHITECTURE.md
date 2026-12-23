@@ -18,7 +18,7 @@ die vollständige CI.
 | Rennanzeige, Pause, Bedienung | `race.html`, `src/arcade-main.js`, `src/ui/{racing-hud,race-presentation,circuit-map,resume-countdown}.js`, `styles/racing-hud.css` | Session-Snapshots, Timing, Eingaben, Kamera | [HUD](RACING_HUD.md), [Einstellungen und Touch](POV_SETTINGS_TOUCH.md) | `npx playwright test tests/browser/racing-hud.spec.js` |
 | Qualifying und Rennablauf | `src/data/race-formats.js`, `src/racing/{race-weekend,qualifying-session,race-session,timing}.js` | Fahrzeugphysik, Boxengasse, Startliste, Checkpoints | [Leistungsmodell und Qualifying](VEHICLE_PERFORMANCE_AND_QUALIFYING.md) | `npm test -- tests/unit/{qualifying,one-lap-qualifying,race-duration}.test.js` |
 | Physik, KI, Balancing | `src/racing/{physics,opponents,driver-personalities,vehicle-performance,run-progression,team-ability-racing}.js` | Streckengeometrie, Fahrerattribute, Modellkennungen, Verkehr | [Fahrzeugbalance](VEHICLE_BALANCE_V2.md), [KI](RACING_BALANCE_V3.md), [Run-Progression](ROGUELITE_DIFFICULTY_PROGRESSION.md) | `npm test -- tests/unit/arcade-race.test.js tests/unit/racing-balance-v3.test.js` |
-| Run-Kampagne, Karte und Teamfähigkeiten | `run.html`, `styles/run.css`, `src/ui/{run-launch,run-map-ui,run-race-ui}.js`, `src/championship/{roguelite-run,run-weekend,team-ability-strategy}.js`, `src/data/{run-map,team-abilities}.js` | Rennwochenende, Progression, Run-Store | [Kampagnenoberfläche](#kampagnenoberfläche), [Run-System](ROGUELITE_RUN_SYSTEM.md), [Fähigkeiten](TEAM_ABILITIES_V1.md), [Rücknavigation](CAMPAIGN_NAVIGATION.md) | `npx playwright test tests/browser/run-one-screen.spec.js`, `npm test -- tests/unit/roguelite-run.test.js tests/unit/team-ability-run.test.js` |
+| Run-Kampagne, Karte und Teamfähigkeiten | `run.html`, `styles/run.css`, `src/ui/{run-launch,run-map-ui,run-race-ui}.js`, `src/championship/{roguelite-run,run-weekend,team-ability-strategy}.js`, `src/data/{run-map,team-abilities,run-rewards}.js` | Rennwochenende, Progression, Run-Store | [Kampagnenoberfläche](#kampagnenoberfläche), [Run-System](ROGUELITE_RUN_SYSTEM.md), [Fähigkeiten](TEAM_ABILITIES_V2_AND_ITEMS.md), [Rücknavigation](CAMPAIGN_NAVIGATION.md) | `npx playwright test tests/browser/run-one-screen.spec.js`, `npm test -- tests/unit/roguelite-run.test.js tests/unit/team-ability-run.test.js tests/unit/run-rewards.test.js` |
 | Frühere Kampagne, POV-Meisterschaft und Werkstatt | `campaign.html`, `src/ui/campaign-launch.js`, `src/championship/{campaign,campaign-weekend,pov-career}.js`, `src/management/pov-workshop.js` | Gemeinsames Rennwochenende, Kalender, getrennte Speicher | [Kampagne](CAMPAIGN.md), [POV-Karriere](POV_CAREER.md) | `npm test -- tests/unit/campaign.test.js tests/unit/pov-career.test.js` |
 | Speicher, Migration und Archivexport | `src/persistence/{run-store,campaign-store,campaign-v1,pov-game-store,pov-checkpoint}.js`, `archive.html`, `src/ui/{classic-archive,pov-archive}.js` | Versionierte Modelle, Browser-Speicher, Validierung, historische Checkpoints | [Speicherformat](SAVE_FORMAT.md), [Referenz-Fixtures](../tests/fixtures/README.md) | `npm test -- tests/unit/run-save-quota.test.js tests/unit/performance-legacy-compatibility.test.js` |
 | Strecke, Fahrtests und Rendering | `arcade.html`, `arcade3d.html`, `src/racing/{track-catalog,track-surface,boundary-field}.js`, `src/rendering/{arcade3d,tracks3d,track-environments}.js` | Geometrie, lokale Three.js-Version, Assetkatalog und Renderposen | [Streckenwelten](CALENDAR_ENVIRONMENTS.md), [Begrenzungen](ARCADE_BOUNDARIES.md) | `npm test -- tests/unit/arcade-boundaries.test.js` |
@@ -220,13 +220,9 @@ reduziert. Fehlende Kennungen bleiben altes Verhalten; normale Kampagne, freie
 Rennen und POV-Meisterschaft haben keine automatische Progression.
 [Vertrag, Messungen und Grenzen](ROGUELITE_DIFFICULTY_PROGRESSION.md).
 
-## Teamfähigkeiten V1
+## Teamfähigkeiten V2 und Eventbelohnungen
 
-`data/team-abilities.js` definiert IDs, Werte, Rechte und Status aller Teams.
-`racing/team-ability-racing.js` verarbeitet reale Situationen und gespeicherte
-120-Hz-Manöverzustände; `championship/team-ability-strategy.js` verarbeitet nur
-Spielerentscheidungen. Native Sessions erhalten optional `teamAbilities` V1.
-Alte Sessions ohne Kennung bleiben unverändert. Neue Runs besitzen Format 2;
-Format 1 bleibt vollständig erhalten. Werkstattjournal und unveränderlicher
-Wochenend-Deskriptor verhindern doppelte Vergabe und Parameterwechsel im Rennen.
-KI besitzt weiterhin keine Builds. [Vertrag und Status](TEAM_ABILITIES_V1.md).
+Neue Runs verwenden Format 3 mit 20 Eventbelohnungen und 13 Teamfähigkeiten.
+Nur der Spieler entwickelt seinen Build. Die KI behält ihre festen Rennstufen.
+Redwood bleibt das einzige freigeschaltete Starterteam. Format 1 und 2 behalten
+ihre bisherigen Regeln. [Katalog, Speicherung und Messfahrten](TEAM_ABILITIES_V2_AND_ITEMS.md).

@@ -38,7 +38,7 @@ for(const offline of[false,true])test('Run-Progression: neue Stufe wird angezeig
  await expect(page.locator('#runRadar circle')).toHaveCount(1);
  run=await saved(page);expect(run.campaign.weekend.session.race.config.progression).toEqual({version:1,level:2});
  const profiles=await page.evaluate(()=>__driveSnapshot.entries.map(e=>({id:e.id,development:e.performance.development||null,parameters:e.performance.parameters})));
- expect(profiles.find(p=>p.id==='t13').development.acceleration).toBe(1.0075);expect(profiles.filter(p=>p.id!=='t13').every(p=>p.development.acceleration===1.015)).toBe(true);
+ expect(profiles.find(p=>p.id==='t13').development.acceleration).toBeCloseTo(1.0225);expect(profiles.filter(p=>p.id!=='t13').every(p=>p.development.acceleration===1.015)).toBe(true);
  await page.reload();await page.clock.runFor(100);expect((await saved(page)).campaign.weekend.session.race.config.progression).toEqual({version:1,level:2});
  await openRaceMenu(page);page.once('dialog',d=>d.accept());await page.locator('#returnCampaign').click();await expect(page.locator('#runApp')).toBeVisible();
  await enterRunStation(page, "canada");await page.clock.runFor(100);await expect(page.locator('#startQualifying')).toBeVisible();expect((await saved(page)).campaign.weekend.config.progression).toEqual({version:1,level:2});
@@ -52,7 +52,7 @@ test('Run-Progression: Pflichtqualifying und gewertetes Rennen nutzen dieselbe S
  await expect(page.locator('#runRadar circle')).toHaveCount(13);
  expect(run.raceCommitted).toBe(true);expect(run.campaign.weekend.session.config.progression).toEqual({version:1,level:2});await expect(page.locator('#restart')).toBeDisabled();
  await page.reload();await page.clock.runFor(100);expect((await saved(page)).campaign.weekend.session.state.elapsed).toBe(run.campaign.weekend.session.state.elapsed);
- expect(await page.evaluate(()=>__driveSnapshot.entries.find(e=>e.player).performance.development.acceleration)).toBe(1.0075);
+ expect(await page.evaluate(()=>__driveSnapshot.entries.find(e=>e.player).performance.development.acceleration)).toBeCloseTo(1.0225);
 });
 test('Run-Progression: bereits gespeichertes höheres Wochenende erhält keine neue Entwicklung',async({page})=>{
  await prepare(page,old);expect((await saved(page)).campaign.weekend.config.progression).toBeUndefined();

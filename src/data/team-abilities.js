@@ -23,11 +23,30 @@
   const get = id => { const d=all.find(x=>x.teamId===id||x.id===id); if(!d)throw Error('Unbekannte Teamfähigkeit.');return d; };
   const emptyUpgrades = () => ({acceleration:0,braking:0,grip:0});
   function validateDescriptor(v) {
+    if(v?.version===2){
+      const b=v.itemUpgrades;
+      if(Object.keys(v).sort().join(',')!=='challenge,itemUpgrades,playerUpgrades,version'||!b||
+        Object.keys(b).sort().join(',')!=='acceleration,braking,grip,handling,topSpeed'||
+        Object.values(b).some(n=>!Number.isFinite(n)||n<-.02||n>.075))throw Error('Ungültiger Item-Build.');
+      validateDescriptor({version:1,challenge:v.challenge,playerUpgrades:v.playerUpgrades});
+      return freeze(JSON.parse(JSON.stringify(v)));
+    }
     if(!v||v.version!==1||Object.keys(v).sort().join(',')!=='challenge,playerUpgrades,version')throw Error('Unbekanntes Teamfähigkeitsmodell. Der Spielstand bleibt erhalten.');
     const u=v.playerUpgrades;
     if(!u||Object.keys(u).sort().join(',')!=='acceleration,braking,grip'||Object.values(u).some(n=>!Number.isFinite(n)||n<0||n>get('workshop-miracle').values.bonus*get('workshop-miracle').values.maxUses+1e-9))throw Error('Ungültige Werkstattentwicklung.');
     if(v.challenge!==null&&(!v.challenge||Object.keys(v.challenge).sort().join(',')!=='sector,trackId'||v.challenge.sector!==2||typeof v.challenge.trackId!=='string'))throw Error('Ungültiges Sektor-Poker-Ziel.');
     return freeze(JSON.parse(JSON.stringify(v)));
   }
-  A.TeamAbilities=freeze({version:1,all,get,emptyUpgrades,validateDescriptor});
+  function condition(ability){
+    return ({
+      t02:"Einmal im Run. Kombinierbar sind Teile desselben Angebots, ausgenommen Crew.",
+      t03:"Vor dem Wochenende annehmen. Bei Erfolg und Weiterkommen gibt es vier Angebote.",
+      t05:"Werkstattteile erhalten 10 % mehr Bonus. Der Grundwert bleibt gleich.",
+      t09:"Vier Angebote pro Event. Du wählst eine Belohnung.",
+    })[ability.teamId]||ability.condition;
+  }
+  // Keep the V1 lookup intact for historical saves and native racing rules.
+  const currentDefinitions=freeze(all.map(a=>({...a,version:2,status:"implemented",condition:condition(a)})));
+  const current=id=>currentDefinitions[all.indexOf(get(id))];
+  A.TeamAbilities=freeze({version:1,all,get,current,emptyUpgrades,validateDescriptor});
 })();

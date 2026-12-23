@@ -6,7 +6,7 @@ import {clone,futureTeamRun} from '../helpers/team-abilities.js';
 let A,states;beforeAll(()=>{A=loadArcade({race:true}).api;states=runProgressFixture();},180000);
 const storage=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
 it('erzeugt neue Runs mit echter Version-1-Fähigkeit und schaltet ausschließlich Redwood frei',()=>{
- const r=A.RogueliteRun.create({id:'run-ability-initial-00001',seed:42,driverId:'d012'});expect(r.version).toBe(2);expect(r.teamAbility.id).toBe('workshop-miracle');expect(r.teamAbility.version).toBe(1);
+ const r=A.RogueliteRun.create({id:'run-ability-initial-00001',seed:42,driverId:'d012'});expect(r.version).toBe(3);expect(r.teamAbility.id).toBe('workshop-miracle');expect(r.teamAbility.version).toBe(1);
  expect(r.campaign.unlocked.teamIds).toEqual(['t13']);expect(r.build.vehicleUpgrades).toEqual([]);expect(()=>A.RogueliteRun.chooseWorkshop(r,'grip')).toThrow();
 });
 it('vergibt nach tatsächlichem bestandenem Rennen eine gespeicherte Spielerwahl, ohne den abgeschlossenen GP zu verändern',()=>{
@@ -18,7 +18,7 @@ it('vergibt nach tatsächlichem bestandenem Rennen eine gespeicherte Spielerwahl
 it('wendet Werkstattwunder ab dem nächsten Wochenende nur auf das Spielerauto an',()=>{
  const R=A.RogueliteRun;let r=R.chooseWorkshop(states.finished,'acceleration');r=R.enterEvent(r,'event-a');r=R.completeEvent(r,r.eventContents['event-a'].offers[0].id);r=R.beginRace(r);
  const w=A.RunWeekend.create(r),config=w.exportState().config;expect(config.teamAbilities.playerUpgrades.acceleration).toBe(.0075);expect(config.progression).toEqual({version:1,level:2});
- const base=A.VehiclePerformance.get('t13',A.VehiclePerformance.current.campaign);expect(w.parameters.acceleration).toBeCloseTo(base.parameters.acceleration*1.0075);
+ const base=A.VehiclePerformance.get('t13',A.VehiclePerformance.current.campaign);expect(w.parameters.acceleration).toBeCloseTo(base.parameters.acceleration*(1.0075+config.teamAbilities.itemUpgrades.acceleration));
  const snap=w.snapshot();for(const e of snap.entries.filter(e=>!e.player)){const expected=A.VehiclePerformance.develop(A.VehiclePerformance.get(e.id,A.VehiclePerformance.current.campaign),A.RunProgression.get(config.progression).development);expect(e.performance).toEqual(expected);}
 });
 it('speichert drei explizite Entscheidungen vor dem Finale, ohne doppelte oder vierte Vergabe',()=>{

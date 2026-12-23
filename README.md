@@ -91,12 +91,9 @@ kleinen technischen Verbesserungen. Begonnene alte Wochenenden behalten ihr Mode
 Formeln, native Vergleiche und offene Balancing-Punkte:
 [ROGUELITE_DIFFICULTY_PROGRESSION.md](docs/ROGUELITE_DIFFICULTY_PROGRESSION.md).
 
-## Teamfähigkeiten V1
+## Teamfähigkeiten V2 und Eventbelohnungen
 
-Neue Runs verwenden 13 feste Teamfähigkeiten. Situative Rennwirkungen gelten
-mit denselben Regeln für Spieler und KI; nur der Spieler trifft strategische
-Entscheidungen. Redwood kann nach bestandenem Rennen eine dauerhafte kleine
-Verbesserung wählen. Hybrid-Konstruktion und Upgrade-Verstärkung sind für die
-spätere echte Item-Auswahl vorbereitet und werden nicht als bereits nutzbare
-Item-Inhalte ausgegeben. Alte Runs bleiben unverändert.
-[Regeln, Status aller Teams, Speicherung und Messungen](docs/TEAM_ABILITIES_V1.md).
+Neue Runs verwenden Format 3 mit 20 Eventbelohnungen und 13 Teamfähigkeiten.
+Nur der Spieler entwickelt seinen Build. Die KI behält ihre festen Rennstufen.
+Redwood bleibt das einzige freigeschaltete Starterteam. Format 1 und 2 behalten
+ihre bisherigen Regeln. [Katalog, Speicherung und Messfahrten](docs/TEAM_ABILITIES_V2_AND_ITEMS.md).

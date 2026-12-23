@@ -112,9 +112,25 @@
       circuit.draw(s.visibleEntries || s.entries);
     }
 
+    function abilityStatus(s) {
+      if(s.teamAbilityHint) return s.teamAbilityHint;
+      const player=s.entries.find(e=>e.player), state=player?.teamAbility;
+      if(!state) return "";
+      const name=A.TeamAbilities.get(player.id).name;
+      if(state.active) return name+" aktiv";
+      if(state.challenge && state.challenge!=="none" && !s.qualifying)
+        return name+" · "+({waiting:"bereit",tracking:"aktiv",passed:"geschafft",failed:"verpasst"})[state.challenge];
+      if(getRun() && state.id==="workshop-miracle" && s.race.phase==="grid"){
+        const upgrades=A.TeamAbilityStrategy.upgrades(getRun(),getRun().campaign.trackId);
+        const effects=Object.entries(upgrades).filter(([,n])=>n).map(([stat,bonus])=>({stat,bonus}));
+        if(effects.length) return name+" · "+A.RunRewards.describe(effects);
+      }
+      return "";
+    }
+
     function update(s) {
       const abilityHint=el('teamAbilityHint');
-      if(abilityHint){abilityHint.hidden=!s.teamAbilityHint;write(abilityHint,s.teamAbilityHint||'');}
+      if(abilityHint){const status=abilityStatus(s);abilityHint.hidden=!status;write(abilityHint,status);}
       latest = s;
       model = presentation.update(s);
       const q = s.qualifying,

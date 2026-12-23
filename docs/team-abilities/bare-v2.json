@@ -1,0 +1,171 @@
+{
+  "seed": 42,
+  "mode": "bare",
+  "defense": [],
+  "results": [
+    {
+      "track": "bahrain",
+      "level": 1,
+      "team": "t13",
+      "laps": 3,
+      "qualifying": 32.84905183851075,
+      "position": 1,
+      "time": 100.0954339357801,
+      "winner": 100.0954339357801,
+      "ability": {
+        "version": 2,
+        "challenge": null,
+        "playerUpgrades": {
+          "acceleration": 0,
+          "braking": 0,
+          "grip": 0
+        },
+        "itemUpgrades": {
+          "acceleration": 0,
+          "braking": 0,
+          "grip": 0,
+          "handling": 0,
+          "topSpeed": 0
+        }
+      },
+      "activations": {
+        "t13": 0,
+        "t01": 0,
+        "t02": 0,
+        "t03": 0,
+        "t04": 2,
+        "t08": 63,
+        "t05": 0,
+        "t11": 13,
+        "t12": 15,
+        "t10": 4,
+        "t07": 7,
+        "t06": 10,
+        "t09": 0
+      }
+    },
+    {
+      "track": "canada",
+      "level": 2,
+      "team": "t13",
+      "laps": 3,
+      "qualifying": 30.582061058656976,
+      "position": 1,
+      "time": 93.09318904443778,
+      "winner": 93.09318904443778,
+      "ability": {
+        "version": 2,
+        "challenge": null,
+        "playerUpgrades": {
+          "acceleration": 0,
+          "braking": 0,
+          "grip": 0
+        },
+        "itemUpgrades": {
+          "acceleration": 0,
+          "braking": 0,
+          "grip": 0,
+          "handling": 0,
+          "topSpeed": 0
+        }
+      },
+      "activations": {
+        "t13": 0,
+        "t01": 0,
+        "t02": 0,
+        "t03": 0,
+        "t04": 2,
+        "t08": 48,
+        "t05": 0,
+        "t11": 8,
+        "t12": 18,
+        "t10": 3,
+        "t07": 6,
+        "t09": 0,
+        "t06": 7
+      }
+    },
+    {
+      "track": "england",
+      "level": 3,
+      "team": "t13",
+      "laps": 3,
+      "qualifying": 28.164714436460574,
+      "position": 5,
+      "time": 89.86057297235043,
+      "winner": 84.939793240732,
+      "ability": {
+        "version": 2,
+        "challenge": null,
+        "playerUpgrades": {
+          "acceleration": 0,
+          "braking": 0,
+          "grip": 0
+        },
+        "itemUpgrades": {
+          "acceleration": 0,
+          "braking": 0,
+          "grip": 0,
+          "handling": 0,
+          "topSpeed": 0
+        }
+      },
+      "activations": {
+        "t01": 0,
+        "t02": 0,
+        "t03": 0,
+        "t13": 0,
+        "t04": 9,
+        "t08": 51,
+        "t11": 4,
+        "t05": 0,
+        "t12": 19,
+        "t10": 3,
+        "t07": 7,
+        "t09": 0,
+        "t06": 11
+      }
+    },
+    {
+      "track": "japan",
+      "level": 4,
+      "team": "t13",
+      "laps": 3,
+      "qualifying": 40.28922273364981,
+      "position": 4,
+      "time": 126.09899289124203,
+      "winner": 121.01020487476396,
+      "ability": {
+        "version": 2,
+        "challenge": null,
+        "playerUpgrades": {
+          "acceleration": 0,
+          "braking": 0,
+          "grip": 0
+        },
+        "itemUpgrades": {
+          "acceleration": 0,
+          "braking": 0,
+          "grip": 0,
+          "handling": 0,
+          "topSpeed": 0
+        }
+      },
+      "activations": {
+        "t01": 0,
+        "t02": 0,
+        "t03": 0,
+        "t13": 0,
+        "t04": 5,
+        "t08": 89,
+        "t05": 0,
+        "t11": 5,
+        "t12": 20,
+        "t10": 3,
+        "t07": 12,
+        "t06": 7,
+        "t09": 0
+      }
+    }
+  ]
+}
