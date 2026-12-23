@@ -33,6 +33,12 @@ it("bewahrt das aktuelle Rennspiel samt 3D-Welt, Daten, Assets, Speicher und bes
     "illustrated-kit3d", "illustrated-materials3d", "materials3d", "tracks3d", "vehicles3d",
   ]) runHosts.add("src/rendering/" + renderer + ".js");
   runHosts.add("src/vendor/three.js");
+  // PR #74 changes only the race distance table among the remaining locked
+  // scripts. Pin both the archived calibration and the three-lap release.
+  const formats = "src/data/race-formats.js";
+  expect(execFileSync("git", ["diff", baseline, "464c2fd11828bb56fff9d70f22ef7ff16cf52cc0", "--", formats], { cwd: ROOT, encoding: "utf8" })).toBe("");
+  expect(execFileSync("git", ["diff", "3d7400e92d868cdf3de44851e70818e08f552705", "--", formats], { cwd: ROOT, encoding: "utf8" })).toBe("");
+  runHosts.add(formats);
   const existing = new Set(execFileSync("git", ["ls-tree", "-r", "--name-only", baseline], { cwd: ROOT, encoding: "utf8" }).trim().split("\n"));
   // Explicit V4 work: retain literal old branches/native checkpoints while
   // adding the separately cached planner for NEW V4 sessions only.

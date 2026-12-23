@@ -31,7 +31,7 @@ it("erhält die übrigen Rennsysteme, Daten und den abgenommenen Bahrain-Aufbau 
     "arcade-tracks",
     "arcade-boundaries",
     "arcade-roster",
-    "race-formats",
+    // race-duration.test.js protects the historical V1 table.
   ]) {
     const path = `src/data/${file}.js`;
     expect(

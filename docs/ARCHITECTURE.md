@@ -16,7 +16,7 @@ die vollständige CI.
 | --- | --- | --- | --- | --- |
 | Hauptmenü und Einstellungen | `index.html`, `play.html`, `src/ui/{main-entry,pov-launch,run-progress}.js`, `styles/pov-launch.css` | RunStore, gemeinsame Einstellungen, Run-Navigation | [Kampagneneinstieg](#kampagneneinstieg), [Einstellungen und Touch](POV_SETTINGS_TOUCH.md) | `npx playwright test tests/browser/pov-menu.spec.js` |
 | Rennanzeige, Pause, Bedienung | `race.html`, `src/arcade-main.js`, `src/ui/{racing-hud,race-presentation,circuit-map,resume-countdown}.js`, `styles/racing-hud.css` | Session-Snapshots, Timing, Eingaben, Kamera | [HUD](RACING_HUD.md), [Einstellungen und Touch](POV_SETTINGS_TOUCH.md) | `npx playwright test tests/browser/racing-hud.spec.js` |
-| Qualifying und Rennablauf | `src/racing/{race-weekend,qualifying-session,race-session,timing}.js` | Fahrzeugphysik, Boxengasse, Startliste, Checkpoints | [Leistungsmodell und Qualifying](VEHICLE_PERFORMANCE_AND_QUALIFYING.md) | `npm test -- tests/unit/qualifying.test.js tests/unit/one-lap-qualifying.test.js` |
+| Qualifying und Rennablauf | `src/data/race-formats.js`, `src/racing/{race-weekend,qualifying-session,race-session,timing}.js` | Fahrzeugphysik, Boxengasse, Startliste, Checkpoints | [Leistungsmodell und Qualifying](VEHICLE_PERFORMANCE_AND_QUALIFYING.md) | `npm test -- tests/unit/{qualifying,one-lap-qualifying,race-duration}.test.js` |
 | Physik, KI, Balancing | `src/racing/{physics,opponents,driver-personalities,vehicle-performance,run-progression,team-ability-racing}.js` | Streckengeometrie, Fahrerattribute, Modellkennungen, Verkehr | [Fahrzeugbalance](VEHICLE_BALANCE_V2.md), [KI](RACING_BALANCE_V3.md), [Run-Progression](ROGUELITE_DIFFICULTY_PROGRESSION.md) | `npm test -- tests/unit/arcade-race.test.js tests/unit/racing-balance-v3.test.js` |
 | Run-Kampagne, Karte und Teamfähigkeiten | `run.html`, `styles/run.css`, `src/ui/{run-launch,run-map-ui,run-race-ui}.js`, `src/championship/{roguelite-run,run-weekend,team-ability-strategy}.js`, `src/data/{run-map,team-abilities}.js` | Rennwochenende, Progression, Run-Store | [Kampagnenoberfläche](#kampagnenoberfläche), [Run-System](ROGUELITE_RUN_SYSTEM.md), [Fähigkeiten](TEAM_ABILITIES_V1.md), [Rücknavigation](CAMPAIGN_NAVIGATION.md) | `npx playwright test tests/browser/run-one-screen.spec.js`, `npm test -- tests/unit/roguelite-run.test.js tests/unit/team-ability-run.test.js` |
 | Frühere Kampagne, POV-Meisterschaft und Werkstatt | `campaign.html`, `src/ui/campaign-launch.js`, `src/championship/{campaign,campaign-weekend,pov-career}.js`, `src/management/pov-workshop.js` | Gemeinsames Rennwochenende, Kalender, getrennte Speicher | [Kampagne](CAMPAIGN.md), [POV-Karriere](POV_CAREER.md) | `npm test -- tests/unit/campaign.test.js tests/unit/pov-career.test.js` |
@@ -84,7 +84,11 @@ Die unabhängigen Quellen erhalten alle 13 Teams, 92 Fahrer und 22 Zeichnungen.
 `historical/track-defs.json` bewahrt zusätzlich ursprüngliche Kalender-Tupel.
 Der Export erhält Kalenderindizes, POV-Profile, Brücken sowie Bahrain-Unterbett
 und parallele Boxengasse. Originaldaten und erzeugte Dateien bleiben unverändert.
-`race-formats.js` stammt separat aus dokumentierten Referenzrunden.
+`scripts/build-race-formats.js` erzeugt `src/data/race-formats.js` mit drei
+Runden pro Strecke. Nur die Zeitprognose nutzt die dokumentierten Referenzrunden.
+Ein geladenes Wochenende behält `config.laps`, auch beim Wechsel vom Qualifying
+zum Rennen. Für historische Messungen verwenden die Tests die ursprüngliche
+[Rundentabelle aus PR #73](../tests/helpers/race-formats-v1.js).
 
 `campaign-config.js` definiert acht Strecken und 39 feste Fahrerplätze.
 `driver-attributes.js` hält deren feste Attribute; `DriverPersonalities` leitet

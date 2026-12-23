@@ -192,7 +192,7 @@ for (const [width, height] of viewports) {
     await expect(page.locator("#runStationDialog")).toContainText("Bahrain Grand Prix");
     await expect(page.locator("#runStationAction")).toHaveText("Rennwochenende öffnen");
     await expect(page.locator("#runStationArt .circuit-map")).toBeVisible();
-    await expect(page.locator("#runStationArt")).toContainText("8 Runden");
+    await expect(page.locator("#runStationArt")).toContainText("3 Runden");
     expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(beforeInspect);
     await shot("overworld-station-mobil");
     await page.keyboard.press("Escape");

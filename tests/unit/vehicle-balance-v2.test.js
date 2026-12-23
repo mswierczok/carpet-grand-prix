@@ -1,3 +1,4 @@
+import { raceFormatsV1 } from "../helpers/race-formats-v1.js";
 import{it,expect}from'vitest';
 import{readFileSync}from'node:fs';
 import{execFileSync}from'node:child_process';
@@ -71,7 +72,7 @@ it('belegt alle gemessenen Fahrzeug-/Rennvergleiche statt Zeiten oder Reihenfolg
  const read=name=>JSON.parse(gunzipSync(readFileSync(new URL('../../docs/vehicle-balance-v2/'+name+'.json.gz',import.meta.url)))),{api:A}=loadArcade({race:true}),previous=JSON.parse(readFileSync(new URL('../../docs/vehicle-performance/vehicles.json',import.meta.url)));
  for(const version of [1,2]){const solo=read('solo-v'+version),races=read('races-v'+version);expect(solo.solos).toHaveLength(104);expect(races.weekends).toHaveLength(32);
   expect(new Set(solo.solos.map(r=>r.trackId+':'+r.id)).size).toBe(104);expect(new Set(races.weekends.map(r=>r.trackId+':'+r.seed+':'+r.condition)).size).toBe(32);
-  for(const r of races.weekends){expect(r.qualifying).toHaveLength(13);expect(r.order).toHaveLength(13);expect(r.order.every(e=>e.finishTime>0&&e.completed===r.laps)).toBe(true);expect(r.laps).toBe(A.RaceFormats.get(r.trackId).laps);expect(r.order.every(e=>e.driverId===r.lineup[e.id])).toBe(true);}
+  for(const r of races.weekends){expect(r.qualifying).toHaveLength(13);expect(r.order).toHaveLength(13);expect(r.order.every(e=>e.finishTime>0&&e.completed===r.laps)).toBe(true);expect(r.laps).toBe(raceFormatsV1.get(r.trackId).laps);expect(r.order.every(e=>e.driverId===r.lineup[e.id])).toBe(true);}
   for(const row of solo.teams)expect(A.VehiclePerformance.get(row.id,{version,context:'campaign'})).toEqual(row.profile);
   if(version===1)for(const row of solo.solos)expect(row.measuredLap).toBeCloseTo(previous.tracks.find(t=>t.id===row.trackId).solo.find(t=>t.id===row.id).flyingSeconds,6);
   for(const[f,hash]of Object.entries(races.hashes)){const bytes=execFileSync('git',['show',(version===1?source:'1760fc07d0ce5d4e480fbdbe662aaf92e3063d45')+':src/'+f+'.js']);expect(createHash('sha256').update(bytes).digest('hex')).toBe(hash);}

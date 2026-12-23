@@ -13,7 +13,10 @@ it('kann unveränderte Messquellen vor Einführung der Navigation weiterhin lade
   const old=loadArcade({race:true,sourceRoot:pathToFileURL(root+'/')}).api,current=loadArcade({race:true}).api;
   expect(old.CampaignNavigation).toBeUndefined();expect(current.CampaignNavigation).toBeDefined();
   for(const A of[old,current])expect(A.DriverPersonalities.version).toBe(5);
-  const weekend=A=>A.RaceWeekend.create(A.TrackCatalog.get('bahrain'),{playerTeam:'t13'}).exportState();
-  expect(weekend(current)).toEqual(weekend(old));
+  const weekend=(A,laps)=>A.RaceWeekend.create(A.TrackCatalog.get('bahrain'),{playerTeam:'t13',laps}).exportState();
+  const saved=weekend(old);
+  expect(weekend(current).config.laps).toBe(3);
+  expect(weekend(current,saved.config.laps)).toEqual(saved);
+  expect(current.RaceWeekend.restore(saved).exportState()).toEqual(saved);
  }finally{rmSync(root,{recursive:true,force:true});}
 });

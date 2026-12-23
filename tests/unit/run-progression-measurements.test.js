@@ -1,15 +1,15 @@
+import { raceFormatsV1 } from "../helpers/race-formats-v1.js";
 import {it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {loadArcade} from '../helpers/arcade.js';
 const read=name=>JSON.parse(readFileSync('docs/roguelite-progression/'+name+'.json')),
  names=['baseline','levels-a','levels-b','skill-control','technical-control','korea-technical-control','natural-control','normal-control','hard-control'];
 it('bindet 111 vollständige native Wochenenden an den unveränderten Ausgangsstand und gemessenen Quellcode',()=>{
- const all=names.map(read),base=all[0],{api:A}=loadArcade({race:true});expect(all.reduce((n,r)=>n+r.weekends.length,0)).toBe(111);
+ const all=names.map(read),base=all[0];expect(all.reduce((n,r)=>n+r.weekends.length,0)).toBe(111);
  for(const [file,hash]of Object.entries(base.hashes))expect(createHash('sha256').update(execFileSync('git',['show',base.baseCommit+':src/'+file+'.js'])).digest('hex')).toBe(hash);
  for(const report of all.slice(1))for(const [file,hash]of Object.entries(report.hashes))expect(createHash('sha256').update(execFileSync('git',['show','949b4f4a976972682e30ce37400305185bc3137d:src/'+file+'.js'])).digest('hex')).toBe(hash);
- for(const report of all)for(const row of report.weekends){expect(row.order).toHaveLength(13);expect(row.qualifying).toHaveLength(13);expect(row.laps).toBe(A.RaceFormats.get(row.trackId).laps);
+ for(const report of all)for(const row of report.weekends){expect(row.order).toHaveLength(13);expect(row.qualifying).toHaveLength(13);expect(row.laps).toBe(raceFormatsV1.get(row.trackId).laps);
   expect(new Set(row.order.map(e=>e.id)).size).toBe(13);expect(row.order.every(e=>Number.isFinite(e.finishTime)&&e.finishTime>0)).toBe(true);expect(row.qualifying.every(e=>Number.isFinite(e.bestLap)&&e.bestLap>0)).toBe(true);
   if(report!==base)expect(row.contacts.every(c=>c.pair.length===2&&c.pair[0]!==c.pair[1]&&c.pair.every(id=>row.lineup[id]))).toBe(true);
   expect(row.order.map(e=>e.driverId)).toEqual(row.order.map(e=>row.lineup[e.id]));

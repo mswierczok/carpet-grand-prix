@@ -75,6 +75,7 @@ export async function capture3D(
               super(...args);
               const original = this.render;
               this.render = (scene, camera) => {
+                if (reviewCamera) globalThis.__reviewScene = scene;
                 let visibleCamera = camera;
                 if (reviewCamera && globalThis.__reviewDetail) {
                   const view = globalThis.__reviewDetail;
