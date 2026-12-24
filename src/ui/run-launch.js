@@ -230,7 +230,9 @@
   };
 
   const startAbility = id => M.abilities.find(ability => ability.id === id);
-  // Illustrations only. Each offer still uses its saved ID and has no bonus.
+  // Keep each value with its label even on narrow screens.
+  const startSummary = id => startAbility(id).effects
+    .map(effect => A.RunRewards.describe([effect]).replaceAll(" ", "\u00a0")).join(" · ");
   const insignia = {
     "start-placeholder-1": "M5 24a19 19 0 1 0 38 0 19 19 0 1 0-38 0 M7 20h34M24 24v18M9 34l15-14 15 14",
     "start-placeholder-2": "M28 6a12 12 0 0 0-13 16L5 33a6 6 0 0 0 9 9l12-12a12 12 0 0 0 15-14L32 23l-8-8 7-9Z",
@@ -253,7 +255,7 @@
       const path = document.createElementNS(icon.namespaceURI, "path");
       path.setAttribute("d", insignia[id]);
       icon.append(path);
-      button.append(icon, n("strong", startAbility(id).name), n("small", "Vorgemerkt · ohne Effekt"));
+      button.append(icon, n("strong", startAbility(id).name), n("small", run.version>=4 ? startSummary(id) : "Historischer Run · ohne Effekt"));
       button.onclick = () => { selectedAbility = id; markAbility(); };
       choices.append(button);
     }
@@ -266,7 +268,7 @@
   }
   el("runAbilityInfo").onclick = () => {
     const ability = startAbility(selectedAbility);
-    if (ability) info(ability.name, n("p", ability.description));
+    if (ability) info(ability.name, n("p", stored.game.version>=4 ? ability.description : "In diesem älteren Run hat die Startfähigkeit keinen Effekt."));
   };
   el("runConfirmAbility").onclick = () => {
     if (selectedAbility === null) return;
@@ -308,7 +310,7 @@
           ? " · Historisches Wochenende" : " · Gegnerstufe " + node.level), "hint"),
         ...(available ? [n("p", A.RunProgress.describe(run).detail, "run-tag")] : []),
       ] : []),
-      ...(node.kind === "event" && !choice ? [n("p", run.version===3 ? "Wähle eine Belohnung für deinen Build." : "Test-Event ohne Gameplay-Effekt.", "run-placeholder-note")] : []),
+      ...(node.kind === "event" && !choice ? [n("p", run.version>=3 ? "Wähle eine Belohnung für deinen Build." : "Test-Event ohne Gameplay-Effekt.", "run-placeholder-note")] : []),
       ...(choice ? [n("p", "Gespeicherte Wahl: " + (offer?.label || run.teamAbility.state.constructor.receipt.hybrid.name))] : []));
     stationAction.hidden = !available && !record;
     stationAction.textContent = record ? "Ergebnis ansehen" : station.action;
@@ -324,7 +326,7 @@
     const run = stored.game, id = run.phase.currentNode, content = run.eventContents[id];
     const type = M.eventTypes.find(t => t.id === content.typeId), dialog = el("runEventDialog");
     el("runEventTitle").textContent = `${type.symbol} ${type.name} · Event ${M.get(id).letter}`;
-    const current = run.version === 3, choices = el("runEventOffers");
+    const current = run.version >= 3, choices = el("runEventOffers");
     el("runEventDescription").textContent = current
       ? "Wähle eine Belohnung · " + (content.typeId === "service" ? "Gilt für Qualifying und Rennen des nächsten Wochenendes." : "Gilt bis Run-Ende.")
       : "Test-Event ohne Gameplay-Effekt.";
@@ -405,7 +407,7 @@
   }
 
   const bonus = ability => (ability.values.bonus * 100).toLocaleString("de-DE");
-  const versionedAbility = run => run.version === 3 ? A.TeamAbilities.current(run.campaign.teamId)
+  const versionedAbility = run => run.version >= 3 ? A.TeamAbilities.current(run.campaign.teamId)
     : run.version === 2 ? A.TeamAbilities.get(run.campaign.teamId) : null;
   function canChallenge(run) {
     return versionedAbility(run)?.id === "sector-poker" && run.campaign.stage === "ready" &&
@@ -456,10 +458,11 @@
   });
 
   function buildDetails(run) {
-    if(run.version!==3) return [];
+    if(run.version<3) return [];
     const B=A.RunRewards, team=A.TeamAbilityStrategy.upgrades(run);
     const track=run.campaign.stage==="interim"?null:run.campaign.trackId;
-    const values=B.totals(run.build,track);
+    const items=B.totals(run.build,track);
+    const values=run.version>=4 ? B.withStart(items,run.startAbility) : items;
     const group=n("div",undefined,"run-build");
     for(const [stat,bonus] of Object.entries(values)){
       const amount=bonus+(team[stat]||0);
@@ -468,6 +471,8 @@
       group.append(row);
     }
     const notes=[n("h3","Build · gegenüber Serienwerten"),group];
+    if(run.version>=4) notes.push(n("h3","Startfähigkeit / "+startAbility(run.startAbility).name),
+      n("p",startSummary(run.startAbility)));
     for(const item of [...run.build.items,...run.build.crew]){
       const kind=item.role?"Crew · "+item.role:item.onlyTrack?(item.onlyTrack===track?"Service · aktiv":"Service · verbraucht"):
         item.baseEffects?"Entwicklungslabor":item.id.startsWith("hybrid-")?"Hybrid":"Upgrade";
@@ -489,7 +494,7 @@
       ...buildDetails(run),
       ...(ability ? [n("h3", ability.name), n("p", ability.description), ...(run.version===2?[n("p",ability.condition)]:[])] : [n("p", "Historischer Run ohne Teamfähigkeiten.")]),
       ...(upgrades.length ? [n("p", upgrades.join(" · "))] : []),
-      n("p", startAbility(run.startAbility).name + " · Startfähigkeit ohne Effekt"),
+      ...(run.version<4?[n("p", startAbility(run.startAbility).name + " · Startfähigkeit ohne Effekt")]:[]),
       n("p", [`${driver.age} Jahre`,driver.nationality,driver.profile?.archetype].filter(Boolean).join(" · ")),
       ...(challenge ? [n("p", "Sektor-Poker: " + { pending: "angenommen", passed: "geschafft", failed: "nicht geschafft" }[challenge.status])] : []));
   };

@@ -157,7 +157,7 @@ Fortschritt, `RunWeekend` ausschließlich Sessionzugang und Neustartsperre.
 `RunStore` speichert aktive und archivierte Runs in einem neuen Bereich.
 Rennphysik und KI werden gemeinsam genutzt; das aktuelle versionierte
 Fahrzeug-/Qualifying-System gilt auch hier. Rendering und historische Daten bleiben erhalten.
-Start-/Eventangebote werden einmal pro Run erzeugt, zusätzliche Startfähigkeiten bleiben Platzhalter. Neue Teamfähigkeiten sind separat versioniert.
+Start- und Eventangebote hängen vom gespeicherten Seed ab. Die gewählte Startfähigkeit wirkt ab Format 4. Neue Teamfähigkeiten sind separat versioniert.
 Team, Fahrer und Build-Slots liegen außerhalb der Phase; Phasenabschluss und
 Prototyp-Abschluss sind getrennte Metadaten. Details: [ROGUELITE_RUN_SYSTEM.md](ROGUELITE_RUN_SYSTEM.md).
 
@@ -222,7 +222,7 @@ Rennen und POV-Meisterschaft haben keine automatische Progression.
 
 ## Teamfähigkeiten V2 und Eventbelohnungen
 
-Neue Runs verwenden Format 3 mit 20 Eventbelohnungen und 13 Teamfähigkeiten.
+Neue Runs verwenden Format 4 mit sechs Startfähigkeiten, 20 Eventbelohnungen und 13 Teamfähigkeiten.
 Nur der Spieler entwickelt seinen Build. Die KI behält ihre festen Rennstufen.
-Redwood bleibt das einzige freigeschaltete Starterteam. Format 1 und 2 behalten
+Redwood bleibt das einzige freigeschaltete Starterteam. Formate 1 bis 3 behalten
 ihre bisherigen Regeln. [Katalog, Speicherung und Messfahrten](TEAM_ABILITIES_V2_AND_ITEMS.md).

@@ -19,7 +19,7 @@
   }
   function validate(run, clone = true) {
     keys(run, fields);
-    need([1,2,3].includes(run.version) && run.kind === "roguelite-run" && run.configVersion === M.version);
+    need([1,2,3,4].includes(run.version) && run.kind === "roguelite-run" && run.configVersion === M.version);
     need(typeof run.id === "string" && /^run-[a-zA-Z0-9-]{8,100}$/.test(run.id));
     need(Number.isInteger(run.seed) && run.seed >= 0 && run.seed <= 0xffffffff);
     need(Number.isFinite(run.savedAt) && run.savedAt >= 0 && run.savedAt < 1e16);
@@ -59,7 +59,7 @@
       if (run.visited.length < run.route.length) need(current.kind === "race" && c.stage === "ready");
       const decided = run.route.filter(id => M.get(id).kind === "event" && id !== current.id);
       need(equal(run.decisions.map(d => d?.nodeId), decided));
-      for (const d of run.decisions) { keys(d, ["nodeId", "choiceId"]); if(run.version!==3)need(run.eventContents[d.nodeId].offers.some(o => o.id === d.choiceId)); }
+      for (const d of run.decisions) { keys(d, ["nodeId", "choiceId"]); if(run.version<3)need(run.eventContents[d.nodeId].offers.some(o => o.id === d.choiceId)); }
     }
     const expected = outcome(c);
     need(equal(run.outcome, expected));
@@ -73,7 +73,7 @@
   }
   function create({ id, seed, ...options }) {
     const generated = M.generate(seed);
-    const draft={ version: 3, kind: "roguelite-run", configVersion: M.version, id, seed,
+    const draft={ version: 4, kind: "roguelite-run", configVersion: M.version, id, seed,
       status: "active", phase: { id: M.phase.id, status: "active", currentNode: null },
       teamAbility:A.TeamAbilityStrategy.initial(options.teamId||A.CampaignConfig.initialTeam),
       startOffers: generated.startOffers, startAbility: null, eventContents: generated.events,
@@ -103,10 +103,10 @@
   }
   function completeEvent(run, choiceId) {
     const r = validate(run), id = r.phase.currentNode;
-    need(!A.TeamAbilityStrategy.pendingWorkshop(r)&&r.status === "active" && M.get(id)?.kind === "event" && (r.version===3 || r.eventContents[id].offers.some(o => o.id === choiceId)), "Diese Event-Entscheidung ist nicht verfügbar.");
+    need(!A.TeamAbilityStrategy.pendingWorkshop(r)&&r.status === "active" && M.get(id)?.kind === "event" && (r.version>=3 || r.eventContents[id].offers.some(o => o.id === choiceId)), "Diese Event-Entscheidung ist nicht verfügbar.");
     const next = M.outgoing(id)[0];
     r.decisions.push({ nodeId: id, choiceId:copy(choiceId) });
-    if(r.version===3){
+    if(r.version>=3){
       const built=A.RunRewards.replay(r);
       r.build.items=built.items; r.build.crew=built.crew;
       r.teamAbility.state.constructor=built.constructor;
@@ -177,5 +177,5 @@
   }
   const chooseWorkshop=(run,stat)=>validate(A.TeamAbilityStrategy.chooseWorkshop(validate(run),stat));
   const chooseChallenge=run=>validate(A.TeamAbilityStrategy.chooseChallenge(validate(run)));
-  A.RogueliteRun = Object.freeze({ version: 3, chooseWorkshop,chooseChallenge, create, validate, chooseAbility, reachable, enterEvent, completeEvent, beginRace, canRace, canOpenWeekend, capture, cutoff, canRestart, nodeState, compatibleProgress });
+  A.RogueliteRun = Object.freeze({ version: 4, chooseWorkshop,chooseChallenge, create, validate, chooseAbility, reachable, enterEvent, completeEvent, beginRace, canRace, canOpenWeekend, capture, cutoff, canRestart, nodeState, compatibleProgress });
 })();
