@@ -61,10 +61,10 @@
   function forDriving(id,trackId,version,racecraft) {
     // Separate race-only plan. The qualifying planner and V5 checkpoints
     // retain their original curve tables and cache keys.
-    if(racecraft===2&&version===5&&id==="expert"){
-      const prior=forDriving(id,trackId,version), key=prior.cacheKey+":racecraft2";
+    if((racecraft===2||racecraft===3)&&version===5&&id==="expert"){
+      const prior=forDriving(id,trackId,version), key=prior.cacheKey+":racecraft"+racecraft;
       if(!drivingV4.has(key))drivingV4.set(key,Object.freeze({...prior,cacheKey:key,
-        racecraft:2,defenseDistance:52,brakeDistance:prior.brakeDistance-1,
+        racecraft,defenseDistance:52,brakeDistance:prior.brakeDistance-1,
         brakeConfidence:.83,passingConfidence:Math.max(prior.passingConfidence,prior.cornerConfidence),
         steeringAnticipation:Math.max(prior.steeringAnticipation,1.25)}));
       return drivingV4.get(key);
