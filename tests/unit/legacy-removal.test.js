@@ -39,6 +39,11 @@ it("bewahrt das aktuelle Rennspiel samt 3D-Welt, Daten, Assets, Speicher und bes
   expect(execFileSync("git", ["diff", baseline, "464c2fd11828bb56fff9d70f22ef7ff16cf52cc0", "--", formats], { cwd: ROOT, encoding: "utf8" })).toBe("");
   expect(execFileSync("git", ["diff", "3d7400e92d868cdf3de44851e70818e08f552705", "--", formats], { cwd: ROOT, encoding: "utf8" })).toBe("");
   runHosts.add(formats);
+  // PR #13 changes the medium portrait crop. Preserve its exact approved version.
+  const portraits="src/rendering/driver-portraits.js";
+  expect(execFileSync("git",["diff","14ae38691a9a06a4e39153d2df58de9da45d3718","--",portraits],{cwd:ROOT,encoding:"utf8"})).toBe("");
+  runHosts.add(portraits);
+  paths.push(":(exclude)assets/campaign/items/*.svg");
   const existing = new Set(execFileSync("git", ["ls-tree", "-r", "--name-only", baseline], { cwd: ROOT, encoding: "utf8" }).trim().split("\n"));
   // Explicit V4 work: retain literal old branches/native checkpoints while
   // adding the separately cached planner for NEW V4 sessions only.

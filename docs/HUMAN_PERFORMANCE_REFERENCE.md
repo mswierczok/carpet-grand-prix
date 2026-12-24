@@ -1,4 +1,6 @@
-# Aktuelle menschliche Referenz und Redwood-Kontextvergleich
+# Historische menschliche Referenz und Redwood-Kontextvergleich
+
+Dieser Bericht dokumentiert die frühere Acht-Runden-Version. Für die heutige Kampagne gilt [Experten-KI V2](EXPERT_RACECRAFT_V2.md).
 
 Stand: 29. November 2026. Ausgangscommit: gemergter PR #59,
 `57844a7881e55d9dd04cf7c96b0786f48e1a5005`.

@@ -25,7 +25,7 @@
   22 Strecken, acht Kampagnenstrecken und Originalillustrationen erhalten.
   Datenquelle: `src/data/historical/`; versionierte Exporte mit
   `npm run check:arcade-data` prüfen. Kein Build liest Simulations-HTML.
-- Aktuelle menschliche Bahrain-Referenz: 31,903 s Qualifying / 256,261 s über
+- Historische menschliche Bahrain-Referenz: 31,903 s Qualifying / 256,261 s über
   acht Runden, Redwood/S. Colbe im neu gestarteten freien Rennen (historisch 72).
   Kampagnen-Redwood hat Stärke 64. Gegnerzeiten/-plätze aus freien Screenshots
   nicht zur Roguelite-Kalibrierung verwenden; Zeiten nicht still in den anderen
