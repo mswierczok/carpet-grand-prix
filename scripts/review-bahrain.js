@@ -233,6 +233,7 @@ writeFileSync(
           "bahrain-layout",
           "bahrain-materials3d",
           "illustrated-materials3d",
+          "country-details",
           "illustrated-kit3d",
           "environment-scenes",
           "environment-assets3d",

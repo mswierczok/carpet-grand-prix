@@ -15,6 +15,7 @@ export function createWorld(id = "bahrain") {
     "camera3d",
     "materials3d",
     "tracks3d",
+    "country-details",
     "illustrated-kit3d",
     "illustrated-materials3d",
     "bahrain-materials3d",

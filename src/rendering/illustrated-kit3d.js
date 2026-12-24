@@ -372,7 +372,15 @@
           boards.label(row, [0, 3.65, 0.36], [20, 3.2]);
         });
       }
-      return boards.finish();
+      const sites=A.CountryDetails.plan(surface,layout,room,reserved);
+      const scenery=object("country-details");
+      A.CountryDetails.add(scenery,sites);
+      const models=scenery.finish();
+      models.userData.sites=sites;
+      for(const mesh of models.children)mesh.castShadow=false;
+      const group=boards.finish();
+      group.add(models);
+      return group;
     }
     function finishShadows() {
       const g = new T.BufferGeometry();
