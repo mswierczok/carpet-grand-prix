@@ -53,12 +53,14 @@
   };
   const catalog = Object.entries(pools).flatMap(([type,rows])=>rows.map(([id,name,values,role])=>{
     const effects = Object.entries(values).map(([stat,n])=>Object.freeze({kind:"stat",stat,bonus:n/100}));
-    return Object.freeze({id,name,type,role:role||null,effects:Object.freeze(effects),
+    return Object.freeze({id,name,type,icon:"./assets/campaign/items/"+id+".svg",role:role||null,effects:Object.freeze(effects),
       hybridCompatible:type!=="recruitment",labEligible:type==="workshop"});
   }));
   function reward(id,teamId) {
-    const item=catalog.find(i=>i.id===id);
-    if(!item) throw Error("Unbekannte Belohnung.");
+    const entry=catalog.find(i=>i.id===id);
+    if(!entry) throw Error("Unbekannte Belohnung.");
+    // Never serialize presentation metadata into a reward or hybrid receipt.
+    const {icon,...item}=entry;
     return teamId==="t05" && item.labEligible
       ? A.TeamAbilityStrategy.enhanceUpgrade({...item,technical:true},{player:true,teamId}) : item;
   }

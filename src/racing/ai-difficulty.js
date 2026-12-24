@@ -58,7 +58,17 @@
     return id === "expert" && experts.has(trackId) ? experts.get(trackId) : profile;
   }
   const drivingV4 = new Map();
-  function forDriving(id,trackId,version) {
+  function forDriving(id,trackId,version,racecraft) {
+    // Separate race-only plan. The qualifying planner and V5 checkpoints
+    // retain their original curve tables and cache keys.
+    if(racecraft===2&&version===5&&id==="expert"){
+      const prior=forDriving(id,trackId,version), key=prior.cacheKey+":racecraft2";
+      if(!drivingV4.has(key))drivingV4.set(key,Object.freeze({...prior,cacheKey:key,
+        racecraft:2,defenseDistance:52,brakeDistance:prior.brakeDistance-1,
+        brakeConfidence:.83,passingConfidence:Math.max(prior.passingConfidence,prior.cornerConfidence),
+        steeringAnticipation:Math.max(prior.steeringAnticipation,1.25)}));
+      return drivingV4.get(key);
+    }
     if(version!==undefined&&version!==null&&![1,2,3,4,5].includes(version))throw Error('Unbekanntes KI-Planungsmodell.');
     if(version!==4&&version!==5)return forTrack(id,trackId);
     const key=id+':'+trackId,cacheKey=key+':driving'+version;

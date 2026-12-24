@@ -322,6 +322,17 @@
     openDialog(stationDialog);
   }
 
+  function itemArt(ids) {
+    const art=n("span",undefined,"run-item-art");
+    for(const id of ids){
+      const path=A.RunRewards.catalog.find(entry=>entry.id===id).icon;
+      const image=n("img");
+      image.alt="";
+      image.src=A.OverworldImages?.[path] || path;
+      art.append(image);
+    }
+    return art;
+  }
   function eventDialog() {
     const run = stored.game, id = run.phase.currentNode, content = run.eventContents[id];
     const type = M.eventTypes.find(t => t.id === content.typeId), dialog = el("runEventDialog");
@@ -356,6 +367,7 @@
       if(selected.size === 2){
         const item = A.TeamAbilityStrategy.combine(A.RunRewards.constructionOffer(id,content), [...selected]);
         confirm.textContent = "Hybrid übernehmen · " + A.RunRewards.describe(item.effects);
+        confirm.prepend(itemArt([...selected]));
       }
     }
     if(canCombine){
@@ -366,7 +378,8 @@
       const button = n("button");
       button.type = "button";
       button.dataset.choice = offer.id;
-      button.append(n("strong", offer.label), n("small", offer.description));
+      const summary=current ? offer.description.replace(/ · (Bis Run-Ende|Nächstes Wochenende)$/, "") : offer.description;
+      button.append(n("strong", offer.label), n("small", summary));
       button.onclick = () => {
         if(!combining) return finish(offer.id);
         if(selected.has(offer.id)) selected.delete(offer.id);
@@ -374,7 +387,17 @@
         refresh();
       };
       buttons.push(button);
-      choices.append(button);
+      if(current){
+        const row=n("div",undefined,"run-item-row");
+        const detail=n("button",undefined,"run-item-detail");
+        detail.setAttribute("aria-label",offer.label+" · Details");
+        detail.setAttribute("aria-haspopup","dialog");
+        detail.append(itemArt([offer.id]));
+        detail.onclick=()=>info(offer.label,itemArt([offer.id]),n("p",offer.description),
+          n("p","Wirkt auf dein Fahrzeug in Qualifying und Rennen."));
+        row.append(button,detail);
+        choices.append(row);
+      }else choices.append(button);
     }
     if(canCombine){
       confirm.onclick = () => finish([...selected]);
@@ -476,7 +499,12 @@
     for(const item of [...run.build.items,...run.build.crew]){
       const kind=item.role?"Crew · "+item.role:item.onlyTrack?(item.onlyTrack===track?"Service · aktiv":"Service · verbraucht"):
         item.baseEffects?"Entwicklungslabor":item.id.startsWith("hybrid-")?"Hybrid":"Upgrade";
-      notes.push(n("h3",kind+" / "+item.name),n("p",B.describe(item.effects)));
+      const ids=item.id.startsWith("hybrid-") ? run.teamAbility.state.constructor.receipt.componentIds : [item.id];
+      const row=n("div",undefined,"run-build-item");
+      const text=n("div");
+      text.append(n("h3",kind+" / "+item.name),n("p",B.describe(item.effects)));
+      row.append(itemArt(ids),text);
+      notes.push(row);
     }
     if(run.campaign.teamId==="t02") notes.push(n("p",run.teamAbility.state.constructor.used?"Konstrukteur verbraucht":"Konstrukteur verfügbar"));
     return notes;

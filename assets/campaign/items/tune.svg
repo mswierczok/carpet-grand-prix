@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+<defs>
+<linearGradient id="s" x2="35%" y2="100%">
+<stop stop-color="#fffef2"/>
+<stop offset=".48" stop-color="#b3c9d5"/>
+<stop offset="1" stop-color="#52647b"/>
+</linearGradient>
+<linearGradient id="b" x2="35%" y2="100%">
+<stop stop-color="#617388"/>
+<stop offset=".48" stop-color="#323f54"/>
+<stop offset="1" stop-color="#121c2c"/>
+</linearGradient>
+<linearGradient id="r" x2="35%" y2="100%">
+<stop stop-color="#ffab60"/>
+<stop offset=".48" stop-color="#ff4c29"/>
+<stop offset="1" stop-color="#ab2024"/>
+</linearGradient>
+<linearGradient id="g" x2="35%" y2="100%">
+<stop stop-color="#fff496"/>
+<stop offset=".48" stop-color="#ffbe24"/>
+<stop offset="1" stop-color="#da6017"/>
+</linearGradient>
+<linearGradient id="c" x2="35%" y2="100%">
+<stop stop-color="#a1fff1"/>
+<stop offset=".48" stop-color="#18cabe"/>
+<stop offset="1" stop-color="#06769c"/>
+</linearGradient>
+</defs>
+<ellipse cx="49" cy="82" rx="34" ry="6" fill="#060d1b" opacity=".32"/>
+<g stroke="#192336" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(-12 48 48)">
+<rect x="11" y="17" width="59" height="59" rx="3" fill="url(#s)" stroke-width="3"/>
+<rect x="15" y="12" width="5" height="11" rx="1" fill="url(#g)" stroke-width="1"/>
+<rect x="24" y="12" width="5" height="11" rx="1" fill="url(#g)" stroke-width="1"/>
+<rect x="33" y="12" width="5" height="11" rx="1" fill="url(#g)" stroke-width="1"/>
+<rect x="42" y="12" width="5" height="11" rx="1" fill="url(#g)" stroke-width="1"/>
+<rect x="51" y="12" width="5" height="11" rx="1" fill="url(#g)" stroke-width="1"/>
+<rect x="60" y="12" width="5" height="11" rx="1" fill="url(#g)" stroke-width="1"/>
+<rect x="18" y="25" width="45" height="44" rx="3" fill="url(#b)" stroke-width="3"/>
+<path d="M23 49H30L35 34L41 58L46 46H55" fill="none" stroke-width="3" stroke="#55f1ef"/>
+<g transform="translate(41 10) rotate(19 26 45)">
+<path d="M18 11L24 25L34 25L38 15L44 25Q45 37 34 40L33 73Q27 85 19 73L22 40Q7 31 18 11Z" fill="url(#s)" stroke-width="3" stroke="#192336"/>
+<ellipse cx="26" cy="71" rx="3" ry="3" fill="#192336" stroke-width="1"/>
+<path d="M26 43L25 63" fill="none" stroke-width="2" stroke="#fff5d5"/>
+</g>
+</g>
+</g>
+</svg>

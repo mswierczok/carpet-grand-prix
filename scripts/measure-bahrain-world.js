@@ -194,6 +194,7 @@ for (const viewport of ["desktop", "mobile"]) {
 const files = [
   "src/rendering/arcade3d.js",
   "src/rendering/bahrain3d.js",
+  "src/rendering/country-details.js",
   "src/rendering/illustrated-kit3d.js",
   "src/rendering/bahrain-materials3d.js",
   "src/rendering/illustrated-materials3d.js",

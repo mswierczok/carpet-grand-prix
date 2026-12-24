@@ -64,11 +64,13 @@ it("baut 21 eigenständige Themen mit sicheren Requisiten, identischer Straße u
   expect(ids).toHaveLength(21);
   expect(new Set(ids).size).toBe(21);
   expect(ids).not.toContain("bahrain");
+  checkSites(initial.world);
   initial.world.dispose();
   initial.materials.dispose();
   for (const id of ids) {
     const { world, surface, api, materials } = createWorld(id),
       p = api.Physics.parameters;
+    checkSites(world);
     expect(world.diagnostics().theme).toBe(id);
     expect(world.layout.objects.length).toBeGreaterThanOrEqual(3);
     expect([
@@ -170,3 +172,16 @@ it("baut 21 eigenständige Themen mit sicheren Requisiten, identischer Straße u
     materials.dispose();
   }
 }, 240000);
+
+function checkSites(world) {
+  const models = world.group.getObjectByName("country-details");
+  const sites = models.userData.sites;
+  expect(new Set(sites.map(s => s.motif)).size).toBe(3);
+  expect(sites.length).toBeLessThanOrEqual(12);
+  for (const s of sites) {
+    const min = ["summit", "ridge", "glass", "neon"].includes(s.motif) ? 32 : 15;
+    expect(world.layout.clearance(s.at, s.w, s.d)).toBeGreaterThanOrEqual(min);
+  }
+  expect(models.children.length).toBeGreaterThan(0);
+  for (const mesh of models.children) expect(mesh.castShadow).toBe(false);
+}
