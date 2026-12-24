@@ -9,13 +9,13 @@
     return p;
   }
   function validate(value) {
-    if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==3||![1,2,3,4,5].includes(value.version)||!Number.isInteger(value.seed)||value.seed<0||value.seed>4294967295)throw Error('Unbekanntes KI-Fahrermodell.');
+    if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==(value.version===5&&value.racecraft===2?4:3)||![1,2,3,4,5].includes(value.version)||!Number.isInteger(value.seed)||value.seed<0||value.seed>4294967295)throw Error('Unbekanntes KI-Fahrermodell.');
     const lineup=value.lineup, teams=CGPArcadeData.roster.teams;
     if(!lineup||Object.keys(lineup).length!==13||new Set(Object.values(lineup)).size!==13||teams.some(t=>!A.CampaignConfig.pools[t.id].includes(lineup[t.id])))throw Error('Ungültige KI-Fahrerzuordnung.');
     for(const id of Object.values(lineup))get(id);
-    return Object.freeze({version:value.version,seed:value.seed,lineup:Object.freeze({...lineup})});
+    return Object.freeze({version:value.version,seed:value.seed,lineup:Object.freeze({...lineup}),...(value.racecraft===2?{racecraft:2}:{})});
   }
-  const create=(lineup,seed)=>validate({version:5,seed,lineup});
+  const create=(lineup,seed,racecraft)=>validate({version:5,seed,lineup,...(racecraft===undefined?{}:{racecraft})});
   // Saved v1/v2/v3 decisions below remain literal. V4 uses signed, smooth
   // lap/section execution rather than charging low consistency a constant loss.
   function executionV4(memory,progress,trackId) {

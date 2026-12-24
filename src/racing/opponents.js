@@ -18,8 +18,9 @@
         } });
     }
     const p = parameters,
-      profile = options.progression ? A.RunProgression.planner(A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion), options.progression)
-        : A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion),
+      profile = options.progression ? A.RunProgression.planner(A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft), options.progression)
+        : A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft),
+      racecraft = profile.racecraft===2,
       returnAnticipation = profile.steeringAnticipation > 0
         ? 1 / Math.expm1(p.steerReturnResponse * Math.log1p(1 / profile.steeringAnticipation) / p.steerResponse) : 0,
       stride = 5,
@@ -120,9 +121,18 @@
         };
       });
     }
+    const raceDecisions=new WeakMap();
     function personalityFor(state, car) {
       const original = A.DriverPersonalities.decision(state.personality, car.s / surface.g.len, surface.id);
-      return options.progression ? A.RunProgression.decision(original, options.progression, state.personality.mode) : original;
+      const decision=options.progression ? A.RunProgression.decision(original, options.progression, state.personality.mode) : original;
+      if(!racecraft)return decision;
+      // Preserve driver differences but avoid large lap-to-lap swings in brake timing.
+      if(raceDecisions.has(decision))return raceDecisions.get(decision);
+      const adjusted={...decision,brakeLead:decision.brakeLead*.6,
+        cornerScale:decision.paceScale+.65*(decision.cornerScale-decision.paceScale),
+        maneuverHold:decision.maneuverHold*.8};
+      raceDecisions.set(decision,adjusted);
+      return adjusted;
     }
     function input(car, others, state, dt = 1 / 30) {
       const personality = state.personality ? personalityFor(state, car) : null,
@@ -165,7 +175,7 @@
           v.lane > Math.min(lane,target)-Math.max(2*p.halfWidth+1,v.clearance||0) && v.lane < Math.max(lane,target)+Math.max(2*p.halfWidth+1,v.clearance||0))),
         safeLane=(target,behind)=>safePhysicalLane(actualLane(target),behind);
       const rear = car.inRace === false ? null : traffic.find((v) => v.car.inRace !== false && v.gap < -2 * p.halfLength - 8 &&
-        v.gap > -profile.defenseDistance * (personality ? .65 + personality.profile.defensiveSkill*.0065 : 1) && v.car.speed > car.speed + 2);
+        v.gap > -profile.defenseDistance * (personality ? .65 + personality.profile.defensiveSkill*.0065 : 1) && v.car.speed > car.speed + (racecraft?2.5:2));
       if(personality && state.defenseLock && !traffic.some(v=>v.car.id===state.defenseLock&&v.car.inRace!==false&&v.gap>-150&&v.gap<25))state.defenseLock=null;
       if (state.defending && (car.inRace === false || !traffic.some((v) => v.car.inRace !== false && v.car.id === state.defending && v.gap < -12 && v.gap > -60)))
         state.defending = null;
@@ -175,15 +185,15 @@
         // only through a clear corridor; otherwise the normal blocker brake wins.
         state.lane=0;state.attacking=null;state.hold=.6;
       }
-      if (!ahead && !state.defending && rear && state.hold === 0 && (!personality || state.defenseLock!==rear.car.id)) {
+      if ((!racecraft || state.lane===0) && !ahead && !state.defending && rear && state.hold === 0 && (!personality || state.defenseLock!==rear.car.id)) {
         const a = surface.at(car.s + 20), b = surface.at(car.s + 90),
           bend = Math.atan2(Math.sin(b.ang - a.ang), Math.cos(b.ang - a.ang)),
           inside = Math.sign(bend) * passingOffset;
         // One early move while the attacker is still behind. Never sweep
         // across an adjacent car, assign a position or force an overtake.
-        if (Math.abs(bend) > 0.2 && Math.abs(inside - lane) > 3 && safeLane(inside, -24)) {
+        if (Math.abs(bend) > (racecraft ? .35 : .2) && Math.abs((racecraft?actualLane(inside):inside) - lane) > 3 && safeLane(inside, -24)) {
           state.lane = inside;
-          state.hold = 1.5;
+          state.hold = racecraft?1:1.5;
           state.defending = rear.car.id;
           if(personality)state.defenseLock=rear.car.id;
         }
@@ -193,7 +203,7 @@
       // Compare equal TRACK progress, not equal distances on different-radius
       // routes. A racecraft driver can exploit a genuinely shorter clear line
       // before a speed difference has appeared; there is no assigned overtake.
-      if(state.personality?.model>=4&&ahead&&!passing&&state.hold===0&&profile.smartPassing&&personality.smartPassing&&ahead.gap<60){
+      if(state.personality?.model>=4&&ahead&&!passing&&state.hold===0&&profile.smartPassing&&personality.smartPassing&&ahead.gap<60 && (!racecraft || (state.lane===0 && car.speed>ahead.car.speed+.4))){
         const choices=[-passingOffset,passingOffset].filter(target=>Math.abs(actualLane(target)-lane)>3&&safeLane(target));
         choices.sort((a,b)=>passingCostV4(car,a,state.lane)-passingCostV4(car,b,state.lane));
         if(choices.length&&passingCostV4(car,choices[0],state.lane)+.012+(100-personality.profile.racecraft)*.0003<passingCostV4(car,state.lane,state.lane)){
@@ -203,9 +213,10 @@
       if (
         ahead &&
         !passing &&
+        (!racecraft || (ahead.gap<42 && !state.defending && (state.lane===0 || car.speed>ahead.car.speed+4))) &&
         state.hold === 0 &&
         (ahead.car.speed < (state.personality?.model>=4?car.speed:path.pace) - (personality?.closingThreshold ?? 2) ||
-          (state.personality?.model>=4?ahead.gap<18+personality.risk*6&&car.speed>=ahead.car.speed-.2:ahead.gap < 20))
+          (state.personality?.model>=4?ahead.gap<(racecraft?12:18)+personality.risk*6&&car.speed>=ahead.car.speed-.2:ahead.gap < 20))
       ) {
         const choices = [-passingOffset, passingOffset].filter(
           (target) =>
@@ -240,7 +251,7 @@
             (Math.abs(v.lane - nominal.lane) < 5.8 ||
               (v.gap > 0 && Math.abs(v.lane - nominal.lane) < 12)),
         );
-        if (!busy) {
+        if (!busy && (!racecraft || safeLane(0))) {
           state.lane = 0;
           state.hold = 0.6;
           if(personality)state.attacking=null;
@@ -255,7 +266,21 @@
         {...car,lane},traffic,path,state,dt,profile.relativePassing?safePhysicalLane:safeLane):null;
       if(avoidance)path={...path,lane:avoidance.lane};
       if(personality && state.attacking && !traffic.some(v=>v.car.id===state.attacking&&v.gap>-30&&v.gap<120))state.attacking=null;
-      const lineOffset = personality && !traffic.some(v=>Math.abs(v.gap)<30) ? personality.lineOffset : 0;
+      let lineOffset = personality && !traffic.some(v=>Math.abs(v.gap)<30) ? personality.lineOffset : 0;
+      // Keep space for a car alongside, even if both racing lines converge
+      // at an apex. Limit correction to the paved envelope, never the pose.
+      let room=0;
+      if(racecraft&&!avoidance){
+        let left=-surface.roadRadius+profile.edgeMargin,right=-left;
+        for(const v of traffic){
+          if(Math.abs(v.gap)>2*p.halfLength+2)continue;
+          const clearance=Math.max(6.2,v.clearance);
+          if(v.lane<lane)left=Math.max(left,v.lane+clearance);
+          else right=Math.min(right,v.lane-clearance);
+        }
+        if(left<=right)room=clamp(clamp(path.lane,left,right)-path.lane,-4,4);
+      }
+      lineOffset+=room;
       const look = clamp(8 + car.speed * profile.look, 12, 35),
         baseTarget = path.route.at(path.s + look),
         target = avoidance?.target || (lineOffset ? {...baseTarget,x:baseTarget.x-Math.sin(baseTarget.ang)*lineOffset,y:baseTarget.y+Math.cos(baseTarget.ang)*lineOffset} : baseTarget),
@@ -323,9 +348,13 @@
           buffer =
             2 * p.halfLength +
             (personality?.reactionGap ?? 2) +
-            car.speed * (state.personality?.model>=4?.055:.035) +
-            closing * 0.15 +
+            car.speed * (racecraft ? .033 : state.personality?.model>=4 ? .055 : .035) +
+            closing * (racecraft ? .22 : .15) +
             (closing * closing) / (2 * p.braking * 0.8);
+        // For a closing pair start shedding the relative speed progressively,
+        // before the emergency buffer. A matched pair can still draft.
+        if(racecraft && closing>1 && blocker.gap<buffer+closing*.24)
+          desired=Math.min(desired,blocker.car.longitudinalSpeed+Math.max(0,blocker.gap-buffer)/.24);
         if (blocker.gap < buffer)
           desired = Math.min(
             desired,
