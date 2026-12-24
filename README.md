@@ -77,6 +77,10 @@ Abstände: [VEHICLE_BALANCE_V2.md](docs/VEHICLE_BALANCE_V2.md).
 
 ## Racing Balance V3
 
+Aktuelle menschliche Bestleistungen und der Unterschied zwischen freiem Redwood
+(Stärke 72) und Kampagnen-Redwood (64):
+[Referenz und reproduzierbarer Vergleich](docs/HUMAN_PERFORMANCE_REFERENCE.md).
+
 Neue Kampagnenwochenenden verwenden KI-Fahrermodell V5 mit kontinuierlicher
 Bremsplanung, dosierten Pedalen, deterministischen Konstanzphasen und sicherer
 Nutzung der Außenlinie. Fahrzeug-V2 und die alten KI-Modelle bleiben erhalten.

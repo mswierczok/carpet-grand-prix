@@ -1,4 +1,6 @@
 // Validate and summarise actual native measurements; never invent missing data.
+// Historical PR59 report: its retired human references reproduce THAT report.
+// Current calibration source: docs/human-reference/bahrain-reference.json.
 import{readFileSync,writeFileSync,mkdirSync,existsSync}from'node:fs';
 import{gzipSync,gunzipSync}from'node:zlib';
 import{execFileSync}from'node:child_process';
