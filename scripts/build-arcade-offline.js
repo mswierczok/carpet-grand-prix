@@ -19,7 +19,9 @@ function source(file) {
     const paths = readdirSync(new URL(directory, root)).filter(name => name.endsWith(".svg") || ["hartmann.webp", "paddock.webp"].includes(name)).sort();
     const stations = readdirSync(new URL(directory + "stations/", root))
       .filter(name => name.endsWith(".webp")).sort().map(name => "stations/" + name);
-    const images = Object.fromEntries([...paths, ...stations].map(name => {
+    const items = readdirSync(new URL(directory + "items/", root))
+      .filter(name => name.endsWith(".svg")).sort().map(name => "items/" + name);
+    const images = Object.fromEntries([...paths, ...stations, ...items].map(name => {
       const path = directory + name;
       const type = name.endsWith(".webp") ? "image/webp" : "image/svg+xml";
       return [path, `data:${type};base64,` + readFileSync(new URL(path, root)).toString("base64")];

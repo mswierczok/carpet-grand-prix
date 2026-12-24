@@ -45,7 +45,12 @@ test('Teamfähigkeiten: echte Redwood-Belohnung wird einmal gewählt, gespeicher
  await page.locator('[data-workshop-stat=braking]').click();let run=await current(page);expect(run.teamAbility.state.workshop).toEqual([{trackId:'bahrain',stat:'braking'}]);expect(run.build.vehicleUpgrades[0].bonus).toBe(.0075);
  const originalResults=run.campaign.completed;await page.reload();await expect(page.locator('[data-workshop-stat]')).toHaveCount(0);expect((await current(page)).campaign.completed).toEqual(originalResults);
  await enterRunStation(page, "event-a");
- await expect(page.locator('#runEventOffers button')).toHaveCount(3);
+ await expect(page.locator('#runEventOffers [data-choice]')).toHaveCount(3);
+ await expect(page.locator('.run-item-detail img')).toHaveCount(3);
+ await page.getByRole('button',{name:'Sportbremsen · Details'}).click();
+ await expect(page.locator('#runInfoDialog img')).toBeVisible();
+ await page.keyboard.press('Escape');
+ expect((await current(page)).build.items).toHaveLength(0);
  await page.screenshot({path:info.outputPath('items.png')});
  await page.locator('[data-choice=brakes]').click();
  await page.locator('#runIdentityDetails').click();
@@ -83,6 +88,7 @@ test('Konstrukteur: Vorschau, Abbruch, Übernahme und Reload im mobilen Offline-
     await page.locator("[data-choice=injection]").click();
     await page.locator("[data-choice=brakes]").click();
     const button=page.getByRole("button",{name:/Hybrid übernehmen/});
+    await expect(button.locator("img")).toHaveCount(2);
     await expect(button).toContainText("1,05 %");
     await expect(button).toContainText("1,4 %");
     await expect(page.locator("[data-choice=suspension]")).toBeDisabled();
@@ -97,5 +103,7 @@ test('Konstrukteur: Vorschau, Abbruch, Übernahme und Reload im mobilen Offline-
   expect((await current(page)).build.items).toHaveLength(1);
   await page.locator("#runIdentityDetails").click();
   await expect(page.locator("#runInfoDialog")).toContainText("Konstrukteur verbraucht");
+  await expect(page.locator(".run-build-item img")).toHaveCount(2);
+  await expect.poll(()=>page.locator(".run-build-item img").evaluateAll(images=>images.every(i=>i.naturalWidth>0))).toBe(true);
   expect(await page.evaluate(()=>[window.scrollY,document.documentElement.scrollWidth])).toEqual([0,320]);
 });

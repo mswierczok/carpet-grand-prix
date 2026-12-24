@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+<defs>
+<linearGradient id="s" x2="35%" y2="100%">
+<stop stop-color="#fffef2"/>
+<stop offset=".48" stop-color="#b3c9d5"/>
+<stop offset="1" stop-color="#52647b"/>
+</linearGradient>
+<linearGradient id="b" x2="35%" y2="100%">
+<stop stop-color="#617388"/>
+<stop offset=".48" stop-color="#323f54"/>
+<stop offset="1" stop-color="#121c2c"/>
+</linearGradient>
+<linearGradient id="r" x2="35%" y2="100%">
+<stop stop-color="#ffab60"/>
+<stop offset=".48" stop-color="#ff4c29"/>
+<stop offset="1" stop-color="#ab2024"/>
+</linearGradient>
+<linearGradient id="g" x2="35%" y2="100%">
+<stop stop-color="#fff496"/>
+<stop offset=".48" stop-color="#ffbe24"/>
+<stop offset="1" stop-color="#da6017"/>
+</linearGradient>
+<linearGradient id="c" x2="35%" y2="100%">
+<stop stop-color="#a1fff1"/>
+<stop offset=".48" stop-color="#18cabe"/>
+<stop offset="1" stop-color="#06769c"/>
+</linearGradient>
+</defs>
+<ellipse cx="49" cy="82" rx="34" ry="6" fill="#060d1b" opacity=".32"/>
+<g stroke="#192336" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(-12 48 48)">
+<rect x="8" y="15" width="45" height="20" rx="3" fill="url(#r)" stroke-width="3"/>
+<ellipse cx="49" cy="47" rx="33" ry="33" fill="url(#s)" stroke-width="3"/>
+<rect x="57" y="65" width="21" height="18" rx="3" fill="url(#b)" stroke-width="3"/>
+<ellipse cx="48" cy="47" rx="25" ry="25" fill="#192336" stroke-width="3"/>
+<g transform="rotate(0 48 47)">
+<path d="M48 48Q39 38 46 25Q46 40 56 46Z" fill="url(#s)" stroke-width="1" stroke="#192336"/>
+</g>
+<g transform="rotate(45 48 47)">
+<path d="M48 48Q39 38 46 25Q46 40 56 46Z" fill="url(#s)" stroke-width="1" stroke="#192336"/>
+</g>
+<g transform="rotate(90 48 47)">
+<path d="M48 48Q39 38 46 25Q46 40 56 46Z" fill="url(#s)" stroke-width="1" stroke="#192336"/>
+</g>
+<g transform="rotate(135 48 47)">
+<path d="M48 48Q39 38 46 25Q46 40 56 46Z" fill="url(#s)" stroke-width="1" stroke="#192336"/>
+</g>
+<g transform="rotate(180 48 47)">
+<path d="M48 48Q39 38 46 25Q46 40 56 46Z" fill="url(#s)" stroke-width="1" stroke="#192336"/>
+</g>
+<g transform="rotate(225 48 47)">
+<path d="M48 48Q39 38 46 25Q46 40 56 46Z" fill="url(#s)" stroke-width="1" stroke="#192336"/>
+</g>
+<g transform="rotate(270 48 47)">
+<path d="M48 48Q39 38 46 25Q46 40 56 46Z" fill="url(#s)" stroke-width="1" stroke="#192336"/>
+</g>
+<g transform="rotate(315 48 47)">
+<path d="M48 48Q39 38 46 25Q46 40 56 46Z" fill="url(#s)" stroke-width="1" stroke="#192336"/>
+</g>
+<ellipse cx="48" cy="47" rx="7" ry="7" fill="url(#r)" stroke-width="3"/>
+<rect x="9" y="12" width="8" height="26" rx="3" fill="url(#b)" stroke-width="3"/>
+<path d="M55 19Q71 22 75 40" fill="none" stroke-width="2" stroke="#fff5d5"/>
+</g>
+</g>
+</svg>
