@@ -1,3 +1,4 @@
+import {expertGrid} from "./lib/expert-grid.js";
 // Fixed 30 Hz controls. Native 120 Hz physics and timing, no pose or result edits.
 import {loadArcade} from "../tests/helpers/arcade.js";
 import {racingDiagnostics} from "./lib/racing-diagnostics.js";
@@ -5,23 +6,9 @@ import {mkdirSync,writeFileSync,readFileSync} from "node:fs";
 const {api:A}=loadArcade({race:true,processRealm:true});
 const [version="1",tracks="bahrain,canada,korea,france,england,russia,italy,japan",seeds="42,4171",cases="grid"]=process.argv.slice(2);
 const dir="dist/expert";mkdirSync(dir,{recursive:true});
-const paths={bahrain:"",canada:"a",korea:"b",france:"ac",england:"ad",russia:"be",italy:"acf",japan:"beg"};
 const mean=a=>a.reduce((n,x)=>n+x,0)/a.length;
 for(const track of tracks.split(","))for(const seed of seeds.split(",").map(Number))for(const test of cases.split(",")){
- const key=track+"-"+seed+"-"+test,level=A.RunMap.get(track).level,team="t13",driver="d012";
- const run=A.RogueliteRun.create({id:"run-expert-compare",seed,driverId:driver,difficulty:"expert"});
- const startAbility=run.startOffers[0];
- if(test!=="bare"&&test!=="noitems")for(const letter of paths[track]){
-   const nodeId="event-"+letter;
-   run.decisions.push({nodeId,choiceId:run.eventContents[nodeId].offers[0].id});
- }
- const build=A.RunRewards.replay(run);
- const model={version:3,startAbility,challenge:null,itemUpgrades:A.RunRewards.totals(build,track),
-   playerUpgrades:{...A.TeamAbilities.emptyUpgrades(),acceleration:test==="bare"?0:.0075*(level-1)}};
- const lineup=A.CampaignConfig.lineup(team,driver,track);
- const driving={...A.DriverPersonalities.create(lineup,A.DriverPersonalities.hash(seed+":"+track)),...(version==="2"?{racecraft:2}:{})};
- const options={playerTeam:team,difficulty:"expert",performance:A.VehiclePerformance.current.campaign,driving,
-  progression:{version:1,level},teamAbilities:model,diagnostics:true,catchup:test!=="nohelp"&&test!=="replay",slipstream:test!=="nowake"&&test!=="replay"};
+ const {options,key,model,run,lineup,team}=expertGrid(A,track,seed,test,version);
  const defenses=[],attacks=[],original=A.Opponents;
  // Observe committed targets without changing a single control input.
  if(test==="duel")A.Opponents={...original,create(...args){
