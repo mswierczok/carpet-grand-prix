@@ -23,6 +23,12 @@
   const get = id => { const d=all.find(x=>x.teamId===id||x.id===id); if(!d)throw Error('Unbekannte Teamfähigkeit.');return d; };
   const emptyUpgrades = () => ({acceleration:0,braking:0,grip:0});
   function validateDescriptor(v) {
+    if(v?.version===3){
+      const {startAbility,...model}=v;
+      A.RunRewards.start(startAbility);
+      validateDescriptor({...model,version:2});
+      return freeze(JSON.parse(JSON.stringify(v)));
+    }
     if(v?.version===2){
       const b=v.itemUpgrades;
       if(Object.keys(v).sort().join(',')!=='challenge,itemUpgrades,playerUpgrades,version'||!b||

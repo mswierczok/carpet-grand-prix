@@ -2,10 +2,13 @@
 import {loadArcade} from "../tests/helpers/arcade.js";
 import {driveNative} from "../tests/helpers/run-fixtures.js";
 import {futureTeamRun} from "../tests/helpers/team-abilities.js";
-import {writeFileSync} from "node:fs";
+import {mkdirSync,writeFileSync} from "node:fs";
 const {api:A}=loadArcade({race:true,processRealm:true}), R=A.RogueliteRun;
 const mode=process.argv[2]||"campaign", seed=42, results=[];
 if(!["bare","items","campaign","oracle"].includes(mode)) throw Error("Modus: bare, items, campaign oder oracle");
+const starts=process.argv.includes("--starts");
+if(starts&&mode!=="campaign")throw Error("--starts benötigt campaign");
+if(starts)mkdirSync("dist",{recursive:true});
 const eventIds=["event-a","event-d","event-g"], picks=["injection","lea","tune"];
 function measure(w,team){
   w.startQualifying();
@@ -30,6 +33,7 @@ function measure(w,team){
 const defense=new Set();
 if(mode==="campaign"||mode==="oracle"){
   let r=mode==="oracle"?futureTeamRun(A,"t01"):R.create({id:"run-v2-redwood-042",seed,driverId:"d012",difficulty:"beginner"});
+  if(!starts)r.version=3; // Published V2 comparison runs predate active start abilities.
   if(mode==="oracle")r.campaign.options.difficulty="expert";
   r=R.chooseAbility(r,r.startOffers[0]);
   for(let i=0;i<4;i++){
@@ -57,4 +61,4 @@ if(mode==="campaign"||mode==="oracle"){
     measure(w,team);
   }
 }
-writeFileSync("docs/team-abilities/"+mode+"-v2.json",JSON.stringify({seed,mode,defense:[...defense],results},null,2)+"\n");
+writeFileSync(starts?"dist/start-abilities.json":"docs/team-abilities/"+mode+"-v2.json",JSON.stringify({seed,mode,defense:[...defense],results},null,2)+"\n");

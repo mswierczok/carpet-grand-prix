@@ -1,6 +1,6 @@
 # Teamfähigkeiten V2 und Eventbelohnungen
 
-Basis ist PR #74, Commit `0a1489a1d0c70b980dc9c0c47565fc43be250c79`. Neue Runs verwenden Format 3. Nur Redwood ist zum Start freigeschaltet. Die Tests verwenden isolierte Teamstände. Kein Menüschalter verändert die Freischaltung.
+Basis ist PR #74, Commit `0a1489a1d0c70b980dc9c0c47565fc43be250c79`. PR #75 führte Format 3 ein. Für neue Runs gilt inzwischen [Format 4](#startfähigkeiten-ab-format-4). Nur Redwood ist zum Start freigeschaltet. Die Tests verwenden isolierte Teamstände. Kein Menüschalter verändert die Freischaltung.
 
 ## Fähigkeiten
 
@@ -22,7 +22,7 @@ Die sieben situativen Rennwirkungen gelten für das jeweilige Spieler- und KI-Au
 | Vespera | Mut zur Lücke erhöht beim Nebeneinanderfahren Lenkreaktion und Beschleunigung um je 1 %. | ja |
 | Redwood | Werkstattwunder gewährt nach jedem bestandenen Nichtfinale genau eine Wahl zwischen Beschleunigung, Bremskraft und Grip mit je +0,75 %. Maximal drei Wahlen. | – |
 
-Das HUD verwendet den aktiven Simulationszustand, die Orakelmeldung, die Sektorprüfung oder beim Aufstellen die wirksamen Redwood-Verbesserungen. Der Build-Dialog zeigt die dauerhaften und aktuell gültigen Beiträge. Die sechs separaten Startfähigkeiten bleiben als wirkungslos gekennzeichnet und gespeichert. Sie gehen nicht in die Rechnung ein.
+Das HUD verwendet den aktiven Simulationszustand, die Orakelmeldung, die Sektorprüfung oder beim Aufstellen die wirksamen Redwood-Verbesserungen. Der Build-Dialog zeigt die dauerhaften und aktuell gültigen Beiträge. Bis einschließlich Format 3 bleiben Startfähigkeiten ohne Wirkung.
 
 ## Katalog 1
 
@@ -93,3 +93,35 @@ Die Browserprüfung verwendet Desktop-Chromium und mobile Chromium-Emulation. Ei
 [Redwood vor Japan, 393 × 852](team-abilities/build-mobile-v2.webp) · [Desktop, 1366 × 768](team-abilities/build-desktop-v2.webp) · [Werkstatt](team-abilities/items-desktop-v2.webp) · [Alderwick im Offline-Build, 320 × 568](team-abilities/hybrid-mobile-v2.webp)
 
 Die beiden Redwood-Ansichten stammen aus dem über „Kampagne fortsetzen“ geladenen Teststand vor Japan. Reproduktion mit `node scripts/measure-run-rewards.js campaign --export` nach dem Offline-Build. Der optionale JSON-Export liegt unter `dist/redwood-before-final.json`. Im separaten Alderwick-Test bleiben beide Komponenten bis zur Bestätigung unverbraucht. Escape und Reload erhalten das Angebot. Nach Bestätigung bleibt ein Hybrid mit +1,05 % Beschleunigung und +1,4 % Bremskraft.
+
+## Startfähigkeiten ab Format 4
+
+Drei Angebote aus demselben Seed, eine dauerhafte Wahl vor Bahrain. Die Werte gelten in jedem Qualifying und Rennen. Sie addieren sich nur beim Spieler zu den Event- und Werkstattwerten. „Mut zum Start“ wirkt bei jeder Beschleunigung.
+
+| Startfähigkeit | Wirkung |
+| --- | --- |
+| Ruhige Hand | +1,5 % Lenkreaktion einschließlich Rückstellung |
+| Improvisation | +1,5 % Bremskraft |
+| Teamgeist | +1 % Kurvengrip |
+| Technikblick | +0,5 % Höchsttempo |
+| Mut zum Start | +1 % Beschleunigung |
+| Gute Vorbereitung | +0,75 % Bremskraft und +0,5 % Kurvengrip |
+
+Die bisherigen Auswahl-IDs bleiben stabil. Der Wochenend-Deskriptor `teamAbilities` V3 enthält die gewählte ID zusätzlich zu den unveränderten V2-Werten. `RunRewards.withStart` berechnet die Summe aus dem Katalog für Build-Dialog und Fahrzeugprofil. Das Inventar enthält keine zweite Kopie des Bonus. Ein abweichender Auswahlschlüssel im laufenden Wochenende scheitert an der Validierung. Formate 1–3 werden nicht migriert.
+
+### Vergleich mit PR #75
+
+`tests/fixtures/format3-before-start.json` stammt aus `19e1a96`, erzeugt vor der Änderung mit Redwood, d012, Seed 42 und gestartetem Bahrain-Qualifying. Der Test prüft den unveränderten Export und die Wiederaufnahme. Die früheren Messbefehle bleiben auf Format 3 festgelegt.
+
+Nach dem Offline-Build schreibt `node scripts/measure-run-rewards.js campaign --starts` den neuen Lauf nach `dist/start-abilities.json`. Gleiche Eingabestrategie, Seed 42, drei Runden, gleiche Werkstatt und Items wie [im Vergleichslauf](team-abilities/campaign-v2.json).
+
+| Rennen | Format 3 ohne Startbonus | Format 4 mit Technikblick |
+| --- | --- | --- |
+| Bahrain | 100,095 s P1 | 99,601 s P1 |
+| Kanada | 92,899 s P1 | 92,691 s P1 |
+| England | 89,933 s P5 | 89,785 s P5 |
+| Japan | 127,642 s P6 | 121,481 s P1 |
+
+Ein einzelner Seed zeigt die Wirkung im Verkehr. Die Zeitdifferenz in Japan hängt auch vom Rennverlauf ab und ist kein garantierter Zeitgewinn. Die Werte sind ein erster Balancevorschlag.
+
+[Auswahl und Build bei 320 × 568](team-abilities/start-mobile.webp) · [Auswahl am Desktop](team-abilities/start-desktop.webp)

@@ -5,6 +5,30 @@
   const names = Object.keys(labels);
   const describe = effects => effects.map(({stat,bonus}) =>
     labels[stat]+" "+(bonus>0?"+":"")+String(Math.round(bonus*100000)/1000).replace(".",",")+" %").join(" · ");
+  // Stable IDs keep the seed draw identical to formats 1–3.
+  const starts = Object.freeze([
+    ["Ruhige Hand", "handling", .015],
+    ["Improvisation", "braking", .015],
+    ["Teamgeist", "grip", .01],
+    ["Technikblick", "topSpeed", .005],
+    ["Mut zum Start", "acceleration", .01],
+    ["Gute Vorbereitung", "braking", .0075, "grip", .005],
+  ].map(([name,stat,bonus,second,extra],i) => {
+    const effects = [Object.freeze({stat,bonus})];
+    if(second) effects.push(Object.freeze({stat:second,bonus:extra}));
+    return Object.freeze({id:"start-placeholder-"+(i+1),name,implemented:true,effects:Object.freeze(effects),
+      description:describe(effects)+" für dein Auto in jedem Qualifying und Rennen bis zum Run-Ende."});
+  }));
+  function start(id) {
+    const ability = starts.find(a=>a.id===id);
+    if(!ability) throw Error("Unbekannte Startfähigkeit.");
+    return ability;
+  }
+  function withStart(values,id) {
+    const combined = {...values};
+    for(const {stat,bonus} of start(id).effects) combined[stat]+=bonus;
+    return combined;
+  }
   const pools = {
     workshop: [
       ["injection","Einspritzung",{acceleration:1.5}], ["brakes","Sportbremsen",{braking:2}],
@@ -105,5 +129,5 @@
     return run.campaign.teamId==="t02" && !run.teamAbility.state.constructor.used &&
       constructionOffer(nodeId,run.eventContents[nodeId]).items.filter(i=>i.hybridCompatible).length>=2;
   }
-  A.RunRewards=Object.freeze({version:1,canCombine,catalog:Object.freeze(catalog),labels:Object.freeze(labels),events,replay,totals,describe,constructionOffer});
+  A.RunRewards=Object.freeze({version:1,starts,start,withStart,canCombine,catalog:Object.freeze(catalog),labels:Object.freeze(labels),events,replay,totals,describe,constructionOffer});
 })();

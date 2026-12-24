@@ -1,10 +1,10 @@
 # Roguelite Phase 1 – feste Run-Map
 
-Seit [Teamfähigkeiten V1](TEAM_ABILITIES_V1.md) besitzen neue Runs Format 2 mit
-echten Teamfähigkeiten und Redwood-Werkstattentscheidungen. Die Aussagen zu
-Teamfähigkeits-Platzhaltern und leeren Build-Slots unten beschreiben das weiterhin
-unterstützte ursprüngliche Format 1. Zusätzliche Startfähigkeiten und Event-Items
-bleiben auch im neuen Format ausdrücklich Platzhalter.
+Die Beschreibung der Platzhalter unten dokumentiert das ursprüngliche Format 1.
+Format 2 ergänzte [Teamfähigkeiten](TEAM_ABILITIES_V1.md), Format 3 die
+[Eventbelohnungen](TEAM_ABILITIES_V2_AND_ITEMS.md). Neue Runs verwenden
+[Format 4 mit aktiven Startfähigkeiten](TEAM_ABILITIES_V2_AND_ITEMS.md#startfähigkeiten-ab-format-4).
+Frühere Spielstände behalten ihre Regeln.
 
 Späterer Nutzerauftrag: Die bestätigte Rückkehr zur Kampagnenübersicht darf ein
 unfertiges Wochenende zurücksetzen; vollständige Neustarts archivieren den alten

@@ -31,9 +31,7 @@
     { id: "deal", name: "Der Deal", symbol: "◇", future: "Vorteile mit möglichen Nachteilen" },
     { id: "service", name: "Service", symbol: "✚", future: "Reparaturen und Unterstützung" },
   ];
-  const abilities = ["Ruhige Hand", "Improvisation", "Teamgeist", "Technikblick", "Mut zum Start", "Gute Vorbereitung"]
-    .map((name, i) => ({ id: "start-placeholder-" + (i + 1), name, implemented: false,
-      description: "Entwicklungsplatzhalter · während des gesamten Runs vorgemerkt. Noch kein passiver Effekt und kein Leistungsbonus." }));
+  const abilities = A.RunRewards.starts;
   const phase = { id: "phase-1", name: "Kinderzimmer Grand Prix", first: "bahrain", nodes, edges, nextPhase: null };
   const get = id => nodes.find(n => n.id === id);
   const outgoing = id => edges.filter(e => e[0] === id).map(e => e[1]);

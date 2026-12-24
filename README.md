@@ -9,7 +9,7 @@ Im [Hauptmenü](play.html) kannst du die Roguelite-Kampagne starten oder
 fortsetzen und die Einstellungen öffnen. Die Kampagne startet mit Redwood GP und einem von
 drei festen Fahrern. Phase 1 führt über vier Rennen und drei Events durch einen
 Pool von acht Strecken. Bahrain ist der Einstieg; im Finale zählt nur P1.
-Zusätzliche Startfähigkeiten und Event-Inhalte sind weiterhin klar markierte Platzhalter. Neue Runs besitzen feste Teamfähigkeiten und echte Redwood-Werkstattentscheidungen.
+Vor Bahrain wählst du einen von drei Startboni. Im Build siehst du die Wirkung zusammen mit Werkstatt, Crew und Eventbelohnungen.
 Alle 22 Originalstrecken,
 13 Teams und 92 historischen Fahreridentitäten bleiben technisch erhalten.
 Frühere Kampagnen und POV-Spielstände sind über den Spielstandbereich der
@@ -93,7 +93,7 @@ Formeln, native Vergleiche und offene Balancing-Punkte:
 
 ## Teamfähigkeiten V2 und Eventbelohnungen
 
-Neue Runs verwenden Format 3 mit 20 Eventbelohnungen und 13 Teamfähigkeiten.
+Neue Runs verwenden Format 4 mit sechs Startfähigkeiten, 20 Eventbelohnungen und 13 Teamfähigkeiten.
 Nur der Spieler entwickelt seinen Build. Die KI behält ihre festen Rennstufen.
-Redwood bleibt das einzige freigeschaltete Starterteam. Format 1 und 2 behalten
+Redwood bleibt das einzige freigeschaltete Starterteam. Formate 1 bis 3 behalten
 ihre bisherigen Regeln. [Katalog, Speicherung und Messfahrten](docs/TEAM_ABILITIES_V2_AND_ITEMS.md).

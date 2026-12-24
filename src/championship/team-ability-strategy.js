@@ -19,12 +19,13 @@
   }
   function descriptor(run){
     return run.version<2?null:T.validateDescriptor({
-      ...(run.version===3?{version:2,itemUpgrades:A.RunRewards.totals(run.build,run.campaign.trackId)}:{version:1}),
+      ...(run.version>=3?{version:2,itemUpgrades:A.RunRewards.totals(run.build,run.campaign.trackId)}:{version:1}),
+      ...(run.version===4?{version:3,startAbility:run.startAbility}:{}),
       playerUpgrades:upgrades(run,run.campaign.trackId),
       challenge:run.teamAbility.state.challenges.some(c=>c.trackId===run.campaign.trackId)?{trackId:run.campaign.trackId,sector:2}:null});
   }
   function generatedEvents(run,base){
-    if(run.version===3)return A.RunRewards.events(run);
+    if(run.version>=3)return A.RunRewards.events(run);
     const events=clone(base),extra=(id,suffix,label)=>events[id].offers.push({id:events[id].typeId+'-'+suffix,label,
       description:'Zusätzlicher gespeicherter Angebotsplatz. Dieses Test-Event hat noch keine wirksamen Item- oder Crew-Belohnungen.'});
     if(run.version<2)return events;
@@ -52,7 +53,7 @@
       'Der Konstrukteur benötigt eine echte Item-Auswahl. Ein vorgetäuschtes Hybrid-Item wird nicht geladen.');
     const expected=s.workshop.map(w=>({source:'workshop-miracle',trackId:w.trackId,stat:w.stat,bonus:T.get('t13').values.bonus}));
     need(equal(run.build.vehicleUpgrades,expected));
-    if(run.version===3){
+    if(run.version>=3){
       const built=A.RunRewards.replay(run);
       need(equal(built.items,run.build.items)&&equal(built.crew,run.build.crew)&&equal(built.constructor,s.constructor),'Die Belohnungen stimmen nicht mit den Entscheidungen überein.');
       if(c.teamId==='t13')need(s.workshop.length>=run.route.filter(id=>A.RunMap.get(id)?.kind==='event').length);
