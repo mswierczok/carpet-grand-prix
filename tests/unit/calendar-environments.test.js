@@ -183,5 +183,5 @@ function checkSites(world) {
     expect(world.layout.clearance(s.at, s.w, s.d)).toBeGreaterThanOrEqual(min);
   }
   expect(models.children.length).toBeGreaterThan(0);
-  for (const mesh of models.children) expect(mesh.castShadow).toBe(false);
+  for (const mesh of models.children) expect(mesh.castShadow).toBe(true);
 }

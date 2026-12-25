@@ -150,10 +150,6 @@ for (const id of ids)
     await page.goto(`race.html?track=${id}`);
     await page.clock.runFor(64);
     const passage = await page.evaluate(() => {
-      const A = CGPArcade,
-        s = A.Surface.create(
-          A.TrackCatalog.get(document.getElementById("track").value),
-        );
       return __inspect3D.diagnostics().world.passages[0] || null;
     });
     let captured = false,
