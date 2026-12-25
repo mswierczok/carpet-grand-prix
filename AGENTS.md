@@ -7,8 +7,13 @@
   sind technische Fahrtests. Der [Modulindex](docs/ARCHITECTURE.md#modulindex)
   führt zu den Dateien, Fachverträgen und Testbefehlen des betroffenen Bereichs.
 - Auf einem neuen `codex/*`-Branch vom aktuellen `main` arbeiten.
-  Keine direkten Änderungen auf `main`. Jeder PR benötigt vor dem Merge
-  die ausdrückliche Nutzerfreigabe für diesen konkreten PR.
+  Keine direkten Änderungen auf `main`. Für beauftragte Änderungen an Carpet
+  Grand Prix gilt die dauerhafte Merge-Freigabe des Nutzers für die von Codex
+  dazu erstellten PRs. Nach den lokalen Prüfungen den PR erstellen, die
+  vollständige CI abwarten und bei Erfolg den geprüften Stand direkt ohne
+  erneute Rückfrage in `main` mergen. Den Merge auf GitHub überprüfen.
+  Abweichende Anweisungen im jeweiligen Auftrag haben Vorrang. Die Freigabe
+  gilt nicht für fremde PRs. Bestehende Schutzregeln bleiben in Kraft.
 - Die passive 26-Fahrer-Simulation ist archiviert unter
   `classic-simulation-archive-2026-11-21` (Commit `fc338593c33c8e25063fc5ffd22511f7ded9b3c9`).
   Keine neuen Funktionen darauf aufbauen und keine alten VM-/UI-Testadapter
@@ -112,5 +117,5 @@ Referenzen und Assets verwenden.
 
 Die [lokale Prüfschleife](docs/TESTING.md#gezielte-prüfungen) auf die Änderung
 zuschneiden und vollständige Läufe pro unverändertem Prüfstand nur bei einem
-konkreten Anlass wiederholen. Die vollständige CI für den konkreten PR-Stand
-und die ausdrückliche Freigabe vor dem Merge gelten für jede Stufe.
+konkreten Anlass wiederholen. Für jede Stufe muss die vollständige
+CI vor dem Merge für den aktuellen PR-Stand erfolgreich sein.
