@@ -10,18 +10,20 @@
   const ids = () => CGPArcadeData.roster.teams.map(t => t.id);
   const copy = v => JSON.parse(JSON.stringify(v));
   const decode = v => JSON.parse(JSON.stringify(v), (_, x) => x === "~negative-infinity" ? -Infinity : x);
-  function signature(trackId) {
+  function signature(trackId,circuit) {
+    need(circuit===undefined||trackId==="france"&&circuit===2);
+    const key=circuit?"france-v2":trackId;
     need(Object.hasOwn(CGPArcadeData.tracks, trackId));
-    if (!signatures.has(trackId)) {
-      const text = JSON.stringify([engine, CGPArcadeData.roster.sourceSHA256, CGPArcadeData.tracks[trackId]]);
+    if (!signatures.has(key)) {
+      const text = JSON.stringify([engine, CGPArcadeData.roster.sourceSHA256, circuit?CGPArcadeData.franceV2:CGPArcadeData.tracks[trackId]]);
       let hash = 2166136261;
       for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619) >>> 0;
-      signatures.set(trackId, engine + ":" + hash.toString(16));
+      signatures.set(key, engine + ":" + hash.toString(16));
     }
-    return signatures.get(trackId);
+    return signatures.get(key);
   }
   function config(v) {
-    keys(v, ["playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving", "progression", "teamAbilities"]);
+    keys(v, ["linePlan", "circuit", "playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving", "progression", "teamAbilities"]);
     if ('teamAbilities' in v) { A.TeamAbilities.validateDescriptor(v.teamAbilities); need(v.performance?.version===2&&v.performance.context==='campaign'&&v.driving?.version===5); }
     if ('progression' in v) { A.RunProgression.validate(v.progression); need(v.performance?.version === 2 && v.performance.context === 'campaign' && v.driving?.version === 5); }
     if ("driving" in v) { A.DriverPersonalities.validate(v.driving); need(v.performance?.context==='campaign'); }
@@ -127,7 +129,8 @@
   function race(value, clone = true) {
     const v = value;
     keys(v, ["kind", "version", "trackId", "signature", "config", "state"]);
-    need(v.kind === "race" && v.version === 1 && v.signature === signature(v.trackId)); config(v.config);
+    need(v.kind === "race" && v.version === 1 && v.signature === signature(v.trackId,v.config?.circuit)); config(v.config);
+    if("linePlan" in v.config)need(v.config.linePlan===2&&v.config.difficulty==="expert"&&v.config.driving?.version===5&&["bahrain","canada","korea"].includes(v.trackId));
     if(v.config.teamAbilities)A.TeamAbilityRacing.validateForSession(v.config.teamAbilities,v.config.playerTeam,v.trackId);
     const s = v.state;
     keys(s, ["phase", "countdown", "elapsed", "accumulator", "paused", "tick", "pairs", "playerContacts", "entries", "gaps", "equipment"]);
@@ -195,7 +198,7 @@
     const v = value; keys(v, ["kind", "version", "trackId", "config", "qualifying", "result", "session"]);
     need(v.kind === "weekend" && v.version === 1 && typeof v.qualifying === "boolean"); config(v.config);
     const r = v.qualifying ? qualifying(v.session, false).race : race(v.session, false);
-    need(r.config.qualifying === v.qualifying);
+    need(r.config.linePlan===v.config.linePlan&&r.config.circuit===v.config.circuit&&r.config.qualifying === v.qualifying);
     need((r.config.performance?.version || null) === (v.config.performance?.version || null) &&
       (r.config.performance?.context || null) === (v.config.performance?.context || null));
     need((r.config.qualifyingFormat || null) === (v.config.qualifyingFormat || null));

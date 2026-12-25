@@ -33,6 +33,8 @@ it("bewahrt das aktuelle Rennspiel samt 3D-Welt, Daten, Assets, Speicher und bes
     "illustrated-kit3d", "illustrated-materials3d", "materials3d", "tracks3d", "vehicles3d",
   ]) runHosts.add("src/rendering/" + renderer + ".js");
   runHosts.add("src/vendor/three.js");
+  // France V2 has a separate export. All original geometry remains locked.
+  for(const path of ["src/racing/track-surface.js","src/persistence/pov-preferences.js","src/championship/campaign.js"])runHosts.add(path);
   // PR #74 changes only the race distance table among the remaining locked
   // scripts. Pin both the archived calibration and the three-lap release.
   const formats = "src/data/race-formats.js";

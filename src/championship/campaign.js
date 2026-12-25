@@ -81,7 +81,7 @@
       teamName: C.getTeam(teamId).name,
     };
   }
-  function recordFor(game, result, at) {
+  function recordFor(game, result, at, circuit) {
     const q =
       result.qualifying?.map((e) => ({
         ...identity(game, e.teamId),
@@ -90,6 +90,7 @@
       })) ?? null;
     return {
       id: "gp-" + result.trackId,
+      ...(circuit?{circuit}:{}),
       trackId: result.trackId,
       recordedAt: at,
       qualifying: q,
@@ -134,7 +135,8 @@
       new Set(g.completed.map((r) => r?.trackId)).size === g.completed.length,
     );
     for (const record of g.completed) {
-      keys(record, ["id", "trackId", "recordedAt", "qualifying", "order"]);
+      if("circuit" in record)need(record.trackId==="france"&&record.circuit===2);
+      keys(record, ["id", ...("circuit" in record?["circuit"]:[]), "trackId", "recordedAt", "qualifying", "order"]);
       need(
         record.id === "gp-" + record.trackId &&
           C.tracks.some((t) => t.id === record.trackId) &&
@@ -213,6 +215,7 @@
       need(
         current &&
           equal(current, g.result) &&
+          (!g.weekend||current.circuit===g.weekend.config.circuit) &&
           current.trackId === g.completed.at(-1).trackId,
       );
     else need(!current && g.result === null);
@@ -265,7 +268,7 @@
         throw Error(
           "Ein gesichertes Ergebnis darf nicht überschrieben werden.",
         );
-      next.result = existing || recordFor(g, legacy, now);
+      next.result = existing || recordFor(g, legacy, now,weekend.config.circuit);
       next.stage = "interim";
       next.completed = existing ? g.completed : [...g.completed, next.result];
     }

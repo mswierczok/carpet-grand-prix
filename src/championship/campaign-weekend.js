@@ -7,6 +7,7 @@
     if(driverSeed!==null&&(!Number.isInteger(driverSeed)||driverSeed<0||driverSeed>4294967295))throw Error('Ungültiger Fahrer-Seed.');
     const track = A.TrackCatalog.get(game.trackId),
       options = { playerTeam: game.teamId, ...game.options, diagnostics, progression, teamAbilities, performance: A.VehiclePerformance.current.campaign,
+        ...(game.options.difficulty==="expert"&&["bahrain","canada","korea"].includes(track.id)?{linePlan:2}:{}),
         driving: A.DriverPersonalities.create(game.lineup,A.DriverPersonalities.hash(driverSeed===null
           ? game.teamId+':'+game.driverId+':'+game.trackId+':'+game.savedAt : driverSeed+':'+game.trackId),game.options.difficulty==='expert'?3:undefined) };
     let weekend = game.weekend
@@ -91,7 +92,7 @@
         )
           return false;
         const config = weekend.exportState().config;
-        weekend = A.RaceWeekend.create(track, { ...config, performance: config.performance || null, qualifyingFormat: config.qualifyingFormat || null });
+        weekend = A.RaceWeekend.create(track, { ...config, circuit:config.circuit||1, performance: config.performance || null, qualifyingFormat: config.qualifyingFormat || null });
         legacy = false;
         qualifyingActive = false;
         transitioned = true;

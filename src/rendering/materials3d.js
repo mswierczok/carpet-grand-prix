@@ -2,12 +2,67 @@
   "use strict";
   const A = globalThis.CGPArcade,
     T = globalThis.CGPThree;
+  // Tileable value noise. Heights feed normals, roughness and a four-direction
+  // micro-horizon bake. All maps contain linear data, never sRGB.
+  function relief(textures) {
+    const n=128, h=new Float32Array(n*n);
+    const mix=(a,b,t)=>a+(b-a)*t*t*(3-2*t);
+    function noise(x,y,period){
+      const sample=(i,j)=>{
+        let k=Math.imul(i%period+137*(j%period)+427,1597334677);
+        k=Math.imul(k^(k>>>14),2246822519);
+        return (k>>>0)/4294967296;
+      };
+      const a=Math.floor(x),b=Math.floor(y);
+      return mix(mix(sample(a,b),sample(a+1,b),x-a),mix(sample(a,b+1),sample(a+1,b+1),x-a),y-b);
+    }
+    const idx=(x,y)=>(x&127)+n*(y&127);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      for(const size of [4,8,16,32,64,128])
+        h[idx(x,y)]+=noise(x*size/n,y*size/n,size)/6;
+    }
+    const normal=new Uint8Array(n*n*4),orm=new Uint8Array(n*n*4);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const i=idx(x,y),z=h[i],dx=h[idx(x-1,y)]-h[idx(x+1,y)],dy=h[idx(x,y-1)]-h[idx(x,y+1)];
+      const l=127/Math.hypot(dx,dy,.31);
+      normal.set([128+l*dx,128+l*dy,128+l*.31,255],4*i);
+      let blocked=0;
+      for(const [a,b] of [[0,1],[0,-1],[1,0],[-1,0]]){
+        let slope=0;
+        for(const d of [1,2,4,8])slope=Math.max(slope,(h[idx(x+a*d,y+b*d)]-z)/d);
+        blocked+=Math.atan(3*slope);
+      }
+      orm.set([255-34*blocked,110+145*z,255*z,255],4*i);
+    }
+    function map(data){
+      const t=new T.DataTexture(data,n,n);
+      t.wrapS=t.wrapT=T.RepeatWrapping;
+      t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;
+      t.needsUpdate=true;textures.push(t);
+      return t;
+    }
+    return {normalMap:map(normal),roughnessMap:map(orm)};
+  }
   function create(image, invalidate = () => {}, environment) {
     const windowFrame = environment?.area === "terrace" ? null : environment?.room?.window;
     const sun = new T.Vector3(0.82, 1, -1.15);
     const textures = [],
       materials = [],
       swatches = [];
+    const grain=relief(textures);
+    function metal(color,vertexColors=false,heat={value:0}){
+      const m=new T.MeshStandardMaterial({color,vertexColors,...grain,roughness:.48,
+        metalness:.39,normalScale:new T.Vector2(.16,.16),aoMap:grain.roughnessMap,aoMapIntensity:.7});
+      m.onBeforeCompile=shader=>{
+        shader.uniforms.heat=heat;
+        shader.fragmentShader="uniform float heat;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+          float rim=pow(1.0-saturate(dot(normal,normalize(vViewPosition))),5.0);
+          outgoingLight += rim*(vec3(.39,.55,.72)+heat*vec3(3.,.65,.08));
+          #include <opaque_fragment>`);
+      };
+      materials.push(m);
+      return m;
+    }
     function swatch(index) {
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 512;
@@ -60,6 +115,13 @@
     // Project the room's existing north window along the key light. Broad
     // penumbrae, a crossbar and cooler indirect light outside the sun patch.
     function daylight(shader) {
+      shader.uniforms.detailAtlas={value:grain.roughnessMap};
+      shader.fragmentShader=shader.fragmentShader.replace("#include <common>",`#include <common>
+        uniform sampler2D detailAtlas;`).replace("#include <color_fragment>",`#include <color_fragment>
+        #if defined(USE_MAP) && defined(USE_SHADOWMAP)
+          vec3 reliefSample=texture2D(detailAtlas,vMapUv*3.0).rgb;
+          diffuseColor.rgb *= 1.0+.19*(reliefSample.b-.5);
+        #endif`);
       shader.uniforms.sunVector = { value: sun };
       // The low preset has no shadow map. Interpolate diffuse light there
       // instead of evaluating a complete specular light model per fragment.
@@ -111,7 +173,8 @@
     }
     function lit(color, map = null, options = {}) {
       const material = new T.MeshPhongMaterial({
-        color, map, specular: "#262626", shininess: 14, ...options,
+        color, map, ...(map?{normalMap:grain.normalMap,normalScale:new T.Vector2(.22,.22),
+          aoMap:grain.roughnessMap,aoMapIntensity:.65}:{}), specular: "#262626", shininess: 14, ...options,
       });
       material.onBeforeCompile = daylight;
       materials.push(material);
@@ -155,7 +218,7 @@
       return t;
     }
     return Object.freeze({
-      maps,
+      maps,metal,
       sun,
       daylight,
       lit,
@@ -163,6 +226,11 @@
       basic,
       canvasTexture,
       setQuality(quality) {
+        for(const m of materials){
+          if(!m.isMeshPhongMaterial||!m.map)continue;
+          const normal=quality==="low"?null:grain.normalMap;
+          if(m.normalMap!==normal){m.normalMap=normal;m.needsUpdate=true;}
+        }
         for (const texture of textures) {
           const max = texture.userData.anisotropy ??= texture.anisotropy;
           const next = quality === "low" ? 1 : max;

@@ -49,12 +49,15 @@ for (const id of ["bahrain", "france", "russia"])
     await page.clock.runFor(64);
     const { laps, estimatedSeconds, lengthScale } = await page.evaluate(() => {
       const track = CGPArcade.TrackCatalog.get(document.getElementById("track").value),
-        surface = CGPArcade.Surface.create(track);
+        franceV2 = __driveSnapshot.race.circuit === 2,
+        surface = CGPArcade.Surface.create(franceV2 ? CGPArcadeData.franceV2 : track),
+        // The published time estimate refers to the original POV route.
+        referenceLength = franceV2 ? CGPArcade.Surface.create(track).g.len : track.pov?.originalLength;
       return {
         laps: __driveSnapshot.race.laps,
         estimatedSeconds: CGPArcade.RaceFormats.get(track.id).estimatedSeconds,
-        lengthScale: track.pov?.originalLength
-          ? surface.g.len / track.pov.originalLength : 1,
+        lengthScale: referenceLength
+          ? surface.g.len / referenceLength : 1,
       };
     });
     expect(laps).toBe(3);

@@ -300,14 +300,17 @@
     const run = stored.game, record = run.campaign.completed.find(item => item.trackId === node.id);
     const choice = run.decisions.find(item => item.nodeId === node.id);
     const offer = choice && run.eventContents[node.id].offers.find(item => item.id === choice.choiceId||
-      (run.version===5&&choice.choiceId.startsWith(item.id+"-")));
+      (run.version>=5&&choice.choiceId.startsWith(item.id+"-")));
     const available = R.reachable(run).includes(node.id);
     stationTrigger = trigger;
     el("runStationTitle").textContent = node.kind === "race" ? `${station.title} Grand Prix` : station.title;
     const art = el("runStationArt");
     art.replaceChildren(A.RunMapUI.image(station.motif));
     if (node.kind === "race") {
-      const surface = A.Surface.create(CGPArcadeData.tracks[node.trackId]);
+      const past=run.campaign.completed.find(r=>r.trackId===node.trackId);
+      const current=run.campaign.weekend;
+      const version=past?past.circuit:current?.trackId===node.trackId?current.config.circuit:2;
+      const surface = A.Surface.create(node.trackId==="france"&&version===2?CGPArcadeData.franceV2:CGPArcadeData.tracks[node.trackId]);
       const briefing = n("div", undefined, "run-circuit");
       const weekend = run.campaign.weekend;
       const laps = weekend?.trackId === node.id ? weekend.config.laps : A.RaceFormats.get(node.id).laps;
@@ -322,7 +325,7 @@
         ...(available ? [n("p", A.RunProgress.describe(run).detail, "run-tag")] : []),
       ] : []),
       ...(node.kind === "event" && !choice ? [n("p", run.version>=3 ? "Wähle eine Belohnung für deinen Build." : "Test-Event ohne Gameplay-Effekt.", "run-placeholder-note")] : []),
-      ...(choice ? [n("p", "Gespeicherte Wahl: " + (offer?.label || (run.version===5?"Hybrid":run.teamAbility.state.constructor.receipt.hybrid.name)))] : []));
+      ...(choice ? [n("p", "Gespeicherte Wahl: " + (offer?.label || (run.version>=5?"Hybrid":run.teamAbility.state.constructor.receipt.hybrid.name)))] : []));
     stationAction.hidden = !available && !record;
     stationAction.textContent = record ? "Ergebnis ansehen" : station.action;
     stationAction.onclick = record ? () => {
@@ -375,7 +378,7 @@
       details.onclick=()=>info(o.label,itemArt(ids),n("p",o.description),n("p",descriptions[o.id]));
       button.dataset.choice=o.id;
       button.append(n("strong",o.label),n("small",o.description));
-      button.onclick=()=>g.rocket&&(o.id==="rocket"||o.id==="loan"&&g.steel)?upgrade(o.id):finish(o.id);
+      button.onclick=()=>g.version===1&&g.rocket&&(o.id==="rocket"||o.id==="loan"&&g.steel)?upgrade(o.id):finish(o.id);
       row.append(button,details);choices.append(row);
     }
     if(A.RunRewards.canCombine(run,run.phase.currentNode)){
@@ -404,7 +407,7 @@
         dialog.close(); render({ smoothCamera: true });
       } catch (error) { message(error.message); }
     }
-    if(run.version===5){
+    if(run.version>=5){
       specialOffers(run,content,choices,finish);
       return openDialog(dialog);
     }
@@ -482,7 +485,7 @@
         stationDialog.close();
         const url = new URL("./race.html", location.href);
         url.searchParams.set("mode", "run");
-        if (["auto", "low"].includes(graphics)) url.searchParams.set("quality", graphics);
+        if (["auto", "low", "medium", "high"].includes(graphics)) url.searchParams.set("quality", graphics);
         if (A.POVPreferences.isSteeringSensitivity(steering)) url.searchParams.set("steeringSensitivity", steering);
         location.href = url.href;
       }
@@ -490,7 +493,7 @@
   }
 
   const bonus = ability => (ability.values.bonus * 100).toLocaleString("de-DE");
-  const versionedAbility = run => run.version===5 ? specialAbility(run.campaign.teamId) : run.version >= 3 ? A.TeamAbilities.current(run.campaign.teamId)
+  const versionedAbility = run => run.version>=5 ? specialAbility(run.campaign.teamId) : run.version >= 3 ? A.TeamAbilities.current(run.campaign.teamId)
     : run.version === 2 ? A.TeamAbilities.get(run.campaign.teamId) : null;
   function canChallenge(run) {
     return versionedAbility(run)?.id === "sector-poker" && run.campaign.stage === "ready" &&
@@ -546,7 +549,7 @@
     const track=run.campaign.stage==="interim"?null:run.campaign.trackId;
     const items=B.totals(run.build,track);
     const values=run.version>=4 ? B.withStart(items,run.startAbility) : items;
-    if(run.version===5&&B.replay(run).gear.steel)values.grip-=.02;
+    if(run.version>=5&&B.replay(run).gear.steel)values.grip-=.02;
     const group=n("div",undefined,"run-build");
     for(const [stat,bonus] of Object.entries(values)){
       const amount=bonus+(team[stat]||0);
@@ -641,7 +644,7 @@
         const change = !own.startPosition ? "" : places === 0 ? " · Platz gehalten"
           : " · " + Math.abs(places) + (Math.abs(places) === 1 ? " Platz" : " Plätze") + (places > 0 ? " gewonnen" : " verloren");
         const copy = n("div");
-        copy.append(n("h4", race.flag + " " + CGPArcadeData.tracks[record.trackId].name),
+        copy.append(n("h4", race.flag + " " + CGPArcadeData.tracks[record.trackId].name+(record.trackId==="france"?" · V"+(record.circuit||1):"")),
           n("p", `Qualifying ${q ? "P" + q.position : "—"} · Rennen P${own.position} · ${own.teamName}${change}`));
         card.append(position, copy, button);
         button.onclick = () => results.open(record, run.campaign.teamId, M.get(record.trackId).cutoff);

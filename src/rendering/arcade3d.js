@@ -15,6 +15,9 @@
       antialias: true,
       alpha: false,
     });
+    renderer.toneMapping=T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=.92;
+    renderer.shadowMap.type=T.PCFShadowMap;
     renderer.outputColorSpace = T.SRGBColorSpace;
     const scene = new T.Scene();
     const desert = surface.id === "bahrain" && !!A.Bahrain3D;
@@ -64,6 +67,9 @@
     const track = A.Tracks3D.create(surface, materials),
       vehicle = A.Vehicles3D.create(materials);
     scene.add(track.group, vehicle.group);
+    const effects=A.Studio3D.feedback(scene);
+    let studio=null;
+    renderer.info.autoReset=false;
     track.group.traverse((node) => {
       if (!node.isMesh || !node.material.isMeshPhongMaterial) return;
       node.receiveShadow = true;
@@ -78,11 +84,22 @@
       lost = false,
       quality = "auto",
       slowFrames = 0,
+      sampled = 0, autoScale=1,
       fleet = null,
       wakes = null;
     function setQuality(value) {
-      quality = value === "low" ? "low" : "auto";
-      slowFrames = 0;
+      quality = ["low","medium","high"].includes(value)?value:"auto";
+      if(quality==="high"&&!webgl.getExtension("EXT_color_buffer_float"))quality="medium";
+      if(quality!=="high"){studio?.dispose();studio=null;}
+      else studio??=A.Studio3D.pipeline(renderer,scene,camera,surface.id);
+      const resolution=quality==="high"?Math.min(renderer.capabilities.maxTextureSize,size*2):size;
+      if(shadow.mapSize.x!==resolution){
+        shadow.map?.dispose();shadow.map=null;
+        shadow.mapSize.set(resolution,resolution);
+        shadow.radius=quality==="high"?2.8:1.6;
+      }
+      renderer.shadowMap.needsUpdate=true;
+      slowFrames = sampled = 0;autoScale=1;
       // Low retains directional lighting, livery, contact shadows and kerbs
       // without paying for filtered depth lookups on every visible surface.
       light.castShadow = quality !== "low";
@@ -92,9 +109,9 @@
     function resize() {
       const rect = canvas.getBoundingClientRect(),
         dpr = Math.min(
-          quality === "low" ? (desert ? 0.65 : 0.75) : 1.5,
+          quality === "low" ? (desert ? 0.65 : 0.75) : 1.5*autoScale,
           window.devicePixelRatio || 1,
-          Math.sqrt((quality === "low" ? 1000000 : 2100000) / Math.max(1, rect.width * rect.height)),
+          Math.sqrt((quality === "low" ? 1000000 : 2100000*autoScale*autoScale) / Math.max(1, rect.width * rect.height)),
         ),
         w = Math.max(1, Math.round(rect.width)),
         h = Math.max(1, Math.round(rect.height));
@@ -148,14 +165,22 @@
       scene.fog.near = overview
         ? 1800
         : Math.min(lighting?.fogNear || 80, 80);
-      renderer.render(scene, camera);
+      effects.update(snapshot.visibleEntries || snapshot.entries,camera);
+      renderer.info.reset();
+      if(studio)studio.draw(snapshot.race?.elapsed||0);
+      else renderer.render(scene, camera);
       // Conservative automatic quality reduction; this measures delivered frame intervals, not GPU time.
       if (!snapshot.paused && quality === "auto") {
         slowFrames =
           frameSeconds > 0.033
             ? slowFrames + Math.min(0.1, frameSeconds)
             : Math.max(0, slowFrames - frameSeconds * 0.5);
-        if (slowFrames > 1.5) {
+        sampled+=Math.min(.1,frameSeconds);
+        // Two independent windows. Never oscillate while the race is running.
+        if (sampled>=2 && slowFrames>1.5 && autoScale===1){
+          autoScale=.78;
+          slowFrames=sampled=0;
+        } else if (sampled>=2 && slowFrames > 1.5) {
           setQuality("low");
           options.onQuality?.("low");
         }
@@ -168,6 +193,10 @@
     };
     const contextRestored = () => {
       lost = false;
+      renderer.info.autoReset=false;
+      renderer.shadowMap.type=T.PCFShadowMap;
+      renderer.shadowMap.enabled=quality!=="low";
+      renderer.shadowMap.autoUpdate=false;
       renderer.shadowMap.needsUpdate = true;
       cameraRig.reset();
       options.onContextRestored?.();
@@ -188,6 +217,7 @@
       },
       diagnostics() {
         return {
+          targets:studio?.targets()||[],
           drawCalls: renderer.info.render.calls,
           triangles: renderer.info.render.triangles,
           geometries: renderer.info.memory.geometries,
@@ -202,6 +232,7 @@
       dispose() {
         canvas.removeEventListener("webglcontextlost", contextLost);
         canvas.removeEventListener("webglcontextrestored", contextRestored);
+        studio?.dispose();effects.dispose();
         track.dispose();
         vehicle.dispose();
         fleet?.dispose();

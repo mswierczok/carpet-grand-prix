@@ -152,7 +152,7 @@
       prior = document.activeElement;
       const own = record.order.find((r) => r.teamId === playerTeam),
         q = record.qualifying?.find((r) => r.teamId === playerTeam);
-      title.textContent = CGPArcadeData.tracks[record.trackId].name;
+      title.textContent = CGPArcadeData.tracks[record.trackId].name+(record.trackId==="france"?" · V"+(record.circuit||1):"");
       summary.textContent = `${own.driverName} · ${own.teamName} · Qualifying ${q ? "P" + q.position : "nicht gespeichert"} · Rennen P${own.position} · ${format(own.finishTime)} · ${record.recordedAt ? new Date(record.recordedAt).toLocaleDateString("de-DE") : record.id}`;
       fill(sections.race.body, record.order, "race", playerTeam, cutoff);
       fill(

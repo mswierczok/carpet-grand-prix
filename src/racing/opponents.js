@@ -18,8 +18,8 @@
         } });
     }
     const p = parameters,
-      profile = options.progression ? A.RunProgression.planner(A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft), options.progression)
-        : A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft),
+      profile = options.progression ? A.RunProgression.planner(A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft,options.linePlan), options.progression)
+        : A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft,options.linePlan),
       v3 = profile.racecraft===3, racecraft = v3 || profile.racecraft===2,
       returnAnticipation = profile.steeringAnticipation > 0
         ? 1 / Math.expm1(p.steerReturnResponse * Math.log1p(1 / profile.steeringAnticipation) / p.steerResponse) : 0,

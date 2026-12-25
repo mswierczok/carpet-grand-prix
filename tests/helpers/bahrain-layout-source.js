@@ -26,6 +26,7 @@ export function withoutBahrainIteration2(path, source, baseline) {
   }
   if (path === "src/racing/track-surface.js")
     return source
+      .replace("model.pov?.franceVersion===2 ? globalThis.CGPArcadeData?.franceBoundaryV2 : ","")
       .replace(
         "pts = model.pov?.routePoints\n        ? model.pov.routePoints.map(([x, y]) => Object.freeze({ x, y }))\n        : shape?.points || originalPoints,",
         "pts = shape?.points || originalPoints,",

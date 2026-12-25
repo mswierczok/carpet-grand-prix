@@ -26,7 +26,10 @@ for(const track of tracks.split(","))for(const seed of seeds.split(",").map(Numb
  const t=A.TrackCatalog.get(track);
  const w=preset?A.RaceSession.create(t,{...options,gridOrder,isolated:test==="solo"}):A.RaceWeekend.create(t,options);
  const pilot=()=>{const c=A.Opponents.create(w.surface,w.parameters,{difficulty:"expert",drivingVersion:5}),m=c.memory(12,-6);
-  return s=>{const cars=c.prepare((s.visibleEntries||s.entries).map(e=>({...e.car,id:e.id})));return c.input(cars.find(e=>e.id===team),cars,m);};};
+  return s=>{const cars=c.prepare((s.visibleEntries||s.entries).map(e=>({...e.car,id:e.id})));const car=cars.find(e=>e.id===team),cmd=c.input(car,cars,m);
+    if(test!=="rocket")return cmd;
+    const eq=s.visual.equipment;
+    return {...cmd,rocket:s.race.phase==="racing"&&!eq.active&&!eq.cool&&cmd.throttle>.95&&car.speed>65&&Math.abs(cmd.steer)<.1};};};
  let s=w.snapshot(),q=[];
  if(!preset){
   w.startQualifying();const input=pilot();s=w.snapshot();

@@ -19,7 +19,7 @@
   }
   function validate(run, clone = true) {
     keys(run, fields);
-    need([1,2,3,4,5].includes(run.version) && run.kind === "roguelite-run" && run.configVersion === M.version);
+    need([1,2,3,4,5,6].includes(run.version) && run.kind === "roguelite-run" && run.configVersion === M.version);
     need(typeof run.id === "string" && /^run-[a-zA-Z0-9-]{8,100}$/.test(run.id));
     need(Number.isInteger(run.seed) && run.seed >= 0 && run.seed <= 0xffffffff);
     need(Number.isFinite(run.savedAt) && run.savedAt >= 0 && run.savedAt < 1e16);
@@ -73,7 +73,7 @@
   }
   function create({ id, seed, ...options }) {
     const generated = M.generate(seed);
-    const draft={ version: options.version===4?4:5, kind: "roguelite-run", configVersion: M.version, id, seed,
+    const draft={ version: [4,5].includes(options.version)?options.version:6, kind: "roguelite-run", configVersion: M.version, id, seed,
       status: "active", phase: { id: M.phase.id, status: "active", currentNode: null },
       teamAbility:A.TeamAbilityStrategy.initial(options.teamId||A.CampaignConfig.initialTeam),
       startOffers: generated.startOffers, startAbility: null, eventContents: generated.events,
@@ -108,7 +108,7 @@
     r.decisions.push({ nodeId: id, choiceId:copy(choiceId) });
     if(r.version>=3){
       const built=A.RunRewards.replay(r);
-      if(r.version===5)r.eventContents=built.events;
+      if(r.version>=5)r.eventContents=built.events;
       r.build.items=built.items; r.build.crew=built.crew;
       r.teamAbility.state.constructor=built.constructor;
     }
@@ -178,5 +178,5 @@
   }
   const chooseWorkshop=(run,stat)=>validate(A.TeamAbilityStrategy.chooseWorkshop(validate(run),stat));
   const chooseChallenge=run=>validate(A.TeamAbilityStrategy.chooseChallenge(validate(run)));
-  A.RogueliteRun = Object.freeze({ version: 5, chooseWorkshop,chooseChallenge, create, validate, chooseAbility, reachable, enterEvent, completeEvent, beginRace, canRace, canOpenWeekend, capture, cutoff, canRestart, nodeState, compatibleProgress });
+  A.RogueliteRun = Object.freeze({ version: 6, chooseWorkshop,chooseChallenge, create, validate, chooseAbility, reachable, enterEvent, completeEvent, beginRace, canRace, canOpenWeekend, capture, cutoff, canRestart, nodeState, compatibleProgress });
 })();
