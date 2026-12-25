@@ -20,7 +20,7 @@
     const p = parameters,
       profile = options.progression ? A.RunProgression.planner(A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft), options.progression)
         : A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft),
-      racecraft = profile.racecraft===2,
+      v3 = profile.racecraft===3, racecraft = v3 || profile.racecraft===2,
       returnAnticipation = profile.steeringAnticipation > 0
         ? 1 / Math.expm1(p.steerReturnResponse * Math.log1p(1 / profile.steeringAnticipation) / p.steerResponse) : 0,
       stride = 5,
@@ -134,6 +134,77 @@
       raceDecisions.set(decision,adjusted);
       return adjusted;
     }
+    // Remember full clearances, not nose crossings. No new pursuit when a
+    // session opens alongside a rival. All decisions use the same local traffic.
+    function racecraftMove(car,lane,state,traffic,personality,dt,actualLane,safePhysicalLane) {
+      const duel=state.duel??={behind:[],target:null,remaining:0,lock:0};
+      duel.lock=Math.max(0,duel.lock-dt);
+      duel.remaining=Math.max(0,duel.remaining-dt);
+      // Release the defence after the corner even if the pursuer stays close.
+      if(state.defending && state.hold===0)state.defending=null;
+      let threat=null,urgency=0,rival=null;
+      const length=2*p.halfLength,skill=personality.profile.defensiveSkill/100;
+      for(const v of traffic){
+        const id=v.car.id,wasBehind=duel.behind.indexOf(id);
+        if(!v.car.inRace||Math.abs(v.gap)>90){
+          if(wasBehind>=0)duel.behind.splice(wasBehind,1);
+          continue;
+        }
+        if(v.gap < -length && wasBehind<0)duel.behind.push(id);
+        if(v.gap>length && wasBehind>=0){
+          duel.behind.splice(wasBehind,1);
+          if(v.gap<2*length){duel.target=id;duel.remaining=3;}
+        }
+        if(id===duel.target)rival=v;
+        if(duel.lock||state.hold||state.defending||state.attacking||v.gap>=-length-8||v.gap < -profile.defenseDistance||id===state.defenseLock)continue;
+        // Allow time to establish a line. Do not close the door on a dive.
+        const closing=v.car.speed-car.speed,room=-v.gap-length;
+        if(closing<=.5||room<closing*.55||room>14+skill*12+closing*(.7+skill*.45))continue;
+        const pressure=(closing+6)/(room+.4*Math.abs(v.lane-lane));
+        if(pressure>urgency){threat=v;urgency=pressure;}
+      }
+      if(!rival||!duel.remaining||rival.gap < -length||rival.gap>75){
+        duel.target=null;duel.remaining=0;
+      }
+      if(state.hold||state.defending||state.avoidance||car.speed<30)return;
+      const limit=surface.roadRadius-profile.edgeMargin;
+      function clear(target,other,behind){
+        const dest=actualLane(target);
+        return Math.abs(dest)<=limit && Math.abs(dest-lane)>3 && Math.abs(dest-other.lane)>other.clearance &&
+          safePhysicalLane(dest,behind);
+      }
+      if(duel.target&&rival.gap>length&&rival.gap<26+personality.risk*16){
+        const advantage=car.speed-rival.car.speed;
+        const wake=car.slipstream?.sourceId===duel.target && car.slipstream.strength>0;
+        // Keep the tow while far away. Pull out on exit when actually closing.
+        if(advantage>personality.closingThreshold*(wake ? .45 : .7) && (!wake||rival.gap<22+advantage*.6)){
+          let choice=null,cost=Infinity;
+          for(const target of [-passingOffset,0,passingOffset]){
+            if(target===state.lane||!clear(target,rival,personality.safeRear))continue;
+            const seconds=passingCostV4(car,target,state.lane);
+            if(seconds<cost){choice=target;cost=seconds;}
+          }
+          if(choice!==null&&cost<passingCostV4(car,state.lane,state.lane)+.05*personality.risk){
+            state.lane=choice;state.hold=personality.maneuverHold;state.attacking=duel.target;
+            duel.target=null;duel.remaining=0;
+            return;
+          }
+        }
+      }
+      if(!threat||traffic.some(v=>v.gap>0&&v.gap<34&&Math.abs(v.lane-lane)<v.clearance))return;
+      const a=surface.at(car.s+10),b=surface.at(car.s+clamp(car.speed,55,105));
+      const bend=Math.atan2(Math.sin(b.ang-a.ang),Math.cos(b.ang-a.ang));
+      if(Math.abs(bend)<.22||Math.abs(Math.sin(a.ang-car.heading))>.2)return;
+      const inside=Math.sign(bend)*passingOffset,dest=actualLane(inside);
+      // Already on the inside? Commit to the existing route instead of
+      // merging back across the attacker when the racing line opens.
+      const protect=Math.sign(bend)*state.lane>0 && Math.sign(bend)*(dest-lane)<=3;
+      if(!protect && (Math.sign(bend)*(dest-lane)<=3||Math.abs(dest)>limit||!safePhysicalLane(dest,-22)))return;
+      if(traffic.some(v=>Math.abs(v.gap)<length+6))return;
+      if(!protect)state.lane=inside;
+      state.defending=threat.car.id;state.defenseLock=state.defending;
+      state.hold=1;duel.lock=3;
+    }
     function input(car, others, state, dt = 1 / 30) {
       const personality = state.personality ? personalityFor(state, car) : null,
         attackDistance = personality ? profile.attackDistance * (.75 + personality.attackDistance / 240) : profile.attackDistance;
@@ -174,7 +245,7 @@
         (personality && Math.abs(v.gap) < 2*p.halfLength+5 &&
           v.lane > Math.min(lane,target)-Math.max(2*p.halfWidth+1,v.clearance||0) && v.lane < Math.max(lane,target)+Math.max(2*p.halfWidth+1,v.clearance||0))),
         safeLane=(target,behind)=>safePhysicalLane(actualLane(target),behind);
-      const rear = car.inRace === false ? null : traffic.find((v) => v.car.inRace !== false && v.gap < -2 * p.halfLength - 8 &&
+      const rear = v3 || car.inRace === false ? null : traffic.find((v) => v.car.inRace !== false && v.gap < -2 * p.halfLength - 8 &&
         v.gap > -profile.defenseDistance * (personality ? .65 + personality.profile.defensiveSkill*.0065 : 1) && v.car.speed > car.speed + (racecraft?2.5:2));
       if(personality && state.defenseLock && !traffic.some(v=>v.car.id===state.defenseLock&&v.car.inRace!==false&&v.gap>-150&&v.gap<25))state.defenseLock=null;
       if (state.defending && (car.inRace === false || !traffic.some((v) => v.car.inRace !== false && v.car.id === state.defending && v.gap < -12 && v.gap > -60)))
@@ -185,6 +256,7 @@
         // only through a clear corridor; otherwise the normal blocker brake wins.
         state.lane=0;state.attacking=null;state.hold=.6;
       }
+      if(v3&&personality&&car.inRace)racecraftMove(car,lane,state,traffic,personality,dt,actualLane,safePhysicalLane);
       if ((!racecraft || state.lane===0) && !ahead && !state.defending && rear && state.hold === 0 && (!personality || state.defenseLock!==rear.car.id)) {
         const a = surface.at(car.s + 20), b = surface.at(car.s + 90),
           bend = Math.atan2(Math.sin(b.ang - a.ang), Math.cos(b.ang - a.ang)),
@@ -269,21 +341,28 @@
       let lineOffset = personality && !traffic.some(v=>Math.abs(v.gap)<30) ? personality.lineOffset : 0;
       // Keep space for a car alongside, even if both racing lines converge
       // at an apex. Limit correction to the paved envelope, never the pose.
+      const look = clamp(8 + car.speed * profile.look, 12, 35),
+        baseTarget = path.route.at(path.s + look);
       let room=0;
       if(racecraft&&!avoidance){
         let left=-surface.roadRadius+profile.edgeMargin,right=-left;
         for(const v of traffic){
-          if(Math.abs(v.gap)>2*p.halfLength+2)continue;
-          const clearance=Math.max(6.2,v.clearance);
+          if(Math.abs(v.gap)>2*p.halfLength+(v3?4:2))continue;
+          const clearance=Math.max(v3?6.6:6.2,v.clearance);
           if(v.lane<lane)left=Math.max(left,v.lane+clearance);
           else right=Math.min(right,v.lane-clearance);
         }
-        if(left<=right)room=clamp(clamp(path.lane,left,right)-path.lane,-4,4);
+        if(left<=right){
+          let aim=path.lane;
+          if(v3 && (left>profile.edgeMargin-surface.roadRadius||right<surface.roadRadius-profile.edgeMargin)){
+            const road=surface.at(baseTarget.trackS);
+            aim=(baseTarget.y-road.y)*Math.cos(road.ang)-(baseTarget.x-road.x)*Math.sin(road.ang);
+          }
+          room=clamp(clamp(aim,left,right)-aim,-4,4);
+        }
       }
       lineOffset+=room;
-      const look = clamp(8 + car.speed * profile.look, 12, 35),
-        baseTarget = path.route.at(path.s + look),
-        target = avoidance?.target || (lineOffset ? {...baseTarget,x:baseTarget.x-Math.sin(baseTarget.ang)*lineOffset,y:baseTarget.y+Math.cos(baseTarget.ang)*lineOffset} : baseTarget),
+      const target = avoidance?.target || (lineOffset ? {...baseTarget,x:baseTarget.x-Math.sin(baseTarget.ang)*lineOffset,y:baseTarget.y+Math.cos(baseTarget.ang)*lineOffset} : baseTarget),
         error = Math.atan2(
           Math.sin(
             Math.atan2(target.y - car.y, target.x - car.x) - car.heading,
@@ -334,6 +413,11 @@
           (v) =>
             v.gap > 0 &&
             v.gap < 80 &&
+            // An adjacent car on a separate line is not a stopped obstacle.
+            // Test actual width and the room-corrected target on the same side.
+            !(v3 && !avoidance && v.gap<2*p.halfLength &&
+              Math.abs(lane-v.lane)>Math.max(6.5,v.clearance-.5) &&
+              (path.lane+room-v.lane)*Math.sign(lane-v.lane)>=6.2) &&
             (Math.abs(v.lane - path.lane) < Math.max(6,v.clearance||0) || Math.abs(v.lane - lane) < Math.max(6,v.clearance||0)),
         )
         .sort((a, b) => a.gap - b.gap)[0];

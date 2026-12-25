@@ -8,7 +8,7 @@
     const track = A.TrackCatalog.get(game.trackId),
       options = { playerTeam: game.teamId, ...game.options, diagnostics, progression, teamAbilities, performance: A.VehiclePerformance.current.campaign,
         driving: A.DriverPersonalities.create(game.lineup,A.DriverPersonalities.hash(driverSeed===null
-          ? game.teamId+':'+game.driverId+':'+game.trackId+':'+game.savedAt : driverSeed+':'+game.trackId),game.options.difficulty==='expert'?2:undefined) };
+          ? game.teamId+':'+game.driverId+':'+game.trackId+':'+game.savedAt : driverSeed+':'+game.trackId),game.options.difficulty==='expert'?3:undefined) };
     let weekend = game.weekend
         ? A.RaceWeekend.restore(game.weekend)
         : A.RaceWeekend.create(track, options),

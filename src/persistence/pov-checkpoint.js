@@ -56,7 +56,15 @@
   }
   function command(v) { keys(v, ["throttle", "brake", "steer"]); need(number(v.throttle, 0, 1) && number(v.brake, 0, 1) && number(v.steer, -1, 1)); }
   function driver(v, qualifying, personality) {
-    keys(v, ["lane", "hold", "index", "defending", "blocked", "trafficBlocked", "retreat", "qualifying", "telemetry", "personality", "defenseLock", "attacking", "avoidance", "avoidanceWait"]);
+    keys(v, ["lane", "hold", "index", "defending", "blocked", "trafficBlocked", "retreat", "qualifying", "telemetry", "personality", "defenseLock", "attacking", "avoidance", "avoidanceWait","duel"]);
+    if("duel" in v){
+      need(personality?.racecraft===3&&!qualifying);
+      const d=v.duel;
+      keys(d,["behind","target","remaining","lock"]);
+      const valid=id=>id!==personality.team&&ids().includes(id);
+      need(Array.isArray(d.behind)&&d.behind.length<=12&&new Set(d.behind).size===d.behind.length&&d.behind.every(valid));
+      need(number(d.lock,0,3)&&number(d.remaining,0,3)&&(d.remaining>0?valid(d.target):d.target===null));
+    }
     need(number(v.lane, -10, 10) && number(v.hold, 0, 10) && integer(v.index, 0, 12));
     if ("defending" in v) need(v.defending === null || ids().includes(v.defending));
     for (const k of ["blocked", "trafficBlocked", "retreat"]) if (k in v) need(number(v[k], 0, 100));
@@ -140,7 +148,7 @@
         need(challenge?e.ability.challenge!=='none':e.ability.challenge==='none');
         if(v.config.qualifying&&challenge)need(e.ability.challenge==='waiting');
       }else need(!('ability' in e));
-      need(ids().includes(e.id) && e.driver?.index === defaultOrder.indexOf(e.id)); car(e.car, CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); car(e.previous, CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); timing(e.timing, v.config.laps); driver(e.driver, v.config.qualifying, v.config.driving ? {id:v.config.driving.lineup[e.id],seed:v.config.driving.seed,version:v.config.driving.version} : null); command(e.command);
+      need(ids().includes(e.id) && e.driver?.index === defaultOrder.indexOf(e.id)); car(e.car, CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); car(e.previous, CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); timing(e.timing, v.config.laps); driver(e.driver, v.config.qualifying, v.config.driving ? {id:v.config.driving.lineup[e.id],seed:v.config.driving.seed,version:v.config.driving.version,racecraft:v.config.driving.racecraft,team:e.id} : null); command(e.command);
       need(number(e.lastSafe) && (e.finishTime === null || number(e.finishTime, 0, s.elapsed + 1e-6)));
       need((e.finishTime !== null) === (e.timing.completed === v.config.laps));
       if (e.finishTime !== null) need(e.finishTime === e.timing.lapStart);
