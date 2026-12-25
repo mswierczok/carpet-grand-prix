@@ -1,13 +1,16 @@
 // Run after npm run build:offline. Timings cover simulation, not WebGL frames.
 import {chromium,devices} from "playwright";
-import {pathToFileURL} from "node:url";
+
 import assert from "node:assert/strict";
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,args:["--enable-unsafe-swiftshader"]});
 try{
   const page=await browser.newPage({...devices["Pixel 7"],offline:true});
   const errors=[];
   page.on("pageerror",error=>errors.push(String(error)));
-  await page.goto(pathToFileURL("dist/carpet-grand-prix-race-offline.html")+"?track=bahrain&quality=low");
+  // Serve the exported bytes at the local test origin without a file:// permission.
+  const url="http://127.0.0.1:4173/carpet-grand-prix/__arcade_race_offline__/index.html?track=bahrain&quality=low";
+  await page.route(url,route=>route.fulfill({path:"dist/carpet-grand-prix-race-offline.html",contentType:"text/html; charset=utf-8"}));
+  await page.goto(url);
   await page.waitForSelector("#arcadeApp[data-rendering='3d']");
   const results=await page.evaluate(()=>{
     const A=CGPArcade,track=A.TrackCatalog.get("bahrain");
