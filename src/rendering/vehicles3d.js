@@ -372,11 +372,13 @@
         mounts.forEach(m=>m.parent.remove(m));owned.forEach(geo=>geo.dispose());
       }};
     }
-    function update(pose, id) {
-      const g=pose.equipment?.gear;
+    function updateEquipment(state) {
+      const g=state?.gear;
       if(kit&&(kit.g.rocket!==g?.rocket||kit.g.steel!==g?.steel||kit.g.ripper!==g?.ripper)){kit.remove();kit=null;}
       if(!kit&&(g?.rocket||g?.ripper||g?.steel))kit=fit(g);
-      kit?.update(pose.equipment);
+      kit?.update(state);
+    }
+    function update(pose, id) {
       if (selected !== id) livery(id);
       group.position.set(pose.x, pose.elevation || 0, pose.y);
       group.rotation.y = -pose.heading;
@@ -390,7 +392,10 @@
     livery("t01");
     return Object.freeze({
       group,
-      update,
+      update(pose, id) {
+        updateEquipment(pose.equipment);
+        update(pose, id);
+      },
       dispose() {
         kit?.remove();
         geometries.forEach((g) => g.dispose());
