@@ -6,7 +6,7 @@ import {clone,futureTeamRun} from '../helpers/team-abilities.js';
 let A,states;beforeAll(()=>{A=loadArcade({race:true}).api;states=runProgressFixture();},180000);
 const storage=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
 it('erzeugt neue Runs mit echter Version-1-Fähigkeit und schaltet ausschließlich Redwood frei',()=>{
- const r=A.RogueliteRun.create({id:'run-ability-initial-00001',seed:42,driverId:'d012'});expect(r.version).toBe(4);expect(r.teamAbility.id).toBe('workshop-miracle');expect(r.teamAbility.version).toBe(1);
+ const r=A.RogueliteRun.create({id:'run-ability-initial-00001',seed:42,driverId:'d012'});expect(r.version).toBe(5);expect(r.teamAbility.id).toBe('workshop-miracle');expect(r.teamAbility.version).toBe(1);
  expect(r.campaign.unlocked.teamIds).toEqual(['t13']);expect(r.build.vehicleUpgrades).toEqual([]);expect(()=>A.RogueliteRun.chooseWorkshop(r,'grip')).toThrow();
 });
 it('vergibt nach tatsächlichem bestandenem Rennen eine gespeicherte Spielerwahl, ohne den abgeschlossenen GP zu verändern',()=>{

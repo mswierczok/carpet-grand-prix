@@ -43,7 +43,7 @@ export function loadArcade({
           "persistence/pov-selection",
           "racing/vehicle-performance",
           ...(existsSync(new URL("src/racing/run-progression.js", sourceRoot)) ? ["racing/run-progression"] : []),
-          ...(["data/team-abilities","data/run-rewards","championship/team-ability-strategy","racing/team-ability-racing"].filter(f=>existsSync(new URL("src/"+f+".js",sourceRoot)))),
+          ...(["data/team-abilities","data/run-rewards","data/special-items","championship/team-ability-strategy","racing/team-ability-racing","racing/special-racing"].filter(f=>existsSync(new URL("src/"+f+".js",sourceRoot)))),
           "data/driver-attributes",
           "racing/driver-personalities",
           "racing/obstacle-avoidance",

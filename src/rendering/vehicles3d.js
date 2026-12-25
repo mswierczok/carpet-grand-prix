@@ -281,6 +281,103 @@
       accent.color.set(data.palette.mark);
       selected = id;
     }
+    // Build after fleet baking. Batch rigid pieces by local pivot, including the
+    // wheel trim, so even the largest kit needs only six extra draw calls.
+    let kit;
+    function fit(g) {
+      const owned=[],mounts=[];
+      const chrome=materials.lacquer("#ffffff",null,{vertexColors:true});
+      const fire=materials.basic("#ffffff",{vertexColors:true});
+      function batch(parent,material,build){
+        const position=[],normal=[],color=[];
+        function add(shape,tint,x,y,z,rx=0,ry=0,rz=0){
+          shape.rotateX(rx);shape.rotateY(ry);shape.rotateZ(rz);shape.translate(x,y,z);
+          const geo=shape.index?shape.toNonIndexed():shape,c=new T.Color(tint);
+          position.push(...geo.attributes.position.array);normal.push(...geo.attributes.normal.array);
+          for(let i=0;i<geo.attributes.position.count;i++)color.push(c.r,c.g,c.b);
+          geo.dispose();if(geo!==shape)shape.dispose();
+        }
+        build(add);
+        const geo=new T.BufferGeometry();
+        for(const [name,array] of [["position",position],["normal",normal],["color",color]])
+          geo.setAttribute(name,new T.Float32BufferAttribute(array,3));
+        const mesh=new T.Mesh(geo,material);
+        parent.add(mesh);owned.push(geo);mounts.push(mesh);
+        return mesh;
+      }
+      const steel="#abbfce",edge="#ecf8ff",red="#e3341a",dark="#26354a",gold="#ffa530";
+      const cylinder=(a,b,h)=>new T.CylinderGeometry(a,b,h,16);
+      const half=Math.PI/2;
+      let plume,sparks;
+      if(g.rocket){
+        const pods=g.rocket===1?[[2.91,0]]:[[2.97,-.57],[2.97,.57]];
+        if(g.rocket===3)pods.push([3.93,0]);
+        const radius=g.rocket===1?.46:.52;
+        batch(model,chrome,add=>{
+          add(new T.BoxGeometry(1.75,.52,g.rocket===1?.7:1.75),dark,-2.83,2.29,0);
+          for(const [y,z] of pods){
+            const part=(x,h,a,b,c)=>add(cylinder(a,b,h),c,x,y,z,0,0,-half);
+            part(-2.7,1.76,radius,radius,"#fff0c1");
+            part(-1.43,.8,.07,radius,red);
+            part(-2.21,.17,radius+.025,radius+.025,gold);
+            part(-3.32,.42,radius+.027,radius+.027,red);
+            part(-3.8,.47,.32,radius,steel);
+            part(-4.05,.08,radius,radius,dark);
+            part(-4.1,.05,.33,.33,"#9c3619");
+            part(-4.14,.04,.2,.2,dark);
+          }
+        });
+        plume=batch(model,fire,add=>{
+          for(const [y,z] of pods){
+            add(cylinder(.32,.01,3.8),"#ff6519",-1.9,y,z,0,0,-half);
+            add(cylinder(.37,.02,2.6),"#ffd32d",-1.3,y,z,0,0,-half);
+            add(cylinder(.26,.01,1.75),"#fffbb0",-.875,y+.12,z,0,0,-half);
+          }
+        });
+        plume.position.x=-4.14;
+      }
+      if(g.steel||g.ripper)for(const wheel of wheels){
+        const side=Math.sign(wheel.parent.position.z);
+        batch(wheel,chrome,add=>{
+          const disk=(r,h,z,c)=>add(cylinder(r,r,h),c,0,0,z*side,half);
+          if(g.steel){
+            disk(1.19,1.16,0,dark);
+            for(const z of [-.39,0,.39])disk(1.205,.34,z,steel);
+            disk(1.13,.07,.58,edge);disk(.95,.09,.6,steel);disk(.68,.1,.61,dark);
+            for(let i=0;i<8;i++){
+              const a=i*Math.PI/4;
+              add(cylinder(.077,.077,.08),dark,.82*Math.cos(a),.82*Math.sin(a),.66*side,half);
+            }
+          }
+          if(g.ripper){
+            const count=g.ripper===3?5:3;
+            disk(.43,.2,.72,red);
+            disk(.28,.22,.76,gold);
+            for(let i=0;i<count;i++){
+              const a=i*2*Math.PI/count,h=.55+.19*g.ripper;
+              const blade=new T.CylinderGeometry(.02,.31,h,3);
+              blade.rotateX(side*.43);blade.translate(.12,.28+h*.34,.78*side);
+              add(blade,edge,0,0,0,0,0,a);
+            }
+          }
+        });
+      }
+      if(g.ripper)sparks=batch(model,fire,add=>{
+        for(let i=0;i<12;i++)add(new T.BoxGeometry(.8,.08,.08),i%3?gold:edge,-4-i%5,1+i%4*.43,(i%2?1:-1)*3.1,0,i*.16,-.3);
+      });
+      return {g,update(state){
+        if(plume){plume.visible=state.active>0;plume.scale.x=1+.18*Math.sin(state.active*.7);}
+        if(sparks){sparks.visible=state.flash>30;sparks.position.x=(state.flash-60)*.16;}
+      },remove(){
+        mounts.forEach(m=>m.parent.remove(m));owned.forEach(geo=>geo.dispose());
+      }};
+    }
+    function updateEquipment(state) {
+      const g=state?.gear;
+      if(kit&&(kit.g.rocket!==g?.rocket||kit.g.steel!==g?.steel||kit.g.ripper!==g?.ripper)){kit.remove();kit=null;}
+      if(!kit&&(g?.rocket||g?.ripper||g?.steel))kit=fit(g);
+      kit?.update(state);
+    }
     function update(pose, id) {
       if (selected !== id) livery(id);
       group.position.set(pose.x, pose.elevation || 0, pose.y);
@@ -295,8 +392,12 @@
     livery("t01");
     return Object.freeze({
       group,
-      update,
+      update(pose, id) {
+        updateEquipment(pose.equipment);
+        update(pose, id);
+      },
       dispose() {
+        kit?.remove();
         geometries.forEach((g) => g.dispose());
       },
     });

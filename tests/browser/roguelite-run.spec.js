@@ -115,8 +115,19 @@ test('Roguelite: vier echte Wochenenden, drei echte Belohnungen und endgültige 
       const alternatives=await page.locator('#runMapBoard [data-playable=true]').getAttribute('data-node'); expect(alternatives).toBe(event);
       await page.reload(); await enterRunStation(page, event);
       await page.screenshot({path:`docs/roguelite/${info.project.name}-event.png`});
-      await page.locator('#runEventOffers button').first().click();
-      const complete=await current(page); expect(complete.build.items.length+complete.build.crew.length).toBe(complete.decisions.length);expect(complete.build.vehicleUpgrades).toEqual(beforeEvent.build.vehicleUpgrades);
+      await page.locator('#runEventOffers [data-choice=rocket]').click();
+      const level=chosen.decisions.length+1;
+      if(level>1){
+        await expect(page.locator('#runInfoDialog')).toBeVisible();
+        expect((await current(page)).decisions).toEqual(chosen.decisions);
+        await page.locator(level===2?'[data-upgrade=duration]':'[data-upgrade=cooldown]').click();
+      }
+      await expect(page.locator('#runEventDialog')).toBeHidden();
+      const complete=await current(page);
+      expect(complete.decisions).toHaveLength(level);
+      expect(complete.build.items).toMatchObject([{id:'rocket',level}]);
+      expect(complete.build.crew).toEqual([]);
+      expect(complete.build.vehicleUpgrades).toEqual(beforeEvent.build.vehicleUpgrades);
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
     }
   }

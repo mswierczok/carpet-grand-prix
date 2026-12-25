@@ -732,3 +732,22 @@ body.racing-page {
   .hud-speed { left: calc(50% - 44px); transform: translateX(-100%); bottom: max(14px, env(safe-area-inset-bottom)); }
   .hud-speed strong { font-size: 18px; }
 }
+
+#fireRocket:not([hidden]) {
+  position:absolute; z-index:5; right:max(14px,env(safe-area-inset-right)); bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px);
+  width:60px;height:60px;display:grid;place-items:center;align-content:center;
+  padding:0;border:2px solid #ffdc80;border-radius:20px 8px;background:#d83824;color:white;
+  font:900 14px/1.1 system-ui;touch-action:none;user-select:none;box-shadow:0 3px 8px #1117;
+}
+#fireRocket:disabled:not(.burning){background:#152030df;border-color:#99a7bf;opacity:.86}
+#fireRocket.burning{background:#ff701a;box-shadow:0 0 16px #ffae31;opacity:1}
+#boostTrails,#ripperHit{position:absolute;pointer-events:none}
+#boostTrails{inset:0;background:repeating-conic-gradient(from 6deg at 50% 43%, transparent 0 7deg,#ffeacb99 7.3deg,transparent 7.65deg 14deg);mask-image:linear-gradient(90deg,black,transparent 16% 84%,black)}
+#boostTrails.economy{background:#ffde9e4f}
+#ripperHit{bottom:38%;left:50%;transform:translateX(-50%);background:#121928ed;color:#ffd97b;padding:5px 9px;border-radius:6px;font-weight:900}
+@media (pointer:coarse),(max-width:700px){
+  #fireRocket:not([hidden]){bottom:calc(max(14px,env(safe-area-inset-bottom)) + 102px);width:54px;height:54px}
+}
+@media (orientation:landscape) and (max-height:490px){
+  #fireRocket:not([hidden]){bottom:calc(max(14px,env(safe-area-inset-bottom)) + 96px);right:max(12px,env(safe-area-inset-right));width:46px;height:46px}
+}

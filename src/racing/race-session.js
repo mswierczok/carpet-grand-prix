@@ -22,13 +22,13 @@
           ? A.VehiclePerformance.develop(base,A.RunProgression.get(progression).development) : base;
         if(teamAbilities&&t.id===(options.playerTeam||teams[0].id)){
           const u=teamAbilities.playerUpgrades;
-          const items=teamAbilities.version===3
+          const items=teamAbilities.version>=3
             ? A.RunRewards.withStart(teamAbilities.itemUpgrades,teamAbilities.startAbility)
             : teamAbilities.itemUpgrades;
           profile=A.VehiclePerformance.develop(profile,{
             acceleration:1+u.acceleration+(items?.acceleration??0),topSpeed:1+(items?.topSpeed??0),
             braking:1+u.braking+(items?.braking??0),handling:1+(items?.handling??0),
-            grip:1+u.grip+(items?.grip??0),highSpeedGrip:0,
+            grip:1+u.grip+(items?.grip??0)-(teamAbilities.gear?.steel ? .02 : 0),highSpeedGrip:0,
           });
         }
         return [t.id,profile];
@@ -92,7 +92,11 @@
       else if (variation) memory.qualifying = variation;
       return memory;
     }
+    const gear=teamAbilities?.gear, special=A.SpecialRacing;
+    const contactSeed=gear?.ripper ? driving.seed+":"+track.id : null;
+    let equipment;
     function restart() {
+      if(gear)equipment=special.fresh();
       phase = "grid";
       countdown = 3;
       elapsed = accumulator = tick = playerContacts = 0;
@@ -192,17 +196,18 @@
       if (wakes) entries.forEach((entry, i) => { entry.slipstream = wakes[i]; });
       const abilitySteps=teamAbilities?entries.map(e=>A.TeamAbilityRacing.prepare(e,entries,e.player&&e.finishTime===null?input:e.command,surface,parametersByTeam[e.id],elapsed,fixedStep,{isolated})):null,
         abilityWakes=teamAbilities?entries.map((e,i)=>{const context=catchupEnabled?{...(wakes?.[i]||{strength:0}),catchup:e.catchup.pace}:wakes?.[i]||null;return abilitySteps[i].wakeGain!==1?{...context,abilityGain:abilitySteps[i].wakeGain}:context;}):null;
+      if(gear)special.begin(equipment,gear,phase==="racing"&&input.rocket);
       const previous = entries.map((e) => e.car),
-        proposed = entries.map((e, i) =>
-          A.Physics.step(
-            e.car,
-            e.player && e.finishTime === null ? input : e.command,
-            surface,
-            abilitySteps?.[i].parameters || parametersByTeam[e.id],
-            fixedStep,
-            teamAbilities ? abilityWakes[i] : catchupEnabled ? { ...(wakes?.[i] || { strength: 0 }), catchup: e.catchup.pace } : wakes?.[i] || null,
-          ),
-        ),
+        proposed = entries.map((e, i) => {
+          const command=e.player&&e.finishTime===null ? input : e.command;
+          const p=abilitySteps?.[i].parameters || parametersByTeam[e.id];
+          const wake=teamAbilities ? abilityWakes[i] : catchupEnabled
+            ? { ...(wakes?.[i] || { strength: 0 }), catchup: e.catchup.pace }
+            : wakes?.[i] || null;
+          if(gear&&(e.player&&gear.rocket||equipment.targets[e.id]?.slow))
+            return special.drive(equipment,gear,e,command,surface,p,fixedStep,wake);
+          return A.Physics.step(e.car,command,surface,p,fixedStep,wake);
+        }),
         // Each isolated run has its own track: cars may occupy identical world
         // coordinates but never share traffic or physical contacts. Rope/road
         // collisions still belong to the unchanged per-car Physics.step.
@@ -212,9 +217,15 @@
           surface,
           parameters,
           tick,
-          teamAbilities ? {shares:(a,b,n,i,j)=>A.TeamAbilityRacing.collisionShares(a,b,n,entries[i].finishTime===null?entries[i].id:null,entries[j].finishTime===null?entries[j].id:null)} : null,
+          teamAbilities ? {
+            shares:(a,b,n,i,j)=>A.TeamAbilityRacing.collisionShares(a,b,n,entries[i].finishTime===null?entries[i].id:null,entries[j].finishTime===null?entries[j].id:null),
+            side:gear&&(gear.steel||gear.ripper)?(a,b,n,i,j)=>entries[i].player!==entries[j].player&&
+              entries[i].finishTime===null&&entries[j].finishTime===null&&special.side(a,b,n,surface):null,
+            steel:(base,i)=>special.shares(base,gear,entries[i].player,playerTeam)
+          } : null,
         ),
         currentPairs = new Set(resolved.contacts.map((c) => c.key));
+      if(gear)special.end(equipment,gear,contactSeed,resolved.contacts,entries,playerTeam);
       for (const contact of resolved.contacts) {
         if(teamAbilities&&contact.ability)for(const i of contact.pair)if(A.TeamAbilities.get(entries[i].id).id==='red-wall'){
           entries[i].ability.activeUntil=elapsed+.15;
@@ -320,6 +331,7 @@
             car: { ...e.car },
             ...(teamAbilities ? {teamAbility:{id:A.TeamAbilities.get(e.id).id,...(teamAbilities.version>=2?{challenge:e.ability.challenge}:{}),active:e.ability.active,activations:e.ability.activations,activeSeconds:e.ability.activeSeconds,cooldown:Math.max(0,e.ability.cooldownUntil-elapsed)}} : {}),
             visual: {
+              ...(gear&&e.player?{equipment:{gear,active:e.finishTime===null?equipment.active:0,cool:equipment.cool,flash:equipment.flash}}:{}),
               ...e.car,
               x: e.previous.x + (e.car.x - e.previous.x) * alpha,
               y: e.previous.y + (e.car.y - e.previous.y) * alpha,
@@ -404,7 +416,7 @@
           ...(teamAbilities ? { teamAbilities } : {}),
           ...(qualifyingFormat ? { qualifyingFormat } : {}),
           ...(qualifyingStartS !== null ? { qualifyingStartS } : {}) },
-        state: { phase, countdown, elapsed, accumulator, paused, tick, pairs: [...pairs], playerContacts,
+        state: { ...(gear?{equipment}:{}), phase, countdown, elapsed, accumulator, paused, tick, pairs: [...pairs], playerContacts,
           gaps: gapHistory ? gapHistory.exportState() : null,
           entries: entries.map(e => ({ id: e.id, car: e.car, previous: e.previous, timing: e.timing,
             finishTime: e.finishTime, lastSafe: e.lastSafe, driver: e.driver, command: e.command,
@@ -420,6 +432,7 @@
       if (saved.trackId !== track.id) throw Error("Falsche Strecke im POV-Spielstand.");
       phase = state.phase; countdown = state.countdown; elapsed = state.elapsed;
       accumulator = state.accumulator; paused = true; tick = state.tick; playerContacts = state.playerContacts;
+      if(gear)equipment=state.equipment;
       pairs = new Set(state.pairs);
       gapHistory = catchupEnabled ? A.RaceGaps.create(state.gaps) : null;
       entries = state.entries.map(e => ({ ...e, team: teams.find(t => t.id === e.id), player: e.id === playerTeam }));

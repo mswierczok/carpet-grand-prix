@@ -510,18 +510,45 @@
   window.addEventListener("resize", resize);
   observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  const rocketButton=el("fireRocket");
+  let queued=false;
+  if(rocketButton){
+    const fire=()=>{
+      if(!rocketButton.hidden&&!rocketButton.disabled&&!root.querySelector("dialog[open]"))queued=true;
+    };
+    rocketButton.onpointerdown=e=>{if(e.button===0)fire();};
+    rocketButton.onclick=e=>{if(!e.detail)fire();};
+    window.addEventListener("keydown",e=>{
+      if(e.code==="KeyE"&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest?.("input,textarea,select"))fire();
+    });
+  }
+  function showEquipment(s){
+    const state=s.visual?.equipment,show=!!state?.gear.rocket&&s.race.phase==="racing";
+    rocketButton.hidden=!show;
+    rocketButton.disabled=!show||s.paused||!!(state.active||state.cool);
+    if(rocketButton.disabled)queued=false;
+    const trails=el("boostTrails");
+    trails.hidden=!(show&&state.active);
+    el("ripperHit").hidden=!state?.flash;
+    if(!show)return;
+    const label=state.active?(state.active/120).toFixed(1)+"s":state.cool?Math.ceil(state.cool/120)+"s":"E";
+    if(rocketButton.lastElementChild.textContent!==label)rocketButton.lastElementChild.textContent=label;
+    rocketButton.classList.toggle("burning",!!state.active);
+    trails.classList.toggle("economy",el("quality")?.value==="low");
+  }
   function frame(now) {
     const delta = Math.max(0, (now - lastFrame) / 1000);
     lastFrame = now;
     const resumed = resumeCountdown?.tick(now);
     // This frame's delta was spent paused, including after a delayed paint.
-    if (!document.hidden) session.advance(controls.read(), resumed ? 0 : delta);
+    if (!document.hidden) session.advance(queued?{...controls.read(),rocket:true}:controls.read(), resumed ? 0 : delta);
     if (session.takeTransition?.()) {
       controls.clear(); renderer.resetCamera?.(); dirty = true;
       gameUI?.changed(); updateUI();
     }
     gameUI?.autosave(now);
     const snapshot = session.snapshot();
+    if(rocketButton)showEquipment(snapshot);
     if (racing && snapshot.race.phase !== lastRacePhase) {
       lastRacePhase = snapshot.race.phase;
       if (lastRacePhase === "finishing" || lastRacePhase === "finished")
