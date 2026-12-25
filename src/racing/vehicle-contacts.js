@@ -70,7 +70,9 @@
               x: car.x + hit.x * amount * scale,
               y: car.y + hit.y * amount * scale,
             });
-          let weights=effects?.shares(a,b,hit,i,j)||null;
+          const base=effects?.shares(a,b,hit,i,j)||null;
+          const side=effects?.side?.(a,b,hit,i,j);
+          let weights=side?effects.steel(base,i):base;
           let ca = shifted(a, weights?weights[0]:0.5),
             cb = shifted(b, -(weights?weights[1]:0.5));
           if(weights&&!(clear(ca)&&clear(cb))){weights=null;ca=shifted(a,.5);cb=shifted(b,-.5);}
@@ -111,7 +113,7 @@
             b.vy -= impulse * hit.y * (weights?2*weights[1]:1);
           }
           const key=Math.min(i,j)+':'+Math.max(i,j);
-          contacts.set(key,{pair:[i,j],...(weights||contacts.get(key)?.ability?{ability:true}:{})});
+          contacts.set(key,{pair:[i,j],...(side||contacts.get(key)?.side?{side:true}:{}),...(base&&weights||contacts.get(key)?.ability?{ability:true}:{})});
         }
       }
       if (!changed) break;

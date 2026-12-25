@@ -130,7 +130,10 @@
     need(v.kind === "race" && v.version === 1 && v.signature === signature(v.trackId)); config(v.config);
     if(v.config.teamAbilities)A.TeamAbilityRacing.validateForSession(v.config.teamAbilities,v.config.playerTeam,v.trackId);
     const s = v.state;
-    keys(s, ["phase", "countdown", "elapsed", "accumulator", "paused", "tick", "pairs", "playerContacts", "entries", "gaps"]);
+    keys(s, ["phase", "countdown", "elapsed", "accumulator", "paused", "tick", "pairs", "playerContacts", "entries", "gaps", "equipment"]);
+    const gear=v.config.teamAbilities?.gear;
+    if(gear)A.SpecialRacing.validate(s.equipment,gear,ids().filter(id=>id!==v.config.playerTeam),s.tick);
+    else need(!("equipment" in s));
     need(["grid", "countdown", "racing", "finishing", "finished"].includes(s.phase));
     need(number(s.countdown, 0, 3) && number(s.elapsed, 0) && number(s.accumulator, 0, .1 + 1e-8));
     need(typeof s.paused === "boolean" && integer(s.tick) && integer(s.playerContacts));

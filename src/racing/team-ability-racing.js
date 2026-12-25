@@ -7,6 +7,11 @@
     challenge:challenge?'waiting':'none',challengeContact:false,activations:0,activeSeconds:0,wallContacts:0});
   function validateForSession(model,playerTeam,trackId){
     T.validateDescriptor(model);
+    if(model.gear){
+      const g=model.gear;
+      if(g.hybrid&&playerTeam!=="t02"||g.rocket+g.ripper+Number(g.steel)>3&&
+        !g.hybrid&&!["t03","t09"].includes(playerTeam))throw Error("Ausrüstung passt nicht zum Team.");
+    }
     if(model.challenge&&(model.challenge.trackId!==trackId||playerTeam!==T.get('sector-poker').teamId))throw Error('Sektor-Poker passt nicht zum Spieler oder zur Strecke.');
   }
   function validateState(v,now=null,teamId=null){

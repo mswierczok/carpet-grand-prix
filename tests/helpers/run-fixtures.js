@@ -6,7 +6,7 @@ import {retargetDriverDTO} from './driver-fixtures.js';
 export const clone = v => JSON.parse(JSON.stringify(v));
 export function setupRun() {
   const { api: A } = loadArcade({ race: true });
-  return { A, run: A.RogueliteRun.create({ id: 'run-rules-00000001', seed: 42, driverId: 'd012', difficulty: 'beginner' }) };
+  return { A, run: A.RogueliteRun.create({ version:4, id: 'run-rules-00000001', seed: 42, driverId: 'd012', difficulty: 'beginner' }) };
 }
 export function driveNative(A, weekend, stop, maxSeconds = 400) {
   const driver = A.Opponents.create(weekend.surface, weekend.parameters, { difficulty: 'expert' }), memory = driver.memory(12, -6);

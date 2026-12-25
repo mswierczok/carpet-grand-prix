@@ -32,7 +32,7 @@ function measure(w,team){
 }
 const defense=new Set();
 if(mode==="campaign"||mode==="oracle"){
-  let r=mode==="oracle"?futureTeamRun(A,"t01"):R.create({id:"run-v2-redwood-042",seed,driverId:"d012",difficulty:"beginner"});
+  let r=mode==="oracle"?futureTeamRun(A,"t01"):R.create({version:4,id:"run-v2-redwood-042",seed,driverId:"d012",difficulty:"beginner"});
   if(!starts)r.version=3; // Published V2 comparison runs predate active start abilities.
   if(mode==="oracle")r.campaign.options.difficulty="expert";
   r=R.chooseAbility(r,r.startOffers[0]);

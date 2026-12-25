@@ -20,7 +20,8 @@
   function descriptor(run){
     return run.version<2?null:T.validateDescriptor({
       ...(run.version>=3?{version:2,itemUpgrades:A.RunRewards.totals(run.build,run.campaign.trackId)}:{version:1}),
-      ...(run.version===4?{version:3,startAbility:run.startAbility}:{}),
+      ...(run.version>=4?{version:3,startAbility:run.startAbility}:{}),
+      ...(run.version===5?{version:4,gear:A.RunRewards.replay(run).gear}:{}),
       playerUpgrades:upgrades(run,run.campaign.trackId),
       challenge:run.teamAbility.state.challenges.some(c=>c.trackId===run.campaign.trackId)?{trackId:run.campaign.trackId,sector:2}:null});
   }

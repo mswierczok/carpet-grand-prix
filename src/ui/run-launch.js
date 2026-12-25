@@ -130,6 +130,16 @@
     target.replaceChildren(image, copy);
   }
 
+  function specialAbility(id){
+    const ability=A.TeamAbilities.current(id);
+    const condition={
+      t02:"Kombiniere Party-Modus und Blechwalzen vor ihrem ersten Kauf. Der Gripnachteil bleibt vollständig erhalten.",
+      t03:"Vor dem Wochenende annehmen. Bei Erfolg und Weiterkommen wird ein Doppeltest angeboten.",
+      t05:"Blechwalzen erhalten 10 % mehr Stabilitätsbonus. Der Grundwert bleibt gleich.",
+      t09:"Zusätzlich zur Einzelwahl kannst du zwei Teile für das nächste Wochenende leihen."
+    }[id];
+    return condition?{...ability,condition}:ability;
+  }
   function teamDetails(ability) {
     const paragraphs = [
       n("p", ability.description), n("p", ability.condition),
@@ -164,7 +174,7 @@
   redwood.alt = "Redwood GP in der Werkstatt";
 
   function showTeam() {
-    const team = teams[teamIndex], ability = A.TeamAbilities.current(team.id), target = el("runTeams");
+    const team = teams[teamIndex], ability = specialAbility(team.id), target = el("runTeams");
     target.dataset.team = team.id;
     target.dataset.locked = String(!team.initiallyUnlocked);
     el("runTeamCount").textContent = `${teamIndex + 1} / ${teams.length}`;
@@ -209,7 +219,7 @@
     showDriver();
   });
   el("runTeamInfo").onclick = () => {
-    const team = teams[teamIndex], ability = A.TeamAbilities.current(team.id);
+    const team = teams[teamIndex], ability = specialAbility(team.id);
     info(team.name, ...(team.initiallyUnlocked ? [V.car(team.id)] : []),
       n("p", ability.name, "run-tag"), ...teamDetails(ability));
   };
@@ -289,7 +299,8 @@
   function inspectStation(node, station, state, trigger) {
     const run = stored.game, record = run.campaign.completed.find(item => item.trackId === node.id);
     const choice = run.decisions.find(item => item.nodeId === node.id);
-    const offer = choice && run.eventContents[node.id].offers.find(item => item.id === choice.choiceId);
+    const offer = choice && run.eventContents[node.id].offers.find(item => item.id === choice.choiceId||
+      (run.version===5&&choice.choiceId.startsWith(item.id+"-")));
     const available = R.reachable(run).includes(node.id);
     stationTrigger = trigger;
     el("runStationTitle").textContent = node.kind === "race" ? `${station.title} Grand Prix` : station.title;
@@ -311,7 +322,7 @@
         ...(available ? [n("p", A.RunProgress.describe(run).detail, "run-tag")] : []),
       ] : []),
       ...(node.kind === "event" && !choice ? [n("p", run.version>=3 ? "Wähle eine Belohnung für deinen Build." : "Test-Event ohne Gameplay-Effekt.", "run-placeholder-note")] : []),
-      ...(choice ? [n("p", "Gespeicherte Wahl: " + (offer?.label || run.teamAbility.state.constructor.receipt.hybrid.name))] : []));
+      ...(choice ? [n("p", "Gespeicherte Wahl: " + (offer?.label || (run.version===5?"Hybrid":run.teamAbility.state.constructor.receipt.hybrid.name)))] : []));
     stationAction.hidden = !available && !record;
     stationAction.textContent = record ? "Ergebnis ansehen" : station.action;
     stationAction.onclick = record ? () => {
@@ -325,13 +336,58 @@
   function itemArt(ids) {
     const art=n("span",undefined,"run-item-art");
     for(const id of ids){
-      const path=A.RunRewards.catalog.find(entry=>entry.id===id).icon;
+      const path=A.RunRewards.catalog.find(entry=>entry.id===id)?.icon||"./assets/campaign/items/"+id+".svg";
       const image=n("img");
       image.alt="";
       image.src=A.OverworldImages?.[path] || path;
       art.append(image);
     }
     return art;
+  }
+  function specialOffers(run,content,choices,finish){
+    const g=A.RunRewards.replay(run).gear;
+    const descriptions={
+      rocket:"E oder Raketentaste zum Zünden. Auf der Geraden einsetzen, vor engen Kurven Tempo abbauen. Die Abklingzeit startet nach dem Schub.",
+      steel:"Weniger seitliche Verdrängung und Stoßimpuls im Zweikampf. Kein Wandschutz. Der Gripverlust gilt auch im Qualifying.",
+      ripper:"Nur einmal je seitlicher Berührung. Nach einem Treffer ist das Ziel fünf Sekunden vor weiteren Treffern geschützt.",
+      loan:"Zwei Teile statt eines permanenten Ausbaus. Nach dem nächsten Rennen gilt wieder dein bisheriger Build."
+    };
+    el("runEventDescription").textContent="Ein Teil wählen · Symbole öffnen Details";
+    function upgrade(prefix){
+      const buttons=["duration","cooldown"].map(key=>{
+        const next={...g,rocket:g.rocket+1,duration:g.duration+Number(key==="duration")};
+        const b=n("button");
+        b.dataset.upgrade=key;
+        b.append(n("strong",key==="duration"?"Längerer Schub":"Kürzere Abklingzeit"),n("small",A.SpecialItems.summary("rocket",next)));
+        b.onclick=()=>{el("runInfoDialog").close();finish(prefix+"-"+key);};
+        return b;
+      });
+      const group=n("div",undefined,"run-dialog-offers");
+      group.append(...buttons);
+      info(prefix==="loan"?"Doppeltest · Leih-Upgrade":"Party-Modus verbessern",itemArt(["rocket"]),n("p","Jetzt · "+A.SpecialItems.summary("rocket",g)),group);
+    }
+    for(const o of content.offers){
+      const row=n("div",undefined,"run-item-row"),button=n("button"),details=n("button",undefined,"run-item-detail");
+      const ids=o.id==="loan"?content.offers.slice(-3,-1).map(v=>v.id):[o.id];
+      details.append(itemArt(ids));
+      details.setAttribute("aria-label",o.label+" · Details");
+      details.setAttribute("aria-haspopup","dialog");
+      details.onclick=()=>info(o.label,itemArt(ids),n("p",o.description),n("p",descriptions[o.id]));
+      button.dataset.choice=o.id;
+      button.append(n("strong",o.label),n("small",o.description));
+      button.onclick=()=>g.rocket&&(o.id==="rocket"||o.id==="loan"&&g.steel)?upgrade(o.id):finish(o.id);
+      row.append(button,details);choices.append(row);
+    }
+    if(A.RunRewards.canCombine(run,run.phase.currentNode)){
+      const b=n("button","Konstrukteur · Rakete + Walzen");
+      b.prepend(itemArt(["rocket","steel"]));
+      b.onclick=()=>{
+        const accept=n("button","Hybrid übernehmen");
+        accept.onclick=()=>{el("runInfoDialog").close();finish("hybrid");};
+        info("Konstrukteur",n("p","Einmalig beide Teile mit 70 % Zusatzschub und Stabilitätsbonus. Der volle Gripnachteil bleibt."),accept);
+      };
+      choices.append(b);
+    }
   }
   function eventDialog() {
     const run = stored.game, id = run.phase.currentNode, content = run.eventContents[id];
@@ -347,6 +403,10 @@
         if (stored.game !== run || !save(R.completeEvent(run, choice))) return;
         dialog.close(); render({ smoothCamera: true });
       } catch (error) { message(error.message); }
+    }
+    if(run.version===5){
+      specialOffers(run,content,choices,finish);
+      return openDialog(dialog);
     }
     const canCombine = current && A.RunRewards.canCombine(run,id);
     const toggle = n("button", "Konstrukteur · zwei Teile kombinieren");
@@ -430,7 +490,7 @@
   }
 
   const bonus = ability => (ability.values.bonus * 100).toLocaleString("de-DE");
-  const versionedAbility = run => run.version >= 3 ? A.TeamAbilities.current(run.campaign.teamId)
+  const versionedAbility = run => run.version===5 ? specialAbility(run.campaign.teamId) : run.version >= 3 ? A.TeamAbilities.current(run.campaign.teamId)
     : run.version === 2 ? A.TeamAbilities.get(run.campaign.teamId) : null;
   function canChallenge(run) {
     return versionedAbility(run)?.id === "sector-poker" && run.campaign.stage === "ready" &&
@@ -486,6 +546,7 @@
     const track=run.campaign.stage==="interim"?null:run.campaign.trackId;
     const items=B.totals(run.build,track);
     const values=run.version>=4 ? B.withStart(items,run.startAbility) : items;
+    if(run.version===5&&B.replay(run).gear.steel)values.grip-=.02;
     const group=n("div",undefined,"run-build");
     for(const [stat,bonus] of Object.entries(values)){
       const amount=bonus+(team[stat]||0);
@@ -497,12 +558,12 @@
     if(run.version>=4) notes.push(n("h3","Startfähigkeit / "+startAbility(run.startAbility).name),
       n("p",startSummary(run.startAbility)));
     for(const item of [...run.build.items,...run.build.crew]){
-      const kind=item.role?"Crew · "+item.role:item.onlyTrack?(item.onlyTrack===track?"Service · aktiv":"Service · verbraucht"):
+      const kind=item.id==="loan"?(item.onlyTrack===track?"Leihe · aktiv":"Leihe · verbraucht"):item.role?"Crew · "+item.role:item.onlyTrack?(item.onlyTrack===track?"Service · aktiv":"Service · verbraucht"):
         item.baseEffects?"Entwicklungslabor":item.id.startsWith("hybrid-")?"Hybrid":"Upgrade";
-      const ids=item.id.startsWith("hybrid-") ? run.teamAbility.state.constructor.receipt.componentIds : [item.id];
+      const ids=item.id==="loan"?item.components:item.id.startsWith("hybrid-") ? run.teamAbility.state.constructor.receipt.componentIds : [item.id];
       const row=n("div",undefined,"run-build-item");
       const text=n("div");
-      text.append(n("h3",kind+" / "+item.name),n("p",B.describe(item.effects)));
+      text.append(n("h3",kind+" / "+item.name),n("p",item.description||B.describe(item.effects)));
       row.append(itemArt(ids),text);
       notes.push(row);
     }

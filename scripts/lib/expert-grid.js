@@ -1,7 +1,7 @@
 const paths={bahrain:"",canada:"a",korea:"b",france:"ac",england:"ad",russia:"be",italy:"acf",japan:"beg"};
 export function expertGrid(A,track,seed,test,version){
  const key=track+"-"+seed+"-"+test,level=A.RunMap.get(track).level,team="t13",driver="d012";
- const run=A.RogueliteRun.create({id:"run-expert-compare",seed,driverId:driver,difficulty:"expert"});
+ const run=A.RogueliteRun.create({version:4,id:"run-expert-compare",seed,driverId:driver,difficulty:"expert"});
  const startAbility=run.startOffers[0];
  if(test!=="bare"&&test!=="noitems")for(const letter of paths[track]){
    const nodeId="event-"+letter;

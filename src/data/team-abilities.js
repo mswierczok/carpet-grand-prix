@@ -23,6 +23,13 @@
   const get = id => { const d=all.find(x=>x.teamId===id||x.id===id); if(!d)throw Error('Unbekannte Teamfähigkeit.');return d; };
   const emptyUpgrades = () => ({acceleration:0,braking:0,grip:0});
   function validateDescriptor(v) {
+    if(v?.version===4){
+      const {gear,...model}=v;
+      A.SpecialItems.validate(gear);
+      validateDescriptor({...model,version:3});
+      if(Object.values(v.itemUpgrades).some(Boolean))throw Error("Unzulässige Altboni.");
+      return freeze(JSON.parse(JSON.stringify(v)));
+    }
     if(v?.version===3){
       const {startAbility,...model}=v;
       A.RunRewards.start(startAbility);

@@ -66,7 +66,7 @@
   }
   // Disjoint pools per stage prevent repeat components even after construction.
   // Workshop and training are always accessible in the first fork.
-  function events(run) {
+  function legacyEvents(run) {
     const team=run.campaign.teamId;
     let seed=run.seed;
     const take=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n);};
@@ -92,6 +92,8 @@
       return [id,{typeId,offers}];
     }));
   }
+  const special=run=>A.SpecialItems.replay(run,legacyEvents(run));
+  const events=run=>run.version===5?special(run).events:legacyEvents(run);
   function constructionOffer(nodeId,content){
     return {version:1,id:nodeId,kind:"items",consumed:false,items:content.offers.map(o=>{
       const {id,name,hybridCompatible,effects}=reward(o.id);
@@ -99,6 +101,7 @@
     })};
   }
   function replay(run){
+    if(run.version===5)return special(run);
     const teamId=run.campaign.teamId, items=[],crew=[];
     let constructor={used:false,receipt:null};
     if(!Array.isArray(run.decisions)||run.decisions.length>3)throw Error("Ungültige Eventanzahl.");
@@ -128,6 +131,10 @@
     return result;
   }
   function canCombine(run,nodeId){
+    if(run.version===5){
+      const g=special(run).gear;
+      return run.campaign.teamId==="t02"&&!g.steel&&!g.rocket;
+    }
     return run.campaign.teamId==="t02" && !run.teamAbility.state.constructor.used &&
       constructionOffer(nodeId,run.eventContents[nodeId]).items.filter(i=>i.hybridCompatible).length>=2;
   }
