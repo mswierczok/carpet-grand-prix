@@ -22,6 +22,7 @@ export function loadArcade({
   if(processRealm)Math.random=math.random;
   for (const file of [
     "data/arcade-tracks",
+    ...(existsSync(new URL("src/data/france-v2.js",sourceRoot))?["data/france-v2"]:[]),
     "data/arcade-roster",
     "data/arcade-boundaries",
     "racing/boundary-field",

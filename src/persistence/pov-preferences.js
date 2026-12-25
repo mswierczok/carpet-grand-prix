@@ -11,7 +11,7 @@
       const value = read(storage);
       if (value?.version === 1) {
         if (A.AIDifficulty.profiles.some((p) => p.id === value.difficulty)) defaults.difficulty = value.difficulty;
-        if (["auto", "low"].includes(value.quality)) defaults.quality = value.quality;
+        if (["auto", "low", "medium", "high"].includes(value.quality)) defaults.quality = value.quality;
         if (typeof value.catchup === "boolean") defaults.catchup = value.catchup;
         if (isSteeringSensitivity(value.steeringSensitivity)) defaults.steeringSensitivity = value.steeringSensitivity;
       }
@@ -22,7 +22,7 @@
   function update(patch, storage) {
     for (const [name, value] of Object.entries(patch)) {
       if (name === "difficulty") A.AIDifficulty.get(value);
-      else if (name === "quality" && ["auto", "low"].includes(value)) continue;
+      else if (name === "quality" && ["auto", "low", "medium", "high"].includes(value)) continue;
       else if (name === "catchup" && typeof value === "boolean") continue;
       else if (name === "steeringSensitivity" && isSteeringSensitivity(value)) continue;
       else throw Error("Ungültige POV-Einstellung: " + name);

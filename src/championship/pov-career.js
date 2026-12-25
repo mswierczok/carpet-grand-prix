@@ -34,7 +34,7 @@
     const order = snapshot.race.standings.map((e,i) => ({ id: e.id, position: i+1,
       finishTime: e.finishTime, points: rules.scoring[i] || 0 }));
     if (order.some(e => !Number.isFinite(e.finishTime))) return null;
-    career.results.push({ round: career.round+1, trackId: next.trackId, order });
+    career.results.push({ round: career.round+1, trackId: next.trackId, ...(snapshot.race.circuit?{circuit:snapshot.race.circuit}:{}), order });
     for (const team of career.teams) award(team, 2 + Math.round(order.find(e => e.id === team.id).points * .08), 0);
     const ranks = standings(next);
     if (career.results.length === 11) for (const [i,t] of ranks.entries()) award(career.teams.find(x => x.id === t.id), 0, Math.round(rules.prizeResearch[i] * .5));
@@ -75,7 +75,8 @@
     function results(list) {
       need(Array.isArray(list) && list.length <= 22);
       for (const [i,r] of list.entries()) {
-        known(r, ["round", "trackId", "order"]); need(r.round === i+1 && r.trackId === tracks()[i].id);
+        known(r, ["round", "trackId", "order","circuit"]);
+        if("circuit" in r)need(r.trackId==="france"&&r.circuit===2); need(r.round === i+1 && r.trackId === tracks()[i].id);
         need(Array.isArray(r.order) && r.order.length === 13 && new Set(r.order.map(e => e.id)).size === 13);
         let time = 0;
         for (const [j,e] of r.order.entries()) {

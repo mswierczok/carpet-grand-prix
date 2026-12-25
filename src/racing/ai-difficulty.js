@@ -58,7 +58,17 @@
     return id === "expert" && experts.has(trackId) ? experts.get(trackId) : profile;
   }
   const drivingV4 = new Map();
-  function forDriving(id,trackId,version,racecraft) {
+  function forDriving(id,trackId,version,racecraft,linePlan) {
+    if(linePlan===2&&version===5&&id==="expert"){
+      const prior=forDriving(id,trackId,version,racecraft),cacheKey=prior.cacheKey+":line2";
+      if(!drivingV4.has(cacheKey)){
+        const line=trackId==="bahrain"
+          ? {brakeDistance:5,brakeConfidence:.9,steeringAnticipation:3.5}
+          : {brakeDistance:6,brakeConfidence:.85,steeringAnticipation:1.2,cornerConfidence:1.25};
+        drivingV4.set(cacheKey,Object.freeze({...prior,...line,cacheKey}));
+      }
+      return drivingV4.get(cacheKey);
+    }
     // Separate race-only plan. The qualifying planner and V5 checkpoints
     // retain their original curve tables and cache keys.
     if((racecraft===2||racecraft===3)&&version===5&&id==="expert"){

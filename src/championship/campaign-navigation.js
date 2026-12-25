@@ -12,7 +12,7 @@
     if (captured.stage === "interim" || playerFinished(weekend)) return captured;
     const config = weekend.config;
     const fresh = A.RaceWeekend.create(A.TrackCatalog.get(weekend.trackId), {
-      ...config, gridOrder: null, performance: config.performance || null,
+       ...config, circuit:config.circuit||1, gridOrder: null, performance: config.performance || null,
       qualifyingFormat: config.qualifyingFormat || null, driving: config.driving || null,
     });
     return A.Campaign.capture(captured, fresh.exportState(), now);

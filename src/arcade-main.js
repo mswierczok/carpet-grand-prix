@@ -147,7 +147,7 @@
       renderNote("Draufsicht · " + catalog.get(trackId).name);
     }
   }
-  if (racing) el("quality").value = ["auto", "low"].includes(query.get("quality"))
+  if (racing) el("quality").value = ["auto", "low", "medium", "high"].includes(query.get("quality"))
     ? query.get("quality") : preferences.quality;
   createRenderer();
   const controls = A.Controls.attach(root, {

@@ -112,7 +112,7 @@
     shape("rearWing", 0.28, 2.3, "wing");
     shape("frontWing", 0.25, 0.45, "wing");
     const rubber = materials.lit("#24262a"),
-      hub = materials.lit("#aea99f", null, { specular: "#797979", shininess: 28 }),
+      hub = materials.metal("#aea99f"),
       metal = materials.lit("#222933"),
       accent = materials.lacquer("#ffffff");
     const tread = document.createElement("canvas");
@@ -286,13 +286,15 @@
     let kit;
     function fit(g) {
       const owned=[],mounts=[];
-      const chrome=materials.lacquer("#ffffff",null,{vertexColors:true});
+      const heat={value:0},chrome=materials.metal("#ffffff",true);
+      const shell=materials.metal("#ffffff",true,heat);
       const fire=materials.basic("#ffffff",{vertexColors:true});
       function batch(parent,material,build){
-        const position=[],normal=[],color=[];
+        const position=[],normal=[],color=[],uv=[];
         function add(shape,tint,x,y,z,rx=0,ry=0,rz=0){
           shape.rotateX(rx);shape.rotateY(ry);shape.rotateZ(rz);shape.translate(x,y,z);
           const geo=shape.index?shape.toNonIndexed():shape,c=new T.Color(tint);
+          uv.push(...geo.attributes.uv.array);
           position.push(...geo.attributes.position.array);normal.push(...geo.attributes.normal.array);
           for(let i=0;i<geo.attributes.position.count;i++)color.push(c.r,c.g,c.b);
           geo.dispose();if(geo!==shape)shape.dispose();
@@ -301,6 +303,7 @@
         const geo=new T.BufferGeometry();
         for(const [name,array] of [["position",position],["normal",normal],["color",color]])
           geo.setAttribute(name,new T.Float32BufferAttribute(array,3));
+        geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
         const mesh=new T.Mesh(geo,material);
         parent.add(mesh);owned.push(geo);mounts.push(mesh);
         return mesh;
@@ -308,12 +311,13 @@
       const steel="#abbfce",edge="#ecf8ff",red="#e3341a",dark="#26354a",gold="#ffa530";
       const cylinder=(a,b,h)=>new T.CylinderGeometry(a,b,h,16);
       const half=Math.PI/2;
-      let plume,sparks;
+      let plume;
+      fire.color.multiplyScalar(4);
       if(g.rocket){
         const pods=g.rocket===1?[[2.91,0]]:[[2.97,-.57],[2.97,.57]];
         if(g.rocket===3)pods.push([3.93,0]);
         const radius=g.rocket===1?.46:.52;
-        batch(model,chrome,add=>{
+        batch(model,shell,add=>{
           add(new T.BoxGeometry(1.75,.52,g.rocket===1?.7:1.75),dark,-2.83,2.29,0);
           for(const [y,z] of pods){
             const part=(x,h,a,b,c)=>add(cylinder(a,b,h),c,x,y,z,0,0,-half);
@@ -362,12 +366,9 @@
           }
         });
       }
-      if(g.ripper)sparks=batch(model,fire,add=>{
-        for(let i=0;i<12;i++)add(new T.BoxGeometry(.8,.08,.08),i%3?gold:edge,-4-i%5,1+i%4*.43,(i%2?1:-1)*3.1,0,i*.16,-.3);
-      });
       return {g,update(state){
         if(plume){plume.visible=state.active>0;plume.scale.x=1+.18*Math.sin(state.active*.7);}
-        if(sparks){sparks.visible=state.flash>30;sparks.position.x=(state.flash-60)*.16;}
+        heat.value=!g.rocket?0:state.active?1:Math.max(0,1-(A.SpecialItems.cooldown(g)*120-state.cool)/36);
       },remove(){
         mounts.forEach(m=>m.parent.remove(m));owned.forEach(geo=>geo.dispose());
       }};

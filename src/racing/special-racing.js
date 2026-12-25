@@ -31,6 +31,8 @@
   }
   function drive(s,g,e,input,surface,p,dt,wake){
     const v=e.car.longitudinalSpeed;
+    // V2 suppresses only longitudinal surface drag. Keep offroad steering and grip.
+    if(g.version===2&&e.player&&e.finishTime===null&&s.active)p={...p,offroadDrag:0};
     if(e.player&&e.finishTime===null&&s.active&&v>=0&&!input.brake){
       // Express independent thrust through the existing longitudinal integrator.
       p={...p,acceleration:p.acceleration*(input.throttle+(g.hybrid ? .35 : .5)),maxSpeed:p.maxSpeed*1.16};
@@ -58,7 +60,7 @@
     const part=Math.max(.32,(base?.[i]??.5)*(1-reduction));
     return first?[part,1-part]:[1-part,part];
   }
-  function end(s,g,seed,contacts,entries,player){
+  function end(s,g,seed,contacts,entries,player,onHit){
     if(s.active){if(!--s.active)s.cool=S.cooldown(g)*Hz;}
     else if(s.cool)s.cool--;
     if(s.flash)s.flash--;
@@ -77,8 +79,9 @@
       if(c.side&&!t.touch&&!t.lock){
         t.lock=120;
         t.count++;
-        if(roll(seed+":"+player+":"+id+":"+t.count)<S.chance[g.ripper]/100){
+        if(roll(seed+":"+player+":"+id+":"+t.count)<S.probability(g)/100){
           t.slow=360;t.lock=600;s.hits++;s.flash=60;
+          onHit?.(id,c.pair);
         }
       }
       t.touch=true;

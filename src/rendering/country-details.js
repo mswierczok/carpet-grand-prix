@@ -59,20 +59,22 @@
     const cream="#fff1cd",pine="#286550",leaf="#70a657",red="#d95738",stone="#818995",blue="#3e6176";
     // Shared faceted moulds. All faces join the existing static material batches.
     const frond=new T.SphereGeometry(1,5,3),crown=new T.SphereGeometry(1,7,4),cone=new T.CylinderGeometry(.02,1,1,8);
-    const blob=(x,y,z,w,h,d,c,rot=0)=>o.part(crown,c,[x,y,z],[w,h,d],[0,0,rot],"cloth");
-    const peak=(x,y,z,w,h,c)=>o.part(cone,c,[x,y,z],[w,h,w],[0,0,0],"wood");
+    let foliage=false;
+    const blob=(x,y,z,w,h,d,c,rot=0)=>o.part(crown,c,[x,y,z],[w,h,d],[0,0,rot],foliage?"leaf":"cloth");
+    const peak=(x,y,z,w,h,c)=>o.part(cone,c,[x,y,z],[w,h,w],[0,0,0],foliage?"leaf":"wood");
     const box=(x,y,z,w,h,d,c,a=0)=>o.block([x,y,z],[w,h,d],c,[0,0,a]);
     function tree(x,z,h,c,kind){
       const birch=kind==="birch";
       box(x,h*.3,z,2,h*.6,2,birch?cream:"#835339");
       if(birch)for(const y of [2,6,9])box(x,y,z,2.1,.7,2.1,"#48444b");
+      foliage=true;
       if(kind==="fir"||kind==="cypress"){
         const w=kind==="fir"?7:3.8;
         peak(x,h*.49,z,w,h*.66,pine);peak(x,h*.74,z,w*.76,h*.56,c);
       }else if(kind==="palm"){
         for(let i=0;i<7;i++)o.withTransform([x,h*.59,z],[1,1,1],[0,i*.898,0],()=>{
-          o.part(frond,i%2?pine:leaf,[4,1,0],[5,1.3,1.7],[0,0,.3]);
-          o.part(frond,leaf,[8,1,0],[3.8,.85,1.5],[0,0,-.55]);
+          o.part(frond,i%2?pine:leaf,[4,1,0],[5,1.3,1.7],[0,0,.3],"leaf");
+          o.part(frond,leaf,[8,1,0],[3.8,.85,1.5],[0,0,-.55],"leaf");
         });
       }else{
         const flat=kind==="acacia";
@@ -80,6 +82,7 @@
         blob(x-3,h*.75,z+1,5,flat?2:4.5,4,c);
         blob(x+3,h*.64,z+2,4,3.5,4,c);
       }
+      foliage=false;
     }
     function model(m){
       const desert=["dunes","oasis","sandstone","scrub","ochre","acacia"].includes(m);

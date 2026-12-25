@@ -9,7 +9,9 @@ const routes={
  D:["steel","ripper","ripper"],
  E:["rocket","rocket-cooldown","rocket-cooldown"]
 };
-const dir="dist/special";mkdirSync(dir,{recursive:true});
+const v2=process.env.SPECIAL==="2";
+if(v2)routes.A=["rocket","rocket","rocket"];
+const dir=v2?"dist/special-v2":"dist/special";mkdirSync(dir,{recursive:true});
 function drive(w,qualifying,ignite=true,observe=null){
  const pilot=A.Opponents.create(w.surface,w.parameters,{difficulty:"expert"}),memory=pilot.memory(12,-6);
  let fires=0,peak=0;
@@ -39,6 +41,9 @@ for(const mode of process.argv.slice(2)){
        const copy=A.RunWeekend.create(saved.active);
        const get=x=>{const s=x.exportState().session;return (s.race||s).state.equipment;};
        if(JSON.stringify(get(copy))!==JSON.stringify(get(w)))throw Error("Zustand nach Reload verändert.");
+       const restored=copy.snapshot();
+       if(restored.visual.equipment.flash||restored.entries.some(e=>e.visual.impact))throw Error("Doppelter Trefferimpuls");
+       if(name==="B2"&&!restored.entries.some(e=>e.visual.slow===get(w).targets[e.id]?.slow&&e.visual.slow>0))throw Error("Markierung fehlt");
        console.log(name,"Reload",get(copy));
        w.pause(false);
      }
@@ -71,7 +76,7 @@ for(const mode of process.argv.slice(2)){
    }
    continue;
  }
- let r=R.create({id:"run-special-test-"+mode,seed:42,driverId:"d012",difficulty:"beginner"});
+ let r=R.create({version:v2?6:5,id:"run-special-test-"+mode,seed:42,driverId:"d012",difficulty:"beginner"});
  r=R.chooseAbility(r,r.startOffers[0]);
  function save(label){
    const text=JSON.stringify({version:1,kind:"roguelite-save",active:r,archive:[]});
@@ -84,7 +89,17 @@ for(const mode of process.argv.slice(2)){
    const w=A.RunWeekend.create(r);
    w.startQualifying();drive(w,true);
    w.pause(false);
-   const stats=drive(w,false),raw=w.exportState(),s=raw.session.state;
+   let impact;
+   function observeHit(snapshot){
+     if(!v2||mode!=="B")return;
+     const victim=snapshot.entries.find(e=>e.visual.impact);
+     if(!impact&&victim)impact={id:victim.id,elapsed:snapshot.race.elapsed};
+     if(!impact)return;
+     for(const [label,delay] of [["strike",.05],["slow",1],["clear",3.1]])if(!impact[label]&&snapshot.race.elapsed>=impact.elapsed+delay){
+       writeFileSync(dir+"/"+mode+i+label+".json",JSON.stringify(snapshot));impact[label]=true;
+     }
+   }
+   const stats=drive(w,false,true,observeHit),raw=w.exportState(),s=raw.session.state;
    const order=[...s.entries].sort((a,b)=>a.finishTime-b.finishTime),p=order.findIndex(e=>e.id==="t13");
    if(raw.config.laps!==3||!order.every(e=>e.finishTime))throw Error("Rennformat");
    r=R.capture(r,raw,1000+i);

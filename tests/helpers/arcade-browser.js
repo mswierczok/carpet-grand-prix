@@ -75,6 +75,7 @@ export async function capture3D(
               super(...args);
               const original = this.render;
               this.render = (scene, camera) => {
+                if (!camera.isPerspectiveCamera || scene.getObjectByName("shallow-pond")?.visible===false) return original.call(this,scene,camera);
                 if (reviewCamera) globalThis.__reviewScene = scene;
                 let visibleCamera = camera;
                 if (reviewCamera && globalThis.__reviewDetail) {

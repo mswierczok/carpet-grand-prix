@@ -4,10 +4,12 @@
     fixedStep = 1 / 120,
     neutral = Object.freeze({ throttle: 0, brake: 0, steer: 0 });
   function create(track, options = {}) {
-    const surface = A.Surface.create(track),
+    const circuit=track.id==="france"&&options.circuit===2?2:undefined;
+    const surface = A.Surface.create(circuit?CGPArcadeData.franceV2:track),
       parameters = A.Physics.parameters,
       teams = options.teams || CGPArcadeData.roster.teams,
       laps = options.laps ?? A.RaceFormats.get(track.id).laps;
+    const linePlan=options.linePlan;
     const performance = options.performance === null ? null : A.VehiclePerformance.validate(options.performance ?? A.VehiclePerformance.current.historical),
       driving = options.driving ? A.DriverPersonalities.validate(options.driving) : null,
       progression = options.progression == null ? null : A.RunProgression.validate(options.progression);
@@ -54,7 +56,7 @@
     const grid = gridOrder ? [...gridOrder] : null;
     if (options.restore) {
       const saved = A.POVCheckpoint.race(options.restore, false), c = saved.config;
-      if (saved.trackId !== track.id || c.playerTeam !== (options.playerTeam || teams[0].id) ||
+      if (saved.trackId !== track.id || c.linePlan!==linePlan || c.circuit!==circuit || c.playerTeam !== (options.playerTeam || teams[0].id) ||
         c.laps !== laps || c.isolated !== isolated || c.catchup !== catchupEnabled ||
         c.slipstream !== slipstreamEnabled || c.difficulty !== difficulty.id ||
         (c.performance?.version || null) !== (performance?.version || null) ||
@@ -79,7 +81,7 @@
       playerContacts;
     if (!teams.some((t) => t.id === playerTeam))
       throw Error("Unbekanntes Spielerteam.");
-    controller = A.Opponents.create(surface, parameters, { difficulty: difficulty.id, diagnostics: !!options.diagnostics, parametersByTeam,drivingVersion:driving?.version, racecraft:options.qualifyingDrivers?undefined:driving?.racecraft, progression });
+    controller = A.Opponents.create(surface, parameters, { difficulty: difficulty.id, diagnostics: !!options.diagnostics, parametersByTeam,linePlan,drivingVersion:driving?.version, racecraft:options.qualifyingDrivers?undefined:driving?.racecraft, progression });
     function pose(s, lane) {
       const car = A.Physics.spawn(surface, s),
         at = surface.at(s, lane);
@@ -94,8 +96,17 @@
     }
     const gear=teamAbilities?.gear, special=A.SpecialRacing;
     const contactSeed=gear?.ripper ? driving.seed+":"+track.id : null;
-    let equipment;
+    let equipment,lastImpact=-Infinity;
+    // One-shot impact origins are local to playback. A restored car keeps only its status.
+    const impacts=new Map();
+    function visibleHit(e){
+      const slow=equipment.targets[e.id]?.slow;
+      if(!slow)return {};
+      const origin=impacts.get(e.id);
+      return {slow,...(origin&&tick-origin.tick<60?{impact:{...origin,age:tick-origin.tick}}:{})};
+    }
     function restart() {
+      impacts.clear();lastImpact=-Infinity;
       if(gear)equipment=special.fresh();
       phase = "grid";
       countdown = 3;
@@ -148,7 +159,7 @@
     function selectDifficulty(id) {
       if (phase !== "grid" || !A.AIDifficulty.profiles.some((p) => p.id === id)) return false;
       difficulty = A.AIDifficulty.get(id);
-      controller = A.Opponents.create(surface, parameters, { difficulty: id, diagnostics: !!options.diagnostics, parametersByTeam,drivingVersion:driving?.version, racecraft:options.qualifyingDrivers?undefined:driving?.racecraft, progression });
+      controller = A.Opponents.create(surface, parameters, { difficulty: id, diagnostics: !!options.diagnostics, parametersByTeam,linePlan,drivingVersion:driving?.version, racecraft:options.qualifyingDrivers?undefined:driving?.racecraft, progression });
       restart();
       return true;
     }
@@ -225,7 +236,11 @@
           } : null,
         ),
         currentPairs = new Set(resolved.contacts.map((c) => c.key));
-      if(gear)special.end(equipment,gear,contactSeed,resolved.contacts,entries,playerTeam);
+      if(gear)special.end(equipment,gear,contactSeed,resolved.contacts,entries,playerTeam,(id,[i,j])=>{
+        const a=resolved.cars[i],b=resolved.cars[j];
+        lastImpact=tick;
+        impacts.set(id,{tick,x:(a.x+b.x)/2,y:(a.y+b.y)/2,height:(a.elevation||0)+1.2});
+      });
       for (const contact of resolved.contacts) {
         if(teamAbilities&&contact.ability)for(const i of contact.pair)if(A.TeamAbilities.get(entries[i].id).id==='red-wall'){
           entries[i].ability.activeUntil=elapsed+.15;
@@ -331,7 +346,8 @@
             car: { ...e.car },
             ...(teamAbilities ? {teamAbility:{id:A.TeamAbilities.get(e.id).id,...(teamAbilities.version>=2?{challenge:e.ability.challenge}:{}),active:e.ability.active,activations:e.ability.activations,activeSeconds:e.ability.activeSeconds,cooldown:Math.max(0,e.ability.cooldownUntil-elapsed)}} : {}),
             visual: {
-              ...(gear&&e.player?{equipment:{gear,active:e.finishTime===null?equipment.active:0,cool:equipment.cool,flash:equipment.flash}}:{}),
+              ...(gear&&e.player?{equipment:{gear,active:e.finishTime===null?equipment.active:0,cool:equipment.cool,flash:Math.max(0,156-(tick-lastImpact))}}:{}),
+              ...(gear?.ripper&&!e.player?visibleHit(e):{}),
               ...e.car,
               x: e.previous.x + (e.car.x - e.previous.x) * alpha,
               y: e.previous.y + (e.car.y - e.previous.y) * alpha,
@@ -382,6 +398,7 @@
           : 0,
         entries: visible,
         race: {
+          ...(circuit?{circuit}:{}),
           difficulty: difficulty.id,
           ...(catchupEnabled ? { catchup: true } : {}),
           phase,
@@ -407,8 +424,8 @@
     }
     function exportState() {
       return A.POVCheckpoint.copy({ kind: "race", version: 1, trackId: track.id,
-        signature: A.POVCheckpoint.signature(track.id),
-        config: { playerTeam, difficulty: difficulty.id, catchup: catchupEnabled, slipstream: slipstreamEnabled,
+        signature: A.POVCheckpoint.signature(track.id,circuit),
+        config: { ...(circuit?{circuit}:{}), ...(linePlan?{linePlan}:{}), playerTeam, difficulty: difficulty.id, catchup: catchupEnabled, slipstream: slipstreamEnabled,
           isolated, qualifying: !!options.qualifyingDrivers, laps, gridOrder: grid, diagnostics: !!options.diagnostics,
           ...(performance ? { performance } : {}),
           ...(driving ? { driving } : {}),

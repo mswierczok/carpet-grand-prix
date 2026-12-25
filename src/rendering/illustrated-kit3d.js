@@ -14,6 +14,17 @@
     });
     surfaceMaterial.onBeforeCompile = (shader) => {
       materials.daylight(shader);
+      shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",`
+        #if NUM_DIR_LIGHTS > 0 && defined(USE_SHADOWMAP)
+          if(vCgpSurface>2.5){
+            vec3 lightDir=directionalLights[0].direction;
+            float back=max(0.,dot(-normal,lightDir));
+            float forwardScatter=pow(max(0.,dot(normalize(vViewPosition),-lightDir)),4.);
+            outgoingLight+=diffuseColor.rgb*vec3(1.,.86,.45)*directionalLights[0].color*
+              back*(.11+.28*forwardScatter);
+          }
+        #endif
+        #include <opaque_fragment>`);
       shader.uniforms.cgpCloth = { value: maps.cloth };
       shader.vertexShader = shader.vertexShader
         .replace(
@@ -100,7 +111,7 @@
       group.position.set(at.x, 0, at.y);
       group.rotation.y = -(at.ang || 0);
       function append(g, kind, color) {
-        const mergedKind = ["wood", "cloth", "plain"].includes(kind)
+        const mergedKind = ["wood", "cloth", "plain","leaf"].includes(kind)
           ? "surface"
           : kind;
         const key = (detailed ? "detail:" : "") + mergedKind;
@@ -119,7 +130,7 @@
           sourceColor = g.attributes.color;
         for (let i = 0; i < p.count; i++) {
           b.position.push(p.getX(i), p.getY(i), p.getZ(i));
-          b.cgpSurface.push(kind === "wood" ? 1 : kind === "cloth" ? 2 : 0);
+          b.cgpSurface.push(kind==="leaf"?3:kind === "wood" ? 1 : kind === "cloth" ? 2 : 0);
           b.normal.push(n.getX(i), n.getY(i), n.getZ(i));
           b.uv.push(u?.getX(i) || 0, u?.getY(i) || 0);
           b.color.push(
@@ -377,7 +388,8 @@
       A.CountryDetails.add(scenery,sites);
       const models=scenery.finish();
       models.userData.sites=sites;
-      for(const mesh of models.children)mesh.castShadow=false;
+      for(const mesh of models.children)mesh.castShadow=true;
+      finishes.light.color.setRGB(2.5,2.5,2.5);
       const group=boards.finish();
       group.add(models);
       return group;

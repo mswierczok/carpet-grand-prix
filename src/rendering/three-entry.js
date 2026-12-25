@@ -1,6 +1,8 @@
 // Build input only. The browser receives the pinned local IIFE bundle.
 export {
-  Scene,
+  Scene, WebGLRenderTarget, HalfFloatType, DepthTexture, ShaderMaterial,
+  OrthographicCamera, MeshStandardMaterial, ACESFilmicToneMapping, PCFShadowMap,
+  LinearMipmapLinearFilter, LinearFilter,
   Color,
   Fog,
   PerspectiveCamera,
@@ -36,4 +38,5 @@ export {
   EdgesGeometry,
   LineBasicMaterial,
 } from "three";
+export { Reflector } from "three/addons/objects/Reflector.js";
 export { SVGLoader } from "three/addons/loaders/SVGLoader.js";
