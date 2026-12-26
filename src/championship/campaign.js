@@ -104,7 +104,7 @@
   }
   function migrate(value) {
     const old = A.CampaignV1.validate(value);
-    const result = old.result ? recordFor(old, old.result, old.savedAt) : null;
+    const result = old.result ? recordFor(old, old.result, old.savedAt, old.weekend?.config.circuit) : null;
     return {
       ...old,
       version: 2,

@@ -289,6 +289,7 @@ test("Kampagne: zwei echte Grand Prix, Migration eines Bahrain-Zwischenstands un
   writeFileSync(`dist/hud-${info.project.name}-actual-results.json`,JSON.stringify(saved));
   expect(saved.version).toBe(2);
   expect(saved.completed[0].order).toEqual(first.order);
+  expect(saved.completed[0].circuit).toBe(first.circuit);
   expect(saved.completed[0].qualifying).toEqual(first.qualifying);
   await page.locator('[data-campaign-tab="results"]').click();
   await expect(page.locator("#campaignArchive article")).toHaveCount(2);
