@@ -126,28 +126,73 @@
       tile: config.area === "mat" ? 220 : config.area === "bed" ? 180 : 160,
     };
   }
-  // Laminated toy viaduct. All supports stay outside both road corridors.
-  // The actual deck and the underpass continue to use BridgeSurface elevations.
+  // Brick gatehouses stand beyond the deck. Check both crossing roads before
+  // placing a plinth. Everything is batched into the existing static scenery.
   function viaduct(o,surface,layout,b){
-    const navy="#233e56", enamel="#387d94", cream="#fff1ce", red="#c84934";
+    const brick="#bc502c", clay="#ed8245", shade="#813621", stone="#9b8168",
+      trim="#ffcf90", slate="#423532", copper="#387267";
     const radius=surface.outerRadius, span=b.plateau+b.ramp;
     for(const side of [-1,1]){
       const edge=side*(radius+1);
-      const rib=(d,h,size,color)=>{
+      const rib=(d,h,size,color,tilt=0)=>{
         const at=surface.at(b.center+d,edge);
-        o.block([at.x,h,at.y],size,color,[0,-at.ang,0],"plain");
+        o.block([at.x,h,at.y],size,color,[0,-at.ang,tilt],"plain");
       };
       for(const end of [-1,1]){
         const d=end*(b.plateau+5);
         const foot=surface.at(b.center+d,edge+side*10);
-        if(layout.clearance(foot,9,9)<1)continue;
-        const column=(y,size,color)=>o.block([foot.x,y,foot.y],size,color,[0,-foot.ang,0]);
-        column(1.25,[9,2.5,9],navy);
-        column(b.height/2-1,[6,b.height-4,6],cream);
-        column(4,[6.3,1.8,6.3],red);
-        rib(d,b.height-3,[9,3,24],navy);
+        if(layout.clearance(foot,11,11)<1)continue;
+        const ring=(y,top,base,height,color)=>o.cylinder(
+          [foot.x,y,foot.y],[top,base],height,color,[0,0,0],"plain");
+        const cap=b.height+(end<0?22:12);
+        ring(2,5.4,5.5,4,slate);
+        ring(9,4.7,5.3,10,stone);
+        ring(14,5.1,5.1,1,trim);
+        ring((cap+14)/2,4.6,4.6,cap-14,brick);
+        rib(d,b.height-3,[9,4,24],shade);
+        rib(d,b.height/2-2,[9,b.height-4,4],brick);
+        ring(cap-1,5.7,4.6,2,clay);
+        ring(cap+.3,5.9,5.9,.7,trim);
+        ring(cap+2,5.3,5.3,3,brick);
+        ring(cap+3.7,5.7,5.7,.6,slate);
+        ring(cap+7,4,4,6.2,clay);
+        for(let i=0;i<8;i++){
+          const a=i*Math.PI/4;
+          const slot=(r,y,w,h)=>o.block([foot.x+r*Math.sin(a),y,foot.y+r*Math.cos(a)],
+            [w,h,.32],slate,[0,a,0],"plain");
+          slot(5.24,cap+2,1.3,1.8);
+          slot(3.96,cap+7,.8,3.8);
+          slot(4.55,cap-5,1.45,5);
+        }
+        ring(cap+10,4.6,4.6,.6,shade);
+        ring(cap+15,.25,4.5,10,brick);
+        ring(cap+14,1.95,2.4,1,clay);
+        ring(cap+20.5,0,.7,3,copper);
       }
-      // Fit sloping chords to both edges of the real deck, including ramps.
+      // Shallow segmental span above the lower road. Keep the centre clear.
+      const rise=6, half=b.plateau+5;
+      for(let i=-12;i<12;i++){
+        const u=(i+.5)/12, dy=rise*u*u, slope=-2*rise*u/half;
+        rib(u*half,b.height-1.6-dy/2,[half/12+.2,2.6+dy,3],brick);
+        rib(u*half,b.height-3-dy,[half/12+.18,1.25,3.6],i%2?stone:trim,Math.atan(slope));
+      }
+      // Small open arcades on the upper road, with a low parapet on each ramp.
+      const bay=2*b.plateau/10;
+      for(let i=-5;i<=5;i++){
+        const d=i*bay;
+        rib(d,b.height+5,[2,10,2.4],brick);
+        rib(d,b.height+6,[2.6,.6,2.8],trim);
+        if(i===5)break;
+        for(let j=-2;j<=2;j++){
+          const x=j*bay/5, slope=-.31*x;
+          rib(d+bay/2+x,b.height+10-.078*x*x,
+            [bay/5+.1,2.6+.156*x*x,2.5],brick);
+          rib(d+bay/2+x,b.height+8.7-.156*x*x,
+            [Math.hypot(1,slope)*bay/5+.12,.72,2.8],clay,Math.atan(slope));
+        }
+        rib(d+bay/2,b.height+11.5,[bay+.06,.6,3],trim);
+        for(const x of [.25,.75])rib(d+bay*x,b.height+12.6,[2.6,1.7,2.4],brick);
+      }
       const count=Math.ceil(span/8);
       for(let i=-count;i<count;i++){
         const s=b.center+span*i/count,t=b.center+span*(i+1)/count;
@@ -158,20 +203,11 @@
           [(a.x+c.x)/2,(h+k)/2+y,(a.y+c.y)/2],
           [Math.hypot(length,k-h)+.35,height,width],color,
           [0,-angle,Math.atan2(k-h,length)],"plain");
-        strip(-1.25,2.7,3,enamel);
-        strip(.3,.7,3.5,cream);
-        strip(3.9,.85,1.4,red);
-        rib(s-b.center,h+2,[1,4,1],navy);
-        if(Math.min(h,k)>b.height-1){
-          strip(-2.8,.65,3.6,navy);
-          rib(s-b.center,h-1,[1,2.8,3.4],cream);
-        }
+        strip(-1.25,2.7,3,shade);
+        strip(1.45,3,2.8,brick);
+        strip(3,.6,3,trim);
+        rib(s-b.center,h+1.6,[1,3,3.1],clay);
       }
-    }
-    // Shallow crossbeams leave more than 21 units below for the chase camera.
-    for(const d of [-32,-16,0,16,32]){
-      const a=surface.at(b.center+d);
-      o.block([a.x,b.height-1.6,a.y],[2,1.4,2*radius],navy,[0,-a.ang,0],"plain");
     }
   }
   function create(surface, materials) {

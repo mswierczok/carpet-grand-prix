@@ -204,7 +204,7 @@
             ctx.shadowOffsetY=5*scale;
             ctx.shadowBlur=6*scale;
             ctx.shadowColor="#142a41aa";
-            ctx.strokeStyle="#387d94";
+            ctx.strokeStyle="#b44b2a";
             ctx.lineWidth=surface.outerRadius*2+5;
             ctx.stroke(deck);
             ctx.restore();

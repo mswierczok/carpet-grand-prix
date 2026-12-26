@@ -112,6 +112,22 @@ test("Streckenwelten: 21 Themen in echtem WebGL, Übersicht und Startansicht", a
     await page
       .locator("#arcadeCanvas")
       .screenshot({ path: `${output}/${info.project.name}-${id}-detail.png` });
+    if (id === "russia") {
+      await page.evaluate(() => {
+        const road = CGPArcade.Surface.create(CGPArcadeData.tracks.russia);
+        const mid = road.bridge.specs[0].center;
+        const at = road.at(mid), eye = road.at(mid - 35, 213);
+        globalThis.__reviewDetail = {
+          position: [eye.x, 40, eye.y],
+          target: [at.x, 28, at.y],
+        };
+        __inspect3D.draw(__driveSnapshot, __driveSnapshot.race.playerTeam, false, 1 / 60);
+      });
+      await page.locator("#arcadeCanvas").screenshot({
+        path: `${output}/${info.project.name}-russia-arch.png`,
+        style: "body *:not(#arcadeCanvas) { visibility: hidden } #arcadeCanvas { visibility: visible }",
+      });
+    }
     await page.evaluate(() => {
       globalThis.__reviewDetail = null;
       __inspect3D.draw(
@@ -165,11 +181,11 @@ for (const id of ids)
     const passage = await page.evaluate(() => {
       if(document.getElementById("track").value==="russia"){
         const surface=CGPArcade.Surface.create(CGPArcadeData.tracks.russia);
-        return {s:surface.bridge.specs[0].under};
+        return {s:surface.bridge.specs[0].under,deck:surface.bridge.specs[0].center};
       }
       return __inspect3D.diagnostics().world.passages[0] || null;
     });
-    let captured = false,
+    let deckSeen = false, captured = false,
       entered = false,
       near = false;
     await driveButton(page);
@@ -181,6 +197,15 @@ for (const id of ids)
         phase: __driveSnapshot.race.phase,
         finished: __driveSnapshot.race.finished,
       }));
+      if (passage?.deck && !deckSeen && Math.abs(state.s - passage.deck + 115) < 38) {
+        await page.evaluate(() =>
+          __inspect3D.draw(__driveSnapshot, __driveSnapshot.race.playerTeam, false, 1 / 60),
+        );
+        await page.locator("#arcadeCanvas").screenshot({
+          path: `${output}/${info.project.name}-${id}-deck.png`,
+        });
+        deckSeen = true;
+      }
       near = !!passage && Math.abs(state.s - passage.s) < 210;
       if (
         passage &&
@@ -234,6 +259,7 @@ for (const id of ids)
       ),
     ).toBe(true);
     if (passage) {
+      if (passage.deck) expect(deckSeen).toBe(true);
       expect(entered).toBe(true);
       expect(captured).toBe(true);
     }
