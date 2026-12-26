@@ -240,7 +240,7 @@ it("migriert ein vollständig gefahrenes älteres 13er-Feld in einen wiederholba
     w = A.RaceWeekend.create(A.TrackCatalog.get(g.trackId), {
       playerTeam: g.teamId,
       ...g.options,
-      performance:null, qualifyingFormat:null, laps: 1,
+      circuit:1, performance:null, qualifyingFormat:null, laps: 1,
     });
   const driver = A.Opponents.create(w.surface, w.parameters),
     memory = driver.memory(12);

@@ -49,7 +49,7 @@ test("Party-Modus · Ausrüstung, HUD und gleichzeitige Eingaben",async({page},i
     await expect(fire).toBeInViewport({ratio:1});
     expect(await fire.evaluate(b=>{
       const r=b.getBoundingClientRect();
-      return r.width>=44&&r.height>=44&&[...document.querySelectorAll("[data-drive],#openSettings,.hud-speed")].every(e=>{
+      return r.left<innerWidth/4&&r.bottom<=document.querySelector("[data-drive=left]").getBoundingClientRect().top&&r.width>=44&&r.height>=44&&[...document.querySelectorAll("[data-drive],#openSettings,.hud-speed")].every(e=>{
         const q=e.getBoundingClientRect();
         return q.left>=r.right||q.right<=r.left||q.bottom<=r.top||q.top>=r.bottom;
       });

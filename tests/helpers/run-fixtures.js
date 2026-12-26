@@ -19,7 +19,8 @@ export function driveNative(A, weekend, stop, maxSeconds = 400) {
 }
 export function finishDTO(A, template, trackId, position, teamAbilities = template.config.teamAbilities) {
   const w = clone(template);
-  w.trackId = w.session.trackId = trackId; w.session.signature = A.POVCheckpoint.signature(trackId);
+  if(w.trackId!==trackId){delete w.config.circuit;delete w.session.config.circuit;}
+  w.trackId = w.session.trackId = trackId; w.session.signature = A.POVCheckpoint.signature(trackId,w.config.circuit);
   if(w.config.progression){
     // Synthetic cross-map DTO only: retain the descriptor's model while
     // matching the destination's fixed level. No measured time is generated here.

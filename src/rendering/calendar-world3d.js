@@ -128,6 +128,93 @@
   }
   // Brick gatehouses stand beyond the deck. Check both crossing roads before
   // placing a plinth. Everything is batched into the existing static scenery.
+  // Octagonal masonry courses share the same tessellation as the windows.
+  // Omit caps buried in adjacent courses and batch the faces with the facade.
+  function course(o,at,top,base,h,color,open=false){
+    const geometry=new T.CylinderGeometry(top,base,h,8,1,open);
+    o.part(geometry,color,at);
+    geometry.dispose();
+  }
+  function cathedral(o){
+    const white="#ffe5bc",red="#c24328",gold="#ffc24a",ink="#392943";
+    const block=(x,h,z,w,t,d,c)=>o.block([x,h,z],[w,t,d],c,[0,0,0],"plain");
+    block(0,4,0,128,8,112,"#765858");
+    block(0,9,0,124,3,109,white);
+    block(0,23,0,116,26,102,red);
+    for(const sign of [-1,1])for(let i=-4;i<=4;i++){
+      const x=i*12;
+      block(x,21,sign*51,7,18,1,white);
+      block(x,20,sign*52,5,16,1,ink);
+      block(sign*58,21,x,1,18,6,white);
+      block(sign*59,20,x,1,16,4,ink);
+    }
+    block(0,37,0,122,4,108,white);
+    for(const [x,z,r,h,color] of [[0,0,25,100,red],[-40,-32,15,73,"#20715a"],
+      [40,-32,16,68,"#2680ca"],[-40,32,16,63,"#275aa3"],[40,32,14,76,"#1c8973"],
+      [0,38,10,57,"#e09a25"],[0,-38,10,57,"#e09a25"]]){
+      const ring=(y,a,b,length,c)=>course(o,[x,y,z],a*r,b*r,length,c,length>5);
+      ring((h+38)/2,.87,.94,h-38,red);
+      ring(42,1,1,3,white);
+      ring(h-3,1,.86,5,white);
+      ring(h,.98,.98,2,gold);
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4;
+        o.block([x+r*.89*Math.sin(a),h-12,z+r*.89*Math.cos(a)],[r*.3,10,1.3],ink,[0,a,0],"plain");
+      }
+      const crown=x===0&&z===0?[[.6,1],[1.5,.42],[2,0]]:[[.5,1.1],[1,1],[1.55,.34],[1.9,0]];
+      let prev=0,w=.72;
+      for(const [y,next] of crown){
+        ring(h+(prev+y)*r/2,next,w,(y-prev)*r,color);
+        ring(h+y*r,next+.025,next+.025,1.4,next===1?white:gold);
+        prev=y;w=next;
+      }
+      block(x,h+prev*r+3,z,1.1,8,1.1,gold);
+      block(x,h+prev*r+4,z,5,1,1,gold);
+    }
+  }
+
+  function skyline(o,layout,bounds){
+    const sites=[];
+    const free=(x,y,w)=>x+w/2<bounds.maxX&&y+w/2<bounds.maxY&&
+      layout.clearance({x,y},w,w)>6 && [...layout.objects,...layout.passages].every(s=>
+        Math.hypot(s.at.x-x,s.at.y-y)>Math.hypot(s.w,s.d)/2+w*.72);
+    let count=0;
+    for(const [x,z] of [[562,330],[605,345],[562,390],[605,405],[777,375],[820,390],[863,375],
+      [906,405],[777,421],[863,444],[906,465],[906,510],[433,510],[433,555],
+      [734,600],[777,600],[734,645],[777,645],[906,735],[863,780],[820,790],[433,780],[476,792],[580,819],[630,819],[680,819],[730,819]]){
+      if(!free(x,z,29))continue;
+      sites.push({at:{x,y:z,ang:0},w:29,d:29});
+      const i=count++,h=55+(i*37)%95,c=["#346087","#487fa7","#41557c","#467989"][i%4];
+      const box=(dx,y,dz,w,t,d,color)=>o.block([x+dx,y,z+dz],[w,t,d],color,[0,0,0],"plain");
+      box(0,3,0,28,6,28,"#365065");
+      box(0,h/2,0,22,h,21,c);
+      box(5,h+3,0,12,8,19,"#9ccde2");
+      for(const side of [-1,1]){
+        box(side*9,h/2,0,2,h,22,"#aed9ea");
+        box(0,h/2,side*7,23,h,1.4,"#76bbd2");
+      }
+      for(let j=12;j<h;j+=11)box(0,j,0,22.6,1.8,21.6,j%3?"#8fc5e4":"#ffd28c");
+    }
+    // A continuous row of folded rock spires, each with a sloping crown.
+    for(let i=0;i<31;i++){
+      const x=48+i*28,z=bounds.minY+30+(i%3)*6,h=50+(i*53)%61+36*Math.sin(i*.34)**2;
+      if(!free(x,z,52)||layout.clearance({x,y:z+8},50,50)<6)continue;
+      sites.push({at:{x,y:z+4,ang:0},w:52,d:60});
+      const rock=new T.CylinderGeometry(5,25,h,7,3);
+      const points=rock.attributes.position;
+      for(let j=0;j<points.count;j++){
+        const u=points.getY(j)/h+.5, dx=points.getX(j), dz=points.getZ(j);
+        const fold=1+u*.36*Math.sin(i+dx*.42+dz*.13);
+        points.setXYZ(j,dx*fold+u*7*Math.cos(i),u*(h+dx*.65),dz*fold);
+      }
+      const faces=rock.toNonIndexed();
+      faces.computeVertexNormals();
+      o.part(faces,["#776d61","#90817c","#b69c81","#786f71"][i%4],[x,0,z]);
+      rock.dispose();faces.dispose();
+      course(o,[x,10,z+8],19,25,22,i%2?"#547459":"#45614c");
+    }
+    return sites;
+  }
   function viaduct(o,surface,layout,b){
     const brick="#bc502c", clay="#ed8245", shade="#813621", stone="#9b8168",
       trim="#ffcf90", slate="#423532", copper="#387267";
@@ -139,18 +226,18 @@
         o.block([at.x,h,at.y],size,color,[0,-at.ang,tilt],"plain");
       };
       for(const end of [-1,1]){
-        const d=end*(b.plateau+5);
-        const foot=surface.at(b.center+d,edge+side*10);
-        if(layout.clearance(foot,11,11)<1)continue;
-        const ring=(y,top,base,height,color)=>o.cylinder(
-          [foot.x,y,foot.y],[top,base],height,color,[0,0,0],"plain");
+        const d=end*(b.plateau+17), scale=2;
+        const foot=surface.at(b.center+d,edge+side*20);
+        if(layout.clearance(foot,11*scale,11*scale)<1)continue;
+        const ring=(y,top,base,height,color)=>course(o,
+          [foot.x,y,foot.y],top*scale,base*scale,height,color,height>=4);
         const cap=b.height+(end<0?22:12);
         ring(2,5.4,5.5,4,slate);
         ring(9,4.7,5.3,10,stone);
         ring(14,5.1,5.1,1,trim);
         ring((cap+14)/2,4.6,4.6,cap-14,brick);
-        rib(d,b.height-3,[9,4,24],shade);
-        rib(d,b.height/2-2,[9,b.height-4,4],brick);
+        rib(d,b.height-5,[13,4,31],shade);
+        rib(d,b.height/2-2,[18,b.height-4,4],brick);
         ring(cap-1,5.7,4.6,2,clay);
         ring(cap+.3,5.9,5.9,.7,trim);
         ring(cap+2,5.3,5.3,3,brick);
@@ -158,9 +245,9 @@
         ring(cap+7,4,4,6.2,clay);
         for(let i=0;i<8;i++){
           const a=i*Math.PI/4;
-          const slot=(r,y,w,h)=>o.block([foot.x+r*Math.sin(a),y,foot.y+r*Math.cos(a)],
-            [w,h,.32],slate,[0,a,0],"plain");
-          slot(5.24,cap+2,1.3,1.8);
+          const slot=(r,y,w,h)=>o.block([foot.x+r*scale*Math.sin(a),y,foot.y+r*scale*Math.cos(a)],
+            [w*scale,h,.65],slate,[0,a,0],"plain");
+          if(i%2===0)slot(5.24,cap+2,1.3,1.8);
           slot(3.96,cap+7,.8,3.8);
           slot(4.55,cap-5,1.45,5);
         }
@@ -170,7 +257,7 @@
         ring(cap+20.5,0,.7,3,copper);
       }
       // Shallow segmental span above the lower road. Keep the centre clear.
-      const rise=6, half=b.plateau+5;
+      const rise=6, half=b.plateau+9;
       for(let i=-12;i<12;i++){
         const u=(i+.5)/12, dy=rise*u*u, slope=-2*rise*u/half;
         rib(u*half,b.height-1.6-dy/2,[half/12+.2,2.6+dy,3],brick);
@@ -183,12 +270,12 @@
         rib(d,b.height+5,[2,10,2.4],brick);
         rib(d,b.height+6,[2.6,.6,2.8],trim);
         if(i===5)break;
-        for(let j=-2;j<=2;j++){
-          const x=j*bay/5, slope=-.31*x;
+        for(let j=-1;j<=1;j++){
+          const x=j*bay/3, slope=-.31*x;
           rib(d+bay/2+x,b.height+10-.078*x*x,
-            [bay/5+.1,2.6+.156*x*x,2.5],brick);
+            [bay/3+.1,2.6+.156*x*x,2.5],brick);
           rib(d+bay/2+x,b.height+8.7-.156*x*x,
-            [Math.hypot(1,slope)*bay/5+.12,.72,2.8],clay,Math.atan(slope));
+            [Math.hypot(1,slope)*bay/3+.12,.72,2.8],clay,Math.atan(slope));
         }
         rib(d+bay/2,b.height+11.5,[bay+.06,.6,3],trim);
         for(const x of [.25,.75])rib(d+bay*x,b.height+12.6,[2.6,1.7,2.4],brick);
@@ -448,6 +535,18 @@
       const [w, d, h] = sizes[type];
       return layout.place(id, type, w, d, h, u, side);
     }
+    if(surface.id==="russia"){
+      const spec={id:"onion-dome-cathedral",at:{x:838,y:306,ang:0},w:128,d:112,h:158};
+      if(layout.clearance(spec.at,spec.w,spec.d)>6){
+        const o=kit.object(spec.id,spec.at);
+        cathedral(o);
+        const node=o.finish();
+        group.add(node);
+        guards.push({spec,node});
+        // Reserve the footprint before the automatic prop placement.
+        layout.objects.push(spec);
+      }
+    }
     if (passageTypes.has(config.signature))
       layout.passage(
         config.signature,
@@ -498,7 +597,17 @@
         0.1,
         1,
       );
+    let boardLayout=layout;
+    if(surface.id==="korea"&&surface.terrain){
+      const o=kit.object("waterfront-and-ridge");
+      const districts=skyline(o,layout,b);
+      boardLayout={...layout,objects:[...layout.objects,...districts]};
+      group.add(o.finish());
+      mesh(A.Tracks3D.embankment(surface,surface.terrain.rows.map(([a,,,d])=>[a,d]),.48),
+        materials.basic("#927157",{side:T.DoubleSide}),"cliff");
+    }
     for (const s of [...layout.objects, ...layout.passages]) {
+      if(!s.asset)continue;
       const o = kit.object(s.id, s.at);
       assets.build(s.asset, o, s);
       const node = o.finish();
@@ -511,6 +620,10 @@
       for (const [i, spec] of surface.bridge.specs.entries()) {
         const o = kit.object(`existing-bridge-trestles-${i}`);
         if(surface.id==="russia"){
+          const {center,plateau,ramp}=spec;
+          const slopes=[-1,1].map(side=>[center+side*(plateau+7),center+side*(plateau+ramp)]);
+          mesh(A.Tracks3D.embankment(surface,slopes,.075),
+            materials.basic("#a64628",{side:T.DoubleSide}),"solid-brick-abutments");
           viaduct(o,surface,layout,spec);
           group.add(o.finish());
           continue;
@@ -532,7 +645,7 @@
           }
         group.add(o.finish());
       }
-    group.add(kit.tracksideBoards(surface, layout, config.room));
+    group.add(kit.tracksideBoards(surface, boardLayout, config.room));
     group.add(kit.finishShadows());
     function overview(aspect, fov = 55) {
       if (room) {

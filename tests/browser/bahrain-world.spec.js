@@ -266,3 +266,21 @@ test("Bahrain-Welt: die Unterlage scheint bei Kamerabewegung nicht durch den Asp
     expect(frame.leaks, "Streckenposition " + frame.distance).toBe(0);
   }
 });
+
+test("Bahrain-Welt: doppelte Bodenwelle mit geschlossener Böschung", async ({ page },info) => {
+  await capture3D(page,{reviewCamera:true});
+  await page.goto("race.html?track=bahrain");
+  await page.clock.runFor(64);
+  const height=await page.evaluate(()=>{
+    globalThis.__reviewDetail={position:[525,18,699],target:[450,3,565]};
+    __inspect3D.draw(__driveSnapshot,__driveSnapshot.race.playerTeam,false,1/60);
+    const banks=__reviewScene.getObjectByName("sand-banks");
+    banks.geometry.computeBoundingBox();
+    return banks.geometry.boundingBox.max.y;
+  });
+  expect(height).toBeCloseTo(4.6);
+  await page.locator("#arcadeCanvas").screenshot({
+    path:info.outputPath("dunes.png"),
+    style:"body *:not(#arcadeCanvas) { visibility: hidden } #arcadeCanvas { visibility: visible }",
+  });
+});

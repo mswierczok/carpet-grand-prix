@@ -733,8 +733,13 @@ body.racing-page {
   .hud-speed strong { font-size: 18px; }
 }
 
+#runWriteWarning {
+  position:absolute;bottom:32%;left:50%;transform:translateX(-50%);pointer-events:none;
+  background:#181e2ded;border-left:3px solid #ffbd51;color:white;padding:4px 8px;
+  font:700 12px/1.2 system-ui;text-align:center;width:max-content;max-width:85%;
+}
 #fireRocket:not([hidden]) {
-  position:absolute; z-index:5; right:max(14px,env(safe-area-inset-right)); bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px);
+  position:absolute; z-index:5; left:max(14px,env(safe-area-inset-left)); bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px);
   width:60px;height:60px;display:grid;place-items:center;align-content:center;
   padding:0;border:2px solid #ffdc80;border-radius:20px 8px;background:#d83824;color:white;
   font:900 14px/1.1 system-ui;touch-action:none;user-select:none;box-shadow:0 3px 8px #1117;
@@ -749,5 +754,5 @@ body.racing-page {
   #fireRocket:not([hidden]){bottom:calc(max(14px,env(safe-area-inset-bottom)) + 102px);width:54px;height:54px}
 }
 @media (orientation:landscape) and (max-height:490px){
-  #fireRocket:not([hidden]){bottom:calc(max(14px,env(safe-area-inset-bottom)) + 96px);right:max(12px,env(safe-area-inset-right));width:46px;height:46px}
+  #fireRocket:not([hidden]){bottom:calc(max(14px,env(safe-area-inset-bottom)) + 96px);left:max(12px,env(safe-area-inset-left));width:46px;height:46px}
 }

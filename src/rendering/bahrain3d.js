@@ -42,6 +42,13 @@
         uv.setXY(i, uv.getX(i) * factor, uv.getY(i) * factor);
       return g;
     }
+    if (surface.terrain) {
+      mesh(A.Tracks3D.embankment(surface,surface.terrain.rows.map(([a,,,d])=>[a,d]),2.5),
+        materials.basic("#d3af75",{side:T.DoubleSide}),"sand-banks");
+      // Preserve the full flat pit apron under the elevated strip.
+      mesh(uvScale(A.Tracks3D.boundaryGeometry({...surface,bridge:null},.025),9/32),
+        materials.lit(sceneConfig.materials.shoulderTint,maps.carpet),"pit-apron");
+    }
     // Same triangle coverage, same heights, same physical definitions as Tracks3D.
     mesh(
       uvScale(A.Tracks3D.boundaryGeometry(surface), 9 / 32),
@@ -113,7 +120,7 @@
         depthWrite: false,
       });
     const rails = [
-      ...surface.boundary.loops.map((points) => ({ points, closed: true })),
+      ...(surface.boundary.rails || surface.boundary.loops.map((points) => ({ points, closed: true }))),
       ...surface.boundary.dividers.map((d) => ({ ...d, closed: false })),
     ];
     const ropeBatches = new Map(),
