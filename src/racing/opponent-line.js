@@ -31,6 +31,16 @@
       points = base.map((_, i) => pos(i, 0)),
       limit = Math.min(profile.lineWidth, surface.roadRadius - profile.edgeMargin),
       routes = new Map();
+    // Use more of the fast arcs without sacrificing the radius needed to
+    // accelerate out of hairpins. Passing routes keep their normal margins.
+    const sweep=profile.sweep;
+    const blend=sweep && base.map((_,i)=>{
+      const distance=Math.min(...sweep.turns.map(s=>Math.abs(surface.gap(s,i*stride))));
+      return clamp((distance-sweep.reserve)/sweep.blend,0,1);
+    });
+    const limits=sweep?blend.map(t=>limit+(sweep.width-limit)*t):
+      surface.radiusAt?base.map((_,i)=>Math.min(limit,surface.radiusAt(i*stride)-profile.edgeMargin)):null;
+    const biases=sweep && blend.map(t=>profile.pathBias+t*sweep.bias);
     // Spread curvature over entry/apex/exit within the existing road. These
     // are steering targets, never positions assigned to a simulated car.
     for (let pass = 0; pass < profile.iterations; pass++)
@@ -53,16 +63,16 @@
         // The existing smoothness solver and road margin still bound the line.
         offsets[i] = clamp(
           offsets[i] + clamp((wanted - current) / derivative, -0.2, 0.2) * 0.5 +
-            (profile.pathBias || 0) * Math.sign(current) * Math.min(1, Math.abs(current) * 40),
-          -limit,
-          limit,
+            (biases?.[i] ?? profile.pathBias ?? 0) * Math.sign(current) * Math.min(1, Math.abs(current) * 40),
+          -(limits?.[i]??limit),
+          limits?.[i]??limit,
         );
         points[i] = pos(i, offsets[i]);
       }
     for (let i = 0; i < n; i++) {
       const bend = curvature(base[(i + n - 3) % n], base[i], base[(i + 3) % n]);
       offsets[i] = clamp(offsets[i] + Math.sign(bend) *
-        Math.min(1, Math.abs(bend) * 80) * profile.apexInset, -limit, limit);
+        Math.min(1, Math.abs(bend) * 80) * profile.apexInset, -(limits?.[i]??limit), limits?.[i]??limit);
       points[i] = pos(i, offsets[i]);
     }
     const vehicle = A.Physics.parameters,
@@ -99,7 +109,7 @@
                 // outer line as well unnecessarily turned every hairpin into
                 // one lane. V4 keeps a geometrically available outside route.
                 if(profile.relativePassing)return pos(i,clamp(offsets[i]+lane*(1-(lane*turn>0?merge:0)),
-                  -surface.roadRadius+profile.edgeMargin,surface.roadRadius-profile.edgeMargin));
+                  -(surface.radiusAt?.(i*stride)??surface.roadRadius)+profile.edgeMargin,(surface.radiusAt?.(i*stride)??surface.roadRadius)-profile.edgeMargin));
                 return {
                   x: side.x + (points[i].x - side.x) * merge,
                   y: side.y + (points[i].y - side.y) * merge,

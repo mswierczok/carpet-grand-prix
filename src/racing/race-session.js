@@ -4,8 +4,10 @@
     fixedStep = 1 / 120,
     neutral = Object.freeze({ throttle: 0, brake: 0, steer: 0 });
   function create(track, options = {}) {
-    const circuit=CGPArcadeData.circuits?.[track.id]&&options.circuit===2?2:undefined;
-    const surface = A.Surface.create(circuit?CGPArcadeData.circuits[track.id]:track),
+    const variant=CGPArcadeData.course?.(track.id,options.circuit);
+    const circuit=variant?options.circuit:undefined;
+    const baseSurface=A.Surface.create(variant||track);
+    const surface = variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel) : baseSurface,
       parameters = A.Physics.parameters,
       teams = options.teams || CGPArcadeData.roster.teams,
       laps = options.laps ?? A.RaceFormats.get(track.id).laps;

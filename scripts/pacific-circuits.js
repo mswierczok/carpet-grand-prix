@@ -60,3 +60,25 @@ export function pacific(track) {
   return {...track,bridgeU:japan?[]:[{under:u("under"),over:u("over"),point:routePoints[gates.over]}],
     pov:{...track.pov,circuit:2,routePoints,sectorU:[u("first"),u("second")],pitPoints,roadScale:japan?1.13:1.14}};
 }
+
+// Reverse the existing polygon without moving a single rail. Start farther
+// along the upper straight to give the field room before the first corner.
+export function japan3(track){
+  const v2=pacific(track), points=v2.pov.routePoints;
+  const start=points.findIndex(([x,y])=>x>645&&y<105);
+  if(start<0)throw Error("Japan start missing");
+  const routePoints=points.map((_,i)=>points[(start-i+points.length)%points.length]);
+  let len=0;
+  const cum=routePoints.map(([x,y],i)=>{
+    const [u,v]=routePoints[(i+1)%routePoints.length],s=len;
+    len+=Math.hypot(u-x,v-y);
+    return s;
+  });
+  const offset=cum[routePoints.indexOf(points[0])];
+  // Distances measured from the former finish, along the new direction.
+  const tunnel={center:offset+2740,depth:16,half:107,ramp:145,
+    throats:[[offset+465,135,2.4],[offset+2740,250,3.2]]};
+  return {...v2.pov,revision:3,routePoints,tunnel,
+    sectorU:[(offset+1160)/len,(offset+2220)/len],
+    pitPoints:[[735,99],[696,145],[533,145],[485,89]]};
+}

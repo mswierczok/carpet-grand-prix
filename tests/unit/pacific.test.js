@@ -5,7 +5,7 @@ const {api:A,data}=loadArcade({race:true});
 
 it.each(["japan","korea"])("%s trennt alte und neue Zeitlinien, Startplätze, Rücksetzung und Checkpoints",id=>{
   const track=data.tracks[id];
-  const w=A.RaceWeekend.create(track),s=w.surface,old=A.RaceWeekend.create(track,{circuit:1});
+  const w=A.RaceWeekend.create(track,{circuit:2}),s=w.surface,old=A.RaceWeekend.create(track,{circuit:1});
   expect(s.g.len).not.toBe(old.surface.g.len);
   expect(s.checkpoints.map(g=>g.s/s.g.len)).toEqual([0,...data.circuits[id].pov.sectorU]);
   for(const g of s.checkpoints){
@@ -29,7 +29,7 @@ it.each(["japan","korea"])("%s trennt alte und neue Zeitlinien, Startplätze, R�
   expect(w.recover()).toBe(true);
   const c=w.snapshot().car;
   expect(s.project(c,c.s).distance).toBeLessThan(s.roadRadius);
-  for(const race of [old,A.RaceWeekend.create(track)]){
+  for(const race of [old,A.RaceWeekend.create(track,{circuit:2})]){
     expect(race.startQualifying()).toBe(true);
     const dto=race.exportState();
     expect(A.RaceWeekend.restore(dto).surface.g.len).toBe(race.surface.g.len);
@@ -49,7 +49,7 @@ it("pinnt den Rennplan beim Speichern und trennt Qualifying und andere Stufen",(
     const {options}=expertGrid(A,"bahrain",42,"grid",version);
     const w=A.RaceWeekend.create(data.tracks.bahrain,options),dto=w.exportState();
     expect(A.RaceWeekend.restore(dto).exportState().config.linePlan).toBe(options.linePlan);
-    dto.config.linePlan=dto.session.config.linePlan=4;
+    dto.config.linePlan=dto.session.config.linePlan=5;
     expect(()=>A.RaceWeekend.restore(dto)).toThrow();
   }
 },60000);

@@ -12,7 +12,10 @@
       if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0)
         [b, c] = [c, b];
       for (const p of [a, b, c]) {
-        positions.push(p.x, height + (p.elevation || 0), p.y);
+        if(surface.radiusAt && radius===surface.roadRadius){
+          const c=surface.at(p.s),k=surface.radiusAt(p.s)/radius;
+          positions.push(c.x+(p.x-c.x)*k,height+(p.elevation||0),c.y+(p.y-c.y)*k);
+        }else positions.push(p.x, height + (p.elevation || 0), p.y);
         uv.push(p.x / 9, p.y / 9);
         course.push(p.s, p.lane);
       }

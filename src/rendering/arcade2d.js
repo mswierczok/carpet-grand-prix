@@ -48,6 +48,18 @@
     const asphalt = surfacePattern([83, 90, 101], 28),
       carpet = surfacePattern([206, 181, 139], 29),
       shoulder = surfacePattern([160, 131, 95], 32);
+    // A filled ribbon keeps the local edge in sync with the grip transition.
+    function ribbon(inset){
+      const shape=new Path2D();
+      for(const side of [-1,1])for(let i=0;i<=g.pts.length;i++){
+        const s=g.cum[side<0?i:g.pts.length-i];
+        const at=surface.at(s,side*(surface.radiusAt(s)-inset));
+        shape.lineTo(at.x,at.y);
+      }
+      shape.closePath();
+      return shape;
+    }
+    const ribbons=surface.radiusAt?[ribbon(0),ribbon(1.8)]:null;
     function road(strip) {
       ctx.strokeStyle = "#f4ecd8";
       ctx.lineWidth = g.width;
@@ -137,7 +149,10 @@
         ctx.lineWidth = surface.outerRadius * 2 - 1;
         ctx.stroke(path);
       }
-      road(path);
+      if(ribbons){
+        ctx.fillStyle="#fff4df";ctx.fill(ribbons[0]);
+        ctx.fillStyle=asphalt;ctx.fill(ribbons[1]);
+      }else road(path);
       const stripe = surface.at(0);
       ctx.save();
       ctx.translate(stripe.x, stripe.y);

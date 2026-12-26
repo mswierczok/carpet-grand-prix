@@ -177,9 +177,24 @@
         );
       return g;
     }
-    const ground = new T.PlaneGeometry(width, depth);
-    ground.rotateX(-Math.PI / 2);
-    ground.translate(cx, 0.005, cz);
+    const tunnel=surface.tunnel;
+    let ground;
+    if(tunnel){
+      // Cut the mat along the corridor. The sloped shoulder overlaps its lip.
+      const {minX:l,minY:t,maxX:r,maxY:d}=b;
+      const rim=[[l,t],[r,t],[r,d],[l,d],[l,t]], cut=[];
+      const span=tunnel.half+tunnel.ramp+6;
+      for(const side of [-1,1])for(let i=0;i<=128;i++){
+        const at=surface.at(tunnel.center+side*span*(1-i/64),side*(surface.outerRadius-1));
+        cut.push([at.x,at.y]);
+      }
+      cut.push(cut[0]);
+      ground=A.Tracks3D.boundaryGeometry({boundary:{polygons:[[rim,cut]]}},.005);
+    }else{
+      ground=new T.PlaneGeometry(width,depth);
+      ground.rotateX(-Math.PI/2);
+      ground.translate(cx,.005,cz);
+    }
     mesh(
       uv(ground),
       materials.lit(floorTint, floor.map),
@@ -265,6 +280,7 @@
         cp.ang,
       );
     group.add(markings.finish());
+    const floorDrop=config.platformHeight+(tunnel?tunnel.depth+2:0);
     let room = null,
       roomKit = null;
     const roomCamera = { position: { x: 0, y: 0, z: 0 } };
@@ -277,7 +293,7 @@
         room.group.getObjectByName("master-rug").visible = false;
         room.group.getObjectByName("stitched-rug-border").visible = false;
       }
-      room.group.position.y = -config.platformHeight;
+      room.group.position.y = -floorDrop;
       group.add(room.group);
     } else buildTerrace();
     function buildTerrace() {
@@ -354,7 +370,32 @@
         config.signature === "bedPassage" ? 0.53 : 0.27,
       );
     else place(config.signature, "signature-landmark", 0.25, -1);
-    if (config.signature === "futureCity") layout.passage("futureTunnel", 0.45);
+    const clearance=31;
+    if(tunnel){
+      const o=kit.object("future-tunnel-bend"), radius=surface.outerRadius;
+      const {center,half,ramp}=tunnel;
+      // Short overlapping ribs follow both edges through the bend.
+      for(let i=-42;i<=42;i++){
+        const s=center+i*(half+ramp)/42, y=surface.bridge.heightAt(s);
+        const roof=Math.abs(s-center)<=half;
+        const height=roof?clearance+2:2-y;
+        const portal=roof&&Math.abs(i)===Math.floor(42*half/(half+ramp));
+        const panel=(lane,h,size,color,kind="plain")=>{
+          const at=surface.at(s,lane);
+          o.block([at.x,y+h,at.y],size,color,[0,-at.ang,0],kind);
+        };
+        for(const side of [-1,1]){
+          panel(side*(radius+1),height/2,[12,height,3],portal?"#d74435":"#435978");
+          panel(side*(radius-.7),height-1,[12,1,1.1],"#90fffa","light");
+          if(i%2===0)panel(side*(radius-1),2,[5,1.4,1],"#ffbf57","light");
+        }
+        if(roof){
+          panel(0,clearance+1,[12,2,2*radius+5],portal?"#d74435":"#263858");
+          if(i%3===0)panel(0,clearance-.2,[1,.6,2*radius-1],"#afffff","light");
+        }
+      }
+      group.add(o.finish());
+    }else if (config.signature === "futureCity") layout.passage("futureTunnel", 0.45);
     place(config.supporting, "supporting-landmark-1", 0.55, 1);
     place(config.supporting, "supporting-landmark-2", 0.79, -1);
     place("pit", "toy-pit-garages", 0.96, -1);
@@ -421,7 +462,7 @@
         // Furniture bounds are relative to the room floor, which lies below
         // the playing surface on the desk/bed variants. Never move the camera.
         roomCamera.position.x = camera.position.x;
-        roomCamera.position.y = camera.position.y + config.platformHeight;
+        roomCamera.position.y = camera.position.y + floorDrop;
         roomCamera.position.z = camera.position.z;
         room?.update(roomCamera, over);
         A.IllustratedKit3D.updateVisibility(guards, camera, over);
@@ -433,7 +474,8 @@
           area: config.area,
           room: room?.diagnostics() || { id: "terrace" },
           assets: layout.objects.length,
-          passages: layout.passages.map((s) => ({
+          passages: tunnel?[{type:"futureTunnel",s:tunnel.center-tunnel.half,
+            clearHeight:clearance,halfWidth:surface.outerRadius-1.5}]:layout.passages.map((s) => ({
             type: s.asset,
             s: s.s,
             clearHeight: s.clearHeight,

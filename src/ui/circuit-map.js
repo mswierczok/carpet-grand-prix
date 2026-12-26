@@ -9,7 +9,7 @@
 
   // Both the briefing and the live map use the racing surface, including
   // Bahrain's custom route and the extended southern corners in England.
-  function create(surface) {
+  function create(surface,tunnel=surface.tunnel) {
     const points = surface.g.pts;
     const xs = points.map(p => p.x), ys = points.map(p => p.y);
     const x = Math.min(...xs), y = Math.min(...ys);
@@ -26,6 +26,18 @@
       x: points[0].x - 4 * unit, y: points[0].y - 4 * unit, width: 8 * unit, height: 8 * unit, fill: "#f67359",
     }));
 
+    if(tunnel){
+      const arc=Array.from({length:41},(_,i)=>{
+        const {x,y}=surface.at(tunnel.center+tunnel.half*(i/20-1));
+        return x+","+y;
+      });
+      const tip=surface.at(23*unit);
+      svg.append(element("polyline",{points:arc.join(" "),stroke:"#48e8ef",
+        "stroke-width":4.5*unit,fill:"none"}),element("polygon",{
+        points:"-6,-5 5,0 -6,5",fill:"#ffbc40",
+        transform:`translate(${tip.x} ${tip.y}) rotate(${tip.ang*180/Math.PI}) scale(${unit})`}));
+      svg.setAttribute("aria-label",surface.name+" gegen den Uhrzeigersinn, Tunnel in Türkis");
+    }
     const markers = new Map();
     function draw(entries) {
       for (const entry of entries) {

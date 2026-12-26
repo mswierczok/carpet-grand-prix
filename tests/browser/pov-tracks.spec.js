@@ -45,7 +45,7 @@ test("wechselt alle vier echten 3D-Strecken, erhält das Team und gibt alte WebG
       const track = CGPArcade.TrackCatalog.get(
           document.getElementById("track").value,
         ),
-        surface = CGPArcade.Surface.create(__driveSnapshot.race.circuit === 2 ? CGPArcadeData.circuits[document.getElementById("track").value] : track),
+        surface = CGPArcade.Surface.create(CGPArcadeData.course(track.id,__driveSnapshot.race.circuit) || track),
         expected = surface.at(-22, -6);
       return {
         name: track.name,

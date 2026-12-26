@@ -1,4 +1,4 @@
-import {pacific} from "./pacific-circuits.js";
+import {pacific,japan3} from "./pacific-circuits.js";
 import {arcadeData} from "./export-arcade-data.js";
 import {boundaryData} from "./build-arcade-boundaries.js";
 import {readFileSync,writeFileSync} from "node:fs";
@@ -45,7 +45,10 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   CGPArcadeData.franceV2=freeze({...CGPArcadeData.tracks.france,pov:${JSON.stringify(track.pov)}});
   CGPArcadeData.franceBoundaryV2=freeze(${JSON.stringify(boundaryData(track))});
 ${variants}
+  CGPArcadeData.japanV3=freeze({...CGPArcadeData.japanV2,pov:${JSON.stringify(japan3(tracks.japan))}});
   CGPArcadeData.circuits=freeze({france:CGPArcadeData.franceV2,japan:CGPArcadeData.japanV2,korea:CGPArcadeData.koreaV2});
+  CGPArcadeData.course=(id,version)=>version===3&&id==="japan"?CGPArcadeData.japanV3:
+    version===2?CGPArcadeData.circuits[id]:undefined;
 })();
 `;
   if(!process.argv.includes("--check"))writeFileSync(target,source);
