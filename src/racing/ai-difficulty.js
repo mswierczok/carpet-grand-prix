@@ -57,8 +57,30 @@
     if (trackId === "bahrain" && Object.hasOwn(bahrainProfiles, id)) return bahrainProfiles[id];
     return id === "expert" && experts.has(trackId) ? experts.get(trackId) : profile;
   }
+  // Race-only, for the opening two rounds. Distances are in surface units.
+  const openingRace=Object.freeze({
+    launchDistance:250, mergeSpeed:75, launchGap:.026, followingGap:.036,
+    errorRate:.65, brakeVariation:.42, cornerVariation:.42,
+    defenseLook:1.18, defenseRoom:6, defenseHold:1.12,
+  });
   const drivingV4 = new Map();
   function forDriving(id,trackId,version,racecraft,linePlan) {
+    if(linePlan===3&&version===5&&id==="expert"){
+      const prior=forDriving(id,trackId,version,racecraft,2);
+      if(racecraft!==3)return prior;
+      const cacheKey=prior.cacheKey+":opening3";
+      if(!drivingV4.has(cacheKey)){
+        const line=trackId==="bahrain"
+          ? {brakeDistance:4,brakeConfidence:.92,steeringAnticipation:3.2,
+             openingRace:Object.freeze({...openingRace,launchGap:.022,mergeSpeed:45,followingGap:.033})}
+          : trackId==="canada"
+            ? {brakeDistance:5,brakeConfidence:.9,steeringAnticipation:1.35,cornerConfidence:1.26,passingConfidence:1.3,
+               openingRace:Object.freeze({...openingRace,launchGap:.024,mergeSpeed:42,followingGap:.033})}
+            : {brakeDistance:5,brakeConfidence:.87,steeringAnticipation:1.2,cornerConfidence:1.24,passingConfidence:1.26};
+        drivingV4.set(cacheKey,Object.freeze({...prior,openingRace,...line,cacheKey}));
+      }
+      return drivingV4.get(cacheKey);
+    }
     if(linePlan===2&&version===5&&id==="expert"){
       const prior=forDriving(id,trackId,version,racecraft),cacheKey=prior.cacheKey+":line2";
       if(!drivingV4.has(cacheKey)){

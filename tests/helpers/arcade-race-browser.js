@@ -27,7 +27,7 @@ export function pilotRace({ stopOnQualifiedGrid = false, difficulty = "normal", 
   globalThis.__racePilotPeakSpeeds = {};
   const A = CGPArcade,
     surface = A.Surface.create(
-      globalThis.__driveSnapshot?.race?.circuit === 2 ? CGPArcadeData.franceV2 : A.TrackCatalog.get(document.getElementById("track").value),
+      globalThis.__driveSnapshot?.race?.circuit === 2 ? CGPArcadeData.circuits[document.getElementById("track").value] : A.TrackCatalog.get(document.getElementById("track").value),
     ),
     p = globalThis.__driveSnapshot?.entries.find(e=>e.player)?.performance?.parameters || A.Physics.parameters,
     driver = A.Opponents.create(surface, p, { difficulty }),

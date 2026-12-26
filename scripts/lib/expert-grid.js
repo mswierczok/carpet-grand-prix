@@ -1,6 +1,6 @@
 const paths={bahrain:"",canada:"a",korea:"b",france:"ac",england:"ad",russia:"be",italy:"acf",japan:"beg"};
 export function expertGrid(A,track,seed,test,version){
- const current=version==="line2";
+ const next=version==="line3", current=version==="line2"||version==="layout2"||next, revised=next||version==="layout2";
  const equipped=test==="rocket";
  if(current)version="3";
  const key=track+"-"+seed+"-"+test,level=A.RunMap.get(track).level,team="t13",driver="d012";
@@ -15,7 +15,7 @@ export function expertGrid(A,track,seed,test,version){
    playerUpgrades:{...A.TeamAbilities.emptyUpgrades(),acceleration:test==="bare"?0:.0075*(level-1)}};
  const lineup=A.CampaignConfig.lineup(team,driver,track);
  const driving={...A.DriverPersonalities.create(lineup,A.DriverPersonalities.hash(seed+":"+track)),...(version!=="1"?{racecraft:Number(version)}:{})};
- const options={...(current&&["bahrain","canada","korea"].includes(track)?{linePlan:2}:{}),...(track==="france"?{circuit:current?2:1}:{}),playerTeam:team,difficulty:"expert",performance:A.VehiclePerformance.current.campaign,driving,
+ const options={...(current&&["bahrain","canada","korea"].includes(track)?{linePlan:next?3:2}:{}),...(["japan","korea"].includes(track)?{circuit:revised?2:1}:{}),...(track==="france"?{circuit:current?2:1}:{}),playerTeam:team,difficulty:"expert",performance:A.VehiclePerformance.current.campaign,driving,
   progression:{version:1,level},teamAbilities:model,diagnostics:true,catchup:test!=="nohelp"&&test!=="replay",slipstream:test!=="nowake"&&test!=="replay"};
  return {options,key,model,run,lineup,team};
 }

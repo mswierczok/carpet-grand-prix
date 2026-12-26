@@ -20,6 +20,7 @@
     const p = parameters,
       profile = options.progression ? A.RunProgression.planner(A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft,options.linePlan), options.progression)
         : A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft,options.linePlan),
+      opening = profile.openingRace,
       v3 = profile.racecraft===3, racecraft = v3 || profile.racecraft===2,
       returnAnticipation = profile.steeringAnticipation > 0
         ? 1 / Math.expm1(p.steerReturnResponse * Math.log1p(1 / profile.steeringAnticipation) / p.steerResponse) : 0,
@@ -123,13 +124,13 @@
     }
     const raceDecisions=new WeakMap();
     function personalityFor(state, car) {
-      const original = A.DriverPersonalities.decision(state.personality, car.s / surface.g.len, surface.id);
+      const original = A.DriverPersonalities.decision(state.personality, car.s / surface.g.len, surface.id, opening);
       const decision=options.progression ? A.RunProgression.decision(original, options.progression, state.personality.mode) : original;
       if(!racecraft)return decision;
       // Preserve driver differences but avoid large lap-to-lap swings in brake timing.
       if(raceDecisions.has(decision))return raceDecisions.get(decision);
-      const adjusted={...decision,brakeLead:decision.brakeLead*.6,
-        cornerScale:decision.paceScale+.65*(decision.cornerScale-decision.paceScale),
+      const adjusted={...decision,brakeLead:decision.brakeLead*(opening?.brakeVariation??.6),
+        cornerScale:decision.paceScale+(opening?.cornerVariation??.65)*(decision.cornerScale-decision.paceScale),
         maneuverHold:decision.maneuverHold*.8};
       raceDecisions.set(decision,adjusted);
       return adjusted;
@@ -159,7 +160,7 @@
         if(duel.lock||state.hold||state.defending||state.attacking||v.gap>=-length-8||v.gap < -profile.defenseDistance||id===state.defenseLock)continue;
         // Allow time to establish a line. Do not close the door on a dive.
         const closing=v.car.speed-car.speed,room=-v.gap-length;
-        if(closing<=.5||room<closing*.55||room>14+skill*12+closing*(.7+skill*.45))continue;
+        if(closing<=.5||room<closing*.55||room>14+skill*(12+(opening?.defenseRoom??0))+closing*(.7+skill*.45))continue;
         const pressure=(closing+6)/(room+.4*Math.abs(v.lane-lane));
         if(pressure>urgency){threat=v;urgency=pressure;}
       }
@@ -192,7 +193,7 @@
         }
       }
       if(!threat||traffic.some(v=>v.gap>0&&v.gap<34&&Math.abs(v.lane-lane)<v.clearance))return;
-      const a=surface.at(car.s+10),b=surface.at(car.s+clamp(car.speed,55,105));
+      const a=surface.at(car.s+10),b=surface.at(car.s+clamp(car.speed*(opening?.defenseLook??1),55,opening?125:105));
       const bend=Math.atan2(Math.sin(b.ang-a.ang),Math.cos(b.ang-a.ang));
       if(Math.abs(bend)<.22||Math.abs(Math.sin(a.ang-car.heading))>.2)return;
       const inside=Math.sign(bend)*passingOffset,dest=actualLane(inside);
@@ -203,7 +204,7 @@
       if(traffic.some(v=>Math.abs(v.gap)<length+6))return;
       if(!protect)state.lane=inside;
       state.defending=threat.car.id;state.defenseLock=state.defending;
-      state.hold=1;duel.lock=3;
+      state.hold=opening?.defenseHold??1;duel.lock=3;
     }
     function input(car, others, state, dt = 1 / 30) {
       const personality = state.personality ? personalityFor(state, car) : null,
@@ -354,11 +355,15 @@
         }
         if(left<=right){
           let aim=path.lane;
-          if(v3 && (left>profile.edgeMargin-surface.roadRadius||right<surface.roadRadius-profile.edgeMargin)){
+          // At launch the two staggered columns should not both chase the
+          // apex immediately. Blend back as speed rises, still yielding room.
+          const launch=opening && car.s<opening.launchDistance && car.speed<opening.mergeSpeed &&
+            traffic.some(v=>Math.abs(v.gap)<20) ? 1-car.speed/opening.mergeSpeed : 0;
+          if(v3 && (launch || left>profile.edgeMargin-surface.roadRadius||right<surface.roadRadius-profile.edgeMargin)){
             const road=surface.at(baseTarget.trackS);
             aim=(baseTarget.y-road.y)*Math.cos(road.ang)-(baseTarget.x-road.x)*Math.sin(road.ang);
           }
-          room=clamp(clamp(aim,left,right)-aim,-4,4);
+          room=clamp(clamp(aim+(lane-aim)*launch,left,right)-aim,-4,4);
         }
       }
       lineOffset+=room;
@@ -432,7 +437,7 @@
           buffer =
             2 * p.halfLength +
             (personality?.reactionGap ?? 2) +
-            car.speed * (racecraft ? .033 : state.personality?.model>=4 ? .055 : .035) +
+            car.speed * (opening ? (car.s < opening.launchDistance ? opening.launchGap : opening.followingGap) : racecraft ? .033 : state.personality?.model>=4 ? .055 : .035) +
             closing * (racecraft ? .22 : .15) +
             (closing * closing) / (2 * p.braking * 0.8);
         // For a closing pair start shedding the relative speed progressively,

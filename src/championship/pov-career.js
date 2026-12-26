@@ -76,7 +76,7 @@
       need(Array.isArray(list) && list.length <= 22);
       for (const [i,r] of list.entries()) {
         known(r, ["round", "trackId", "order","circuit"]);
-        if("circuit" in r)need(r.trackId==="france"&&r.circuit===2); need(r.round === i+1 && r.trackId === tracks()[i].id);
+        if("circuit" in r)need(CGPArcadeData.circuits?.[r.trackId]&&r.circuit===2); need(r.round === i+1 && r.trackId === tracks()[i].id);
         need(Array.isArray(r.order) && r.order.length === 13 && new Set(r.order.map(e => e.id)).size === 13);
         let time = 0;
         for (const [j,e] of r.order.entries()) {

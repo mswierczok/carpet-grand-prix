@@ -11,11 +11,11 @@
   const copy = v => JSON.parse(JSON.stringify(v));
   const decode = v => JSON.parse(JSON.stringify(v), (_, x) => x === "~negative-infinity" ? -Infinity : x);
   function signature(trackId,circuit) {
-    need(circuit===undefined||trackId==="france"&&circuit===2);
-    const key=circuit?"france-v2":trackId;
+    need(circuit===undefined||CGPArcadeData.circuits?.[trackId]&&circuit===2);
+    const key=circuit?trackId+"-v2":trackId;
     need(Object.hasOwn(CGPArcadeData.tracks, trackId));
     if (!signatures.has(key)) {
-      const text = JSON.stringify([engine, CGPArcadeData.roster.sourceSHA256, circuit?CGPArcadeData.franceV2:CGPArcadeData.tracks[trackId]]);
+      const text = JSON.stringify([engine, CGPArcadeData.roster.sourceSHA256, circuit?CGPArcadeData.circuits[trackId]:CGPArcadeData.tracks[trackId]]);
       let hash = 2166136261;
       for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619) >>> 0;
       signatures.set(key, engine + ":" + hash.toString(16));
@@ -130,7 +130,7 @@
     const v = value;
     keys(v, ["kind", "version", "trackId", "signature", "config", "state"]);
     need(v.kind === "race" && v.version === 1 && v.signature === signature(v.trackId,v.config?.circuit)); config(v.config);
-    if("linePlan" in v.config)need(v.config.linePlan===2&&v.config.difficulty==="expert"&&v.config.driving?.version===5&&["bahrain","canada","korea"].includes(v.trackId));
+    if("linePlan" in v.config)need([2,3].includes(v.config.linePlan)&&v.config.difficulty==="expert"&&v.config.driving?.version===5&&["bahrain","canada","korea"].includes(v.trackId));
     if(v.config.teamAbilities)A.TeamAbilityRacing.validateForSession(v.config.teamAbilities,v.config.playerTeam,v.trackId);
     const s = v.state;
     keys(s, ["phase", "countdown", "elapsed", "accumulator", "paused", "tick", "pairs", "playerContacts", "entries", "gaps", "equipment"]);
