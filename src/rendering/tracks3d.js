@@ -130,6 +130,32 @@
     };
     return m;
   }
+  // Fill the sides of raised roads down to the mat. Keep bridge openings
+  // explicit, independent of the driveable surface and collision contours.
+  function embankment(surface, ranges, flare) {
+    const positions=[],uv=[];
+    for(const [from,to] of ranges)for(const side of [-1,1]){
+      const steps=Math.ceil(Math.abs(to-from)/5);
+      let last;
+      for(let i=0;i<=steps;i++){
+        const s=from+(to-from)*i/steps, h=surface.bridge.heightAt(s);
+        const top=surface.at(s,side*(surface.outerRadius-.5));
+        const foot=surface.at(s,side*(surface.outerRadius+flare*h));
+        const row=[[top.x,h,top.y],[foot.x,-.15,foot.y]];
+        if(last)for(const p of [last[0],last[1],row[0],row[0],last[1],row[1]]){
+          positions.push(...p);
+          uv.push((p[0]+p[2])/18,p[1]/12);
+        }
+        last=row;
+      }
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+    g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+    g.computeVertexNormals();
+    return g;
+  }
+  A.Terrain3D = Object.freeze({ embankment });
   function boundaryGeometry(surface, height = 0.035) {
     if (!surface.boundary) throw Error("Geschlossene Streckengrenzen fehlen.");
     if (surface.bridge)
@@ -475,33 +501,7 @@
       },
     });
   }
-  // Fill the sides of raised roads down to the mat. Keep bridge openings
-  // explicit, independent of the driveable surface and collision contours.
-  function embankment(surface, ranges, flare) {
-    const positions=[],uv=[];
-    for(const [from,to] of ranges)for(const side of [-1,1]){
-      const steps=Math.ceil(Math.abs(to-from)/5);
-      let last;
-      for(let i=0;i<=steps;i++){
-        const s=from+(to-from)*i/steps, h=surface.bridge.heightAt(s);
-        const top=surface.at(s,side*(surface.outerRadius-.5));
-        const foot=surface.at(s,side*(surface.outerRadius+flare*h));
-        const row=[[top.x,h,top.y],[foot.x,-.15,foot.y]];
-        if(last)for(const p of [last[0],last[1],row[0],row[0],last[1],row[1]]){
-          positions.push(...p);
-          uv.push((p[0]+p[2])/18,p[1]/12);
-        }
-        last=row;
-      }
-    }
-    const g=new T.BufferGeometry();
-    g.setAttribute("position",new T.Float32BufferAttribute(positions,3));
-    g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
-    g.computeVertexNormals();
-    return g;
-  }
   A.Tracks3D = Object.freeze({
-    embankment,
     create,
     roadGeometry,
     pavement,

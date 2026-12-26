@@ -603,7 +603,7 @@
       const districts=skyline(o,layout,b);
       boardLayout={...layout,objects:[...layout.objects,...districts]};
       group.add(o.finish());
-      mesh(A.Tracks3D.embankment(surface,surface.terrain.rows.map(([a,,,d])=>[a,d]),.48),
+      mesh(A.Terrain3D.embankment(surface,surface.terrain.rows.map(([a,,,d])=>[a,d]),.48),
         materials.basic("#927157",{side:T.DoubleSide}),"cliff");
     }
     for (const s of [...layout.objects, ...layout.passages]) {
@@ -622,7 +622,7 @@
         if(surface.id==="russia"){
           const {center,plateau,ramp}=spec;
           const slopes=[-1,1].map(side=>[center+side*(plateau+7),center+side*(plateau+ramp)]);
-          mesh(A.Tracks3D.embankment(surface,slopes,.075),
+          mesh(A.Terrain3D.embankment(surface,slopes,.075),
             materials.basic("#a64628",{side:T.DoubleSide}),"solid-brick-abutments");
           viaduct(o,surface,layout,spec);
           group.add(o.finish());

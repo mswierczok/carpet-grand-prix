@@ -43,7 +43,7 @@
       return g;
     }
     if (surface.terrain) {
-      mesh(A.Tracks3D.embankment(surface,surface.terrain.rows.map(([a,,,d])=>[a,d]),2.5),
+      mesh(A.Terrain3D.embankment(surface,surface.terrain.rows.map(([a,,,d])=>[a,d]),2.5),
         materials.basic("#d3af75",{side:T.DoubleSide}),"sand-banks");
       // Preserve the full flat pit apron under the elevated strip.
       mesh(uvScale(A.Tracks3D.boundaryGeometry({...surface,bridge:null},.025),9/32),
