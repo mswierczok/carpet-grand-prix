@@ -309,7 +309,7 @@
     if (node.kind === "race") {
       const past=run.campaign.completed.find(r=>r.trackId===node.trackId);
       const current=run.campaign.weekend;
-      const version=past?past.circuit:current?.trackId===node.trackId?current.config.circuit:node.trackId==="japan"?4:2;
+      const version=past?past.circuit:current?.trackId===node.trackId?current.config.circuit:CGPArcadeData.latestCircuit[node.trackId];
       const surface = A.Surface.create(CGPArcadeData.course(node.trackId,version)||CGPArcadeData.tracks[node.trackId]);
       const briefing = n("div", undefined, "run-circuit");
       const weekend = run.campaign.weekend;

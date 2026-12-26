@@ -25,26 +25,51 @@
     const bridge=Object.freeze({specs:[],fieldAt:()=>field,covered:()=>false,heightAt,pitchAt,boundary});
     return Object.freeze({...surface,bridge,boundary,radiusAt,tunnel});
   }
+  // Elevation is independent of bridge clearance. Only terrain contributes
+  // grade forces, so the existing overpass keeps its original dynamics.
+  function terrain(surface,rows){
+    const deck=surface.bridge && A.BridgeSurface.create({...surface,definition:CGPArcadeData.koreaBoundaryV3});
+    const {len}=surface.g;
+    const ease=x=>.5-.5*Math.cos(Math.PI*x);
+    function rise(distance){
+      const s=((distance%len)+len)%len;
+      for(const [a,b,c,d,h] of rows){
+        if(s>a && s<d)return h*(s<b?ease((s-a)/(b-a)):s>c?ease((d-s)/(d-c)):1);
+      }
+      return 0;
+    }
+    const grade=s=>Math.atan(rise(s+.5)-rise(s-.5));
+    const base=deck?.boundary||surface.boundary;
+    const lines=base.rails||base.loops.map(points=>({points,closed:true}));
+    const rails=lines.map(r=>({...r,points:r.points.map(([x,y,z=0])=>
+      [x,y,z+rise(surface.project({x,y}).s)])}));
+    const boundary=Object.freeze({...base,rails});
+    const bridge=Object.freeze({specs:[],covered:()=>false,fieldAt:()=>base,...deck,boundary,
+      heightAt:s=>rise(s)+(deck?.heightAt(s)||0),
+      pitchAt:s=>grade(s)||(deck?.pitchAt(s)||0)});
+    return Object.freeze({...surface,bridge,boundary,terrain:{rows,grade,rise}});
+  }
   // Loaded before BridgePhysics, which supplies the projection hint and
   // elevation. Keep its immutable corridor view and the V1/V2 integrator.
   const base=A.Physics, corridors=new WeakMap();
   A.Physics=Object.freeze({...base,step(car,input,surface,p,dt){
-    if(!surface.tunnel)return base.step(car,input,surface,p,dt);
+    if(!surface.tunnel && !surface.terrain)return base.step(car,input,surface,p,dt);
     let local=corridors.get(surface);
     if(!local){
       local={...surface};
       corridors.set(surface,local);
     }
-    local.roadRadius=surface.radiusAt(car.s);
-    const slope=surface.bridge.pitchAt(car.s);
+    if(surface.tunnel)local.roadRadius=surface.radiusAt(car.s);
+    const slope=surface.terrain?surface.terrain.grade(car.s):surface.bridge.pitchAt(car.s);
     if(slope&&car.longitudinalSpeed){
       // Signed gravity along the vehicle axis, also when reversing.
       const along=Math.cos(car.heading-surface.at(car.s).ang)*Math.sign(car.longitudinalSpeed);
       p={...p,rollingDrag:p.rollingDrag+9.81/p.metersPerUnit*Math.sin(slope)*along};
     }
     const next=base.step(car,input,local,p,dt);
-    next.offroad=surface.project(next,next.s).distance>surface.radiusAt(next.s);
+    if(surface.tunnel)next.offroad=surface.project(next,next.s).distance>surface.radiusAt(next.s);
     return next;
   }});
+  A.RoadTerrain=Object.freeze({create:terrain});
   A.JapanRoad=Object.freeze({create});
 })();

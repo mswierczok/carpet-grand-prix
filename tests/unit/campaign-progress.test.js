@@ -165,8 +165,13 @@ it("erhält archivierte Identitäten auch bei späteren Startlistenwechseln und 
 it("zählt nach acht archivierten Strecken keine zusätzliche Station, Punkte oder Belohnung hinzu", () => {
   // Synthetic archive-shape coverage; actual Bahrain/Canada drives are browser tests.
   const all = clone(finished);
+  // This synthetic archive spans V1 circuits, including tracks without V2.
+  delete all.weekend.config.circuit;
+  delete all.weekend.session.config.circuit;
+  const result = clone(finished.result);
+  delete result.circuit;
   all.completed = A.CampaignConfig.tracks.map((t) => ({
-    ...clone(finished.result),
+    ...result,
     id: "gp-" + t.id,
     trackId: t.id,
   }));

@@ -38,6 +38,17 @@ test("Streckenwelten: 21 Themen in echtem WebGL, Übersicht und Startansicht", a
       entries: __driveSnapshot.entries.length,
     }));
     expect(s.d.world.theme).toBe(id);
+    if(id==="russia"){
+      const complete=await page.evaluate(()=>{
+        const walls=[];
+        __reviewScene.traverse(n=>{
+          if(n.name==="solid-brick-abutments")walls.push(n.geometry.attributes.position.count);
+        });
+        const surface=CGPArcade.Surface.create(CGPArcadeData.tracks.russia);
+        return walls.length>0&&walls.every((count,i)=>count===24*Math.ceil((surface.bridge.specs[i].ramp-7)/5));
+      });
+      expect(complete).toBe(true);
+    }
     if(id==="japan"){
       const top=await page.evaluate(()=>{
         const group=__reviewScene.getObjectByName("future-tunnel-bend");
@@ -112,6 +123,23 @@ test("Streckenwelten: 21 Themen in echtem WebGL, Übersicht und Startansicht", a
     await page
       .locator("#arcadeCanvas")
       .screenshot({ path: `${output}/${info.project.name}-${id}-detail.png` });
+    const views = id === "korea" ? [
+      ["downtown", [390,160,770], [745,46,540], "waterfront-and-ridge"],
+      ["ridge", [248,57,400], [215,44,55], "cliff"],
+    ] : id === "russia" ? [
+      ["cathedral", [730,75,495], [838,60,306], "onion-dome-cathedral"],
+    ] : [];
+    for (const [label, position, target, name] of views) {
+      expect(await page.evaluate(({position,target,name}) => {
+        globalThis.__reviewDetail = {position,target};
+        __inspect3D.draw(__driveSnapshot, __driveSnapshot.race.playerTeam, false, 1 / 60);
+        return !!__reviewScene.getObjectByName(name);
+      },{position,target,name})).toBe(true);
+      await page.locator("#arcadeCanvas").screenshot({
+        path: `${output}/${info.project.name}-${id}-${label}.png`,
+        style: "body *:not(#arcadeCanvas) { visibility: hidden } #arcadeCanvas { visibility: visible }",
+      });
+    }
     if (id === "russia") {
       await page.evaluate(() => {
         const road = CGPArcade.Surface.create(CGPArcadeData.tracks.russia);

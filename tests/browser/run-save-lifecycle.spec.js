@@ -72,3 +72,28 @@ test('Run-Speicherung: ein fremder Tab kann nicht durch Bestätigen einer Warnun
  await expect(page.locator('#resultSaveStatus')).toContainText('anderen Tab');expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(other);
  await expect(page.locator('#sessionResults')).toHaveAttribute('open','');expect(new URL(page.url()).pathname).toContain('race.html');
 });
+
+test('Fortsetzen bleibt bei Schreibfehler nach der Eins im laufenden Rennen',async({page})=>{
+  test.setTimeout(240000);
+  await prepare(page);
+  await startRace(page);
+  await page.clock.runFor(4500);
+  await page.evaluate(()=>{globalThis.__denyRunWrites=true;});
+  for(const screen of ['save','home']){
+    await openRaceMenu(page,screen);
+    const before=await page.evaluate(()=>__driveSnapshot.race.elapsed);
+    await page.locator(screen==='save'?'#closeSettings':'#resumeRace').click();
+    await page.clock.runFor(2200);
+    await expect(page.locator('#resumeCountdownNumber')).toHaveText('1');
+    await page.clock.runFor(1400);
+    await expect(page.locator('#raceSettings')).not.toHaveAttribute('open','');
+    await expect(page.locator('[data-menu-screen=save]')).toHaveAttribute('hidden','');
+    await expect(page.locator('#resumeCountdown')).toBeHidden();
+    await expect(page.locator('#runWriteWarning')).toBeVisible();
+    expect(await page.evaluate(()=>__driveSnapshot.race.elapsed)).toBeGreaterThan(before);
+  }
+  await page.evaluate(()=>{globalThis.__denyRunWrites=false;});
+  await page.clock.runFor(5500);
+  await expect(page.locator('#runWriteWarning')).toBeHidden();
+  expect((await active(page)).campaign.weekend.session.state.elapsed).toBeGreaterThan(1);
+});

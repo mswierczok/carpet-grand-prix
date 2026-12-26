@@ -10,7 +10,7 @@ it('plant auf allen 22 Strecken eine gemeinsame sichere stehende Anfahrt ohne Pi
   }
 });
 it('startet die einzige Zeit erst an der Linie, beendet sie beim zweiten Überqueren und überlebt Reload ohne zweite versteckte Runde',()=>{
-  const {api:A}=loadArcade({race:true}),weekend=A.QualifyingSession.create(A.TrackCatalog.get('bahrain'),{playerTeam:'t13',performance:A.VehiclePerformance.campaign,difficulty:'expert'});
+  const {api:A}=loadArcade({race:true}),weekend=A.QualifyingSession.create(A.TrackCatalog.get('bahrain'),{circuit:2,playerTeam:'t13',performance:A.VehiclePerformance.campaign,difficulty:'expert'});
   weekend.pause(false);expect(weekend.snapshot().car.speed).toBe(0);
   expect(weekend.snapshot().car.s).toBeLessThan(-100);
   const display=A.RacePresentation.create({track:()=>weekend.surface});expect(display.update(weekend.snapshot()).lap).toBe('ANFAHRT');

@@ -190,6 +190,7 @@
     // must not discard a new press made after the dialog has disappeared.
     onClose() {},
     onResume() {
+      raceMenu.screen();
       if (!canResumeAfterMenu()) return;
       controls.clear();
       resumeCountdown.start(performance.now());
@@ -332,20 +333,25 @@
     return !loadError && !document.hidden && !raceMenu?.isOpen() && s.paused &&
       s.race.phase !== "grid" && s.race.phase !== "finished";
   }
+  let pendingRunStart = false;
   function startOrResume({ keepInput = false } = {}) {
-    if (loadError) return;
+    if (loadError || raceMenu?.isOpen()) return;
+    if (runMode && session.snapshot().race.phase === "grid") pendingRunStart = true;
     session.pause(false);
     // Opening the menu cleared old input. New presses during the resume
     // countdown can prepare the controls without moving the paused cars.
     if (!keepInput) controls.clear();
     // A scored run may advance only after its start/checkpoint is durable.
     // The pause happens synchronously, before any animation/physics frame.
-    if (runMode && !gameUI?.changed()) {
+    // A resumed race already has a durable start. Retrying a failed autosave
+    // must not turn every countdown into a new start gate.
+    if (runMode && pendingRunStart && !gameUI?.changed()) {
       session.pause(true); controls.clear(); dirty = true; updateUI();
       raceMenu?.open(); raceMenu?.screen("save");
       return;
     }
     lastFrame = performance.now(); dirty = true; updateUI();
+    pendingRunStart = false;
     if (!runMode) gameUI?.changed();
   }
   function togglePause() {

@@ -1,0 +1,39 @@
+import {it,expect} from "vitest";
+import {loadArcade} from "../helpers/arcade.js";
+
+const {api:A,data}=loadArcade({race:true});
+it.each([["bahrain",2],["korea",3]])("%s – Profil, Startfeld, Qualifikation und alte Wochenenden", (id,version)=>{
+  const track=data.tracks[id], current=A.RaceWeekend.create(track);
+  const old=A.RaceWeekend.create(track,{circuit:version-1});
+  const s=current.surface;
+  expect(current.exportState().config.circuit).toBe(version);
+  expect(s.g.len).toBeCloseTo(old.surface.g.len,6);
+  expect(A.RaceWeekend.restore(old.exportState()).surface.terrain).toBeUndefined();
+  expect(current.snapshot().entries).toHaveLength(13);
+  for(const {car} of current.snapshot().entries){
+    expect(s.boundary.blocksFootprint(A.VehicleContacts.footprint(car,current.parameters),car.s)).toBe(false);
+    expect(car.elevation).toBe(0);
+  }
+  function coast(at){
+    const c=A.Physics.spawn(s,at);
+    Object.assign(c,{speed:50,longitudinalSpeed:50,vx:50*Math.cos(c.heading),vy:50*Math.sin(c.heading)});
+    return A.Physics.step(c,{steer:0,brake:0,throttle:0},s,current.parameters,1/120).speed;
+  }
+  for(const [a,b,c,d,h] of s.terrain.rows){
+    expect(s.bridge.heightAt(b)).toBe(h);
+    expect(s.bridge.heightAt(d)).toBe(0);
+    expect(coast((a+b)/2)).toBeLessThan(coast(0));
+    expect(coast((c+d)/2)).toBeGreaterThan(coast(0));
+  }
+  if(id==="korea"){
+    expect(s.at(0).x).toBeCloseTo(162,0);
+    expect(s.at(90).y).toBeLessThan(s.at(0).y);
+    const [{center,under}]=s.bridge.specs;
+    expect(s.bridge.heightAt(center)-s.bridge.heightAt(under)).toBe(24);
+    expect(s.checkpoints.map(g=>g.s/s.g.len)).toEqual([0,.34,.62]);
+    expect(Math.hypot(s.at(center).x-s.at(under).x,s.at(center).y-s.at(under).y)).toBeLessThan(.001);
+  }
+  expect(current.startQualifying()).toBe(true);
+  const saved=current.exportState();
+  expect(A.RaceWeekend.restore(saved).surface.terrain.rows).toEqual(s.terrain.rows);
+},120000);

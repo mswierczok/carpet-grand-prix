@@ -7,7 +7,7 @@
     const variant=CGPArcadeData.course?.(track.id,options.circuit);
     const circuit=variant?options.circuit:undefined;
     const baseSurface=A.Surface.create(variant||track);
-    const surface = variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel) : baseSurface,
+    const surface = variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel) : baseSurface,
       parameters = A.Physics.parameters,
       teams = options.teams || CGPArcadeData.roster.teams,
       laps = options.laps ?? A.RaceFormats.get(track.id).laps;

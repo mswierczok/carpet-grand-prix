@@ -30,6 +30,7 @@
         if (lastSaveOK) el("resultSaveStatus").hidden = true;
         return lastSaveOK;
       } catch (error) { lastSaveOK = false; el("povSaveStatus").textContent = "Run nicht gespeichert: " + error.message; return false; }
+      finally { el("runWriteWarning").hidden = lastSaveOK; }
     }
     function update() {
       const run = getRun(), done = run?.campaign.stage === "interim";

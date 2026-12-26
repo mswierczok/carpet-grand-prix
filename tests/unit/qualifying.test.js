@@ -33,7 +33,7 @@ it("validiert und kopiert Startlisten, hält Teams und KI-Profile stabil und ste
 
 it("erhält den Direktstart samt Physik, Windschatten, Aufholhilfe und Neustart exakt", () => {
   const { api } = loadArcade({ race: true }), track = api.TrackCatalog.get("bahrain"),
-    weekend = api.RaceWeekend.create(track), direct = api.RaceSession.create(track);
+    weekend = api.RaceWeekend.create(track), direct = api.RaceSession.create(track, { circuit: weekend.exportState().config.circuit });
   expect(plain(weekend.snapshot())).toEqual(plain(direct.snapshot()));
   weekend.pause(false); direct.pause(false);
   for (let i = 0; i < 30 * 12; i++) {
