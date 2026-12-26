@@ -49,7 +49,7 @@ it("pinnt den Rennplan beim Speichern und trennt Qualifying und andere Stufen",(
     const {options}=expertGrid(A,"bahrain",42,"grid",version);
     const w=A.RaceWeekend.create(data.tracks.bahrain,options),dto=w.exportState();
     expect(A.RaceWeekend.restore(dto).exportState().config.linePlan).toBe(options.linePlan);
-    dto.config.linePlan=dto.session.config.linePlan=5;
+    dto.config.linePlan=dto.session.config.linePlan=6;
     expect(()=>A.RaceWeekend.restore(dto)).toThrow();
   }
 },60000);

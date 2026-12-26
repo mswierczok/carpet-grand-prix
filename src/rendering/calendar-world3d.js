@@ -126,6 +126,54 @@
       tile: config.area === "mat" ? 220 : config.area === "bed" ? 180 : 160,
     };
   }
+  // Laminated toy viaduct. All supports stay outside both road corridors.
+  // The actual deck and the underpass continue to use BridgeSurface elevations.
+  function viaduct(o,surface,layout,b){
+    const navy="#233e56", enamel="#387d94", cream="#fff1ce", red="#c84934";
+    const radius=surface.outerRadius, span=b.plateau+b.ramp;
+    for(const side of [-1,1]){
+      const edge=side*(radius+1);
+      const rib=(d,h,size,color)=>{
+        const at=surface.at(b.center+d,edge);
+        o.block([at.x,h,at.y],size,color,[0,-at.ang,0],"plain");
+      };
+      for(const end of [-1,1]){
+        const d=end*(b.plateau+5);
+        const foot=surface.at(b.center+d,edge+side*10);
+        if(layout.clearance(foot,9,9)<1)continue;
+        const column=(y,size,color)=>o.block([foot.x,y,foot.y],size,color,[0,-foot.ang,0]);
+        column(1.25,[9,2.5,9],navy);
+        column(b.height/2-1,[6,b.height-4,6],cream);
+        column(4,[6.3,1.8,6.3],red);
+        rib(d,b.height-3,[9,3,24],navy);
+      }
+      // Fit sloping chords to both edges of the real deck, including ramps.
+      const count=Math.ceil(span/8);
+      for(let i=-count;i<count;i++){
+        const s=b.center+span*i/count,t=b.center+span*(i+1)/count;
+        const a=surface.at(s,edge),c=surface.at(t,edge);
+        const h=surface.bridge.heightAt(s),k=surface.bridge.heightAt(t);
+        const angle=Math.atan2(c.y-a.y,c.x-a.x),length=Math.hypot(c.x-a.x,c.y-a.y);
+        const strip=(y,height,width,color)=>o.block(
+          [(a.x+c.x)/2,(h+k)/2+y,(a.y+c.y)/2],
+          [Math.hypot(length,k-h)+.35,height,width],color,
+          [0,-angle,Math.atan2(k-h,length)],"plain");
+        strip(-1.25,2.7,3,enamel);
+        strip(.3,.7,3.5,cream);
+        strip(3.9,.85,1.4,red);
+        rib(s-b.center,h+2,[1,4,1],navy);
+        if(Math.min(h,k)>b.height-1){
+          strip(-2.8,.65,3.6,navy);
+          rib(s-b.center,h-1,[1,2.8,3.4],cream);
+        }
+      }
+    }
+    // Shallow crossbeams leave more than 21 units below for the chase camera.
+    for(const d of [-32,-16,0,16,32]){
+      const a=surface.at(b.center+d);
+      o.block([a.x,b.height-1.6,a.y],[2,1.4,2*radius],navy,[0,-a.ang,0],"plain");
+    }
+  }
   function create(surface, materials) {
     const config = A.TrackEnvironments.scene(surface),
       group = new T.Group();
@@ -370,7 +418,8 @@
         config.signature === "bedPassage" ? 0.53 : 0.27,
       );
     else place(config.signature, "signature-landmark", 0.25, -1);
-    const clearance=31;
+    // Deep cut: underside plus the two-unit roof finishes flush with the mat.
+    const deep=tunnel?.depth>31, clearance=deep?tunnel.depth-2:31;
     if(tunnel){
       const o=kit.object("future-tunnel-bend"), radius=surface.outerRadius;
       const {center,half,ramp}=tunnel;
@@ -387,10 +436,17 @@
         for(const side of [-1,1]){
           panel(side*(radius+1),height/2,[12,height,3],portal?"#d74435":"#435978");
           panel(side*(radius-.7),height-1,[12,1,1.1],"#90fffa","light");
-          if(i%2===0)panel(side*(radius-1),2,[5,1.4,1],"#ffbf57","light");
+          if(deep){
+            // A continuous guide near eye level makes the blind bend readable.
+            panel(side*(radius-.8),Math.min(7,height*.5),[14,.6,1],"#60eeff","light");
+            if(i%3===0 && height>10)
+              panel(side*(radius-.7),height/2,[1.1,height,1.2],portal?"#d74435":"#7992a8");
+          }
+          if(i%2===0)panel(side*(radius-1),deep?Math.min(2,height-.7):2,[5,1.4,1],"#ffbf57","light");
         }
         if(roof){
-          panel(0,clearance+1,[12,2,2*radius+5],portal?"#d74435":"#263858");
+          panel(0,clearance+1,[deep?15:12,2,2*radius+5],portal?"#d74435":deep?config.floor:"#263858");
+          if(deep)panel(0,clearance+.2,[15,.4,2*radius],"#263858");
           if(i%3===0)panel(0,clearance-.2,[1,.6,2*radius-1],"#afffff","light");
         }
       }
@@ -418,6 +474,11 @@
     if (surface.bridge)
       for (const [i, spec] of surface.bridge.specs.entries()) {
         const o = kit.object(`existing-bridge-trestles-${i}`);
+        if(surface.id==="russia"){
+          viaduct(o,surface,layout,spec);
+          group.add(o.finish());
+          continue;
+        }
         for (const end of [-1, 1])
           for (const side of [-1, 1]) {
             const at = surface.at(

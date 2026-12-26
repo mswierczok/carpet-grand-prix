@@ -4,7 +4,7 @@ import {expertGrid} from "../../scripts/lib/expert-grid.js";
 const {api:A,data}=loadArcade({race:true});
 
 it("Japan V3 fährt links herum mit neuer Startlinie, freien Startplätzen und eigener Zeitnahme",()=>{
-  const track=data.tracks.japan,w=A.RaceWeekend.create(track),s=w.surface;
+  const track=data.tracks.japan,w=A.RaceWeekend.create(track,{circuit:3}),s=w.surface;
   const old=A.RaceWeekend.create(track,{circuit:2}).surface;
   expect(w.exportState().config.circuit).toBe(3);
   expect(s.g.len).toBeCloseTo(old.g.len,5);
@@ -82,3 +82,44 @@ it("zieht früher heraus und bleibt bei seitlicher Überlappung auf derselben Se
     expect(m.hold).toBeGreaterThan(0);
   }
 },60000);
+
+it("Japan V4 senkt nur das Profil ab und erhält die gespeicherte V3",()=>{
+  const make=circuit=>A.RaceWeekend.create(data.tracks.japan,{circuit});
+  const old=make(3),current=make(undefined),s=current.surface;
+  const {center,half,ramp,depth}=s.tunnel;
+  expect(current.exportState().config.circuit).toBe(4);
+  expect(s.g.pts).toEqual(old.surface.g.pts);
+  expect(s.checkpoints.map(c=>c.s)).toEqual(old.surface.checkpoints.map(c=>c.s));
+  expect(s.bridge.heightAt(center)).toBe(-33);
+  for(const sign of [-1,1]){
+    expect(s.bridge.heightAt(center+sign*(half+ramp))).toBeCloseTo(0);
+    expect(s.bridge.heightAt(center+sign*(half+ramp/2))).toBeCloseTo(-depth/2);
+    expect(s.bridge.pitchAt(center+sign*(half+ramp/2))*sign).toBeGreaterThan(.25);
+  }
+  expect(A.RaceWeekend.restore(old.exportState()).surface.bridge.heightAt(center)).toBe(-16);
+  const state=current.exportState();
+  expect(A.RaceWeekend.restore(state).surface.bridge.heightAt(center)).toBe(-33);
+  state.config.circuit=state.session.config.circuit=3;
+  expect(()=>A.RaceWeekend.restore(state)).toThrow();
+},120000);
+
+it("verwendet den neuen Rennplan nur für drei Expertenrennen und bewahrt die Qualifikationslinie",()=>{
+  const {campaignPlan,forDriving}=A.AIDifficulty;
+  for(const id of ["bahrain","japan","korea"]){
+    expect(campaignPlan(id)).toBe(5);
+    expect(forDriving("expert",id,5,undefined,5)).toBe(forDriving("expert",id,5,undefined,4));
+    for(const level of ["beginner","normal","hard"])
+      expect(forDriving(level,id,5,3,5)).toBe(forDriving(level,id,5,3,4));
+    const prior=forDriving("expert",id,5,3,4),next=forDriving("expert",id,5,3,5);
+    expect(next.cacheKey).not.toBe(prior.cacheKey);
+    expect(next.openingRace.brakeVariation).toBeLessThan(prior.openingRace.brakeVariation);
+    expect(next.openingRace.cornerVariation).toBeLessThan(prior.openingRace.cornerVariation);
+  }
+  expect(campaignPlan("england")).toBe(4);
+  expect(campaignPlan("canada")).toBe(3);
+  expect(campaignPlan("russia")).toBeUndefined();
+  const {options}=expertGrid(A,"bahrain",42,"grid","race5");
+  const w=A.RaceWeekend.create(data.tracks.bahrain,options);
+  const saved=w.exportState();
+  expect(A.RaceWeekend.restore(saved).exportState().config.linePlan).toBe(5);
+},120000);

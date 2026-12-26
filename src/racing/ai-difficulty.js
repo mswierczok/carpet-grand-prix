@@ -74,13 +74,31 @@
       cornerConfidence:1.26,pathBias:.01}),
     england:Object.freeze({}),
   });
-  const campaignPlan=trackId=>Object.hasOwn(pressureLines,trackId)?4:trackId==="canada"?3:undefined;
+  // Race only. Distances are in surface units, gaps in seconds.
+  const raceLines=Object.freeze({
+    bahrain:Object.freeze({passingConfidence:1.55,brakeDistance:5,followingGap:.029}),
+    korea:Object.freeze({passingConfidence:1.26,brakeDistance:4,followingGap:.036,look:.27}),
+    japan:Object.freeze({passingConfidence:1.35,brakeDistance:6,followingGap:.036,pathBias:.009}),
+  });
+  const campaignPlan=trackId=>Object.hasOwn(raceLines,trackId)?5:Object.hasOwn(pressureLines,trackId)?4:trackId==="canada"?3:undefined;
   const pressure=Object.freeze({
     pullOut:58,closingScale:.56,holdScale:1.05,
     sideHold:.38,defenseDistance:60,defenseHold:1.32,defenseRoom:10,
   });
   const drivingV4 = new Map();
   function forDriving(id,trackId,version,racecraft,linePlan) {
+    if(linePlan===5&&version===5&&id==="expert"&&Object.hasOwn(raceLines,trackId)){
+      const prior=forDriving(id,trackId,version,racecraft,4);
+      if(racecraft!==3)return prior;
+      const cacheKey=prior.cacheKey+":race5";
+      if(!drivingV4.has(cacheKey)){
+        const {followingGap,...line}=raceLines[trackId];
+        const openingRace=Object.freeze({...prior.openingRace,followingGap,
+          clearGap:22,errorRate:.48,brakeVariation:.25,cornerVariation:.25});
+        drivingV4.set(cacheKey,Object.freeze({...prior,...line,openingRace,cacheKey}));
+      }
+      return drivingV4.get(cacheKey);
+    }
     if(linePlan===4&&version===5&&id==="expert"&&Object.hasOwn(pressureLines,trackId)){
       const early=["bahrain","korea"].includes(trackId);
       const prior=forDriving(id,trackId,version,racecraft,early?3:undefined);

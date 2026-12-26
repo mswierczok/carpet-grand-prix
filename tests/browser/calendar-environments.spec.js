@@ -38,6 +38,19 @@ test("Streckenwelten: 21 Themen in echtem WebGL, Übersicht und Startansicht", a
       entries: __driveSnapshot.entries.length,
     }));
     expect(s.d.world.theme).toBe(id);
+    if(id==="japan"){
+      const top=await page.evaluate(()=>{
+        const group=__reviewScene.getObjectByName("future-tunnel-bend");
+        const positions=group.children.map(n=>n.geometry.attributes.position);
+        return Math.max(...positions.map(a=>{
+          let max=-Infinity;
+          for(let i=0;i<a.count;i++)max=Math.max(max,a.getY(i));
+          return max;
+        }));
+      });
+      // Open approach parapets may stand two units above the mat.
+      expect(top).toBeLessThanOrEqual(2.01);
+    }
     expect(s.entries).toBe(13);
     expect(s.d.drawCalls).toBeLessThanOrEqual(190);
     expect(s.d.triangles).toBeLessThan(90000);
@@ -150,6 +163,10 @@ for (const id of ids)
     await page.goto(`race.html?track=${id}`);
     await page.clock.runFor(64);
     const passage = await page.evaluate(() => {
+      if(document.getElementById("track").value==="russia"){
+        const surface=CGPArcade.Surface.create(CGPArcadeData.tracks.russia);
+        return {s:surface.bridge.specs[0].under};
+      }
       return __inspect3D.diagnostics().world.passages[0] || null;
     });
     let captured = false,
