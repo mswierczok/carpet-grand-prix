@@ -20,7 +20,7 @@
     const p = parameters,
       profile = options.progression ? A.RunProgression.planner(A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft,options.linePlan), options.progression)
         : A.AIDifficulty.forDriving(options.difficulty, surface.id,options.drivingVersion,options.racecraft,options.linePlan),
-      opening = profile.openingRace,
+      opening = profile.openingRace, pressure=profile.pressure,
       v3 = profile.racecraft===3, racecraft = v3 || profile.racecraft===2,
       returnAnticipation = profile.steeringAnticipation > 0
         ? 1 / Math.expm1(p.steerReturnResponse * Math.log1p(1 / profile.steeringAnticipation) / p.steerResponse) : 0,
@@ -131,7 +131,8 @@
       if(raceDecisions.has(decision))return raceDecisions.get(decision);
       const adjusted={...decision,brakeLead:decision.brakeLead*(opening?.brakeVariation??.6),
         cornerScale:decision.paceScale+(opening?.cornerVariation??.65)*(decision.cornerScale-decision.paceScale),
-        maneuverHold:decision.maneuverHold*.8};
+        closingThreshold:decision.closingThreshold*(pressure?.closingScale??1),
+        maneuverHold:decision.maneuverHold*(pressure?.holdScale??.8)};
       raceDecisions.set(decision,adjusted);
       return adjusted;
     }
@@ -168,7 +169,7 @@
         duel.target=null;duel.remaining=0;
       }
       if(state.hold||state.defending||state.avoidance||car.speed<30)return;
-      const limit=surface.roadRadius-profile.edgeMargin;
+      const limit=(surface.radiusAt?.(car.s)??surface.roadRadius)-profile.edgeMargin;
       function clear(target,other,behind){
         const dest=actualLane(target);
         return Math.abs(dest)<=limit && Math.abs(dest-lane)>3 && Math.abs(dest-other.lane)>other.clearance &&
@@ -251,7 +252,12 @@
       if(personality && state.defenseLock && !traffic.some(v=>v.car.id===state.defenseLock&&v.car.inRace!==false&&v.gap>-150&&v.gap<25))state.defenseLock=null;
       if (state.defending && (car.inRace === false || !traffic.some((v) => v.car.inRace !== false && v.car.id === state.defending && v.gap < -12 && v.gap > -60)))
         state.defending = null;
-      if(personality && state.attacking && state.lane!==0 &&
+      // Keep the established route through light rubbing. Room correction,
+      // obstacle avoidance and braking for a blocked nose remain authoritative.
+      const alongside=pressure && traffic.some(v=>Math.abs(v.gap)<2*p.halfLength &&
+        Math.abs(v.lane-lane)<v.clearance+3);
+      if(alongside && state.lane!==0)state.hold=Math.max(state.hold,pressure.sideHold);
+      if(!alongside && personality && state.attacking && state.lane!==0 &&
         traffic.some(v=>v.gap>0&&v.gap<24&&Math.abs(v.lane-(profile.relativePassing?actualLane(state.lane):state.lane))<6.5)&&safeLane(0)) {
         // A newly blocked passing lane is not a commitment to collide. Return
         // only through a clear corridor; otherwise the normal blocker brake wins.
@@ -276,7 +282,7 @@
       // Compare equal TRACK progress, not equal distances on different-radius
       // routes. A racecraft driver can exploit a genuinely shorter clear line
       // before a speed difference has appeared; there is no assigned overtake.
-      if(state.personality?.model>=4&&ahead&&!passing&&state.hold===0&&profile.smartPassing&&personality.smartPassing&&ahead.gap<60 && (!racecraft || (state.lane===0 && car.speed>ahead.car.speed+.4))){
+      if(state.personality?.model>=4&&ahead&&!passing&&!alongside&&state.hold===0&&profile.smartPassing&&personality.smartPassing&&ahead.gap<60 && (!racecraft || (state.lane===0 && car.speed>ahead.car.speed+.4))){
         const choices=[-passingOffset,passingOffset].filter(target=>Math.abs(actualLane(target)-lane)>3&&safeLane(target));
         choices.sort((a,b)=>passingCostV4(car,a,state.lane)-passingCostV4(car,b,state.lane));
         if(choices.length&&passingCostV4(car,choices[0],state.lane)+.012+(100-personality.profile.racecraft)*.0003<passingCostV4(car,state.lane,state.lane)){
@@ -286,14 +292,19 @@
       if (
         ahead &&
         !passing &&
-        (!racecraft || (ahead.gap<42 && !state.defending && (state.lane===0 || car.speed>ahead.car.speed+4))) &&
+        (!racecraft || (ahead.gap<(pressure?.pullOut??42) && !state.defending && !alongside &&
+          (state.lane===0 || car.speed>ahead.car.speed+(pressure?personality.closingThreshold:4)))) &&
         state.hold === 0 &&
         (ahead.car.speed < (state.personality?.model>=4?car.speed:path.pace) - (personality?.closingThreshold ?? 2) ||
           (state.personality?.model>=4?ahead.gap<(racecraft?12:18)+personality.risk*6&&car.speed>=ahead.car.speed-.2:ahead.gap < 20))
       ) {
-        const choices = [-passingOffset, passingOffset].filter(
+        // When pursuing from an offset, the natural exit can itself be
+        // the passing lane. Never sweep across a neighbour to reach it.
+        const routes=pressure && state.lane!==0 ? [0] : [-passingOffset, passingOffset];
+        const choices = routes.filter(
           (target) =>
             Math.abs(actualLane(target) - lane) > 3 &&
+            (!pressure || Math.abs(actualLane(target)-ahead.lane)>ahead.clearance) &&
             safeLane(target),
         );
         if (choices.length) {
@@ -346,7 +357,8 @@
         baseTarget = path.route.at(path.s + look);
       let room=0;
       if(racecraft&&!avoidance){
-        let left=-surface.roadRadius+profile.edgeMargin,right=-left;
+        const width=surface.radiusAt?.(car.s+look)??surface.roadRadius;
+        let left=-width+profile.edgeMargin,right=-left;
         for(const v of traffic){
           if(Math.abs(v.gap)>2*p.halfLength+(v3?4:2))continue;
           const clearance=Math.max(v3?6.6:6.2,v.clearance);
@@ -359,7 +371,7 @@
           // apex immediately. Blend back as speed rises, still yielding room.
           const launch=opening && car.s<opening.launchDistance && car.speed<opening.mergeSpeed &&
             traffic.some(v=>Math.abs(v.gap)<20) ? 1-car.speed/opening.mergeSpeed : 0;
-          if(v3 && (launch || left>profile.edgeMargin-surface.roadRadius||right<surface.roadRadius-profile.edgeMargin)){
+          if(v3 && (launch || left>profile.edgeMargin-width||right<width-profile.edgeMargin)){
             const road=surface.at(baseTarget.trackS);
             aim=(baseTarget.y-road.y)*Math.cos(road.ang)-(baseTarget.x-road.x)*Math.sin(road.ang);
           }
@@ -489,7 +501,7 @@
             x: car.x + (Math.abs(omega) > 0.0001 ? v / omega * (Math.sin(w) - Math.sin(h)) : v * Math.cos(h) * tau) + (car.vx - v * Math.cos(h)) * tau,
             y: car.y + (Math.abs(omega) > 0.0001 ? v / omega * (Math.cos(h) - Math.cos(w)) : v * Math.sin(h) * tau) + (car.vy - v * Math.sin(h)) * tau },
           forecast = surface.project(future, car.s + v * tau);
-        if (forecast.distance > surface.roadRadius - 0.3 && forecast.distance > projection.distance + 0.1) {
+        if (forecast.distance > (surface.radiusAt?.(forecast.s)??surface.roadRadius) - 0.3 && forecast.distance > projection.distance + 0.1) {
           desired = Math.min(desired, Math.max(35, car.speed - p.braking * 0.12));
           reason = "edge-preview";
         }

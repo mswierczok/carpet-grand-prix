@@ -6,8 +6,9 @@
     game = A.Campaign.validate(game, false);
     if(driverSeed!==null&&(!Number.isInteger(driverSeed)||driverSeed<0||driverSeed>4294967295))throw Error('Ungültiger Fahrer-Seed.');
     const track = A.TrackCatalog.get(game.trackId),
+      linePlan = game.options.difficulty==="expert" && A.AIDifficulty.campaignPlan(track.id),
       options = { playerTeam: game.teamId, ...game.options, diagnostics, progression, teamAbilities, performance: A.VehiclePerformance.current.campaign,
-        ...(game.options.difficulty==="expert"&&["bahrain","canada","korea"].includes(track.id)?{linePlan:3}:{}),
+        ...(linePlan?{linePlan}:{}),
         driving: A.DriverPersonalities.create(game.lineup,A.DriverPersonalities.hash(driverSeed===null
           ? game.teamId+':'+game.driverId+':'+game.trackId+':'+game.savedAt : driverSeed+':'+game.trackId),game.options.difficulty==='expert'?3:undefined) };
     let weekend = game.weekend

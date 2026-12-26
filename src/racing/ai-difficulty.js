@@ -63,8 +63,38 @@
     errorRate:.65, brakeVariation:.42, cornerVariation:.42,
     defenseLook:1.18, defenseRoom:6, defenseHold:1.12,
   });
+  // Same target line in qualifying and traffic. Distances in track units.
+  const pressureLines=Object.freeze({
+    bahrain:Object.freeze({brakeDistance:5,brakeConfidence:.9,steeringAnticipation:3,
+      look:.26,lineWidth:11,pathBias:.004,
+      sweep:Object.freeze({turns:Object.freeze([1140,2570]),reserve:155,blend:105,width:13.8,bias:.004})}),
+    korea:Object.freeze({brakeDistance:4,brakeConfidence:.92,steeringAnticipation:3.4,
+      cornerConfidence:1.6,lineWidth:13,pathBias:.029}),
+    japan:Object.freeze({brakeDistance:6,brakeConfidence:.87,steeringAnticipation:1.3,
+      cornerConfidence:1.26,pathBias:.01}),
+    england:Object.freeze({}),
+  });
+  const campaignPlan=trackId=>Object.hasOwn(pressureLines,trackId)?4:trackId==="canada"?3:undefined;
+  const pressure=Object.freeze({
+    pullOut:58,closingScale:.56,holdScale:1.05,
+    sideHold:.38,defenseDistance:60,defenseHold:1.32,defenseRoom:10,
+  });
   const drivingV4 = new Map();
   function forDriving(id,trackId,version,racecraft,linePlan) {
+    if(linePlan===4&&version===5&&id==="expert"&&Object.hasOwn(pressureLines,trackId)){
+      const early=["bahrain","korea"].includes(trackId);
+      const prior=forDriving(id,trackId,version,racecraft,early?3:undefined);
+      const cacheKey=prior.cacheKey+":pressure4";
+      if(!drivingV4.has(cacheKey)){
+        const race=racecraft===3, light=trackId==="england";
+        const tactics=race?{pressure:light?Object.freeze({...pressure,pullOut:46,closingScale:.88,holdScale:.85}):pressure,
+          defenseDistance:light?prior.defenseDistance:pressure.defenseDistance,
+          openingRace:light?prior.openingRace:Object.freeze({...openingRace,...prior.openingRace,
+            defenseHold:pressure.defenseHold,defenseRoom:pressure.defenseRoom})}:{};
+        drivingV4.set(cacheKey,Object.freeze({...prior,...pressureLines[trackId],...tactics,cacheKey}));
+      }
+      return drivingV4.get(cacheKey);
+    }
     if(linePlan===3&&version===5&&id==="expert"){
       const prior=forDriving(id,trackId,version,racecraft,2);
       if(racecraft!==3)return prior;
@@ -113,5 +143,5 @@
     }
     return drivingV4.get(cacheKey);
   }
-  A.AIDifficulty = Object.freeze({ profiles: Object.freeze(profiles), get, forTrack, forDriving, trackReserves, trackLines, defaultId: "normal" });
+  A.AIDifficulty = Object.freeze({ profiles: Object.freeze(profiles), get, forTrack, forDriving, campaignPlan, trackReserves, trackLines, defaultId: "normal" });
 })();

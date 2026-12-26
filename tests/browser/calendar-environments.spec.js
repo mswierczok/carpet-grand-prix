@@ -48,7 +48,7 @@ test("Streckenwelten: 21 Themen in echtem WebGL, Übersicht und Startansicht", a
     await page.evaluate(() => {
       const A = CGPArcade,
         id = document.getElementById("track").value,
-        surface = A.Surface.create(CGPArcadeData.circuits[id] || A.TrackCatalog.get(id)),
+        surface = A.Surface.create(CGPArcadeData.course(id,__driveSnapshot.race.circuit) || A.TrackCatalog.get(id)),
         cfg = A.TrackEnvironments.scene(surface),
         layout = A.EnvironmentLayout.create(surface, cfg),
         types = new Set([

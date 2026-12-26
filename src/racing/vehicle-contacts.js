@@ -127,7 +127,7 @@
       car.s = projection.s;
       car.offroad =
         surface.project(car, surface.bridge ? car.s : null).distance >
-        surface.roadRadius;
+        (surface.radiusAt?.(car.s)??surface.roadRadius);
       if (surface.bridge) {
         car.elevation = surface.bridge.heightAt(car.s);
         car.pitch = surface.bridge.pitchAt(car.s);

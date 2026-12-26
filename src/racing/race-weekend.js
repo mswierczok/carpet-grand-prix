@@ -6,7 +6,7 @@
     const restored = options.restore ? A.POVCheckpoint.weekend(options.restore) : null;
     if (restored && restored.trackId !== track.id) throw Error("Falsche Strecke im Wochenend-Spielstand.");
     delete config.restore;
-    if(CGPArcadeData.circuits?.[track.id]&&!restored&&options.circuit!==1)config.circuit=2;
+    if(CGPArcadeData.circuits?.[track.id]&&!restored&&options.circuit!==1)config.circuit=options.circuit??(track.id==="japan"?3:2);
     // Absence in an existing weekend is a preserved legacy mode. Generic free
     // races do not silently acquire campaign driver identities.
     config.driving = restored ? restored.config.driving || null

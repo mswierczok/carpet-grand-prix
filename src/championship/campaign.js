@@ -135,7 +135,7 @@
       new Set(g.completed.map((r) => r?.trackId)).size === g.completed.length,
     );
     for (const record of g.completed) {
-      if("circuit" in record)need(CGPArcadeData.circuits?.[record.trackId]&&record.circuit===2);
+      if("circuit" in record)need(CGPArcadeData.course?.(record.trackId,record.circuit));
       keys(record, ["id", ...("circuit" in record?["circuit"]:[]), "trackId", "recordedAt", "qualifying", "order"]);
       need(
         record.id === "gp-" + record.trackId &&

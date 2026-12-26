@@ -32,6 +32,7 @@ export function loadArcade({
     "racing/track-catalog",
     "racing/physics",
     ...(ropeContacts ? ["racing/rope-contact"] : []),
+    ...(existsSync(new URL("src/racing/japan-road.js",sourceRoot))?["racing/japan-road"]:[]),
     "racing/bridge-physics",
     ...(!race ? ["racing/pitlane"] : []),
     "racing/timing",
