@@ -161,7 +161,7 @@
         Object.freeze({ ...at((i * len) / 32), index: i }),
       ),
     );
-    const definition = model.pov?.franceVersion===2 ? globalThis.CGPArcadeData?.franceBoundaryV2 : globalThis.CGPArcadeData?.boundaries?.[model.id];
+    const definition = model.pov?.circuit===2 ? globalThis.CGPArcadeData?.[model.id+"BoundaryV2"] : model.pov?.franceVersion===2 ? globalThis.CGPArcadeData?.franceBoundaryV2 : globalThis.CGPArcadeData?.boundaries?.[model.id];
     const bridge =
       definition?.kind === "bridges" && A.BridgeSurface
         ? A.BridgeSurface.create({

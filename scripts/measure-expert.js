@@ -5,7 +5,7 @@ import {racingDiagnostics} from "./lib/racing-diagnostics.js";
 import {mkdirSync,writeFileSync,readFileSync} from "node:fs";
 const {api:A}=loadArcade({race:true,processRealm:true});
 const [version="1",tracks="bahrain,canada,korea,france,england,russia,italy,japan",seeds="42,4171",cases="grid"]=process.argv.slice(2);
-const dir="dist/expert";mkdirSync(dir,{recursive:true});
+const dir=process.env.CGP_EXPERT_DIR||"dist/expert";mkdirSync(dir,{recursive:true});
 const mean=a=>a.reduce((n,x)=>n+x,0)/a.length;
 for(const track of tracks.split(","))for(const seed of seeds.split(",").map(Number))for(const test of cases.split(",")){
  const {options,key,model,run,lineup,team}=expertGrid(A,track,seed,test,version);

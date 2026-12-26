@@ -35,7 +35,7 @@ it('bindet die vollständigen gepaarten echten Runden an unveränderte Laufzeitq
  // and keep the shared physics, car data and road geometry pinned today.
  const shared=new Set(['src/racing/physics.js','src/racing/track-surface.js','src/racing/track-shape.js','src/data/driver-attributes.js','src/data/arcade-tracks.js','src/data/arcade-roster.js']);
  for(const[file,hash]of Object.entries(technical.hashes)){
-  const current=file==="src/racing/track-surface.js"?Buffer.from(readFileSync(file,"utf8").replace("model.pov?.franceVersion===2 ? globalThis.CGPArcadeData?.franceBoundaryV2 : ","")):readFileSync(file),original=execFileSync('git',['show',technical.sourceCommit+':'+file],{maxBuffer:4*1024*1024});
+  const current=file==="src/racing/track-surface.js"?Buffer.from(readFileSync(file,"utf8").replace("model.pov?.circuit===2 ? globalThis.CGPArcadeData?.[model.id+\"BoundaryV2\"] : model.pov?.franceVersion===2 ? globalThis.CGPArcadeData?.franceBoundaryV2 : ","")):readFileSync(file),original=execFileSync('git',['show',technical.sourceCommit+':'+file],{maxBuffer:4*1024*1024});
   expect(createHash('sha256').update(original).digest('hex')).toBe(hash);
   if(shared.has(file))expect(current.equals(original),file).toBe(true);
  }

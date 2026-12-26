@@ -310,7 +310,7 @@
       const past=run.campaign.completed.find(r=>r.trackId===node.trackId);
       const current=run.campaign.weekend;
       const version=past?past.circuit:current?.trackId===node.trackId?current.config.circuit:2;
-      const surface = A.Surface.create(node.trackId==="france"&&version===2?CGPArcadeData.franceV2:CGPArcadeData.tracks[node.trackId]);
+      const surface = A.Surface.create((version===2&&CGPArcadeData.circuits?.[node.trackId])||CGPArcadeData.tracks[node.trackId]);
       const briefing = n("div", undefined, "run-circuit");
       const weekend = run.campaign.weekend;
       const laps = weekend?.trackId === node.id ? weekend.config.laps : A.RaceFormats.get(node.id).laps;
@@ -644,7 +644,7 @@
         const change = !own.startPosition ? "" : places === 0 ? " · Platz gehalten"
           : " · " + Math.abs(places) + (Math.abs(places) === 1 ? " Platz" : " Plätze") + (places > 0 ? " gewonnen" : " verloren");
         const copy = n("div");
-        copy.append(n("h4", race.flag + " " + CGPArcadeData.tracks[record.trackId].name+(record.trackId==="france"?" · V"+(record.circuit||1):"")),
+        copy.append(n("h4", race.flag + " " + CGPArcadeData.tracks[record.trackId].name+(CGPArcadeData.circuits?.[record.trackId]?" · V"+(record.circuit||1):"")),
           n("p", `Qualifying ${q ? "P" + q.position : "—"} · Rennen P${own.position} · ${own.teamName}${change}`));
         card.append(position, copy, button);
         button.onclick = () => results.open(record, run.campaign.teamId, M.get(record.trackId).cutoff);
