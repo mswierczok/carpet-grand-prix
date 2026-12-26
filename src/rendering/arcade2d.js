@@ -199,6 +199,16 @@
             const p = surface.at(b.center + d);
             d === -half ? deck.moveTo(p.x, p.y) : deck.lineTo(p.x, p.y);
           }
+          if(surface.id==="russia"){
+            ctx.save();
+            ctx.shadowOffsetY=5*scale;
+            ctx.shadowBlur=6*scale;
+            ctx.shadowColor="#142a41aa";
+            ctx.strokeStyle="#387d94";
+            ctx.lineWidth=surface.outerRadius*2+5;
+            ctx.stroke(deck);
+            ctx.restore();
+          }
           ctx.strokeStyle = shoulder;
           ctx.lineWidth = surface.outerRadius * 2;
           ctx.stroke(deck);

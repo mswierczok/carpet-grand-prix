@@ -132,6 +132,7 @@
     need(v.kind === "race" && v.version === 1 && v.signature === signature(v.trackId,v.config?.circuit)); config(v.config);
     if("linePlan" in v.config)need(v.config.difficulty==="expert"&&v.config.driving?.version===5&&(
       [2,3].includes(v.config.linePlan)&&["bahrain","canada","korea"].includes(v.trackId)||
+      v.config.linePlan===5&&["bahrain","korea","japan"].includes(v.trackId)||
       v.config.linePlan===4&&["bahrain","korea","japan","england"].includes(v.trackId)));
     if(v.config.teamAbilities)A.TeamAbilityRacing.validateForSession(v.config.teamAbilities,v.config.playerTeam,v.trackId);
     const s = v.state;
@@ -156,7 +157,7 @@
         need(challenge?e.ability.challenge!=='none':e.ability.challenge==='none');
         if(v.config.qualifying&&challenge)need(e.ability.challenge==='waiting');
       }else need(!('ability' in e));
-      need(ids().includes(e.id) && e.driver?.index === defaultOrder.indexOf(e.id)); car(e.car, v.config.circuit===3 || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); car(e.previous, v.config.circuit===3 || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); timing(e.timing, v.config.laps); driver(e.driver, v.config.qualifying, v.config.driving ? {id:v.config.driving.lineup[e.id],seed:v.config.driving.seed,version:v.config.driving.version,racecraft:v.config.driving.racecraft,team:e.id} : null); command(e.command);
+      need(ids().includes(e.id) && e.driver?.index === defaultOrder.indexOf(e.id)); car(e.car, [3,4].includes(v.config.circuit) || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); car(e.previous, [3,4].includes(v.config.circuit) || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); timing(e.timing, v.config.laps); driver(e.driver, v.config.qualifying, v.config.driving ? {id:v.config.driving.lineup[e.id],seed:v.config.driving.seed,version:v.config.driving.version,racecraft:v.config.driving.racecraft,team:e.id} : null); command(e.command);
       need(number(e.lastSafe) && (e.finishTime === null || number(e.finishTime, 0, s.elapsed + 1e-6)));
       need((e.finishTime !== null) === (e.timing.completed === v.config.laps));
       if (e.finishTime !== null) need(e.finishTime === e.timing.lapStart);

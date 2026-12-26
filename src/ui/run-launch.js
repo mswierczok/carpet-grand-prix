@@ -309,12 +309,12 @@
     if (node.kind === "race") {
       const past=run.campaign.completed.find(r=>r.trackId===node.trackId);
       const current=run.campaign.weekend;
-      const version=past?past.circuit:current?.trackId===node.trackId?current.config.circuit:node.trackId==="japan"?3:2;
+      const version=past?past.circuit:current?.trackId===node.trackId?current.config.circuit:node.trackId==="japan"?4:2;
       const surface = A.Surface.create(CGPArcadeData.course(node.trackId,version)||CGPArcadeData.tracks[node.trackId]);
       const briefing = n("div", undefined, "run-circuit");
       const weekend = run.campaign.weekend;
       const laps = weekend?.trackId === node.id ? weekend.config.laps : A.RaceFormats.get(node.id).laps;
-      briefing.append(A.CircuitMap.create(surface,version===3?CGPArcadeData.japanV3.pov.tunnel:null).svg, n("strong", laps === 1 ? "1 Runde" : laps + " Runden"));
+      briefing.append(A.CircuitMap.create(surface,CGPArcadeData.course(node.trackId,version)?.pov.tunnel).svg, n("strong", laps === 1 ? "1 Runde" : laps + " Runden"));
       art.append(briefing);
     }
     el("runStationStatus").textContent = `${station.flag ? station.flag + " " : ""}${station.subtitle} · ${available ? "erreichbar" : state}`;

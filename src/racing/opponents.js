@@ -257,6 +257,13 @@
       const alongside=pressure && traffic.some(v=>Math.abs(v.gap)<2*p.halfLength &&
         Math.abs(v.lane-lane)<v.clearance+3);
       if(alongside && state.lane!==0)state.hold=Math.max(state.hold,pressure.sideHold);
+      // Stop paying for the longer passing line once the pass is complete.
+      // Keep the hold alongside, in a queue or when the return lane is blocked.
+      if(opening?.clearGap && state.attacking && state.lane!==0 && state.hold>0 &&
+        !alongside && !ahead && !state.defending && !state.avoidance &&
+        traffic.some(v=>v.car.id===state.attacking && v.gap < -opening.clearGap) &&
+        safeLane(0) && passingCostV4(car,0,state.lane)<passingCostV4(car,state.lane,state.lane))
+        state.hold=0;
       if(!alongside && personality && state.attacking && state.lane!==0 &&
         traffic.some(v=>v.gap>0&&v.gap<24&&Math.abs(v.lane-(profile.relativePassing?actualLane(state.lane):state.lane))<6.5)&&safeLane(0)) {
         // A newly blocked passing lane is not a commitment to collide. Return

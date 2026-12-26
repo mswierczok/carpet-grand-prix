@@ -46,8 +46,12 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   CGPArcadeData.franceBoundaryV2=freeze(${JSON.stringify(boundaryData(track))});
 ${variants}
   CGPArcadeData.japanV3=freeze({...CGPArcadeData.japanV2,pov:${JSON.stringify(japan3(tracks.japan))}});
+  const j=CGPArcadeData.japanV3;
+  CGPArcadeData.japanV4=freeze({...j,pov:{...j.pov,revision:4,
+    tunnel:{...j.pov.tunnel,depth:33,ramp:175}}});
   CGPArcadeData.circuits=freeze({france:CGPArcadeData.franceV2,japan:CGPArcadeData.japanV2,korea:CGPArcadeData.koreaV2});
-  CGPArcadeData.course=(id,version)=>version===3&&id==="japan"?CGPArcadeData.japanV3:
+  CGPArcadeData.course=(id,version)=>version===4&&id==="japan"?CGPArcadeData.japanV4:
+    version===3&&id==="japan"?CGPArcadeData.japanV3:
     version===2?CGPArcadeData.circuits[id]:undefined;
 })();
 `;
