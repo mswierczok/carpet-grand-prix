@@ -19,7 +19,13 @@ export function driveNative(A, weekend, stop, maxSeconds = 400) {
 }
 export function finishDTO(A, template, trackId, position, teamAbilities = template.config.teamAbilities) {
   const w = clone(template);
-  if(w.trackId!==trackId){delete w.config.circuit;delete w.session.config.circuit;}
+  if(w.trackId!==trackId){
+    // Retarget to the original circuit, without the source's relief profile.
+    for(const config of [w.config,w.session.config]){
+      delete config.circuit;
+      delete config.landscape;
+    }
+  }
   w.trackId = w.session.trackId = trackId; w.session.signature = A.POVCheckpoint.signature(trackId,w.config.circuit);
   if(w.config.progression){
     // Synthetic cross-map DTO only: retain the descriptor's model while
