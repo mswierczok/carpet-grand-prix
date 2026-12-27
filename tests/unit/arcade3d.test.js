@@ -7,7 +7,7 @@ import { ROOT } from "../helpers/project.js";
 
 function setup() {
   const { api, data } = loadArcade();
-  for (const module of ["camera3d", "tracks3d"]) {
+  for (const module of ["camera3d", "tracks3d", "studio3d"]) {
     runInNewContext(
       readFileSync(new URL(`src/rendering/${module}.js`, ROOT), "utf8"),
       { CGPArcade: api, CGPThree: THREE },
@@ -165,7 +165,7 @@ it("hält den Boost-Abstand für alle drei Laufzeiten ohne Impuls und blendet we
   const {api}=setup();
   const car=Object.freeze({x:0,y:0,elevation:0,longitudinalSpeed:105});
   for(const fps of [30,60,120])for(const duration of [1,2,3]){
-    const view=api.Camera3D.createSpeedView();
+    const view=api.Studio3D.createSpeedView();
     function frame(boost,paused=false){
       const pose={position:{x:-28.7,y:16.1,z:0},target:{x:24,y:1.2,z:0}};
       view.update(pose,car,113.4,boost,1/fps,paused,false,"medium",1);
@@ -203,7 +203,7 @@ it("hält den Boost-Abstand für alle drei Laufzeiten ohne Impuls und blendet we
 });
 
 it("trennt Filter und Kamera auch nach Bremsen, Stillstand, Rückwärtsfahrt und Wechsel zur Übersicht",()=>{
-  const {api}=setup(),view=api.Camera3D.createSpeedView();
+  const {api}=setup(),view=api.Studio3D.createSpeedView();
   function sample(speed,boost=false,overview=false){
     const pose={position:{x:0,y:16,z:0},target:{x:2,y:1,z:0}};
     view.update(pose,{speed,x:1,y:0},Math.abs(speed)*1.08,boost,1/30,false,overview,"low",1);

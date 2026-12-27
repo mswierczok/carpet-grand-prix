@@ -65,7 +65,7 @@
     const camera = new T.PerspectiveCamera(55, 1, 0.3, 2400),
       cameraRig = A.Camera3D.create({...environment?.camera, distance:28.7, height:16.1});
     const motion=A.Studio3D.motion(renderer);
-    const speedView=A.Camera3D.createSpeedView();
+    const speedView=A.Studio3D.createSpeedView();
     const track = A.Tracks3D.create(surface, materials),
       vehicle = A.Vehicles3D.create(materials);
     scene.add(track.group, vehicle.group);
