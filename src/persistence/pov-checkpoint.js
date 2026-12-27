@@ -23,7 +23,8 @@
     return signatures.get(key);
   }
   function config(v) {
-    keys(v, ["linePlan", "circuit", "playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving", "progression", "teamAbilities"]);
+    keys(v, ["contactModel", "linePlan", "circuit", "playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving", "progression", "teamAbilities"]);
+    if ("contactModel" in v) need(v.contactModel === 1 && v.performance?.version === 2);
     if ('teamAbilities' in v) { A.TeamAbilities.validateDescriptor(v.teamAbilities); need(v.performance?.version===2&&v.performance.context==='campaign'&&v.driving?.version===5); }
     if ('progression' in v) { A.RunProgression.validate(v.progression); need(v.performance?.version === 2 && v.performance.context === 'campaign' && v.driving?.version === 5); }
     if ("driving" in v) { A.DriverPersonalities.validate(v.driving); need(v.performance?.context==='campaign'); }
@@ -152,7 +153,7 @@
     for (const e of s.entries) {
       keys(e, ["id", "car", "previous", "timing", "finishTime", "lastSafe", "driver", "command", "slipstream", "catchup", "ability", "contactRecovery"]);
       if ("contactRecovery" in e)
-        need(v.config.performance?.version === 2 && e.contactRecovery === true && e.id === v.config.playerTeam && e.car?.offroad && e.finishTime === null);
+        need(v.config.contactModel === 1 && e.contactRecovery === true && e.id === v.config.playerTeam && e.car?.offroad && e.finishTime === null);
       if(v.config.teamAbilities){
         A.TeamAbilityRacing.validateState(e.ability,s.elapsed,e.id);
         const challenge=e.id===v.config.playerTeam&&v.config.teamAbilities.challenge!==null;
@@ -203,6 +204,7 @@
     const v = value; keys(v, ["kind", "version", "trackId", "config", "qualifying", "result", "session"]);
     need(v.kind === "weekend" && v.version === 1 && typeof v.qualifying === "boolean"); config(v.config);
     const r = v.qualifying ? qualifying(v.session, false).race : race(v.session, false);
+    need(r.config.contactModel === v.config.contactModel);
     need(r.config.linePlan===v.config.linePlan&&r.config.circuit===v.config.circuit&&r.config.qualifying === v.qualifying);
     need((r.config.performance?.version || null) === (v.config.performance?.version || null) &&
       (r.config.performance?.context || null) === (v.config.performance?.context || null));

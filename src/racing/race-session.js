@@ -38,6 +38,10 @@
         return [t.id,profile];
       }))),
       parametersByTeam = Object.freeze(Object.fromEntries(teams.map(t => [t.id, profilesByTeam[t.id].parameters])));
+    // Checkpoints without a contact model replay the original verge physics.
+    const contactModel = performance?.version === 2
+      ? (options.restore ? options.restore.config.contactModel : options.contactModel ?? 1)
+      : undefined;
     const qualifyingFormat = options.qualifyingFormat || null,
       qualifyingStartS = options.qualifyingDrivers && qualifyingFormat === "flying-one-v1"
         ? options.qualifyingStartS ?? A.QualifyingApproach.select(surface, parametersByTeam).s : null;
@@ -268,7 +272,7 @@
         if (!e.car.offroad && !e.car.hitWall && !e.car.hitCar)
           e.lastSafe = e.car.s;
         if (e.finishTime !== null) return;
-        if (e.player && performance?.version === 2) {
+        if (e.player && contactModel === 1) {
           if (!e.car.offroad) delete e.contactRecovery;
           else if (e.car.hitWall || e.car.hitCar) e.contactRecovery = true;
         }
@@ -439,7 +443,7 @@
     function exportState() {
       return A.POVCheckpoint.copy({ kind: "race", version: 1, trackId: track.id,
         signature: A.POVCheckpoint.signature(track.id,circuit),
-        config: { ...(circuit?{circuit}:{}), ...(linePlan?{linePlan}:{}), playerTeam, difficulty: difficulty.id, catchup: catchupEnabled, slipstream: slipstreamEnabled,
+        config: { ...(contactModel ? { contactModel } : {}), ...(circuit?{circuit}:{}), ...(linePlan?{linePlan}:{}), playerTeam, difficulty: difficulty.id, catchup: catchupEnabled, slipstream: slipstreamEnabled,
           isolated, qualifying: !!options.qualifyingDrivers, laps, gridOrder: grid, diagnostics: !!options.diagnostics,
           ...(performance ? { performance } : {}),
           ...(driving ? { driving } : {}),
