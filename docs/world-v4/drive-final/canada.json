@@ -1,0 +1,49 @@
+[
+  {
+    "name": "running",
+    "quality": "medium",
+    "spray": 0,
+    "drawCalls": 157,
+    "triangles": 75057,
+    "textures": 30,
+    "meshes": 189,
+    "visible": 181,
+    "submitted": 149,
+    "motion": {
+      "amount": 0.500663032163109,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 67.7218539267019
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        1280.3,
+        1283.8
+      ],
+      [
+        5400.7,
+        5406.7
+      ],
+      [
+        1883.5,
+        1891.4
+      ],
+      [
+        1518.8,
+        1522
+      ]
+    ]
+  }
+]

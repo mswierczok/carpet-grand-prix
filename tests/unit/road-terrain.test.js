@@ -38,3 +38,34 @@ it.each([["bahrain",3],["korea",3]])("%s – Profil, Startfeld, Qualifikation un
   const saved=current.exportState();
   expect(A.RaceWeekend.restore(saved).surface.terrain.rows).toEqual(s.terrain.rows);
 },120000);
+
+it.each(["canada","england","france","italy"])("%s – V4 relief follows the saved course and keeps old boards flat", id => {
+  const track=data.tracks[id],game=A.RaceWeekend.create(track),s=game.surface;
+  const legacy=A.RaceWeekend.create(track,{landscape:0}).exportState();
+  expect(legacy.config.landscape).toBeUndefined();
+  const old=A.RaceWeekend.restore(legacy);
+  expect(old.surface.landscape).toBeUndefined();
+  expect(old.exportState()).toEqual(legacy);
+  expect(s.g.len).toBe(old.surface.g.len);
+  expect(s.checkpoints).toEqual(old.surface.checkpoints);
+  expect(game.exportState().config.landscape).toBe(1);
+  if(id==="france")expect(game.exportState().config.circuit).toBe(2);
+  for(const [a,b,c,d,h] of s.terrain.rows){
+    expect(s.bridge.heightAt(a)).toBeCloseTo(0);
+    expect(s.bridge.heightAt(b)).toBeCloseTo(h);
+    expect(s.bridge.heightAt(c)).toBeCloseTo(h);
+    expect(s.bridge.heightAt(d)).toBeCloseTo(0);
+    for(let i=a;i<d;i+=4){
+      const car=A.Physics.spawn(s,i);
+      expect(car.elevation).toBe(s.bridge.heightAt(i));
+      expect(Math.abs(car.pitch)).toBeLessThan(.15);
+      expect(s.boundary.blocksFootprint(A.VehicleContacts.footprint(car,game.parameters),i)).toBe(false);
+    }
+  }
+  expect(game.startQualifying()).toBe(true);
+  game.pause(true);
+  const state=game.exportState();
+  expect(A.RaceWeekend.restore(state).exportState()).toEqual(state);
+  state.config.landscape=2;
+  expect(()=>A.RaceWeekend.restore(state)).toThrow();
+},120000);

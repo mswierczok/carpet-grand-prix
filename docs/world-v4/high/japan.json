@@ -1,0 +1,146 @@
+[
+  {
+    "name": "mobile",
+    "quality": "high",
+    "rain": true,
+    "spray": 12,
+    "drawCalls": 77,
+    "triangles": 48983,
+    "textures": 34,
+    "meshes": 180,
+    "visible": 159,
+    "submitted": 67,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        3609.8,
+        3621.4
+      ],
+      [
+        2310,
+        2314.9
+      ],
+      [
+        2161.2,
+        2168.8
+      ],
+      [
+        2310.4,
+        2325.2
+      ]
+    ]
+  },
+  {
+    "name": "tunnel",
+    "quality": "high",
+    "rain": false,
+    "spray": 0,
+    "drawCalls": 120,
+    "triangles": 64795,
+    "textures": 34,
+    "meshes": 182,
+    "visible": 166,
+    "submitted": 110,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        3113.4,
+        3113.6
+      ],
+      [
+        2505.6,
+        2541.8
+      ],
+      [
+        3120.7,
+        3127.4
+      ],
+      [
+        3100,
+        3109.6
+      ]
+    ]
+  },
+  {
+    "name": "boost",
+    "quality": "high",
+    "rain": true,
+    "spray": 12,
+    "drawCalls": 77,
+    "triangles": 46733,
+    "textures": 34,
+    "meshes": 185,
+    "visible": 161,
+    "submitted": 67,
+    "motion": {
+      "amount": 1.7935918180168766,
+      "zoom": 0.6321205588285577,
+      "trail": 1,
+      "pull": 0.12642411176571153,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        2839.6,
+        2843.4
+      ],
+      [
+        2050.7,
+        2096
+      ],
+      [
+        1434.4,
+        1442.9
+      ],
+      [
+        2757.8,
+        2802.1
+      ]
+    ]
+  }
+]

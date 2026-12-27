@@ -240,6 +240,13 @@
           trim.push([x-20,.15,z,40,.34,9,"#627281"]);
           if(i%4===0)trim.push([x-20,21,z,40,4,5,"#7ab6c9"],[x-20,24,z,40,1,6,ivory]);
         }
+        // Terraces, projecting balcony slabs and planted courtyards between towers.
+        if(family===1)for(let y=14;y<h*.8;y+=11)
+          street.push([x,y,z+d*.5,w*.8,.85,3.1,ivory],[x,y+1.8,z+d*.5+1,w*.8,1.4,.4,silver]);
+        if(i%3===0&&clearance(x-w*.5,z+d*.55)>7){
+          trim.push([x-w*.5,.53,z+d*.55,11,.88,7,"#76a660"]);
+          for(let j=0;j<3;j++)trees.push([x-w*.5-3+j*3,3,z+d*.55,4,8+j,5,"#5a924c"]);
+        }
         lots.push({x,z});
         sites.push({at:{x,y:z,ang:0},w:w+6,d:d+6});
         blocks.push({x,z,h,r:Math.min(w,d)*.32});
@@ -293,7 +300,7 @@
         instances(group,"grove",brush,trees);
       }
     }
-    if(surface.terrain){
+    if(surface.terrain&&!surface.landscape){
       cut();
       if(id==="korea"){ridge();downtown();}
     }else if(colors[id])surroundings();
@@ -341,5 +348,5 @@
       stats(){return {chunks:cells.length,loaded:cells.filter(c=>!c.mid.userData.pending).length,culled,lod:[0,1,2].map(n=>cells.filter(c=>c.level===n).length),towers:blocks.length};},
       dispose(){owned.forEach(item=>item.dispose());}};
   }
-  A.Diorama3D={create};
+  A.Diorama3D={create,batch,noise};
 })();

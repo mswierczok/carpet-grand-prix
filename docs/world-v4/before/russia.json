@@ -1,0 +1,47 @@
+[
+  {
+    "name": "mobile",
+    "drawCalls": 76,
+    "triangles": 39569,
+    "textures": 28,
+    "meshes": 161,
+    "visible": 153,
+    "submitted": 68,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        1011.9,
+        1017.2
+      ],
+      [
+        984.2,
+        985.2
+      ],
+      [
+        1049.9,
+        1053.5
+      ],
+      [
+        1052.5,
+        1055
+      ]
+    ]
+  }
+]

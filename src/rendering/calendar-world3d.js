@@ -403,7 +403,7 @@
     }
     for (const cp of surface.checkpoints.slice(1))
       markings.flat(
-        [cp.x, 0.1, cp.y],
+        [cp.x, 0.1 + (surface.bridge?.heightAt(cp.s) || 0), cp.y],
         [0.7, surface.roadRadius * 2],
         palette.paper,
         cp.ang,

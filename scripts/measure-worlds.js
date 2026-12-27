@@ -1,0 +1,89 @@
+// Fixed review poses on the actual course. No changes to the running session.
+import {chromium} from "playwright";
+import {capture3D} from "../tests/helpers/arcade-browser.js";
+import {mkdirSync,writeFileSync} from "node:fs";
+const [port,label,preset="medium"]=process.argv.slice(2);
+const dir="docs/world-v4/"+label;
+mkdirSync(dir,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,args:["--enable-unsafe-swiftshader"]});
+try {
+ const poses={canada:2700,england:1050,italy:1310,france:1690,japan:460,bahrain:1500,korea:540,russia:1436};
+ for(const [id,center] of Object.entries(poses)){
+  if(process.argv[5]&&!process.argv[5].split(",").includes(id))continue;
+  const views=label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
+  if(preset!=="medium"){for(const k of Object.keys(views))if(!["mobile","tunnel","boost"].includes(k))delete views[k];}
+  const page=await browser.newPage({viewport:{width:393,height:852}});
+  const errors=[];
+  page.on("pageerror",e=>errors.push(String(e)));
+  page.on("console",m=>{if(m.type()==="error")errors.push(m.text())});
+  await capture3D(page,{reviewCamera:true});
+  await page.goto("http://127.0.0.1:"+port+"/carpet-grand-prix/race.html?new=single&team=t13&track="+id+"&quality="+preset);
+  await page.clock.runFor(64);
+  await page.addStyleTag({content:"body *:not(#arcadeCanvas){visibility:hidden!important} #arcadeCanvas{visibility:visible!important}"});
+  const cdp=await page.context().newCDPSession(page);
+  await cdp.send("Performance.enable");
+  const metrics=async()=>Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(m=>[m.name,m.value]));
+  await page.evaluate(id=>{
+    globalThis.road=CGPArcade.RaceWeekend.create(CGPArcadeData.tracks[id]).surface;
+    globalThis.frame=()=>{
+      __inspect3D.draw(review,review.race.playerTeam,globalThis.over,1/30);
+      const gl=document.querySelector("#arcadeCanvas").getContext("webgl2");
+      gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+      if(gl.getError())throw Error("WebGL error");
+    };
+  },id);
+  const rows=[];
+  for(const [name,s] of Object.entries(views)){
+    if(name==="chase"||name==="grid"&&page.viewportSize().width<500){await page.setViewportSize({width:960,height:540});await page.clock.runFor(64);}
+    const row=await page.evaluate(({name,s})=>{
+      const p=road.at(s);
+      globalThis.over=name==="overview";
+      const h=road.bridge?.heightAt(s)||0;
+
+      const views={
+        england:[[520,9,266],[478,8,266]],canada:[[264,24,408],[222,9,408]],
+        italy:[[553,135,823],[570,5,574]],france:[[914,113,422],[712,16,294]],
+        japan:[[p.x-22*Math.cos(p.ang),8,p.y-22*Math.sin(p.ang)],[p.x,4,p.y]],
+        russia:[[570,62,388],[438,18,246]],korea:[[390,165,770],[745,56,540]],
+        bahrain:[[525,21,699],[450,3,565]]
+      };
+      const [position,target]=views[road.id];
+      globalThis.__reviewDetail=name==="detail"?{position,target}:null;
+      globalThis.review=structuredClone(__driveSnapshot);
+      review.paused=false;
+      if(name==="running"){
+        const session=CGPArcade.RaceWeekend.create(CGPArcadeData.tracks[road.id],{playerTeam:"t13"});
+        session.pause(false);
+        for(let i=0;i<136;i++)session.advance({throttle:1,brake:0,steer:0},1/30);
+        globalThis.review=session.snapshot();
+        if(!review.visual.speed||review.entries.length!==13)throw Error("Inactive field");
+      }else if(name!=="grid")Object.assign(review.visual,{s,x:p.x,y:p.y,heading:p.ang,speed:122,longitudinalSpeed:122,elevation:h,pitch:road.bridge?.pitchAt(s)||0});
+      if(name==="boost")review.visual.equipment={gear:{version:2,rocket:3,duration:3},active:238,cool:0};
+      __inspect3D.setMotion?.(name==="detail"?"off":"auto",true);
+      __inspect3D.resetCamera();
+      if(name==="running"||name==="mobile"||name==="boost"||name==="tunnel")frame();
+      const shown=new Set(),restore=[];
+      __reviewScene.traverseVisible(n=>{if(n.isMesh){const prior=n.onBeforeRender;restore.push(()=>{n.onBeforeRender=prior});n.onBeforeRender=function(...args){shown.add(n);return prior.apply(this,args)};}});
+      frame();restore.forEach(fn=>fn());
+      let meshes=0,visible=0;
+      __reviewScene.traverse(n=>{if(n.isMesh)meshes++});
+      __reviewScene.traverseVisible(n=>{if(n.isMesh)visible++});
+      const {drawCalls,triangles,textures,motion,detail,quality}=__inspect3D.diagnostics();
+      const rain=__reviewScene.getObjectByName("rain"),spray=__reviewScene.getObjectByName("spray");
+      if(rain&&!over&&(rain.visible===(name==="tunnel")))throw Error("Rain gate "+name);
+      if(rain&&name==="boost"&&(!spray.visible||motion.trail!==1))throw Error("Missing spray or boost");
+      return {name,quality,rain:rain?.visible,spray:spray?.count,drawCalls,triangles,textures,meshes,visible,submitted:shown.size,motion,detail,times:[]};
+    },{name,s});
+    if(["running","mobile","boost","tunnel"].includes(name))for(let i=0;i<4;i++){
+      const a=await metrics();await page.evaluate(()=>frame());const b=await metrics();
+      row.times.push(["TaskDuration","Timestamp"].map(k=>Math.round((b[k]-a[k])*10000)/10));
+    }
+    const jpg=await page.evaluate(()=>{ frame();return document.querySelector("#arcadeCanvas").toDataURL("image/jpeg",.9).split(",")[1]; });
+    writeFileSync(dir+"/"+id+"-"+name+".jpg",Buffer.from(jpg,"base64"));
+    if(errors.length)throw Error(errors.join("\n").slice(0,1600));
+    console.log(id,name,row.drawCalls,row.triangles);rows.push(row);
+    writeFileSync(dir+"/"+id+".json",JSON.stringify(rows,null,2));
+  }
+  await page.close();
+ }
+} finally {await browser.close()}

@@ -70,6 +70,19 @@
     if(surface.tunnel)next.offroad=surface.project(next,next.s).distance>surface.radiusAt(next.s);
     return next;
   }});
-  A.RoadTerrain=Object.freeze({create:terrain});
+  // Distances on the existing centreline. Flat spans leave room for the arch
+  // openings. The vertical profile never changes the horizontal lap length.
+  const relief = {
+    bahrain: [[1380,1450,1450,1520,5.1],[1520,1595,1595,1670,6.1]],
+    canada: [[580,775,806,1040,10],[2480,2660,2740,2910,14]],
+    england: [[810,1010,1090,1290,15],[1660,1850,1860,2020,9]],
+    france: [[1170,1480,1510,1900,23],[2130,2280,2330,2510,9]],
+    italy: [[810,1180,1380,1750,26],[1810,1970,2010,2200,10]],
+  };
+  A.RoadTerrain=Object.freeze({create:terrain,hasRelief:id=>Object.hasOwn(relief,id),
+    landscape(surface){
+      const road=terrain(surface,relief[surface.id]);
+      return surface.id==="bahrain"?road:Object.freeze({...road,landscape:true});
+    }});
   A.JapanRoad=Object.freeze({create});
 })();
