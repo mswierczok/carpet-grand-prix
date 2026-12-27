@@ -71,32 +71,68 @@
       const o=new T.Mesh(geometry,material);o.name=name;o.receiveShadow=true;
       parent.add(o);owned.push(geometry);return o;
     }
-    function zone(x,z){
-      const a=Math.floor(x/230),b=Math.floor(z/230),key=a+":"+b;
-      if(!zones.has(key))zones.set(key,{x:(a+.5)*230,z:(b+.5)*230,parts:{},details:new T.Group()});
-      return zones.get(key);
-    }
+    // Cull small cells first, then submit their instances together. The GPU
+    // buffers only change when the set of visible cells (or their LOD) changes.
+    const counts={solid:0,trim:0,leaves:0,fir:0};
+    const cellSize=104;
     function part(type,x,y,z,w,h,d,c,rot=0,tilt=0){
-      const q=zone(x,z);
+      const a=Math.floor(x/cellSize),b=Math.floor(z/cellSize),key=a+":"+b;
+      if(!zones.has(key))zones.set(key,{
+        x:(a+.5)*cellSize,z:(b+.5)*cellSize,parts:{},near:false,fine:false,
+        radius:cellSize*.71
+      });
+      const q=zones.get(key);
+      q.radius=Math.max(q.radius,Math.hypot(x-q.x,y-13,z-q.z)+.68*Math.hypot(w,h,d));
       (q.parts[type]??=[]).push([x,y,z,w,h,d,c,rot,tilt]);
+      counts[type]++;
     }
-    function populate(q,kind){
-      const list=q.parts[kind];
-      if(!list)return;
-      const shape=kind==="leaves"?leaf:kind==="fir"?cone:box;
-      const m=new T.InstancedMesh(shape,shape===box?paint:foliage,list.length);
-      if(kind==="solid")q.structure=m;
-      if(kind==="leaves"||kind==="fir"){
-        q.plants??=[];
-        q.plants.push(m);
-      }
-      m.name=id+"-"+kind;
+    function pack(list){
+      const matrices=new Float32Array(list.length*16),colors=new Float32Array(list.length*3);
       list.forEach(([x,y,z,w,h,d,c,rot,tilt],i)=>{
         dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(tilt,rot,0,"YXZ");
-        dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,new T.Color(c));
+        dummy.updateMatrix();dummy.matrix.toArray(matrices,16*i);
+        new T.Color(c).toArray(colors,3*i);
       });
-      m.computeBoundingSphere();m.receiveShadow=true;m.castShadow=kind!=="trim";
-      (kind==="trim"?q.details:root).add(m);owned.push(m);delete q.parts[kind];
+      return {matrices,colors,count:list.length};
+    }
+    const streams=[];
+    function stream(kind,geometry,capacity){
+      if(!capacity)return null;
+      const m=new T.InstancedMesh(geometry,geometry===box?paint:foliage,capacity);
+      m.name=id+"-"+kind;m.castShadow=kind!=="trim";m.receiveShadow=true;
+      // The visible prefix moves across the board. A cached sphere of the
+      // previous frame would incorrectly reject newly visible instances.
+      m.frustumCulled=false;
+      root.add(m);owned.push(m);
+      const active=[];
+      let size=0,dirty=false;
+      const output={
+        include(q,key){
+          const list=q.parts[key];
+          if(!list)return;
+          const data=Array.isArray(list)?(q.parts[key]=pack(list)):list;
+          if(active[size]!==data)dirty=true;
+          active[size++]=data;
+        },
+        flush(){
+          if(dirty||active.length!==size){
+            let offset=0;
+            for(let i=0;i<size;i++){
+              const data=active[i];
+              m.instanceMatrix.array.set(data.matrices,offset*16);
+              m.instanceColor.array.set(data.colors,offset*3);
+              offset+=data.count;
+            }
+            m.count=offset;
+            m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;
+          }
+          m.visible=size>0;active.length=size;size=0;dirty=false;
+        }
+      };
+      // Allocate the color attribute once, before the first shader compile.
+      m.setColorAt(0,new T.Color("#ffffff"));
+      streams.push(output);
+      return output;
     }
     const center=autumn?2700:1050,river=surface.landscape&&(autumn||england);
     const origin=surface.at(center);
@@ -410,32 +446,38 @@
         part("solid",p.x,b.height+11.96,p.y,4.2,.65,3.8,"#f7faff",-p.ang);
       }
     }
-    for(const q of zones.values()){
-      for(const kind of ["solid","fir","leaves"])populate(q,kind);
-      if(q.parts.trim)root.add(q.details);
-    }
+    const structure=stream("solid",box,counts.solid),trim=stream("trim",box,counts.trim);
+    const conifers=stream("fir",cone,counts.fir),crowns=stream("leaves",leaf,counts.leaves);
+    const farCrowns=stream("distant-leaves",distantLeaf,counts.leaves);
     const air=A.WorldWeather?.create(surface,materials,track,root,clock,lights,lanterns);
+    const forward=new T.Vector3();
     function update(camera,snapshot,over,quality,time){
       clock.value=time;
       if(!over&&(night||snow)){
         scene.fog.near=night?46:68;scene.fog.far=night?315:495;
       }
+      camera.getWorldDirection(forward);
+      // Conservative horizontal view cone. The margin covers the vertical
+      // projection offset, camera pitch and the full bounding sphere.
+      const tanHalf=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
+      const margin=Math.hypot(1,tanHalf);
       for(const q of zones.values()){
-        const dist=Math.hypot(camera.position.x-q.x,camera.position.z-q.z);
-        const near=!over&&dist<(quality==="low"?175:vines?192:225)+(q.details.visible?25:0);
-        if(near)populate(q,"trim");
-        if(q.structure)q.structure.visible=over||dist<(night?465:600)+(q.structure.visible?25:0);
-        if(q.plants)for(const plant of q.plants){
-          if(plant.geometry!==cone){
-            const detailed=quality==="high"||(!over&&dist<(quality==="low"?145:215)+(plant.geometry===leaf?30:0));
-            plant.geometry=detailed?leaf:distantLeaf;
-          }
-          // Keep the entire skyline on the map. During play drop individual
-          // crowns only beyond the visible detail range.
-          plant.visible=over||dist<(quality==="low"?475:655)+(plant.visible?30:0);
+        const dx=q.x-camera.position.x,dz=q.z-camera.position.z;
+        const dist=Math.hypot(dx,dz);
+        if(!over){
+          const depth=dx*forward.x+dz*forward.z+(13-camera.position.y)*forward.y;
+          const lateral=Math.abs(dx*forward.z-dz*forward.x);
+          if(depth < -q.radius || lateral>depth*tanHalf+q.radius*margin)continue;
+          if(dist>Math.min(camera.far,scene.fog.far)+q.radius)continue;
         }
-        q.details.visible=near;
+        q.near=!over&&dist<(quality==="low"?175:vines?192:225)+(q.near?25:0);
+        q.fine=quality==="high"||(!over&&dist<(quality==="low"?145:215)+(q.fine?30:0));
+        structure?.include(q,"solid");
+        conifers?.include(q,"fir");
+        (q.fine?crowns:farCrowns)?.include(q,"leaves");
+        if(q.near)trim?.include(q,"trim");
       }
+      for(const output of streams)output.flush();
       air?.update(snapshot,quality,over);
     }
     return {update,dispose(){air?.dispose();owned.forEach(item=>item.dispose());}};
