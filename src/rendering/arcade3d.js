@@ -69,6 +69,7 @@
     const track = A.Tracks3D.create(surface, materials),
       vehicle = A.Vehicles3D.create(materials);
     scene.add(track.group, vehicle.group);
+    const world=A.Worlds3D?.create(surface,materials,track,scene,light);
     const effects=A.Studio3D.feedback(scene);
     let studio=null;
     renderer.info.autoReset=false;
@@ -181,6 +182,7 @@
       scene.fog.near = overview
         ? 1800
         : Math.min(lighting?.fogNear || 80, 80);
+      world?.update(camera,snapshot,overview,quality,time);
       effects.update(snapshot.visibleEntries || snapshot.entries,camera);
       renderer.info.reset();
       if(studio)studio.draw(snapshot.race?.elapsed||0);
@@ -258,6 +260,7 @@
         canvas.removeEventListener("webglcontextlost", contextLost);
         canvas.removeEventListener("webglcontextrestored", contextRestored);
         motion.dispose();studio?.dispose();effects.dispose();
+        world?.dispose();
         track.dispose();
         vehicle.dispose();
         fleet?.dispose();

@@ -23,7 +23,8 @@
     return signatures.get(key);
   }
   function config(v) {
-    keys(v, ["contactModel", "linePlan", "circuit", "playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving", "progression", "teamAbilities"]);
+    keys(v, ["landscape", "contactModel", "linePlan", "circuit", "playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving", "progression", "teamAbilities"]);
+    if ("landscape" in v) need(v.landscape === 1);
     if ("contactModel" in v) need(v.contactModel === 1 && v.performance?.version === 2);
     if ('teamAbilities' in v) { A.TeamAbilities.validateDescriptor(v.teamAbilities); need(v.performance?.version===2&&v.performance.context==='campaign'&&v.driving?.version===5); }
     if ('progression' in v) { A.RunProgression.validate(v.progression); need(v.performance?.version === 2 && v.performance.context === 'campaign' && v.driving?.version === 5); }
@@ -131,6 +132,9 @@
     const v = value;
     keys(v, ["kind", "version", "trackId", "signature", "config", "state"]);
     need(v.kind === "race" && v.version === 1 && v.signature === signature(v.trackId,v.config?.circuit)); config(v.config);
+    if (v.config.landscape) need(["canada","england","italy"].includes(v.trackId) ||
+      (v.trackId === "france" && v.config.circuit === 2) ||
+      (v.trackId === "bahrain" && v.config.circuit === 3));
     if("linePlan" in v.config)need(v.config.difficulty==="expert"&&v.config.driving?.version===5&&(
       [2,3].includes(v.config.linePlan)&&["bahrain","canada","korea"].includes(v.trackId)||
       v.config.linePlan===5&&["bahrain","korea","japan"].includes(v.trackId)||
@@ -160,7 +164,7 @@
         need(challenge?e.ability.challenge!=='none':e.ability.challenge==='none');
         if(v.config.qualifying&&challenge)need(e.ability.challenge==='waiting');
       }else need(!('ability' in e));
-      need(ids().includes(e.id) && e.driver?.index === defaultOrder.indexOf(e.id)); car(e.car, [3,4].includes(v.config.circuit) || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); car(e.previous, [3,4].includes(v.config.circuit) || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); timing(e.timing, v.config.laps); driver(e.driver, v.config.qualifying, v.config.driving ? {id:v.config.driving.lineup[e.id],seed:v.config.driving.seed,version:v.config.driving.version,racecraft:v.config.driving.racecraft,team:e.id} : null); command(e.command);
+      need(ids().includes(e.id) && e.driver?.index === defaultOrder.indexOf(e.id)); car(e.car, v.config.landscape || [3,4].includes(v.config.circuit) || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); car(e.previous, v.config.landscape || [3,4].includes(v.config.circuit) || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); timing(e.timing, v.config.laps); driver(e.driver, v.config.qualifying, v.config.driving ? {id:v.config.driving.lineup[e.id],seed:v.config.driving.seed,version:v.config.driving.version,racecraft:v.config.driving.racecraft,team:e.id} : null); command(e.command);
       need(number(e.lastSafe) && (e.finishTime === null || number(e.finishTime, 0, s.elapsed + 1e-6)));
       need((e.finishTime !== null) === (e.timing.completed === v.config.laps));
       if (e.finishTime !== null) need(e.finishTime === e.timing.lapStart);
@@ -204,6 +208,7 @@
     const v = value; keys(v, ["kind", "version", "trackId", "config", "qualifying", "result", "session"]);
     need(v.kind === "weekend" && v.version === 1 && typeof v.qualifying === "boolean"); config(v.config);
     const r = v.qualifying ? qualifying(v.session, false).race : race(v.session, false);
+    need(r.config.landscape === v.config.landscape);
     need(r.config.contactModel === v.config.contactModel);
     need(r.config.linePlan===v.config.linePlan&&r.config.circuit===v.config.circuit&&r.config.qualifying === v.qualifying);
     need((r.config.performance?.version || null) === (v.config.performance?.version || null) &&

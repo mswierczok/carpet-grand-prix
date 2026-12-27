@@ -7,7 +7,8 @@
     const variant=CGPArcadeData.course?.(track.id,options.circuit);
     const circuit=variant?options.circuit:undefined;
     const baseSurface=A.Surface.create(variant||track);
-    const surface = variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel) : baseSurface,
+    const landscape = options.landscape === 1 && A.RoadTerrain.hasRelief(track.id);
+    const surface = landscape ? A.RoadTerrain.landscape(baseSurface) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel) : baseSurface,
       parameters = A.Physics.parameters,
       teams = options.teams || CGPArcadeData.roster.teams,
       laps = options.laps ?? A.RaceFormats.get(track.id).laps;
@@ -443,7 +444,7 @@
     function exportState() {
       return A.POVCheckpoint.copy({ kind: "race", version: 1, trackId: track.id,
         signature: A.POVCheckpoint.signature(track.id,circuit),
-        config: { ...(contactModel ? { contactModel } : {}), ...(circuit?{circuit}:{}), ...(linePlan?{linePlan}:{}), playerTeam, difficulty: difficulty.id, catchup: catchupEnabled, slipstream: slipstreamEnabled,
+        config: { ...(landscape ? { landscape: 1 } : {}), ...(contactModel ? { contactModel } : {}), ...(circuit?{circuit}:{}), ...(linePlan?{linePlan}:{}), playerTeam, difficulty: difficulty.id, catchup: catchupEnabled, slipstream: slipstreamEnabled,
           isolated, qualifying: !!options.qualifyingDrivers, laps, gridOrder: grid, diagnostics: !!options.diagnostics,
           ...(performance ? { performance } : {}),
           ...(driving ? { driving } : {}),
