@@ -52,3 +52,46 @@ it("erhält die Höhen-/Nickwerte auf Brücken und lehnt unvollständige Höhenz
   const bad = roundtrip(saved); delete bad.session.state.entries[0].car.elevation;
   expect(() => api.RaceWeekend.restore(bad)).toThrow();
 });
+
+it("beschleunigt nach Bandenkontakt wieder und beendet die Erholung auf Asphalt", () => {
+  const { api } = loadArcade({ race: true, processRealm: true });
+  const session = api.RaceSession.create(api.TrackCatalog.get("bahrain"), { isolated: true });
+  const player = save => save.state.entries.find(e => e.id === save.config.playerTeam);
+  session.pause(false);
+  for (let i = 0; i < 91; i++) session.advance({ ...input, throttle: 0 }, 1 / 30);
+  function start(heading) {
+    const save = session.exportState(), s = -290, { x, y } = session.surface.at(s, 20);
+    Object.assign(player(save).car, { x, y, s, heading, offroad: true, speed: 50,
+      longitudinalSpeed: 50, vx: 50 * Math.cos(heading), vy: 50 * Math.sin(heading) });
+    const race = api.RaceSession.restore(save);
+    race.pause(false);
+    return race;
+  }
+  const impact = start(.16), clean = start(0);
+  const kmh = car => car.speed * session.parameters.metersPerUnit * 3.6;
+  let reload;
+  for (let i = 1; i <= 360; i++) {
+    const command = i > 90 && i <= 120 ? { ...input, steer: -.5 } : input;
+    impact.advance(command, 1 / 120);
+    reload?.advance(command, 1 / 120);
+    clean.advance(input, 1 / 120);
+    if (i === 120) {
+      const save = impact.exportState();
+      expect(player(save).contactRecovery).toBe(true);
+      reload = api.RaceSession.restore(roundtrip(save));
+      reload.pause(false);
+    }
+    if (i === 240) {
+      const entry = player(impact.exportState());
+      expect(entry.car.offroad).toBe(true);
+      expect(entry.car.hitWall).toBe(false);
+      expect(kmh(entry.car)).toBeGreaterThan(60);
+    }
+  }
+  expect(reload.exportState()).toEqual(impact.exportState());
+  const back = player(impact.exportState()), verge = player(clean.exportState());
+  expect(back.car.offroad).toBe(false);
+  expect(back.contactRecovery).toBeUndefined();
+  expect(verge.contactRecovery).toBeUndefined();
+  expect(kmh(verge.car)).toBeCloseTo(31.96, 1);
+}, 30000);

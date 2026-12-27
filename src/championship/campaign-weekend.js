@@ -93,7 +93,7 @@
         )
           return false;
         const config = weekend.exportState().config;
-        weekend = A.RaceWeekend.create(track, { ...config, circuit:config.circuit||1, performance: config.performance || null, qualifyingFormat: config.qualifyingFormat || null });
+        weekend = A.RaceWeekend.create(track, { ...config, contactModel:config.contactModel ?? 0, circuit:config.circuit||1, performance: config.performance || null, qualifyingFormat: config.qualifyingFormat || null });
         legacy = false;
         qualifyingActive = false;
         transitioned = true;
