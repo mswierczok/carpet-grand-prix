@@ -89,11 +89,12 @@ test('Fortsetzen bleibt bei Schreibfehler nach der Eins im laufenden Rennen',asy
     await expect(page.locator('#raceSettings')).not.toHaveAttribute('open','');
     await expect(page.locator('[data-menu-screen=save]')).toHaveAttribute('hidden','');
     await expect(page.locator('#resumeCountdown')).toBeHidden();
-    await expect(page.locator('#runWriteWarning')).toBeVisible();
+    await expect(page.locator("#runWriteWarning")).toHaveCount(0);
+    await expect(page.locator("#povSaveStatus")).toContainText("Browserspeicher ist voll");
     expect(await page.evaluate(()=>__driveSnapshot.race.elapsed)).toBeGreaterThan(before);
   }
   await page.evaluate(()=>{globalThis.__denyRunWrites=false;});
   await page.clock.runFor(5500);
-  await expect(page.locator('#runWriteWarning')).toBeHidden();
+  await openRaceMenu(page,"save"); await expect(page.locator("#povSaveStatus")).toContainText("Ergebnisse gespeichert");
   expect((await active(page)).campaign.weekend.session.state.elapsed).toBeGreaterThan(1);
 });

@@ -27,6 +27,7 @@
     } catch { knownValid = false; return { status: "unavailable", game: null, archive: [], message: "Browserspeicher ist nicht verfügbar. Ein fortsetzbarer Run benötigt einen sicheren Speicherplatz." }; }
   }
   function compactCompleted(file) {
+    if (![file.active, ...file.archive].some(r => r.campaign.weekend?.session.state.phase === "finished")) return null;
     const next = A.POVCheckpoint.copy(file);
     let changed = false;
     for (const run of [next.active, ...next.archive]) {
@@ -45,39 +46,44 @@
     inspect(JSON.stringify(next));
     return next;
   }
+  // Size diagnostics are opt-in. Components overlap, e.g. checkpoint includes gaps.
+  function sizes(file) {
+    const bytes = value => encodeURIComponent(JSON.stringify(value ?? null)).replace(/%[A-F0-9]{2}/g, "_").length;
+    const run = file.active, weekend = run.campaign.weekend, state = weekend?.session.state;
+    return { active: bytes(run), weekend: bytes(weekend), checkpoint: bytes(state),
+      gaps: bytes(state?.gaps), contacts: bytes(state?.pairs), history: bytes(run.campaign.completed),
+      archive: bytes(file.archive), total: bytes(file) };
+  }
   function persist(file, target, previous) {
-    let data = file, text = JSON.stringify(data), compacted = false;
-    function compact() {
-      if (compacted) return false;
-      compacted = true;
-      const next = compactCompleted(data);
-      if (!next) return false;
-      data = next; text = JSON.stringify(data); return true;
-    }
-    if (text.length > maxBytes && (!compact() || text.length > maxBytes))
-      return failed("Die Run-Sicherung ist zu groß. Bitte den aktuellen Stand exportieren.");
-    function put() {
-      if (target.getItem(key) !== previous) return failed(conflict);
-      target.setItem(key, text); return true;
-    }
+    const data = compactCompleted(file) || file;
+    let text = JSON.stringify(data);
+    if (text.length > maxBytes) return failed("Die Run-Sicherung ist zu groß. Bitte den aktuellen Stand exportieren.");
+    if (globalThis.location?.search?.includes("saveDiagnostics=1")) console.info("RunStore UTF-8", sizes(data));
+    if (target.getItem(key) !== previous) return failed(conflict);
+    // Leave room for the result even if another key fills the origin after
+    // lights out. Optional legal JSON whitespace, never a second storage key.
+    const reserve = data.active.campaign.weekend?.session.state.phase === "countdown" ? 32768 : 0;
     try {
-      if (!put()) return false;
+      if (reserve && text.length + reserve <= maxBytes) {
+        const padded = text + " ".repeat(reserve);
+        target.setItem(key, padded);
+        text = padded;
+      } else target.setItem(key, text);
     } catch (error) {
-      if (error.name !== "QuotaExceededError" || !compact()) throw error;
-      // LocalStorage writes are atomic. Retry the smaller, validated file only
-      // if the slot still contains the exact previous value. Delete no keys.
-      if (text.length > maxBytes) return failed("Die Run-Sicherung ist zu groß. Bitte den aktuellen Stand exportieren.");
-      if (!put()) return false;
+      if (target.getItem(key) !== previous) return failed(conflict);
+      if (!reserve || error.name !== "QuotaExceededError") throw error;
+      target.setItem(key, text);
     }
     knownRaw = text; knownValid = true; lastError = "";
     return data;
   }
   function storageError(error) {
+    globalThis.console?.warn("RunStore", error?.name, error?.message);
     return failed(error?.name === "QuotaExceededError"
       ? "Der Browserspeicher ist voll. Das aktuelle Rennergebnis bleibt hier erhalten. Bitte den Run als Datei exportieren."
       : "Der Run konnte nicht gespeichert werden: " + (error?.message || "Browserspeicher nicht verfügbar."));
   }
-  function write(gameOrFile, expectedRaw, { storage, now = Date.now() } = {}) {
+  function write(gameOrFile, expectedRaw, { storage, now = Date.now() } = {}, replace = false) {
     try {
       const target = storage || globalThis.localStorage, previous = target.getItem(key);
       if (previous !== expectedRaw) return failed(conflict);
@@ -85,6 +91,13 @@
       const value = A.RogueliteRun.validate({ ...(imported?.active || gameOrFile), savedAt: now }, false);
       let before;
       if (previous !== null) { try { before = inspect(previous); } catch { /* Only explicit replacement may replace invalid raw data. */ } }
+      if (replace && !imported && before && before.active.id !== value.id &&
+          !before.archive.some(run => run.id === value.id)) {
+        // Only a freshly validated campaign may replace the entire local slot.
+        if (value.route.length || value.startAbility || value.campaign.weekend || value.campaign.completed.length)
+          return failed("Nur eine neue Kampagne kann das Archiv ersetzen.");
+        return !!persist({ version: 1, kind: "roguelite-save", active: value, archive: [] }, target, previous);
+      }
       const runs = new Map();
       for (const r of [...(before?.archive || []), ...(before ? [before.active] : []), ...(imported?.archive || [])]) {
         const old = runs.get(r.id);
@@ -110,5 +123,5 @@
       return saved ? saved.active : null;
     } catch (error) { storageError(error); return null; }
   }
-  A.RunStore = Object.freeze({ key, maxBytes, raw, parse, inspect, load, save, replace: write, returnToMenu, get lastError() { return lastError; } });
+  A.RunStore = Object.freeze({ key, maxBytes, raw, parse, inspect, load, save, sizes, replace: (game, token, options) => write(game, token, options, true), returnToMenu, get lastError() { return lastError; } });
 })();

@@ -333,26 +333,17 @@
     return !loadError && !document.hidden && !raceMenu?.isOpen() && s.paused &&
       s.race.phase !== "grid" && s.race.phase !== "finished";
   }
-  let pendingRunStart = false;
   function startOrResume({ keepInput = false } = {}) {
     if (loadError || raceMenu?.isOpen()) return;
-    if (runMode && session.snapshot().race.phase === "grid") pendingRunStart = true;
+    const starting = runMode && session.snapshot().race.phase === "grid";
     session.pause(false);
     // Opening the menu cleared old input. New presses during the resume
     // countdown can prepare the controls without moving the paused cars.
     if (!keepInput) controls.clear();
-    // A scored run may advance only after its start/checkpoint is durable.
-    // The pause happens synchronously, before any animation/physics frame.
-    // A resumed race already has a durable start. Retrying a failed autosave
-    // must not turn every countdown into a new start gate.
-    if (runMode && pendingRunStart && !gameUI?.changed()) {
-      session.pause(true); controls.clear(); dirty = true; updateUI();
-      raceMenu?.open(); raceMenu?.screen("save");
-      return;
-    }
+    // A failed write keeps the committed in-memory race playable. Never
+    // open a modal from the countdown or bind simulation ticks to storage.
     lastFrame = performance.now(); dirty = true; updateUI();
-    pendingRunStart = false;
-    if (!runMode) gameUI?.changed();
+    if (!runMode || starting) gameUI?.changed();
   }
   function togglePause() {
     if (loadError) return;
@@ -552,7 +543,7 @@
       controls.clear(); renderer.resetCamera?.(); dirty = true;
       gameUI?.changed(); updateUI();
     }
-    gameUI?.autosave(now);
+    gameUI?.autosave?.(now);
     const snapshot = session.snapshot();
     if(rocketButton)showEquipment(snapshot);
     if (racing && snapshot.race.phase !== lastRacePhase) {

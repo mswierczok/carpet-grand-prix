@@ -109,7 +109,7 @@
       <div id="runSavePreview" hidden></div>
       <div class="run-save-actions">
         <button id="runSave" type="button" class="primary" disabled>Run speichern</button>
-        <button id="runExport" type="button" disabled>Archiv exportieren</button>
+        <button id="runExport" type="button" disabled>Run exportieren</button>
         <button id="runImportOpen" type="button">Sicherung laden</button>
         <input id="runImport" type="file" accept=".json,application/json" hidden>
         <button id="runReset" type="button" hidden>Neuen Run vorbereiten</button>
@@ -122,7 +122,7 @@
 
   <dialog id="runRestartDialog" class="racing-dialog" aria-labelledby="runRestartTitle" aria-describedby="runRestartNote">
     <h2 id="runRestartTitle">Neue Kampagne vorbereiten?</h2>
-    <p id="runRestartNote">Wähle Team und Fahrer neu. Deine aktuelle Kampagne bleibt bis zum tatsächlichen Start erhalten. Danach findest du sie samt Ergebnissen im Archiv.</p>
+    <p id="runRestartNote">Wähle Team und Fahrer neu. Deine aktuelle Kampagne bleibt bis zum tatsächlichen Start erhalten. Der Start ersetzt den alten Run und sein lokales Archiv. Sichere sie bei Bedarf vorher als Datei.</p>
     <form method="dialog" class="run-dialog-actions">
       <button value="cancel" autofocus>Abbrechen</button>
       <button value="prepare" class="primary">Neu vorbereiten</button>
