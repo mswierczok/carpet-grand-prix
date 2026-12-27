@@ -276,9 +276,19 @@ test("Bahrain-Welt: doppelte Bodenwelle mit geschlossener Böschung", async ({ p
     __inspect3D.draw(__driveSnapshot,__driveSnapshot.race.playerTeam,false,1/60);
     const banks=__reviewScene.getObjectByName("sand-banks");
     banks.geometry.computeBoundingBox();
-    return banks.geometry.boundingBox.max.y;
+    const track=CGPArcade.TrackCatalog.get("bahrain");
+    const legacy=CGPArcade.RaceWeekend.create(track,{circuit:3,landscape:0});
+    const restored=CGPArcade.RaceWeekend.restore(legacy.exportState());
+    const current=CGPArcade.RaceWeekend.create(track);
+    return {
+      banks:banks.geometry.boundingBox.max.y,
+      legacy:restored.surface.bridge.heightAt(1595),
+      road:current.surface.bridge.heightAt(1595),
+    };
   });
-  expect(height).toBeCloseTo(5.3);
+  expect(height.legacy).toBeCloseTo(5.3);
+  expect(height.road).toBeCloseTo(6.1);
+  expect(height.banks).toBeCloseTo(height.road);
   await page.locator("#arcadeCanvas").screenshot({
     path:info.outputPath("dunes.png"),
     style:"body *:not(#arcadeCanvas) { visibility: hidden } #arcadeCanvas { visibility: visible }",
