@@ -83,10 +83,54 @@
   }
   const screen=`varying vec2 st;
     void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+  const boostPull=.20;
+  const strengths={off:0,low:.48,medium:.82,high:1};
+  // Apply only to the per-frame pose copy, never to the chase spring or car.
+  function createSpeedView(){
+    let blur="auto",boostCamera=true,zoom=0,trail=0,amount=0;
+    function update(pose,car,kmh,boost,frameSeconds,paused,overview,quality,autoScale){
+      const dt=paused?0:Math.min(.1,frameSeconds);
+      // Independent envelopes: turning the camera off must not cut the trail.
+      if(overview||!boostCamera)zoom=0;
+      else zoom+=((boost?1:0)-zoom)*(1-Math.exp(-dt*(boost?15:9)));
+      if(overview||blur==="off")trail=0;
+      else if(boost)trail=1;
+      else trail*=Math.exp(-dt*10);
+      if(!boost&&zoom<.001)zoom=0;
+      if(trail<.001)trail=0;
+
+      // Most unmodified cars top out near 115 km/h. Ease in at low speed
+      // and saturate gradually so faster cars still gain peripheral flow.
+      const squared=kmh*kmh;
+      const cruise=1.6*squared/(squared+10000);
+      const thrust=1.35*kmh/(kmh+20);
+      const strength=blur==="auto" ? (quality==="low" ? .48 : autoScale*.82) : strengths[blur];
+      amount=overview||paused?0:Math.sign(car.longitudinalSpeed??car.speed??0)*strength*(cruise+thrust*trail);
+      if(zoom>0){
+        // Move along the vehicle sight line, preserving the rig's heading
+        // and keeping room for the rear wing with a small downward aim correction.
+        const pull=boostPull*zoom;
+        const dx=(car.x-pose.position.x)*pull;
+        const dy=((car.elevation||0)-pose.position.y)*pull;
+        const dz=(car.y-pose.position.z)*pull;
+        pose.position.x+=dx;pose.target.x+=dx;
+        pose.position.y+=dy;pose.target.y+=dy-16*pull;
+        pose.position.z+=dz;pose.target.z+=dz;
+      }
+    }
+    return {
+      update,
+      configure(level,enabled){blur=level;boostCamera=enabled;},
+      reset(){trail=zoom=amount=0;},
+      stats(){return {amount,zoom,trail,pull:boostPull*zoom};},
+      get amount(){return amount;},
+      get trail(){return trail;}
+    };
+  }
   // Filter the already display-encoded framebuffer. No second colour transform,
   // no history (or ghost images) across pauses, teleports and camera resets.
   function motion(renderer){
-    const uniforms={image:{value:null},amount:{value:0},boost:{value:0},time:{value:0},slip:{value:0}};
+    const uniforms={image:{value:null},amount:{value:0},budget:{value:false},boost:{value:0},time:{value:0},slip:{value:0}};
     const camera=new T.OrthographicCamera(-1,1,1,-1,0,1);
     const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
       uniforms,depthTest:false,depthWrite:false,toneMapped:false,vertexShader:screen,
@@ -94,25 +138,38 @@
         varying vec2 st;
         uniform sampler2D image;
         uniform float amount, boost, time, slip;
+        uniform bool budget;
         void main(){
           vec2 offset=st-vec2(.5,.57);
-          float edge=smoothstep(.22,.51,abs(offset.x))*(1.-smoothstep(.72,1.,st.y));
+          float edge=smoothstep(.18,.48,abs(offset.x))*(1.-smoothstep(.80,1.,st.y));
           if(edge<.001) discard;
           vec2 flow=vec2(offset.x+slip,offset.y);
           vec2 uv=st;
           uv.y+=boost*.0019*edge*sin(uv.x*110.+time*41.);
-          vec2 stepUV=flow*edge*amount*.028;
-          vec3 c=texture2D(image,uv).rgb*.32;
-          for(int i=1;i<=4;i++) c+=texture2D(image,uv-float(i)*stepUV).rgb*.17;
+          // Four stratified samples plus a sharp source tap. Stable pixel
+          // jitter breaks up duplicate silhouettes without temporal history.
+          float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+          vec2 stepUV=flow*edge*amount*.037;
+          vec3 c=texture2D(image,uv).rgb;
+          if(budget){
+            c+=texture2D(image,uv-1.1*stepUV).rgb;
+            c+=texture2D(image,uv-2.8*stepUV).rgb;
+            c/=3.;
+            if(boost==0.){gl_FragColor=vec4(c,1.);return;}
+          }else{
+            for(int i=0;i<4;i++) c+=texture2D(image,uv-(float(i)+jitter)*stepUV).rgb;
+            c*=.20;
+          }
           float angle=atan(flow.y,flow.x);
-          float line=pow(max(0.,cos(93.*angle+sin(angle*37.))),24.);
-          float dash=smoothstep(.6,.95,sin(length(flow)*26.-time*19.+angle*47.));
-          gl_FragColor=vec4(c+vec3(1.,.88,.65)*line*dash*edge*abs(amount)*.17,1.);
+          float ray=max(0.,cos(83.*angle+sin(angle*31.)));
+          float dash=smoothstep(.25,.96,sin(length(flow)*22.-time*23.*sign(amount)+angle*39.));
+          float streak=pow(ray,18.)*dash*edge*min(abs(amount),1.);
+          gl_FragColor=vec4(c+vec3(1.,.89,.71)*streak*(.13+.48*boost),1.);
         }`
     }));
     quad.frustumCulled=false;
     let buffer;
-    function draw(amount,boost,time,slip){
+    function draw(amount,boost,time,slip,budget){
       if(Math.abs(amount)<.015)return;
       const {width,height}=renderer.domElement;
       if(buffer?.image.width!==width||buffer.image.height!==height){
@@ -122,6 +179,7 @@
         uniforms.image.value=buffer;
       }
       renderer.copyFramebufferToTexture(buffer);
+      uniforms.budget.value=budget;
       uniforms.amount.value=amount;
       uniforms.boost.value=boost;
       uniforms.time.value=time;
@@ -215,5 +273,5 @@
       }
     };
   }
-  A.Studio3D={feedback,pipeline,motion};
+  A.Studio3D={feedback,pipeline,motion,createSpeedView};
 })();

@@ -7,7 +7,7 @@ import { ROOT } from "../helpers/project.js";
 
 function setup() {
   const { api, data } = loadArcade();
-  for (const module of ["camera3d", "tracks3d"]) {
+  for (const module of ["camera3d", "tracks3d", "studio3d"]) {
     runInNewContext(
       readFileSync(new URL(`src/rendering/${module}.js`, ROOT), "utf8"),
       { CGPArcade: api, CGPThree: THREE },
@@ -159,4 +159,65 @@ it("liefert bei identischer Fahrzeugpose dieselbe Kamera ohne Eingriff in die Si
   const original = a.update(pose, surface, 1 / 60);
   original.position.x = -1e9;
   expect(a.update(pose, surface, 0).position.x).toBeGreaterThan(0);
+});
+
+it("hält den Boost-Abstand für alle drei Laufzeiten ohne Impuls und blendet weich aus",()=>{
+  const {api}=setup();
+  const car=Object.freeze({x:0,y:0,elevation:0,longitudinalSpeed:105});
+  for(const fps of [30,60,120])for(const duration of [1,2,3]){
+    const view=api.Studio3D.createSpeedView();
+    function frame(boost,paused=false){
+      const pose={position:{x:-28.7,y:16.1,z:0},target:{x:24,y:1.2,z:0}};
+      view.update(pose,car,113.4,boost,1/fps,paused,false,"medium",1);
+      const stats=view.stats();
+      expect(pose.position.x).toBeCloseTo(-28.7*(1-stats.pull),7);
+      expect(pose.target.x-pose.position.x).toBeCloseTo(52.7,7);
+      expect(pose.target.y-pose.position.y).toBeCloseTo(-14.9-16*stats.pull,7);
+      return stats;
+    }
+    const normal=frame(false);
+    let last=normal;
+    for(let i=0;i<duration*fps;i++){
+      const current=frame(true);
+      expect(current.amount).toBeGreaterThan(normal.amount*2);
+      expect(current.pull).toBeGreaterThanOrEqual(last.pull);
+      expect(current.pull).toBeLessThanOrEqual(.20);
+      if(i>=fps/3)expect(current.pull).toBeGreaterThan(.198);
+      last=current;
+    }
+    const paused=frame(true,true);
+    expect(paused.amount).toBe(0);
+    expect(paused.pull).toBe(last.pull);
+    for(let i=0;i<fps;i++){
+      const current=frame(false);
+      if(!i){
+        expect(current.pull).toBeGreaterThan(.14);
+        expect(current.amount).toBeGreaterThan(normal.amount);
+      }
+      expect(current.pull).toBeLessThanOrEqual(last.pull);
+      expect(current.amount).toBeLessThanOrEqual(last.amount);
+      last=current;
+    }
+    expect(last).toEqual(normal);
+  }
+});
+
+it("trennt Filter und Kamera auch nach Bremsen, Stillstand, Rückwärtsfahrt und Wechsel zur Übersicht",()=>{
+  const {api}=setup(),view=api.Studio3D.createSpeedView();
+  function sample(speed,boost=false,overview=false){
+    const pose={position:{x:0,y:16,z:0},target:{x:2,y:1,z:0}};
+    view.update(pose,{speed,x:1,y:0},Math.abs(speed)*1.08,boost,1/30,false,overview,"low",1);
+    return view.stats();
+  }
+  expect(sample(100).amount).toBeGreaterThan(sample(50).amount);
+  expect(sample(50).amount).toBeGreaterThan(sample(10).amount);
+  expect(sample(0,true).amount).toBe(0);
+  expect(sample(-50).amount).toBeLessThan(0);
+  view.configure("high",false);
+  expect(sample(100,true).pull).toBe(0);
+  expect(view.amount).toBeGreaterThan(1);
+  view.configure("off",true);
+  expect(sample(100,true).pull).toBeGreaterThan(0);
+  expect(view.amount).toBe(0);
+  expect(sample(100,true,true)).toEqual({zoom:0,pull:0,trail:0,amount:0});
 });

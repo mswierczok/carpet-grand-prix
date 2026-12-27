@@ -1,0 +1,959 @@
+[
+  {
+    "name": "korea-393-0",
+    "s": 1770,
+    "speed": 0,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "fov": 67
+    },
+    "drawCalls": 98,
+    "triangles": 39657,
+    "times": []
+  },
+  {
+    "name": "korea-393-50",
+    "s": 1770,
+    "speed": 50,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.1085135135135135,
+      "zoom": 0,
+      "fov": 67.45945945945945
+    },
+    "drawCalls": 99,
+    "triangles": 39659,
+    "times": []
+  },
+  {
+    "name": "korea-393-100",
+    "s": 1770,
+    "speed": 100,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.217027027027027,
+      "zoom": 0,
+      "fov": 67.91891891891892
+    },
+    "drawCalls": 99,
+    "triangles": 39659,
+    "times": []
+  },
+  {
+    "name": "korea-393-150",
+    "s": 1770,
+    "speed": 150,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.32554054054054055,
+      "zoom": 0,
+      "fov": 68.37837837837837
+    },
+    "drawCalls": 99,
+    "triangles": 39659,
+    "times": []
+  },
+  {
+    "name": "korea-393-max",
+    "s": 1770,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0,
+      "fov": 68.0631402227967
+    },
+    "drawCalls": 99,
+    "triangles": 39659,
+    "times": [
+      1231.2,
+      1283.2,
+      1207.1,
+      1236.6,
+      1176.8,
+      1206
+    ]
+  },
+  {
+    "name": "korea-393-off",
+    "s": 1770,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "fov": 68.0631402227967
+    },
+    "drawCalls": 98,
+    "triangles": 39657,
+    "times": [
+      1217.1,
+      1209.7,
+      1231.8,
+      1203.7,
+      1174.5,
+      1208
+    ]
+  },
+  {
+    "name": "korea-393-ridge",
+    "s": 150,
+    "speed": 115.69467130434784,
+    "active": 60,
+    "elevation": 13.892107950010988,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 66.30915098256843
+    },
+    "drawCalls": 69,
+    "triangles": 35899,
+    "times": []
+  },
+  {
+    "name": "korea-393-boost",
+    "s": 1770,
+    "speed": 115.69467130434784,
+    "active": 180,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 66.30915098256843
+    },
+    "drawCalls": 99,
+    "triangles": 39947,
+    "times": [
+      1220.6,
+      1239.2,
+      1255.7,
+      1337.1,
+      1261.5,
+      1251.3
+    ]
+  },
+  {
+    "name": "korea-393-return",
+    "s": 1770,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0.47236635107777614,
+      "fov": 67.21288079085672
+    },
+    "drawCalls": 98,
+    "triangles": 39371,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip00",
+    "s": 1660,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0,
+      "fov": 68.0631402227967
+    },
+    "drawCalls": 81,
+    "triangles": 36583,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip01",
+    "s": 1668.9270579710144,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0,
+      "fov": 68.0631402227967
+    },
+    "drawCalls": 85,
+    "triangles": 37027,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip02",
+    "s": 1677.854115942029,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0,
+      "fov": 68.0631402227967
+    },
+    "drawCalls": 89,
+    "triangles": 37249,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip03",
+    "s": 1686.7811739130434,
+    "speed": 115.69467130434784,
+    "active": 240,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.8401202539203061,
+      "fov": 66.55092376574017
+    },
+    "drawCalls": 92,
+    "triangles": 37885,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip04",
+    "s": 1695.708231884058,
+    "speed": 115.69467130434784,
+    "active": 230,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 65.8515669858875
+    },
+    "drawCalls": 93,
+    "triangles": 38119,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip05",
+    "s": 1704.6352898550724,
+    "speed": 115.69467130434784,
+    "active": 220,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.995913228561536,
+      "fov": 65.88687947633183
+    },
+    "drawCalls": 96,
+    "triangles": 38181,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip06",
+    "s": 1713.562347826087,
+    "speed": 115.69467130434784,
+    "active": 210,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9993466080201326,
+      "fov": 66.26431632836047
+    },
+    "drawCalls": 96,
+    "triangles": 38181,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip07",
+    "s": 1722.4894057971014,
+    "speed": 115.69467130434784,
+    "active": 200,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9998955358561683,
+      "fov": 66.26332825825561
+    },
+    "drawCalls": 96,
+    "triangles": 38181,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip08",
+    "s": 1731.416463768116,
+    "speed": 115.69467130434784,
+    "active": 190,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999832982992097,
+      "fov": 66.26317028585814
+    },
+    "drawCalls": 96,
+    "triangles": 38181,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip09",
+    "s": 1740.3435217391304,
+    "speed": 115.69467130434784,
+    "active": 180,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999973297363186,
+      "fov": 66.26314502927134
+    },
+    "drawCalls": 99,
+    "triangles": 39243,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip10",
+    "s": 1749.2705797101448,
+    "speed": 115.69467130434784,
+    "active": 170,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999995730789206,
+      "fov": 66.26314099125466
+    },
+    "drawCalls": 99,
+    "triangles": 39243,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip11",
+    "s": 1758.1976376811594,
+    "speed": 115.69467130434784,
+    "active": 160,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999999317439663,
+      "fov": 66.26314034565758
+    },
+    "drawCalls": 99,
+    "triangles": 39243,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip12",
+    "s": 1767.1246956521738,
+    "speed": 115.69467130434784,
+    "active": 150,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999999890872426,
+      "fov": 66.26314024243968
+    },
+    "drawCalls": 99,
+    "triangles": 39243,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip13",
+    "s": 1776.0517536231885,
+    "speed": 115.69467130434784,
+    "active": 140,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999999982552711,
+      "fov": 66.26314022593722
+    },
+    "drawCalls": 99,
+    "triangles": 39243,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip14",
+    "s": 1784.9788115942029,
+    "speed": 115.69467130434784,
+    "active": 130,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999999997210531,
+      "fov": 66.26314022329882
+    },
+    "drawCalls": 99,
+    "triangles": 39243,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip15",
+    "s": 1793.9058695652175,
+    "speed": 115.69467130434784,
+    "active": 120,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.999999999955402,
+      "fov": 66.26314022287698
+    },
+    "drawCalls": 100,
+    "triangles": 39531,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip16",
+    "s": 1802.8329275362319,
+    "speed": 115.69467130434784,
+    "active": 110,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999999999928697,
+      "fov": 66.26314022280954
+    },
+    "drawCalls": 99,
+    "triangles": 39521,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip17",
+    "s": 1811.7599855072463,
+    "speed": 115.69467130434784,
+    "active": 100,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.99999999999886,
+      "fov": 66.26314022279877
+    },
+    "drawCalls": 99,
+    "triangles": 39521,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip18",
+    "s": 1820.6870434782609,
+    "speed": 115.69467130434784,
+    "active": 90,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999999999998177,
+      "fov": 66.26314022279703
+    },
+    "drawCalls": 99,
+    "triangles": 39521,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip19",
+    "s": 1829.6141014492753,
+    "speed": 115.69467130434784,
+    "active": 80,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999999999999708,
+      "fov": 66.26314022279676
+    },
+    "drawCalls": 99,
+    "triangles": 39521,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip20",
+    "s": 1838.54115942029,
+    "speed": 115.69467130434784,
+    "active": 70,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999999999999953,
+      "fov": 66.26314022279672
+    },
+    "drawCalls": 99,
+    "triangles": 36623,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip21",
+    "s": 1847.4682173913043,
+    "speed": 115.69467130434784,
+    "active": 60,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999999999999992,
+      "fov": 66.26314022279671
+    },
+    "drawCalls": 99,
+    "triangles": 37101,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip22",
+    "s": 1856.395275362319,
+    "speed": 115.69467130434784,
+    "active": 50,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9999999999999999,
+      "fov": 66.26314022279671
+    },
+    "drawCalls": 93,
+    "triangles": 35453,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip23",
+    "s": 1865.3223333333333,
+    "speed": 115.69467130434784,
+    "active": 40,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 1,
+      "fov": 66.26314022279671
+    },
+    "drawCalls": 94,
+    "triangles": 35357,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip24",
+    "s": 1874.249391304348,
+    "speed": 115.69467130434784,
+    "active": 30,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 1,
+      "fov": 66.26314022279671
+    },
+    "drawCalls": 93,
+    "triangles": 37091,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip25",
+    "s": 1883.1764492753623,
+    "speed": 115.69467130434784,
+    "active": 20,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 1,
+      "fov": 66.26314022279671
+    },
+    "drawCalls": 92,
+    "triangles": 40771,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip26",
+    "s": 1892.103507246377,
+    "speed": 115.69467130434784,
+    "active": 10,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 1,
+      "fov": 66.26314022279671
+    },
+    "drawCalls": 96,
+    "triangles": 41309,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip27",
+    "s": 1901.0305652173913,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0.4723665527410147,
+      "fov": 67.21288042786288
+    },
+    "drawCalls": 97,
+    "triangles": 44449,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip28",
+    "s": 1909.9576231884057,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0.22313016014842982,
+      "fov": 67.66150593452953
+    },
+    "drawCalls": 98,
+    "triangles": 44769,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip29",
+    "s": 1918.8846811594203,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0.10539922456186433,
+      "fov": 67.87342161858535
+    },
+    "drawCalls": 95,
+    "triangles": 44379,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip30",
+    "s": 1927.8117391304347,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0.04978706836786394,
+      "fov": 67.97352349973455
+    },
+    "drawCalls": 95,
+    "triangles": 43707,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip31",
+    "s": 1936.7387971014493,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0.023517745856009104,
+      "fov": 68.02080828025589
+    },
+    "drawCalls": 95,
+    "triangles": 43707,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip32",
+    "s": 1945.6658550724637,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0.011108996538242304,
+      "fov": 68.04314402902787
+    },
+    "drawCalls": 98,
+    "triangles": 44097,
+    "times": []
+  },
+  {
+    "name": "korea-393-clip33",
+    "s": 1954.5929130434783,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0.005247518399181383,
+      "fov": 68.05369468967818
+    },
+    "drawCalls": 96,
+    "triangles": 41913,
+    "times": []
+  },
+  {
+    "name": "korea-1280-0",
+    "s": 1770,
+    "speed": 0,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "fov": 55
+    },
+    "drawCalls": 113,
+    "triangles": 45651,
+    "times": []
+  },
+  {
+    "name": "korea-1280-50",
+    "s": 1770,
+    "speed": 50,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.1085135135135135,
+      "zoom": 0,
+      "fov": 55.45945945945946
+    },
+    "drawCalls": 114,
+    "triangles": 45653,
+    "times": []
+  },
+  {
+    "name": "korea-1280-100",
+    "s": 1770,
+    "speed": 100,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.217027027027027,
+      "zoom": 0,
+      "fov": 55.91891891891892
+    },
+    "drawCalls": 114,
+    "triangles": 45653,
+    "times": []
+  },
+  {
+    "name": "korea-1280-150",
+    "s": 1770,
+    "speed": 150,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.32554054054054055,
+      "zoom": 0,
+      "fov": 56.37837837837838
+    },
+    "drawCalls": 114,
+    "triangles": 45653,
+    "times": []
+  },
+  {
+    "name": "korea-1280-max",
+    "s": 1770,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0,
+      "fov": 56.06314022279671
+    },
+    "drawCalls": 114,
+    "triangles": 45653,
+    "times": [
+      2942.5,
+      2910.1,
+      2884.1,
+      3074.9,
+      2912.5,
+      2830.5
+    ]
+  },
+  {
+    "name": "korea-1280-off",
+    "s": 1770,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "fov": 56.06314022279671
+    },
+    "drawCalls": 113,
+    "triangles": 45651,
+    "times": [
+      2999.6,
+      2877.8,
+      2949.8,
+      3082.3,
+      2996.5,
+      3030.6
+    ]
+  },
+  {
+    "name": "korea-1280-ridge",
+    "s": 150,
+    "speed": 115.69467130434784,
+    "active": 60,
+    "elevation": 13.892107950010988,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 54.309150982568426
+    },
+    "drawCalls": 71,
+    "triangles": 40233,
+    "times": []
+  },
+  {
+    "name": "korea-1280-boost",
+    "s": 1770,
+    "speed": 115.69467130434784,
+    "active": 180,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 54.309150982568426
+    },
+    "drawCalls": 114,
+    "triangles": 45941,
+    "times": [
+      3036.4,
+      3014.3,
+      2988.1,
+      3063.7,
+      2961.5,
+      3138.2
+    ]
+  },
+  {
+    "name": "korea-1280-return",
+    "s": 1770,
+    "speed": 115.69467130434784,
+    "active": 0,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.251088705560517,
+      "zoom": 0.47236635107777614,
+      "fov": 55.212880790856715
+    },
+    "drawCalls": 113,
+    "triangles": 45365,
+    "times": []
+  },
+  {
+    "name": "japan-393-0",
+    "s": 2954.3451604725674,
+    "speed": 115.69467130434784,
+    "active": 60,
+    "elevation": -20.746666617027486,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 66.30915098256843
+    },
+    "drawCalls": 74,
+    "triangles": 37023,
+    "times": []
+  },
+  {
+    "name": "japan-393-1",
+    "s": 3134.3451604725674,
+    "speed": 115.69467130434784,
+    "active": 120,
+    "elevation": -33,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 66.30915098256843
+    },
+    "drawCalls": 106,
+    "triangles": 53175,
+    "times": []
+  },
+  {
+    "name": "japan-393-2",
+    "s": 3304.3451604725674,
+    "speed": 115.69467130434784,
+    "active": 180,
+    "elevation": -23.525358310823698,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 66.30915098256843
+    },
+    "drawCalls": 70,
+    "triangles": 38069,
+    "times": []
+  },
+  {
+    "name": "bahrain-393-0",
+    "s": 1450,
+    "speed": 115.69467130434784,
+    "active": 60,
+    "elevation": 4.4,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 66.30915098256843
+    },
+    "drawCalls": 74,
+    "triangles": 33134,
+    "times": []
+  },
+  {
+    "name": "bahrain-393-1",
+    "s": 1520,
+    "speed": 115.69467130434784,
+    "active": 120,
+    "elevation": 0,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 66.30915098256843
+    },
+    "drawCalls": 71,
+    "triangles": 33242,
+    "times": []
+  },
+  {
+    "name": "bahrain-393-2",
+    "s": 1595,
+    "speed": 115.69467130434784,
+    "active": 180,
+    "elevation": 5.3,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 66.30915098256843
+    },
+    "drawCalls": 70,
+    "triangles": 33446,
+    "times": []
+  },
+  {
+    "name": "russia-393-0",
+    "s": 1376.173609530754,
+    "speed": 115.69467130434784,
+    "active": 60,
+    "elevation": 23.72855449757059,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 66.30915098256843
+    },
+    "drawCalls": 78,
+    "triangles": 40285,
+    "times": []
+  },
+  {
+    "name": "russia-393-1",
+    "s": 1436.173609530754,
+    "speed": 115.69467130434784,
+    "active": 120,
+    "elevation": 24,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 66.30915098256843
+    },
+    "drawCalls": 71,
+    "triangles": 27747,
+    "times": []
+  },
+  {
+    "name": "russia-393-2",
+    "s": 1496.173609530754,
+    "speed": 115.69467130434784,
+    "active": 180,
+    "elevation": 23.72855449757059,
+    "motion": {
+      "amount": 0.8426949707168038,
+      "zoom": 0.9744384667934927,
+      "fov": 66.30915098256843
+    },
+    "drawCalls": 71,
+    "triangles": 28451,
+    "times": []
+  }
+]
