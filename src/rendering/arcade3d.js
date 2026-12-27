@@ -153,7 +153,8 @@
       const car=snapshot.visual, remaining=car.equipment?.active||0;
       const boost=!!remaining&&!overview, time=snapshot.race?.elapsed||0;
       const speed=car.longitudinalSpeed??car.speed??0;
-      const fraction=Math.min(1,Math.abs(speed)*A.Physics.parameters.metersPerUnit*3.6/185);
+      // Stationary track previews load only the renderer, without physics.
+      const fraction=speed ? Math.min(1,Math.abs(speed)*A.Physics.parameters.metersPerUnit*3.6/185) : 0;
       const strength=blur==="auto"?(quality==="low"?0:autoScale*.55):({off:0,low:.38,medium:.68,high:1})[blur];
       amount=overview||snapshot.paused?0:Math.sign(speed)*fraction*strength*(boost?2.45:.73);
       const age=boost?(A.SpecialItems.seconds(car.equipment.gear)-remaining/120):0;
