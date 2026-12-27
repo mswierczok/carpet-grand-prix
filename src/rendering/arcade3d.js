@@ -65,7 +65,7 @@
     const camera = new T.PerspectiveCamera(55, 1, 0.3, 2400),
       cameraRig = A.Camera3D.create({...environment?.camera, distance:28.7, height:16.1});
     const motion=A.Studio3D.motion(renderer);
-    let blur="auto",boostCamera=true,zoom=0,amount=0;
+    const speedView=A.Camera3D.createSpeedView();
     const track = A.Tracks3D.create(surface, materials),
       vehicle = A.Vehicles3D.create(materials);
     scene.add(track.group, vehicle.group);
@@ -154,20 +154,9 @@
       const boost=!!remaining&&!overview, time=snapshot.race?.elapsed||0;
       const speed=car.longitudinalSpeed??car.speed??0;
       // Stationary track previews load only the renderer, without physics.
-      const fraction=speed ? Math.min(1,Math.abs(speed)*A.Physics.parameters.metersPerUnit*3.6/185) : 0;
-      const strength=blur==="auto"?(quality==="low"?0:autoScale*.55):({off:0,low:.38,medium:.68,high:1})[blur];
-      amount=overview||snapshot.paused?0:Math.sign(speed)*fraction*strength*(boost?2.45:.73);
-      const age=boost?(A.SpecialItems.seconds(car.equipment.gear)-remaining/120):0;
-      if(overview||!boostCamera)zoom=0;
-      else if(!snapshot.paused)zoom+=((boost?1:0)-zoom)*(1-Math.exp(-Math.min(.1,frameSeconds)*(boost?22:9)));
-      const punch=boost&&boostCamera ? .042*Math.sin(Math.PI*Math.min(1,Math.max(0,age)/.23)):0;
-      if(zoom>0){
-        const pull=.087*zoom+punch;
-        pose.position.x+=pull*(car.x-pose.position.x);
-        pose.position.z+=pull*(car.y-pose.position.z);
-        pose.position.y-=pull*12;
-        pose.position.y+=zoom*.085*Math.sin(74*time);
-      }
+      const kmh=speed ? Math.abs(speed)*A.Physics.parameters.metersPerUnit*3.6 : 0;
+      const fraction=Math.min(1,kmh/185); // Preserve the normal lens.
+      speedView.update(pose,car,kmh,boost,frameSeconds,snapshot.paused,overview,quality,autoScale);
       // Recover the original sight line above high bridge decks. The
       // mountain road tops out at 18, a full overpass at 24.
       if(!overview){
@@ -179,7 +168,7 @@
       camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
       // Allow space below the car for the portrait speedometer and touch controls.
       const portrait = overview ? 0 : Math.max(0, Math.min(1, (1 - camera.aspect) * 2));
-      camera.fov = 55 + portrait * 12 + (overview?0:fraction*1.7-zoom*1.8-12*punch);
+      camera.fov = 55 + portrait * 12 + (overview?0:fraction*1.7);
       camera.near = overview ? 50 : 0.3;
       camera.far = overview ? 6000 : lighting?.far || 800;
       if (portrait) camera.setViewOffset(width, height, 0, height * portrait * 0.06, width, height);
@@ -197,7 +186,7 @@
       if(studio)studio.draw(snapshot.race?.elapsed||0);
       else renderer.render(scene, camera);
       const slip=((car.vy||0)*Math.cos(car.heading)-(car.vx||0)*Math.sin(car.heading))/Math.max(1,Math.abs(speed));
-      motion.draw(amount,boost?1:0,time,Math.max(-.12,Math.min(.12,slip)));
+      motion.draw(speedView.amount,speedView.trail,time,Math.max(-.12,Math.min(.12,slip)),quality==="low");
       // Conservative automatic quality reduction; this measures delivered frame intervals, not GPU time.
       if (!snapshot.paused && quality === "auto") {
         slowFrames =
@@ -242,17 +231,17 @@
         options.invalidate?.();
       },
       setMotion(level,enableZoom) {
-        blur=level;boostCamera=enableZoom;
+        speedView.configure(level,enableZoom);
         options.invalidate?.();
       },
       resetCamera() {
-        zoom=0;
+        speedView.reset();
         cameraRig.reset();
       },
       diagnostics() {
         return {
           detail:track.landscape?.stats(),
-          motion:{amount,zoom,fov:camera.fov},
+          motion:{...speedView.stats(),fov:camera.fov},
           targets:studio?.targets()||[],
           drawCalls: renderer.info.render.calls,
           triangles: renderer.info.render.triangles,

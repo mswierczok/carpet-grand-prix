@@ -28,6 +28,10 @@ test("Miniaturwelt: Randbewegung, Boost und scharfe Bildmitte",async({page})=>{
     r.resetCamera();
     rows.push(sample(185,0,"off"),sample(185,350),sample(185,90),sample(185),sample(185,20,"off",false));
     s.paused=true;rows.push(sample(150));
+    s.paused=false;
+    r.resetCamera();
+    r.setQuality("low");
+    rows.push(sample(115,0,"auto"),sample(115,120,"auto",false),sample(0,100,"auto"));
     return rows;
   });
   for(let i=1;i<=4;i++)expect(rows[i].amount).toBeGreaterThan(rows[i-1].amount);
@@ -39,6 +43,13 @@ test("Miniaturwelt: Randbewegung, Boost und scharfe Bildmitte",async({page})=>{
   expect(rows[8].zoom).toBeLessThan(rows[7].zoom);
   expect(rows[9].zoom).toBe(0);
   expect(rows[10].amount).toBe(0);
+  expect(rows[11].amount).toBeGreaterThan(0);
+  expect(rows[12].amount).toBeGreaterThan(2*rows[11].amount);
+  expect(rows[12].pull).toBe(0);
+  expect(rows[13].amount).toBe(0);
+  expect(rows[7].trail).toBe(1);
+  expect(rows[8].trail).toBeGreaterThan(0);
+  expect(rows[8].trail).toBeLessThan(1);
   expect(rows[0].detail.towers).toBeGreaterThan(32);
   expect(rows[0].detail.chunks).toBeGreaterThan(8);
   await page.locator("#motionBlur").evaluate(s=>{s.value="low";s.dispatchEvent(new Event("change"))});
