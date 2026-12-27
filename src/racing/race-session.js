@@ -268,7 +268,7 @@
         if (!e.car.offroad && !e.car.hitWall && !e.car.hitCar)
           e.lastSafe = e.car.s;
         if (e.finishTime !== null) return;
-        if (e.player) {
+        if (e.player && performance?.version === 2) {
           if (!e.car.offroad) delete e.contactRecovery;
           else if (e.car.hitWall || e.car.hitCar) e.contactRecovery = true;
         }

@@ -152,7 +152,7 @@
     for (const e of s.entries) {
       keys(e, ["id", "car", "previous", "timing", "finishTime", "lastSafe", "driver", "command", "slipstream", "catchup", "ability", "contactRecovery"]);
       if ("contactRecovery" in e)
-        need(e.contactRecovery === true && e.id === v.config.playerTeam && e.car?.offroad && e.finishTime === null);
+        need(v.config.performance?.version === 2 && e.contactRecovery === true && e.id === v.config.playerTeam && e.car?.offroad && e.finishTime === null);
       if(v.config.teamAbilities){
         A.TeamAbilityRacing.validateState(e.ability,s.elapsed,e.id);
         const challenge=e.id===v.config.playerTeam&&v.config.teamAbilities.challenge!==null;
