@@ -168,6 +168,12 @@
         pose.position.y-=pull*12;
         pose.position.y+=zoom*.085*Math.sin(74*time);
       }
+      // Recover the original sight line above high bridge decks. The
+      // mountain road tops out at 18, a full overpass at 24.
+      if(!overview){
+        const rise=Math.max(0,Math.min(1,((car.elevation||0)-18)/6));
+        pose.position.y+=.9*rise*rise*(3-2*rise);
+      }
       lastOverview = overview;
       camera.position.set(pose.position.x, pose.position.y, pose.position.z);
       camera.lookAt(pose.target.x, pose.target.y, pose.target.z);

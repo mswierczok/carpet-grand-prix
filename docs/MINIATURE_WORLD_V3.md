@@ -34,6 +34,7 @@ Mit `?saveDiagnostics=1` protokolliert RunStore die Größen des Nutzinhalts bei
 ## Bewegung und Bedienung
 
 Die Kamerabasis liegt bei 28,7 Einheiten Abstand und 16,1 Höhe (vorher 30 und 17). Die vorhandene Kurvenführung bleibt bestehen. Geschwindigkeit erweitert den Bildwinkel um bis zu 1,7 Grad. Die Schubkamera liest die verbleibenden 120-Hz-Ticks und die reale Ausrüstungsdauer, fährt um 8,7 % heran und gibt beim Zünden einen kurzen Impuls über 0,23 s. Die Rückkehr ist exponentiell gedämpft. Keine Änderung der Steuereingaben.
+Auf hohen Brücken steigt die Kamera zwischen Fahrzeughöhe 18 und 24 über eine geglättete Kurve um bis zu 0,9 Einheiten. Die Vergleichsbilder entstanden vor dieser letzten Sichtkorrektur. Der unveränderte Brückentest prüft die tatsächliche 3D-Fahrt.
 
 Studio3D kopiert bei Bewegung das fertige WebGL-Bild einschließlich der Farbumwandlung in eine wiederverwendete FramebufferTexture. Der Shader filtert fünf Abtastungen entlang eines radialen Flusses mit seitlichem Schlupf und Vorzeichen der Längsgeschwindigkeit. Der Anteil wächst bis 185 km/h, der Faktor steigt beim Schub von 0,73 auf 2,45. Streifen und Hitzeflimmern arbeiten im selben Pass. Die zentralen 44 % der Bildbreite und das HTML-HUD bleiben unberührt. Es gibt keine Bildhistorie oder exakten Bewegungsvektoren einzelner Objekte. Stillstand, Pause und Übersicht überspringen den Filter.
 
