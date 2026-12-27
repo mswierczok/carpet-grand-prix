@@ -213,7 +213,13 @@
       const previous = entries.map((e) => e.car),
         proposed = entries.map((e, i) => {
           const command=e.player&&e.finishTime===null ? input : e.command;
-          const p=abilitySteps?.[i].parameters || parametersByTeam[e.id];
+          const base=abilitySteps?.[i].parameters || parametersByTeam[e.id];
+          // Only ease the verge resistance under power after an actual impact.
+          // Keep some drag to discourage riding the rail instead of rejoining.
+          const p = e.contactRecovery &&
+            command.throttle > 0 && !command.brake && e.car.longitudinalSpeed >= 0
+            ? { ...base, offroadDrag: base.offroadDrag * (1 - 0.75 * Math.min(1, command.throttle)) }
+            : base;
           const wake=teamAbilities ? abilityWakes[i] : catchupEnabled
             ? { ...(wakes?.[i] || { strength: 0 }), catchup: e.catchup.pace }
             : wakes?.[i] || null;
@@ -262,6 +268,10 @@
         if (!e.car.offroad && !e.car.hitWall && !e.car.hitCar)
           e.lastSafe = e.car.s;
         if (e.finishTime !== null) return;
+        if (e.player) {
+          if (!e.car.offroad) delete e.contactRecovery;
+          else if (e.car.hitWall || e.car.hitCar) e.contactRecovery = true;
+        }
         const previousTiming=e.timing;
         e.timing = A.Timing.step(
           e.timing,
@@ -273,6 +283,7 @@
         if(teamAbilities)A.TeamAbilityRacing.observe(e,previousTiming,!!options.qualifyingDrivers);
         if (e.timing.completed >= laps) {
           e.finishTime = e.timing.lapStart;
+          delete e.contactRecovery;
           e.driver = driverMemory(e.team, 0);
           if (slipstreamEnabled) e.slipstream = A.Slipstream.empty();
           if (catchupEnabled) e.catchup = A.Catchup.empty();
@@ -315,6 +326,7 @@
           )
             continue;
           entry.car = entry.previous = car;
+          delete entry.contactRecovery;
           if(teamAbilities)A.TeamAbilityRacing.recover(entry.ability);
           if (slipstreamEnabled) entries.forEach((e) => { e.slipstream = A.Slipstream.empty(); });
           accumulator = 0;
@@ -438,6 +450,7 @@
         state: { ...(gear?{equipment}:{}), phase, countdown, elapsed, accumulator, paused, tick, pairs: [...pairs], playerContacts,
           gaps: gapHistory ? gapHistory.exportState() : null,
           entries: entries.map(e => ({ id: e.id, car: e.car, previous: e.previous, timing: e.timing,
+            ...(e.contactRecovery ? { contactRecovery: true } : {}),
             finishTime: e.finishTime, lastSafe: e.lastSafe, driver: e.driver, command: e.command,
             ...(teamAbilities ? {ability:e.ability} : {}),
             ...(slipstreamEnabled ? { slipstream: e.slipstream } : {}),
