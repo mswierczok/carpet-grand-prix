@@ -1,0 +1,57 @@
+[
+  {
+    "name": "dunes",
+    "drawCalls": 67,
+    "triangles": 27640,
+    "textures": 28,
+    "meshes": 191,
+    "visible": 179,
+    "submitted": 60,
+    "times": [
+      [
+        973.4,
+        975.3
+      ],
+      [
+        925.8,
+        929.2
+      ],
+      [
+        961.6,
+        962.9
+      ],
+      [
+        943.1,
+        946.3
+      ],
+      [
+        964.1,
+        964.9
+      ],
+      [
+        924.9,
+        926
+      ]
+    ]
+  },
+  {
+    "name": "desert",
+    "drawCalls": 65,
+    "triangles": 27188,
+    "textures": 28,
+    "meshes": 191,
+    "visible": 178,
+    "submitted": 58,
+    "times": []
+  },
+  {
+    "name": "side",
+    "drawCalls": 75,
+    "triangles": 30106,
+    "textures": 28,
+    "meshes": 191,
+    "visible": 179,
+    "submitted": 68,
+    "times": []
+  }
+]

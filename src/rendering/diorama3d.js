@@ -244,21 +244,22 @@
         sites.push({at:{x,y:z,ang:0},w:w+6,d:d+6});
         blocks.push({x,z,h,r:Math.min(w,d)*.32});
       }
-      const candidates=[];
+      const candidates=[],shops=[];
       for(let z=296;z<bounds.maxY-20;z+=40)
         for(let x=352;x<bounds.maxX-20;x+=40){
           if(x<500&&z<440||x>850&&z<360||z>805&&x<470)continue;
           const i=candidates.length+Math.round(noise(x,z)*69);
           const w=20+i%12,d=20+(i*7)%12;
-          if(clearance(x,z)<Math.hypot(w+6,d+6)/2+4)continue;
-          if(reserved.some(s=>Math.hypot(s.at.x-x,s.at.y-z)<Math.hypot(s.w,s.d)/2+24))continue;
-          candidates.push({x,z,i,w,d});
+          const room=clearance(x,z);
+          const free=radius=>reserved.every(s=>Math.hypot(s.at.x-x,s.at.y-z)>=Math.hypot(s.w,s.d)/2+radius);
+          if(room>=Math.hypot(w+6,d+6)/2+4&&free(24))candidates.push({x,z,i,w,d});
+          else if(z>380&&room>=19&&free(15))shops.push({x,z,i,w:13,d:14});
         }
       const landmark=candidates.reduce((a,b)=>Math.hypot(a.x-753,a.z-412)<Math.hypot(b.x-753,b.z-412)?a:b);
-      for(const lot of candidates){
+      for(const lot of [...candidates,...shops]){
         const {x,z,i,w,d}=lot;
         const beacon=lot===landmark;
-        const h=beacon?201:25+noise(x,z)*95+(z<460?18:0);
+        const h=beacon?201:w<20?16+noise(x,z)*32:25+noise(x,z)*95+(z<460?18:0);
         tower(x,z,i,w,d,h,beacon);
       }
       for(const zone of zones.values()){

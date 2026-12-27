@@ -1,0 +1,363 @@
+[
+  {
+    "name": "ridge",
+    "drawCalls": 67,
+    "triangles": 35183,
+    "textures": 28,
+    "meshes": 199,
+    "visible": 182,
+    "submitted": 59,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 16,
+      "loaded": 10,
+      "culled": 0,
+      "lod": [
+        13,
+        2,
+        1
+      ],
+      "towers": 55
+    },
+    "times": []
+  },
+  {
+    "name": "cliff",
+    "drawCalls": 97,
+    "triangles": 49571,
+    "textures": 29,
+    "meshes": 200,
+    "visible": 185,
+    "submitted": 89,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 16,
+      "loaded": 10,
+      "culled": 0,
+      "lod": [
+        12,
+        2,
+        2
+      ],
+      "towers": 55
+    },
+    "times": []
+  },
+  {
+    "name": "lookout",
+    "drawCalls": 92,
+    "triangles": 43767,
+    "textures": 29,
+    "meshes": 200,
+    "visible": 189,
+    "submitted": 84,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 16,
+      "loaded": 10,
+      "culled": 0,
+      "lod": [
+        10,
+        3,
+        3
+      ],
+      "towers": 55
+    },
+    "times": []
+  },
+  {
+    "name": "arrival",
+    "drawCalls": 97,
+    "triangles": 37823,
+    "textures": 29,
+    "meshes": 209,
+    "visible": 190,
+    "submitted": 89,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 16,
+      "loaded": 14,
+      "culled": 0,
+      "lod": [
+        10,
+        3,
+        3
+      ],
+      "towers": 55
+    },
+    "times": []
+  },
+  {
+    "name": "boulevard",
+    "drawCalls": 83,
+    "triangles": 32305,
+    "textures": 29,
+    "meshes": 219,
+    "visible": 205,
+    "submitted": 75,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 16,
+      "loaded": 16,
+      "culled": 0,
+      "lod": [
+        3,
+        7,
+        6
+      ],
+      "towers": 55
+    },
+    "times": []
+  },
+  {
+    "name": "city",
+    "drawCalls": 76,
+    "triangles": 31403,
+    "textures": 29,
+    "meshes": 223,
+    "visible": 201,
+    "submitted": 68,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 16,
+      "loaded": 16,
+      "culled": 0,
+      "lod": [
+        4,
+        8,
+        4
+      ],
+      "towers": 55
+    },
+    "times": [
+      [
+        1144.7,
+        1146.9
+      ],
+      [
+        1057.7,
+        1064.5
+      ],
+      [
+        1093.2,
+        1096.2
+      ],
+      [
+        1076.7,
+        1081.8
+      ],
+      [
+        1022.6,
+        1029.5
+      ],
+      [
+        1090.7,
+        1093.7
+      ]
+    ]
+  },
+  {
+    "name": "spire",
+    "drawCalls": 91,
+    "triangles": 33043,
+    "textures": 29,
+    "meshes": 225,
+    "visible": 207,
+    "submitted": 83,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 16,
+      "loaded": 16,
+      "culled": 0,
+      "lod": [
+        2,
+        8,
+        6
+      ],
+      "towers": 55
+    },
+    "times": []
+  },
+  {
+    "name": "skyline",
+    "drawCalls": 95,
+    "triangles": 34283,
+    "textures": 29,
+    "meshes": 225,
+    "visible": 207,
+    "submitted": 87,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 16,
+      "loaded": 16,
+      "culled": 0,
+      "lod": [
+        2,
+        8,
+        6
+      ],
+      "towers": 55
+    },
+    "times": []
+  },
+  {
+    "name": "turn",
+    "drawCalls": 76,
+    "triangles": 31779,
+    "textures": 29,
+    "meshes": 225,
+    "visible": 199,
+    "submitted": 68,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 16,
+      "loaded": 16,
+      "culled": 1,
+      "lod": [
+        4,
+        7,
+        5
+      ],
+      "towers": 55
+    },
+    "times": []
+  },
+  {
+    "name": "boost",
+    "drawCalls": 77,
+    "triangles": 33027,
+    "textures": 29,
+    "meshes": 227,
+    "visible": 203,
+    "submitted": 69,
+    "motion": {
+      "amount": 0.9597113513513517,
+      "zoom": 0.7693068177450372,
+      "fov": 66.8260152956265
+    },
+    "detail": {
+      "chunks": 16,
+      "loaded": 16,
+      "culled": 0,
+      "lod": [
+        4,
+        8,
+        4
+      ],
+      "towers": 55
+    },
+    "times": [
+      [
+        1025.2,
+        1033.2
+      ],
+      [
+        1060.3,
+        1064.5
+      ],
+      [
+        1072.4,
+        1074.6
+      ],
+      [
+        1030,
+        1032.2
+      ],
+      [
+        1084.1,
+        1089.7
+      ],
+      [
+        1130.3,
+        1132.6
+      ]
+    ]
+  },
+  {
+    "name": "off",
+    "drawCalls": 75,
+    "triangles": 31401,
+    "textures": 29,
+    "meshes": 225,
+    "visible": 201,
+    "submitted": 68,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 16,
+      "loaded": 16,
+      "culled": 0,
+      "lod": [
+        4,
+        8,
+        4
+      ],
+      "towers": 55
+    },
+    "times": [
+      [
+        1044.7,
+        1044.8
+      ],
+      [
+        1006.1,
+        1030.7
+      ],
+      [
+        1042.9,
+        1043
+      ],
+      [
+        1034.8,
+        1074.9
+      ],
+      [
+        1147.5,
+        1150
+      ],
+      [
+        982.9,
+        985.3
+      ]
+    ]
+  }
+]

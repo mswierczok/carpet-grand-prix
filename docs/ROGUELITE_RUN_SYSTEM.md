@@ -7,7 +7,7 @@ Format 2 ergänzte [Teamfähigkeiten](TEAM_ABILITIES_V1.md), Format 3 die
 Frühere Spielstände behalten ihre Regeln.
 
 Späterer Nutzerauftrag: Die bestätigte Rückkehr zur Kampagnenübersicht darf ein
-unfertiges Wochenende zurücksetzen; vollständige Neustarts archivieren den alten
+unfertiges Wochenende zurücksetzen. Vollständige Neustarts ersetzen den alten
 Run. Diese eng begrenzte Ausnahme zur unten beschriebenen direkten Neustartsperre
 ist unter [CAMPAIGN_NAVIGATION.md](CAMPAIGN_NAVIGATION.md) dokumentiert.
 
@@ -183,7 +183,7 @@ versionierte Hülle `{ version: 1, kind: "roguelite-save", active, archive }`.
 | Abschluss | Aktiv/gewonnen/gescheitert, Zielposition, tatsächlich erreichte Position, Abschlussgrund, Phasenhistorie |
 | Erweiterung | Globale, bisher leere Build-Slots |
 
-Ein neuer Run erhält die vorige Sicherung einschließlich Ergebnisse im Archiv.
+Ein bestätigter neuer Run ersetzt den lokalen Run und sein Archiv atomar.
 Lesezugriff auf vergangene Ergebnisse schreibt keine Daten. Datei-Export enthält
 Run und Archiv. Beim Import werden bestehende Archive erhalten. Fortschritt
 desselben Run-IDs darf nicht rückwärtsgehen; einmal festgelegte Angebote, Fähigkeit,
@@ -192,10 +192,9 @@ Route, Entscheidungen, Ergebnisse und Niederlagen dürfen nicht ersetzt werden.
 Schreibvorgänge prüfen den zuvor gelesenen Rohtext gegen den aktuellen Speicher
 (CAS). Ein konkurrierender Tab, Quotenfehler oder gesperrter Storage lässt den
 alten Inhalt erhalten und zeigt einen Fehler an. Exporte bleiben angeboten.
-Es wird keine automatische Archivlöschung vorgenommen; bei Überschreiten des
-8-MiB-Formats/Browserlimits ist ein Export nötig. Ein harter Abbruch während einer
-laufenden Fahrt kann wie bisher die letzten fünf Sekunden seit dem Autosave
-verlieren; bereits gesicherte Ergebnisse und die Start-Neustartsperre bleiben bestehen.
+Bei Quotenfehlern ist ein Export möglich. Ein harter Abbruch während der Fahrt
+kann die Zeit seit dem letzten Speicherpunkt kosten. Einzelheiten und Messungen
+stehen in [Miniature World V3](MINIATURE_WORLD_V3.md).
 
 `carpet_gp_campaign_v1` (Format 2), POV-Spielstand und Einstellungen bleiben
 unverändert. Der neue Haupteinstieg verlinkt die Run-Kampagne. Unter **Spielstand →
