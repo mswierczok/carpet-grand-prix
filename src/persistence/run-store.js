@@ -26,15 +26,19 @@
       catch (error) { return { status: "invalid", game: null, archive: [], message: error.message + " Der gespeicherte Inhalt bleibt erhalten." }; }
     } catch { knownValid = false; return { status: "unavailable", game: null, archive: [], message: "Browserspeicher ist nicht verfügbar. Ein fortsetzbarer Run benötigt einen sicheren Speicherplatz." }; }
   }
+  // Qualifying wraps its live race in session.race. It must never enter
+  // result compaction, including when a backup contains mixed weekends.
+  const stateOf = weekend => weekend?.qualifying ? weekend.session.race.state : weekend?.session.state;
+  const finished = weekend => !weekend?.qualifying && stateOf(weekend)?.phase === "finished";
   function compactCompleted(file) {
-    if (![file.active, ...file.archive].some(r => r.campaign.weekend?.session.state.phase === "finished")) return null;
+    if (![file.active, ...file.archive].some(r => finished(r.campaign.weekend))) return null;
     const next = A.POVCheckpoint.copy(file);
     let changed = false;
     for (const run of [next.active, ...next.archive]) {
       const weekend = run.campaign.weekend;
       // Only closed races: their rolling catch-up samples can no longer affect
       // driving. Unfinished/qualifying checkpoints retain every sample exactly.
-      if (!weekend || weekend.qualifying || weekend.session.state.phase !== "finished") continue;
+      if (!finished(weekend)) continue;
       for (const history of weekend.session.state.gaps || []) {
         if (history.points.length < 2) continue;
         history.expiredThrough = history.points.at(-2)[0];
@@ -49,7 +53,7 @@
   // Size diagnostics are opt-in. Components overlap, e.g. checkpoint includes gaps.
   function sizes(file) {
     const bytes = value => encodeURIComponent(JSON.stringify(value ?? null)).replace(/%[A-F0-9]{2}/g, "_").length;
-    const run = file.active, weekend = run.campaign.weekend, state = weekend?.session.state;
+    const run = file.active, weekend = run.campaign.weekend, state = stateOf(weekend);
     return { active: bytes(run), weekend: bytes(weekend), checkpoint: bytes(state),
       gaps: bytes(state?.gaps), contacts: bytes(state?.pairs), history: bytes(run.campaign.completed),
       archive: bytes(file.archive), total: bytes(file) };
@@ -62,7 +66,7 @@
     if (target.getItem(key) !== previous) return failed(conflict);
     // Leave room for the result even if another key fills the origin after
     // lights out. Optional legal JSON whitespace, never a second storage key.
-    const reserve = data.active.campaign.weekend?.session.state.phase === "countdown" ? 32768 : 0;
+    const reserve = stateOf(data.active.campaign.weekend)?.phase === "countdown" ? 32768 : 0;
     try {
       if (reserve && text.length + reserve <= maxBytes) {
         const padded = text + " ".repeat(reserve);

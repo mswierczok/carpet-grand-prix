@@ -74,3 +74,18 @@ it('ersetzt ein volles lokales Run-Archiv atomar ohne Platz für einen weiteren 
  expect(p.storage.getItem('another-game')).toBe('unrelated-data');
  expect(S.replace(next,p.original,{storage:p.storage})).toBe(false);
 });
+it('sichert verschachteltes Qualifying mit und ohne abgeschlossenes Archiv',()=>{
+ const R=A.RogueliteRun,S=A.RunStore;
+ const first=R.create({id:'run-qualifying-0001',seed:42,driverId:'d012',difficulty:'beginner'});
+ const run=R.beginRace(R.chooseAbility(first,first.startOffers[0]));
+ const weekend=A.RunWeekend.create(run);
+ weekend.startQualifying();
+ const live=R.capture(run,weekend.exportState());
+ for(const history of [[],[states.finished]]){
+  const p=prepare(run,history);
+  p.storage.setItem=(key,value)=>p.values.set(key,value);
+  expect(S.save(live,{storage:p.storage})).toBe(true);
+  expect(S.load(p.storage).game.campaign.weekend).toEqual(live.campaign.weekend);
+  expect(S.sizes(S.inspect(S.raw(p.storage))).checkpoint).toBeGreaterThan(100);
+ }
+});
