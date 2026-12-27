@@ -131,6 +131,7 @@
         if (el("quality")) {
           el("quality").disabled = false;
           renderer.setQuality(el("quality").value);
+          if(racing) applyMotion();
         }
         renderNote("3D-Verfolgungskamera · " + catalog.get(trackId).name);
       } catch (error) {
@@ -149,6 +150,17 @@
   }
   if (racing) el("quality").value = ["auto", "low", "medium", "high"].includes(query.get("quality"))
     ? query.get("quality") : preferences.quality;
+  function applyMotion(){
+    renderer.setMotion?.(el("motionBlur").value,el("boostCamera").value==="on");
+  }
+  if(racing){
+    el("motionBlur").value=preferences.motionBlur||"auto";
+    el("boostCamera").value=preferences.boostCamera===false?"off":"on";
+    el("motionBlur").onchange=el("boostCamera").onchange=()=>{
+      applyMotion();
+      savePreference({motionBlur:el("motionBlur").value,boostCamera:el("boostCamera").value==="on"});
+    };
+  }
   createRenderer();
   const controls = A.Controls.attach(root, {
     pause: () => togglePause(),

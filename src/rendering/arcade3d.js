@@ -63,7 +63,9 @@
     });
     shadow.camera.updateProjectionMatrix();
     const camera = new T.PerspectiveCamera(55, 1, 0.3, 2400),
-      cameraRig = A.Camera3D.create(environment?.camera);
+      cameraRig = A.Camera3D.create({...environment?.camera, distance:28.7, height:16.1});
+    const motion=A.Studio3D.motion(renderer);
+    let blur="auto",boostCamera=true,zoom=0,amount=0;
     const track = A.Tracks3D.create(surface, materials),
       vehicle = A.Vehicles3D.create(materials);
     scene.add(track.group, vehicle.group);
@@ -147,12 +149,29 @@
       });
       if (overview && track.overview)
         pose = track.overview(camera.aspect, 55);
+      const car=snapshot.visual, remaining=car.equipment?.active||0;
+      const boost=!!remaining&&!overview, time=snapshot.race?.elapsed||0;
+      const speed=car.longitudinalSpeed??car.speed??0;
+      const fraction=Math.min(1,Math.abs(speed)*A.Physics.parameters.metersPerUnit*3.6/185);
+      const strength=blur==="auto"?(quality==="low"?0:autoScale*.55):({off:0,low:.38,medium:.68,high:1})[blur];
+      amount=overview||snapshot.paused?0:Math.sign(speed)*fraction*strength*(boost?2.45:.73);
+      const age=boost?(A.SpecialItems.seconds(car.equipment.gear)-remaining/120):0;
+      if(overview||!boostCamera)zoom=0;
+      else if(!snapshot.paused)zoom+=((boost?1:0)-zoom)*(1-Math.exp(-Math.min(.1,frameSeconds)*(boost?22:9)));
+      const punch=boost&&boostCamera ? .042*Math.sin(Math.PI*Math.min(1,Math.max(0,age)/.23)):0;
+      if(zoom>0){
+        const pull=.087*zoom+punch;
+        pose.position.x+=pull*(car.x-pose.position.x);
+        pose.position.z+=pull*(car.y-pose.position.z);
+        pose.position.y-=pull*12;
+        pose.position.y+=zoom*.085*Math.sin(74*time);
+      }
       lastOverview = overview;
       camera.position.set(pose.position.x, pose.position.y, pose.position.z);
       camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
       // Allow space below the car for the portrait speedometer and touch controls.
       const portrait = overview ? 0 : Math.max(0, Math.min(1, (1 - camera.aspect) * 2));
-      camera.fov = 55 + portrait * 12;
+      camera.fov = 55 + portrait * 12 + (overview?0:fraction*1.7-zoom*1.8-12*punch);
       camera.near = overview ? 50 : 0.3;
       camera.far = overview ? 6000 : lighting?.far || 800;
       if (portrait) camera.setViewOffset(width, height, 0, height * portrait * 0.06, width, height);
@@ -169,6 +188,8 @@
       renderer.info.reset();
       if(studio)studio.draw(snapshot.race?.elapsed||0);
       else renderer.render(scene, camera);
+      const slip=((car.vy||0)*Math.cos(car.heading)-(car.vx||0)*Math.sin(car.heading))/Math.max(1,Math.abs(speed));
+      motion.draw(amount,boost?1:0,time,Math.max(-.12,Math.min(.12,slip)));
       // Conservative automatic quality reduction; this measures delivered frame intervals, not GPU time.
       if (!snapshot.paused && quality === "auto") {
         slowFrames =
@@ -212,11 +233,17 @@
         setQuality(value);
         options.invalidate?.();
       },
+      setMotion(level,enableZoom) {
+        blur=level;boostCamera=enableZoom;
+        options.invalidate?.();
+      },
       resetCamera() {
+        zoom=0;
         cameraRig.reset();
       },
       diagnostics() {
         return {
+          motion:{amount,zoom,fov:camera.fov},
           targets:studio?.targets()||[],
           drawCalls: renderer.info.render.calls,
           triangles: renderer.info.render.triangles,
@@ -232,7 +259,7 @@
       dispose() {
         canvas.removeEventListener("webglcontextlost", contextLost);
         canvas.removeEventListener("webglcontextrestored", contextRestored);
-        studio?.dispose();effects.dispose();
+        motion.dispose();studio?.dispose();effects.dispose();
         track.dispose();
         vehicle.dispose();
         fleet?.dispose();

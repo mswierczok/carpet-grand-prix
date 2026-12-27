@@ -1,6 +1,6 @@
 // Build input only. The browser receives the pinned local IIFE bundle.
 export {
-  Scene, WebGLRenderTarget, HalfFloatType, DepthTexture, ShaderMaterial,
+  Scene, FramebufferTexture, InstancedMesh, Object3D, WebGLRenderTarget, HalfFloatType, DepthTexture, ShaderMaterial,
   OrthographicCamera, MeshStandardMaterial, ACESFilmicToneMapping, PCFShadowMap,
   LinearMipmapLinearFilter, LinearFilter,
   Color,

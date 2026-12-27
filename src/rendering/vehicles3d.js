@@ -289,6 +289,7 @@
       const heat={value:0},chrome=materials.metal("#ffffff",true);
       const shell=materials.metal("#ffffff",true,heat);
       const fire=materials.basic("#ffffff",{vertexColors:true});
+      fire.color.multiplyScalar(1.65);
       function batch(parent,material,build){
         const position=[],normal=[],color=[],uv=[];
         function add(shape,tint,x,y,z,rx=0,ry=0,rz=0){
