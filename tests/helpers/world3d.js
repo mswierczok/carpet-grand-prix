@@ -14,6 +14,7 @@ export function createWorld(id = "bahrain") {
   for (const module of [
     "camera3d",
     "materials3d",
+    "diorama3d",
     "tracks3d",
     "country-details",
     "illustrated-kit3d",

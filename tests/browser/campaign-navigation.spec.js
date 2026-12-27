@@ -24,7 +24,7 @@ const active=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).acti
 async function qualifying(page){await page.locator('#startQualifying').click();await page.keyboard.down('w');await page.clock.runFor(5000);await page.keyboard.up('w');}
 async function confirmReturn(page,accept=true){page.once('dialog',dialog=>accept?dialog.accept():dialog.dismiss());await page.locator('#returnCampaign').click();}
 
-test('Kampagnen-Navigation: sichtbarer Neustart bestätigt Auswahl neu und erhält alte Ergebnisse im Archiv',async({page},info)=>{
+test('Kampagnen-Navigation: sichtbarer Neustart bestätigt Auswahl neu und ersetzt das lokale Archiv',async({page},info)=>{
  if(info.project.name==='mobile-chromium')await page.setViewportSize({width:320,height:700});
  const save=JSON.parse(readFileSync(new URL('../fixtures/vehicle-performance-legacy-won-run.json',import.meta.url))).save;
  await page.addInitScript(({key,save})=>{if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify(save));},{key,save});
@@ -38,9 +38,8 @@ test('Kampagnen-Navigation: sichtbarer Neustart bestätigt Auswahl neu und erhä
  await page.locator('[data-run-tab=save]').click();
  await page.locator('#runReset').click();await page.locator('#runRestartDialog button[value=prepare]').click();await page.locator('#runChooseDriver').click();await selectRunDriver(page, "d035");await page.locator('#runCreate').click();
  const after=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);expect(after.active.id).not.toBe(save.active.id);expect(after.active.route).toEqual([]);expect(after.active.campaign.completed).toEqual([]);expect(after.active.campaign.driverId).toBe('d035');
- expect(after.archive.find(r=>r.id===save.active.id)).toEqual(save.active);
- await page.locator('[data-run-tab="results"]').click();await expect(page.locator('#runArchive .run-result-card')).toHaveCount(4);
- await page.locator('#runArchive .run-result-card button').first().click();await expect(page.locator('[data-archive-rows="race"] tr')).toHaveCount(13);
+ expect(after.archive).toEqual([]);
+ await page.locator('[data-run-tab="results"]').click();await expect(page.locator('#runArchive .run-result-card')).toHaveCount(0);
 });
 for(const offline of[false,true])test('Kampagnen-Navigation: Qualifying verwerfen, Abbruch bestätigen und neu laden'+(offline?' offline':''),async({page},info)=>{
  test.setTimeout(120000);await prepare(page,{offline});await qualifying(page);await openRaceMenu(page);

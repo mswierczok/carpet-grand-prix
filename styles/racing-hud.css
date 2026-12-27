@@ -733,11 +733,6 @@ body.racing-page {
   .hud-speed strong { font-size: 18px; }
 }
 
-#runWriteWarning {
-  position:absolute;bottom:32%;left:50%;transform:translateX(-50%);pointer-events:none;
-  background:#181e2ded;border-left:3px solid #ffbd51;color:white;padding:4px 8px;
-  font:700 12px/1.2 system-ui;text-align:center;width:max-content;max-width:85%;
-}
 #fireRocket:not([hidden]) {
   position:absolute; z-index:5; left:max(14px,env(safe-area-inset-left)); bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px);
   width:60px;height:60px;display:grid;place-items:center;align-content:center;

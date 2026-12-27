@@ -124,7 +124,7 @@ test("Streckenwelten: 21 Themen in echtem WebGL, Übersicht und Startansicht", a
       .locator("#arcadeCanvas")
       .screenshot({ path: `${output}/${info.project.name}-${id}-detail.png` });
     const views = id === "korea" ? [
-      ["downtown", [390,160,770], [745,46,540], "waterfront-and-ridge"],
+      ["downtown", [390,160,770], [745,46,540], "downtown"],
       ["ridge", [248,57,400], [215,44,55], "cliff"],
     ] : id === "russia" ? [
       ["cathedral", [730,75,495], [838,60,306], "onion-dome-cathedral"],

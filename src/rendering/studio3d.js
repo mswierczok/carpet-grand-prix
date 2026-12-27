@@ -83,6 +83,55 @@
   }
   const screen=`varying vec2 st;
     void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+  // Filter the already display-encoded framebuffer. No second colour transform,
+  // no history (or ghost images) across pauses, teleports and camera resets.
+  function motion(renderer){
+    const uniforms={image:{value:null},amount:{value:0},boost:{value:0},time:{value:0},slip:{value:0}};
+    const camera=new T.OrthographicCamera(-1,1,1,-1,0,1);
+    const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+      uniforms,depthTest:false,depthWrite:false,toneMapped:false,vertexShader:screen,
+      fragmentShader:`
+        varying vec2 st;
+        uniform sampler2D image;
+        uniform float amount, boost, time, slip;
+        void main(){
+          vec2 offset=st-vec2(.5,.57);
+          float edge=smoothstep(.22,.51,abs(offset.x))*(1.-smoothstep(.72,1.,st.y));
+          if(edge<.001) discard;
+          vec2 flow=vec2(offset.x+slip,offset.y);
+          vec2 uv=st;
+          uv.y+=boost*.0019*edge*sin(uv.x*110.+time*41.);
+          vec2 stepUV=flow*edge*amount*.028;
+          vec3 c=texture2D(image,uv).rgb*.32;
+          for(int i=1;i<=4;i++) c+=texture2D(image,uv-float(i)*stepUV).rgb*.17;
+          float angle=atan(flow.y,flow.x);
+          float line=pow(max(0.,cos(93.*angle+sin(angle*37.))),24.);
+          float dash=smoothstep(.6,.95,sin(length(flow)*26.-time*19.+angle*47.));
+          gl_FragColor=vec4(c+vec3(1.,.88,.65)*line*dash*edge*abs(amount)*.17,1.);
+        }`
+    }));
+    quad.frustumCulled=false;
+    let buffer;
+    function draw(amount,boost,time,slip){
+      if(Math.abs(amount)<.015)return;
+      const {width,height}=renderer.domElement;
+      if(buffer?.image.width!==width||buffer.image.height!==height){
+        buffer?.dispose();
+        buffer=new T.FramebufferTexture(width,height);
+        buffer.magFilter=buffer.minFilter=T.LinearFilter;
+        uniforms.image.value=buffer;
+      }
+      renderer.copyFramebufferToTexture(buffer);
+      uniforms.amount.value=amount;
+      uniforms.boost.value=boost;
+      uniforms.time.value=time;
+      uniforms.slip.value=slip;
+      const clear=renderer.autoClear;
+      renderer.autoClear=false;
+      try{renderer.render(quad,camera);}finally{renderer.autoClear=clear;}
+    }
+    return {draw,dispose(){buffer?.dispose();quad.geometry.dispose();quad.material.dispose();}};
+  }
   function pipeline(renderer,scene,camera,track){
     const volume=["england","canada","belgium","sweden"].includes(track);
     const color=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType});
@@ -166,5 +215,5 @@
       }
     };
   }
-  A.Studio3D={feedback,pipeline};
+  A.Studio3D={feedback,pipeline,motion};
 })();

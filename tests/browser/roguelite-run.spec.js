@@ -152,7 +152,7 @@ test('Roguelite: tatsächlich gewonnener PR55-Run bleibt mit allen vier Ergebnis
   await page.locator('[data-archive-tab="qualifying"]').click();await expect(page.locator('[data-archive-rows="qualifying"] tr')).toHaveCount(13);
   expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);await unchanged(page);
 });
-test('Roguelite: echte Niederlage, rote eigene Zeile, Reload-Schutz und Archiv beim neuen Run',async({page},info)=>{
+test('Roguelite: echte Niederlage, rote eigene Zeile, Reload-Schutz und Archivwechsel beim neuen Run',async({page},info)=>{
   test.setTimeout(300000); await prepare(page,{threeD:true}); await create(page); await confirmFirstRunAbility(page);
   const original=await current(page); await enterRace(page,'bahrain'); await page.locator('#startQualifying').click();
   // Driver personalities can now qualify behind the reference pilot. Drive an
@@ -176,11 +176,11 @@ test('Roguelite: echte Niederlage, rote eigene Zeile, Reload-Schutz und Archiv b
   await page.locator('#runOutcomeOpen').click(); await page.locator('#runNewAfterOutcome').click();
   await page.locator('#runRestartDialog button[value=prepare]').click(); await page.locator('#runChooseDriver').click(); await selectRunDriver(page, "d035");
   await page.locator('#runCreate').click();
-  const file=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key); expect(file.active.id).not.toBe(lost.id); expect(file.archive[0].id).toBe(lost.id);
-  await page.locator('[data-run-tab="results"]').click(); await expect(page.locator('#runArchive .run-result-card')).toHaveCount(1); await page.locator('#runArchive button').click(); await expect(page.locator('[data-archive-rows="race"] tr')).toHaveCount(13);
+  const file=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key); expect(file.active.id).not.toBe(lost.id); expect(file.archive).toEqual([]);
+  await page.locator('[data-run-tab="results"]').click(); await expect(page.locator('#runArchive .run-result-card')).toHaveCount(0);
   await unchanged(page);
 });
-test('Roguelite: fehlgeschlagene Speicherung blockiert den gewerteten Rennstart vor dem ersten Frame',async({page})=>{
+test('Roguelite: fehlgeschlagene Speicherung unterbricht den Rennstart nicht',async({page})=>{
   test.setTimeout(240000); await prepare(page); await create(page); await confirmFirstRunAbility(page);
   await enterRace(page,'bahrain'); await page.locator('#startQualifying').click(); await drive(page,true);
   const before=await page.evaluate(k=>localStorage.getItem(k),key);
@@ -190,10 +190,10 @@ test('Roguelite: fehlgeschlagene Speicherung blockiert den gewerteten Rennstart 
     Storage.prototype.setItem=function(name,value){if(name===k)throw Error('Test quota'); return original.call(this,name,value);};
   },key);
   await page.locator('#pause').click();
-  await expect(page.locator('[data-menu-screen="save"]')).toBeVisible();
+  await expect(page.locator('#raceSettings')).not.toHaveAttribute('open','');
   await page.clock.runFor(5000);
-  expect(await page.evaluate(()=>__driveSnapshot.paused)).toBe(true);
-  expect(await page.evaluate(()=>__driveSnapshot.race.elapsed)).toBe(0);
+  expect(await page.evaluate(()=>__driveSnapshot.paused)).toBe(false);
+  expect(await page.evaluate(()=>__driveSnapshot.race.elapsed)).toBeGreaterThan(0); await openRaceMenu(page,'save');
   expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
   const downloadEvent=page.waitForEvent('download'); await page.locator('#exportPOV').click();
   const download=await downloadEvent, exported=JSON.parse(readFileSync(await download.path(),'utf8'));

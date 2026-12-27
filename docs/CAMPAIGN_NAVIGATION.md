@@ -12,8 +12,8 @@ zeigt wieder den unveränderten bisherigen Run.
 
 Erst nach Fahrerwahl und Startbutton entsteht ein neuer Run mit neuer ID,
 neuem Seed und neuen einmalig gespeicherten Angeboten. Bahrain ist der Einstieg.
-Der alte Run einschließlich aller Ergebnisse wandert über die bestehende
-`RunStore.replace`-Logik ins Archiv. Ändert ein anderer Tab den Stand während
+Beim erfolgreichen Start ersetzt `RunStore.replace` den alten Run samt lokalem
+Archiv atomar. Ändert ein anderer Tab den Stand während
 der Vorbereitung, gilt die vorherige Bestätigung nicht für diesen neuen Stand.
 
 ## Rückweg im Renn-Pausenmenü

@@ -36,10 +36,10 @@ it('lässt sämtliche laufenden KI-/Aufholverläufe exakt erhalten und verkleine
  expect(saved.archive[0].campaign.completed).toEqual(archive[0].campaign.completed);
  expect(saved.archive[0].campaign.weekend.session.state.gaps.every(r=>r.points.length===1)).toBe(true);
 });
-it('verändert bei ausreichend Speicher auch die bisherige vollständige Timinghistorie nicht',()=>{
+it('verdichtet fertige Rennen bereits vor dem Quotenlimit',()=>{
  const p=prepare(states.finished);p.storage.setItem=(key,value)=>p.values.set(key,value);
  expect(A.RunStore.save(states.finished,{storage:p.storage,now:8000})).toBe(true);
- expect(A.RunStore.load(p.storage).game).toEqual({...states.finished,savedAt:8000});
+ expect(withoutHistory(A.RunStore.load(p.storage).game)).toEqual(withoutHistory({...states.finished,savedAt:8000})); expect(A.RunStore.sizes(JSON.parse(A.RunStore.raw(p.storage))).total).toBeLessThan(p.original.length);
 });
 it('behält den alten Stand bei anhaltend voller oder verweigerter Speicherung und nennt die Ursache',()=>{
  const p=prepare(states.finished);p.storage.setItem=p.quota;
@@ -60,4 +60,32 @@ it('wendet den gleichen sicheren Speicherversuch beim bestätigten Rückweg an',
  const p=prepare(states.finished),next=A.RunStore.returnToMenu(states.finished.campaign.weekend,{storage:p.storage,now:9000});
  expect(next).not.toBeNull();expect(next.campaign.completed).toEqual(states.finished.campaign.completed);expect(next.campaign.stage).toBe('interim');
  expect(next.campaign.weekend.session.state.gaps.every(r=>r.points.length===1)).toBe(true);
+});
+it('ersetzt ein volles lokales Run-Archiv atomar ohne Platz für einen weiteren Run',()=>{
+ const p=prepare(states.finished,[archived(states.finishing,'run-quota-live-0011'),archived(states.finishing,'run-quota-live-0012')]);
+ const next=A.RogueliteRun.create({id:'run-fresh-start-0001',seed:42,driverId:'d012',difficulty:'beginner'});
+ const S=A.RunStore;
+ expect(S.replace(next,p.original,{storage:{...p.storage,setItem:p.quota}})).toBe(false);
+ expect(S.raw(p.storage)).toBe(p.original);
+ expect(S.replace(next,p.original,{storage:p.storage})).toBe(true);
+ const saved=S.load(p.storage);
+ expect(saved.game.id).toBe(next.id);
+ expect(saved.archive).toEqual([]);
+ expect(p.storage.getItem('another-game')).toBe('unrelated-data');
+ expect(S.replace(next,p.original,{storage:p.storage})).toBe(false);
+});
+it('sichert verschachteltes Qualifying mit und ohne abgeschlossenes Archiv',()=>{
+ const R=A.RogueliteRun,S=A.RunStore;
+ const first=R.create({id:'run-qualifying-0001',seed:42,driverId:'d012',difficulty:'beginner'});
+ const run=R.beginRace(R.chooseAbility(first,first.startOffers[0]));
+ const weekend=A.RunWeekend.create(run);
+ weekend.startQualifying();
+ const live=R.capture(run,weekend.exportState());
+ for(const history of [[],[states.finished]]){
+  const p=prepare(run,history);
+  p.storage.setItem=(key,value)=>p.values.set(key,value);
+  expect(S.save(live,{storage:p.storage})).toBe(true);
+  expect(S.load(p.storage).game.campaign.weekend).toEqual(live.campaign.weekend);
+  expect(S.sizes(S.inspect(S.raw(p.storage))).checkpoint).toBeGreaterThan(100);
+ }
 });

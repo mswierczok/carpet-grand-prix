@@ -3,7 +3,7 @@
   const A = globalThis.CGPArcade;
   function attach(root, { getRun, setRun, getSession, onPause, onFinishResult }) {
     const el = id => root.querySelector("#" + id), S = A.RunStore;
-    let lastSave = 0, lastSaveOK = false, departing = false, finishingResult = false, archiveAtBoot = [];
+    let lastSaveOK = false, departing = false, finishingResult = false, archiveAtBoot = [];
     try { archiveAtBoot = S.inspect(S.raw()).archive; } catch { /* Boot errors remain visible; no storage is written. */ }
     root.querySelector(".back-link").href = "./run.html";
     root.querySelector(".back-link").textContent = "← Run-Map";
@@ -21,7 +21,6 @@
     }
     function save() {
       if (departing || !getRun()) return false;
-      lastSave = performance.now();
       try {
         const next = capture(), now = Date.now();
         lastSaveOK = S.save(next, { now });
@@ -30,7 +29,6 @@
         if (lastSaveOK) el("resultSaveStatus").hidden = true;
         return lastSaveOK;
       } catch (error) { lastSaveOK = false; el("povSaveStatus").textContent = "Run nicht gespeichert: " + error.message; return false; }
-      finally { el("runWriteWarning").hidden = lastSaveOK; }
     }
     function update() {
       const run = getRun(), done = run?.campaign.stage === "interim";
@@ -120,9 +118,11 @@
       } catch (error) { el("povSaveStatus").textContent = error.message; }
       finally { event.target.value = ""; }
     };
-    window.addEventListener("pagehide", save);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) { onPause(); save(); } });
-    return Object.freeze({ capture, save, changed, update, finishResult, autosave(now) { if (getRun() && now - lastSave >= 5000 && !getSession().snapshot().paused) save(); } });
+    // Mobile browsers often emit both events on a single navigation.
+    let hiddenSaved = false;
+    window.addEventListener("pagehide", () => { if (!hiddenSaved) save(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { onPause(); hiddenSaved = save(); } else hiddenSaved = false; });
+    return Object.freeze({ capture, save, changed, update, finishResult });
   }
   A.RunRaceUI = Object.freeze({ attach });
 })();

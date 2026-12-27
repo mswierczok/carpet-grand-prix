@@ -72,7 +72,7 @@
   Pflichtqualifying zurücksetzen. Nur `RunStore.returnToMenu` schreibt diesen
   Rückschritt atomar mit bekanntem Speichertoken. Normale Importe/Saves und der
   direkte Rennneustart bleiben gesperrt; nach Spieler-Zieleinlauf und bei
-  endgültigen Ergebnissen kein Rücksetzen. Ganze neue Runs archivieren den alten.
+  endgültigen Ergebnissen kein Rücksetzen. Ein bestätigter neuer Run ersetzt den alten samt lokalem Run-Archiv atomar.
   Details: `docs/CAMPAIGN_NAVIGATION.md`.
 - Kampagne, POV-Meisterschaft, POV-Werkstatt und freies Rennen getrennt
   erhalten. Speicherkennungen, IDs, Datenbank-Prüfsumme und validierte

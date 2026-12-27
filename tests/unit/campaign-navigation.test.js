@@ -37,7 +37,11 @@ it('erhält frühere Ergebnisse und das vollständige Run-Archiv beim Rückweg',
  w.startQualifying();const active=R.capture(next,w.exportState(),1000),{storage}=slot(good),S=A.RunStore;
  const other=R.create({id:'run-another-navigation-0001',seed:321,driverId:'d035'});
  expect(S.replace(other,S.raw(storage),{storage,now:1100})).toBe(true);
- const otherActive={...active,id:'run-navigation-next-0002'};expect(S.replace(otherActive,S.raw(storage),{storage,now:1200})).toBe(true);
+ const otherActive={...active,id:'run-navigation-next-0002'};
+ // Archives now originate from explicit backup imports, never a new campaign.
+ const backup={version:1,kind:'roguelite-save',active:otherActive,archive:[good]};
+ expect(S.replace(backup,S.raw(storage),{storage,now:1200})).toBe(true);
+ expect(S.load(storage).archive.map(r=>r.id)).toEqual([other.id,good.id]);
  const archive=clone(S.load(storage).archive),reset=S.returnToMenu(w.exportState(),{storage,now:1300});
  expect(reset.campaign.completed).toEqual(active.campaign.completed);expect(reset.route).toEqual(active.route);expect(reset.decisions).toEqual(active.decisions);
  expect(S.load(storage).archive).toEqual(archive);

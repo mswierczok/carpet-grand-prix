@@ -1,0 +1,105 @@
+[
+  {
+    "name": "dunes",
+    "drawCalls": 71,
+    "triangles": 32274,
+    "textures": 29,
+    "meshes": 194,
+    "visible": 182,
+    "submitted": 63,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 1,
+      "loaded": 1,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        1
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        1136.4,
+        1147.3
+      ],
+      [
+        1143.2,
+        1148.6
+      ],
+      [
+        1093.7,
+        1095.2
+      ],
+      [
+        1092.9,
+        1094
+      ],
+      [
+        1106.2,
+        1108.7
+      ],
+      [
+        1115.5,
+        1118.6
+      ]
+    ]
+  },
+  {
+    "name": "desert",
+    "drawCalls": 69,
+    "triangles": 31822,
+    "textures": 29,
+    "meshes": 194,
+    "visible": 181,
+    "submitted": 61,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 1,
+      "loaded": 1,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        1
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "side",
+    "drawCalls": 79,
+    "triangles": 34740,
+    "textures": 29,
+    "meshes": 194,
+    "visible": 182,
+    "submitted": 71,
+    "motion": {
+      "amount": 0.28595481081081087,
+      "zoom": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 1,
+      "loaded": 1,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        1
+      ],
+      "towers": 0
+    },
+    "times": []
+  }
+]

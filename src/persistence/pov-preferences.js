@@ -12,6 +12,8 @@
       if (value?.version === 1) {
         if (A.AIDifficulty.profiles.some((p) => p.id === value.difficulty)) defaults.difficulty = value.difficulty;
         if (["auto", "low", "medium", "high"].includes(value.quality)) defaults.quality = value.quality;
+        if (["auto","off","low","medium","high"].includes(value.motionBlur)) defaults.motionBlur=value.motionBlur;
+        if (typeof value.boostCamera==="boolean") defaults.boostCamera=value.boostCamera;
         if (typeof value.catchup === "boolean") defaults.catchup = value.catchup;
         if (isSteeringSensitivity(value.steeringSensitivity)) defaults.steeringSensitivity = value.steeringSensitivity;
       }
@@ -22,6 +24,8 @@
   function update(patch, storage) {
     for (const [name, value] of Object.entries(patch)) {
       if (name === "difficulty") A.AIDifficulty.get(value);
+      else if (name === "motionBlur" && ["auto","off","low","medium","high"].includes(value)) continue;
+      else if (name === "boostCamera" && typeof value === "boolean") continue;
       else if (name === "quality" && ["auto", "low", "medium", "high"].includes(value)) continue;
       else if (name === "catchup" && typeof value === "boolean") continue;
       else if (name === "steeringSensitivity" && isSteeringSensitivity(value)) continue;

@@ -278,7 +278,7 @@ test("Bahrain-Welt: doppelte Bodenwelle mit geschlossener Böschung", async ({ p
     banks.geometry.computeBoundingBox();
     return banks.geometry.boundingBox.max.y;
   });
-  expect(height).toBeCloseTo(4.6);
+  expect(height).toBeCloseTo(5.3);
   await page.locator("#arcadeCanvas").screenshot({
     path:info.outputPath("dunes.png"),
     style:"body *:not(#arcadeCanvas) { visibility: hidden } #arcadeCanvas { visibility: visible }",

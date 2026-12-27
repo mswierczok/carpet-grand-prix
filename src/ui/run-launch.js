@@ -701,7 +701,7 @@
       message("Der Spielstand wurde inzwischen geändert. Kehre zur aktuellen Kampagne zurück, bevor du neu beginnst.");
       return;
     }
-    if (previous !== null && resetConfirmedRaw === undefined && !confirm("Einen neuen Run beginnen? Der bisherige Run bleibt im Ergebnisarchiv erhalten.")) return;
+    if (previous !== null && resetConfirmedRaw === undefined && !confirm("Einen neuen Run beginnen? Der bisherige Run und sein lokales Archiv werden ersetzt.")) return;
     try {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0], prefs = A.POVPreferences.load();
       const next = R.create({
@@ -709,7 +709,7 @@
         difficulty: A.AIDifficulty.profiles.some(profile => profile.id === difficulty) ? difficulty : prefs.difficulty,
         catchup: catchup === "on" || (catchup !== "off" && prefs.catchup),
       });
-      if (!S.replace(next, previous)) { message("Start nicht gespeichert. Der bisherige Stand bleibt erhalten."); return; }
+      if (!S.replace(next, previous)) { message(S.lastError + " Der bisherige Stand bleibt erhalten."); return; }
       stored = S.load(); preparing = false; resetConfirmedRaw = undefined;
       message(""); render(); focusScreen();
     } catch (error) { message(error.message); }

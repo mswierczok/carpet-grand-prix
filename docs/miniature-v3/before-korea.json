@@ -1,0 +1,187 @@
+[
+  {
+    "name": "ridge",
+    "drawCalls": 61,
+    "triangles": 28959,
+    "textures": 27,
+    "meshes": 154,
+    "visible": 148,
+    "submitted": 54,
+    "times": []
+  },
+  {
+    "name": "cliff",
+    "drawCalls": 74,
+    "triangles": 37235,
+    "textures": 27,
+    "meshes": 154,
+    "visible": 148,
+    "submitted": 67,
+    "times": []
+  },
+  {
+    "name": "lookout",
+    "drawCalls": 68,
+    "triangles": 33875,
+    "textures": 27,
+    "meshes": 154,
+    "visible": 148,
+    "submitted": 61,
+    "times": []
+  },
+  {
+    "name": "arrival",
+    "drawCalls": 70,
+    "triangles": 34261,
+    "textures": 27,
+    "meshes": 154,
+    "visible": 148,
+    "submitted": 63,
+    "times": []
+  },
+  {
+    "name": "boulevard",
+    "drawCalls": 68,
+    "triangles": 35381,
+    "textures": 27,
+    "meshes": 154,
+    "visible": 150,
+    "submitted": 61,
+    "times": []
+  },
+  {
+    "name": "city",
+    "drawCalls": 65,
+    "triangles": 34881,
+    "textures": 27,
+    "meshes": 154,
+    "visible": 151,
+    "submitted": 58,
+    "times": [
+      [
+        937.9,
+        940
+      ],
+      [
+        1045.1,
+        1050.1
+      ],
+      [
+        938.5,
+        939.6
+      ],
+      [
+        964,
+        965.9
+      ],
+      [
+        937,
+        938.6
+      ],
+      [
+        970.6,
+        971.7
+      ]
+    ]
+  },
+  {
+    "name": "spire",
+    "drawCalls": 67,
+    "triangles": 33519,
+    "textures": 27,
+    "meshes": 154,
+    "visible": 150,
+    "submitted": 60,
+    "times": []
+  },
+  {
+    "name": "skyline",
+    "drawCalls": 67,
+    "triangles": 33519,
+    "textures": 27,
+    "meshes": 154,
+    "visible": 150,
+    "submitted": 60,
+    "times": []
+  },
+  {
+    "name": "turn",
+    "drawCalls": 63,
+    "triangles": 33191,
+    "textures": 27,
+    "meshes": 154,
+    "visible": 148,
+    "submitted": 56,
+    "times": []
+  },
+  {
+    "name": "boost",
+    "drawCalls": 67,
+    "triangles": 37005,
+    "textures": 27,
+    "meshes": 156,
+    "visible": 153,
+    "submitted": 60,
+    "times": [
+      [
+        939.7,
+        943.3
+      ],
+      [
+        1078,
+        1081.8
+      ],
+      [
+        1041.5,
+        1047.4
+      ],
+      [
+        989.4,
+        991.9
+      ],
+      [
+        958.4,
+        998.7
+      ],
+      [
+        968.5,
+        993.8
+      ]
+    ]
+  },
+  {
+    "name": "off",
+    "drawCalls": 65,
+    "triangles": 34881,
+    "textures": 27,
+    "meshes": 154,
+    "visible": 151,
+    "submitted": 58,
+    "times": [
+      [
+        911.9,
+        919.1
+      ],
+      [
+        968.2,
+        969.6
+      ],
+      [
+        917.7,
+        919.2
+      ],
+      [
+        922.1,
+        924.2
+      ],
+      [
+        967.4,
+        968.5
+      ],
+      [
+        909.5,
+        911.9
+      ]
+    ]
+  }
+]

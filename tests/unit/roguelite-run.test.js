@@ -95,7 +95,7 @@ it('bewahrt Angebote, Route, Entscheidungen, Ergebnisse und frühere Runs atomar
   expect(S.save(failed, { storage })).toBe(true); expect(S.save(initial, { storage })).toBe(false);
   const raw = S.raw(storage); expect(S.replace(initial, raw, { storage })).toBe(false); expect(S.raw(storage)).toBe(raw);
   const next = A.RogueliteRun.create({ id:'run-another-00000002',seed:123,driverId:'d035' });
-  expect(S.replace(next, raw, { storage })).toBe(true); expect(S.load(storage).archive[0]).toEqual({ ...failed, savedAt: expect.any(Number) });
+  expect(S.replace(next, raw, { storage })).toBe(true); expect(S.load(storage).archive).toEqual([]);
   expect(values.get('carpet_gp_campaign_v1')).toBe('alte Kampagne'); expect(values.get('carpet_gp_pov_game_v1')).toBe('Meisterschaft');
   const after = S.raw(storage); values.set(S.key, after + ' '); expect(S.save(next, { storage })).toBe(false);
   for (const text of ['{bad','{"version":99}']) { values.set(S.key,text); expect(S.load(storage).status).toBe('invalid'); expect(S.save(initial,{storage})).toBe(false); expect(values.get(S.key)).toBe(text); }
