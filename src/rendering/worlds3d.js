@@ -31,7 +31,7 @@
     }else if(england)sun.intensity=2.35;
     const root=new T.Group(),owned=[],zones=new Map(),clock={value:0};
     root.name="landscape-"+id;track.group.add(root);
-    const box=new T.BoxGeometry(),leaf=new T.SphereGeometry(.5,6,4),cone=new T.CylinderGeometry(.02,.5,1,7);
+    const box=new T.BoxGeometry(),leaf=new T.SphereGeometry(.5,6,4),cone=new T.CylinderGeometry(0,.5,1,5);
     const distantLeaf=new T.SphereGeometry(.5,4,2);
     owned.push(box,leaf,cone,distantLeaf);
     // Break the spherical outline into irregular clumps, shared by every tree.
@@ -74,7 +74,7 @@
     // Cull small cells first, then submit their instances together. The GPU
     // buffers only change when the set of visible cells (or their LOD) changes.
     const counts={solid:0,trim:0,leaves:0,fir:0};
-    const cellSize=104;
+    const cellSize=64;
     function part(type,x,y,z,w,h,d,c,rot=0,tilt=0){
       const a=Math.floor(x/cellSize),b=Math.floor(z/cellSize),key=a+":"+b;
       if(!zones.has(key))zones.set(key,{
@@ -450,6 +450,59 @@
     const conifers=stream("fir",cone,counts.fir),crowns=stream("leaves",leaf,counts.leaves);
     const farCrowns=stream("distant-leaves",distantLeaf,counts.leaves);
     const air=A.WorldWeather?.create(surface,materials,track,root,clock,lights,lanterns);
+    // The rope, road and terrain span the board. Frustum checks on their
+    // whole bounding boxes therefore reject almost nothing. Partition the
+    // index lists once, keeping the original vertices, UVs and normals.
+    const sections=[];
+    function partition(mesh){
+      const geometry=mesh.geometry,pos=geometry.attributes.position;
+      const source=geometry.index?.array;
+      const length=source?.length??pos.count;
+      if(length<600)return;
+      const cells=new Map();
+      for(let i=0;i<length;i+=3){
+        const a=source?source[i]:i,b=source?source[i+1]:i+1,c=source?source[i+2]:i+2;
+        const x=48*(Math.floor(pos.getX(a)/48)+.5);
+        const z=48*(Math.floor(pos.getZ(a)/48)+.5);
+        const key=x+":"+z;
+        if(!cells.has(key))cells.set(key,{x,z,radius:0,indices:[],active:false});
+        const cell=cells.get(key);
+        for(const v of [a,b,c]){
+          cell.indices.push(v);
+          cell.radius=Math.max(cell.radius,Math.hypot(pos.getX(v)-x,pos.getY(v)-13,pos.getZ(v)-z));
+        }
+      }
+      if(!source)geometry.setIndex(Array.from({length},(_,i)=>i));
+      const groups=Array.from(cells.values());
+      for(const cell of groups)cell.indices=new geometry.index.array.constructor(cell.indices);
+      sections.push({geometry,groups,first:true});
+    }
+    const names=new Set(["unchanged-rope","unchanged-offroad-corridor","unchanged-road",
+      "existing-bridge-underside","blended-ground","shallow-water","hillsides",
+      "layered-outcrops","lantern-row","masonry-and-glass"]);
+    for(const parent of [track.group,root]){
+      for(const item of parent.children)if(item.isMesh&&names.has(item.name))partition(item);
+    }
+    function submitSections(visible){
+      for(const section of sections){
+        const {geometry,groups}=section;
+        let dirty=section.first;
+        for(const cell of groups){
+          const show=visible(cell);
+          if(show!==cell.active)dirty=true;
+          cell.active=show;
+        }
+        if(!dirty)continue;
+        section.first=false;
+        let offset=0;
+        for(const cell of groups)if(cell.active){
+          geometry.index.array.set(cell.indices,offset);
+          offset+=cell.indices.length;
+        }
+        geometry.setDrawRange(0,offset);
+        geometry.index.needsUpdate=true;
+      }
+    }
     const forward=new T.Vector3();
     function update(camera,snapshot,over,quality,time){
       clock.value=time;
@@ -461,17 +514,25 @@
       // projection offset, camera pitch and the full bounding sphere.
       const tanHalf=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
       const margin=Math.hypot(1,tanHalf);
-      for(const q of zones.values()){
+      const visible=q=>{
+        if(over||quality==="high")return true; // Include reflected views and static shadow casters.
         const dx=q.x-camera.position.x,dz=q.z-camera.position.z;
-        const dist=Math.hypot(dx,dz);
-        if(!over){
-          const depth=dx*forward.x+dz*forward.z+(13-camera.position.y)*forward.y;
-          const lateral=Math.abs(dx*forward.z-dz*forward.x);
-          if(depth < -q.radius || lateral>depth*tanHalf+q.radius*margin)continue;
-          if(dist>Math.min(camera.far,scene.fog.far)+q.radius)continue;
-        }
+        const depth=dx*forward.x+dz*forward.z+(13-camera.position.y)*forward.y;
+        const lateral=Math.abs(dx*forward.z-dz*forward.x);
+        return depth>=-q.radius && lateral<=depth*tanHalf+q.radius*margin &&
+          Math.hypot(dx,dz)<=Math.min(camera.far,scene.fog.far)+q.radius;
+      };
+      submitSections(visible);
+      for(const item of root.children){
+        // A one-time directional shadow bake needs complete, stable geometry.
+        if(item.isInstancedMesh||item.name==="layered-outcrops"||item.name==="masonry-and-glass")
+          item.castShadow=quality==="high"&&item.name!==id+"-trim";
+      }
+      for(const q of zones.values()){
+        if(!visible(q))continue;
+        const dist=Math.hypot(q.x-camera.position.x,q.z-camera.position.z);
         q.near=!over&&dist<(quality==="low"?175:vines?192:225)+(q.near?25:0);
-        q.fine=quality==="high"||(!over&&dist<(quality==="low"?145:215)+(q.fine?30:0));
+        q.fine=quality==="high"||(!over&&dist<(quality==="low"?105:152)+(q.fine?30:0));
         structure?.include(q,"solid");
         conifers?.include(q,"fir");
         (q.fine?crowns:farCrowns)?.include(q,"leaves");
