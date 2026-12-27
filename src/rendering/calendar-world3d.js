@@ -173,48 +173,6 @@
     }
   }
 
-  function skyline(o,layout,bounds){
-    const sites=[];
-    const free=(x,y,w)=>x+w/2<bounds.maxX&&y+w/2<bounds.maxY&&
-      layout.clearance({x,y},w,w)>6 && [...layout.objects,...layout.passages].every(s=>
-        Math.hypot(s.at.x-x,s.at.y-y)>Math.hypot(s.w,s.d)/2+w*.72);
-    let count=0;
-    for(const [x,z] of [[562,330],[605,345],[562,390],[605,405],[777,375],[820,390],[863,375],
-      [906,405],[777,421],[863,444],[906,465],[906,510],[433,510],[433,555],
-      [734,600],[777,600],[734,645],[777,645],[906,735],[863,780],[820,790],[433,780],[476,792],[580,819],[630,819],[680,819],[730,819]]){
-      if(!free(x,z,29))continue;
-      sites.push({at:{x,y:z,ang:0},w:29,d:29});
-      const i=count++,h=55+(i*37)%95,c=["#346087","#487fa7","#41557c","#467989"][i%4];
-      const box=(dx,y,dz,w,t,d,color)=>o.block([x+dx,y,z+dz],[w,t,d],color,[0,0,0],"plain");
-      box(0,3,0,28,6,28,"#365065");
-      box(0,h/2,0,22,h,21,c);
-      box(5,h+3,0,12,8,19,"#9ccde2");
-      for(const side of [-1,1]){
-        box(side*9,h/2,0,2,h,22,"#aed9ea");
-        box(0,h/2,side*7,23,h,1.4,"#76bbd2");
-      }
-      for(let j=12;j<h;j+=11)box(0,j,0,22.6,1.8,21.6,j%3?"#8fc5e4":"#ffd28c");
-    }
-    // A continuous row of folded rock spires, each with a sloping crown.
-    for(let i=0;i<31;i++){
-      const x=48+i*28,z=bounds.minY+30+(i%3)*6,h=50+(i*53)%61+36*Math.sin(i*.34)**2;
-      if(!free(x,z,52)||layout.clearance({x,y:z+8},50,50)<6)continue;
-      sites.push({at:{x,y:z+4,ang:0},w:52,d:60});
-      const rock=new T.CylinderGeometry(5,25,h,7,3);
-      const points=rock.attributes.position;
-      for(let j=0;j<points.count;j++){
-        const u=points.getY(j)/h+.5, dx=points.getX(j), dz=points.getZ(j);
-        const fold=1+u*.36*Math.sin(i+dx*.42+dz*.13);
-        points.setXYZ(j,dx*fold+u*7*Math.cos(i),u*(h+dx*.65),dz*fold);
-      }
-      const faces=rock.toNonIndexed();
-      faces.computeVertexNormals();
-      o.part(faces,["#776d61","#90817c","#b69c81","#786f71"][i%4],[x,0,z]);
-      rock.dispose();faces.dispose();
-      course(o,[x,10,z+8],19,25,22,i%2?"#547459":"#45614c");
-    }
-    return sites;
-  }
   function viaduct(o,surface,layout,b){
     const brick="#bc502c", clay="#ed8245", shade="#813621", stone="#9b8168",
       trim="#ffcf90", slate="#423532", copper="#387267";
@@ -597,15 +555,9 @@
         0.1,
         1,
       );
-    let boardLayout=layout;
-    if(surface.id==="korea"&&surface.terrain){
-      const o=kit.object("waterfront-and-ridge");
-      const districts=skyline(o,layout,b);
-      boardLayout={...layout,objects:[...layout.objects,...districts]};
-      group.add(o.finish());
-      mesh(A.Terrain3D.embankment(surface,surface.terrain.rows.map(([a,,,d])=>[a,d]),.48),
-        materials.basic("#927157",{side:T.DoubleSide}),"cliff");
-    }
+    const city=surface.id==="korea"&&surface.terrain;
+    let landscape=city?A.Diorama3D.create(surface,materials,group,layout,b):null;
+    const boardLayout=city?{...layout,objects:[...layout.objects,...landscape.sites]}:layout;
     for (const s of [...layout.objects, ...layout.passages]) {
       if(!s.asset)continue;
       const o = kit.object(s.id, s.at);
@@ -647,6 +599,7 @@
       }
     group.add(kit.tracksideBoards(surface, boardLayout, config.room));
     group.add(kit.finishShadows());
+    if(!city)landscape=A.Diorama3D.create(surface,materials,group,layout,b);
     function overview(aspect, fov = 55) {
       if (room) {
         const pose = room.overview(aspect, fov);
@@ -668,7 +621,9 @@
       layout,
       config,
       overview,
+      landscape,
       update(camera, pose, over, snapshot) {
+        landscape.update(camera,over);
         // Furniture bounds are relative to the room floor, which lies below
         // the playing surface on the desk/bed variants. Never move the camera.
         roomCamera.position.x = camera.position.x;
@@ -696,6 +651,7 @@
       },
       dispose() {
         geometries.forEach((g) => g.dispose());
+        landscape.dispose();
         kit.dispose();
         roomKit?.dispose();
         assets.dispose();

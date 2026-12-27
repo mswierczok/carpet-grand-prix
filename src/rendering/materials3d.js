@@ -219,6 +219,30 @@
     }
     return Object.freeze({
       maps,metal,
+      terrain(fade=false,strata=false){
+        const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,
+          ...grain,roughness:.94,normalScale:new T.Vector2(.65,.65),
+          aoMap:grain.roughnessMap,aoMapIntensity:.7,transparent:fade,depthWrite:!fade});
+        // Weathered bedding follows world height across adjacent rock faces.
+        // Reuse the relief atlas for mineral grain and broken fault lines.
+        if(strata)m.onBeforeCompile=shader=>{
+          shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`
+            #include <color_fragment>
+            vec3 p = cameraPosition - (vec4(vViewPosition,0.) * viewMatrix).xyz;
+            vec2 faultUV=vec2(p.x+.57*p.z, p.y+.19*p.x-.07*p.z);
+            float coarse=texture2D(roughnessMap,faultUV/85.).b;
+            float chips=texture2D(roughnessMap,faultUV/18.).b;
+            float layer=fract(faultUV.y*.17+coarse*1.6+chips*.36);
+            float seam=smoothstep(.04,.16,layer)*(1.-smoothstep(.75,1.,layer));
+            diffuseColor.rgb*=clamp(.65+seam*.43+(chips-.5)*1.6+(coarse-.5)*1.4,.42,1.52);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.155,.069),
+              .55*(1.-smoothstep(3.,34.,p.y+coarse*16.)));
+          `);
+        };
+        m.forceSinglePass=true;
+        m.userData.terrain=true;
+        materials.push(m);return m;
+      },
       sun,
       daylight,
       lit,
@@ -227,7 +251,7 @@
       canvasTexture,
       setQuality(quality) {
         for(const m of materials){
-          if(!m.isMeshPhongMaterial||!m.map)continue;
+          if(!m.userData.terrain&&(!m.isMeshPhongMaterial||!m.map))continue;
           const normal=quality==="low"?null:grain.normalMap;
           if(m.normalMap!==normal){m.normalMap=normal;m.needsUpdate=true;}
         }

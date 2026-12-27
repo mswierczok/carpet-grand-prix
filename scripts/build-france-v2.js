@@ -67,11 +67,14 @@ ${variants}
   const bh=CGPArcadeData.tracks.bahrain;
   CGPArcadeData.bahrainV2=freeze({...bh,pov:{...bh.pov,revision:2,
     terrain:[[1380,1450,1450,1520,3.8],[1520,1595,1595,1670,4.6]]}});
+  CGPArcadeData.bahrainV3=freeze({...bh,pov:{...bh.pov,revision:3,
+    terrain:[[1380,1450,1450,1520,4.4],[1520,1595,1595,1670,5.3]]}});
   CGPArcadeData.koreaV3=freeze({...CGPArcadeData.tracks.korea,bridgeU:${JSON.stringify(korea3.bridgeU)},pov:${JSON.stringify(korea3.pov)}});
   CGPArcadeData.koreaBoundaryV3=freeze(${JSON.stringify(boundaryData(korea3))});
-  CGPArcadeData.latestCircuit=freeze({japan:4,korea:3,bahrain:2,france:2});
+  CGPArcadeData.latestCircuit=freeze({japan:4,korea:3,bahrain:3,france:2});
   CGPArcadeData.circuits=freeze({bahrain:CGPArcadeData.bahrainV2,france:CGPArcadeData.franceV2,japan:CGPArcadeData.japanV2,korea:CGPArcadeData.koreaV2});
   CGPArcadeData.course=(id,version)=>version===4&&id==="japan"?CGPArcadeData.japanV4:
+    version===3&&id==="bahrain"?CGPArcadeData.bahrainV3:
     version===3&&id==="korea"?CGPArcadeData.koreaV3:
     version===3&&id==="japan"?CGPArcadeData.japanV3:
     version===2?CGPArcadeData.circuits[id]:undefined;

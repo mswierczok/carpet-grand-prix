@@ -5,7 +5,7 @@
   function create(canvas, surface, options = {}) {
     const webgl = canvas.getContext("webgl2", {
       antialias: true,
-      alpha: false,
+      alpha: true,
       powerPreference: "high-performance",
     });
     if (!webgl) throw Error("WebGL 2 ist auf diesem Gerät nicht verfügbar.");
@@ -13,7 +13,7 @@
       canvas,
       context: webgl,
       antialias: true,
-      alpha: false,
+      alpha: true,
     });
     renderer.toneMapping=T.ACESFilmicToneMapping;
     renderer.toneMappingExposure=.92;
@@ -107,6 +107,7 @@
       light.castShadow = quality !== "low";
       renderer.shadowMap.enabled = light.castShadow;
       materials.setQuality(quality);
+      track.landscape?.setQuality(quality);
     }
     function resize() {
       const rect = canvas.getBoundingClientRect(),
@@ -243,6 +244,7 @@
       },
       diagnostics() {
         return {
+          detail:track.landscape?.stats(),
           motion:{amount,zoom,fov:camera.fov},
           targets:studio?.targets()||[],
           drawCalls: renderer.info.render.calls,

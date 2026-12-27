@@ -43,8 +43,6 @@
       return g;
     }
     if (surface.terrain) {
-      mesh(A.Terrain3D.embankment(surface,surface.terrain.rows.map(([a,,,d])=>[a,d]),2.5),
-        materials.basic("#d3af75",{side:T.DoubleSide}),"sand-banks");
       // Preserve the full flat pit apron under the elevated strip.
       mesh(uvScale(A.Tracks3D.boundaryGeometry({...surface,bridge:null},.025),9/32),
         materials.lit(sceneConfig.materials.shoulderTint,maps.carpet),"pit-apron");
@@ -432,7 +430,9 @@
     group.add(greens);
     group.add(kit.tracksideBoards(surface, layout, sceneConfig.room));
     group.add(kit.finishShadows());
+    const landscape=A.Diorama3D.create(surface,materials,group,layout);
     function update(camera, pose, overview, snapshot) {
+      landscape.update(camera,overview);
       room.update(camera, overview);
       A.IllustratedKit3D.updateVisibility(guards, camera, overview);
       const race = snapshot.race,
@@ -447,6 +447,7 @@
       group,
       update,
       layout,
+      landscape,
       overview: room.overview,
       diagnostics() {
         return {
@@ -467,6 +468,7 @@
       },
       dispose() {
         geometries.forEach((g) => g.dispose());
+        landscape.dispose();
         kit.dispose();
         assets.dispose();
       },

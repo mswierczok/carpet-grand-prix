@@ -2,13 +2,14 @@ import {it,expect} from "vitest";
 import {loadArcade} from "../helpers/arcade.js";
 
 const {api:A,data}=loadArcade({race:true});
-it.each([["bahrain",2],["korea",3]])("%s – Profil, Startfeld, Qualifikation und alte Wochenenden", (id,version)=>{
+it.each([["bahrain",3],["korea",3]])("%s – Profil, Startfeld, Qualifikation und alte Wochenenden", (id,version)=>{
   const track=data.tracks[id], current=A.RaceWeekend.create(track);
   const old=A.RaceWeekend.create(track,{circuit:version-1});
   const s=current.surface;
   expect(current.exportState().config.circuit).toBe(version);
   expect(s.g.len).toBeCloseTo(old.surface.g.len,6);
-  expect(A.RaceWeekend.restore(old.exportState()).surface.terrain).toBeUndefined();
+  expect(A.RaceWeekend.restore(old.exportState()).surface.terrain?.rows).toEqual(old.surface.terrain?.rows);
+  if(id==="bahrain")expect(old.surface.bridge.heightAt(1450)).toBe(3.8);
   expect(current.snapshot().entries).toHaveLength(13);
   for(const {car} of current.snapshot().entries){
     expect(s.boundary.blocksFootprint(A.VehicleContacts.footprint(car,current.parameters),car.s)).toBe(false);

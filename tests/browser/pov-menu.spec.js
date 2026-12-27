@@ -131,7 +131,7 @@ test("Hauptmenü: Fortsetzen erhält Ergebnis, Evententscheidung und gewähltes 
   expect(await stored(page)).toBe(raw);
 });
 
-test("Hauptmenü: neuer Start bestätigt zuerst, Abbruch erhält den Run, neuer Start archiviert ihn", async ({ page }) => {
+test("Hauptmenü: neuer Start bestätigt zuerst, Abbruch erhält den Run, neuer Start ersetzt Run und Archiv", async ({ page }) => {
   const active = qualifyingRun(), raw = fixture(active, [wonSave.active]);
   await seed(page, raw);
   const start = () => page.getByRole("link", { name: "Kampagne starten", exact: true }).click();
@@ -161,7 +161,7 @@ test("Hauptmenü: neuer Start bestätigt zuerst, Abbruch erhält den Run, neuer 
   const after = JSON.parse(await stored(page));
   expect(after.active.id).not.toBe(active.id);
   expect(after.active.campaign.driverId).toBe("d035");
-  expect(after.archive).toEqual([wonSave.active, active]);
+  expect(after.archive).toEqual([]);
   await unchangedLegacy(page);
 });
 
