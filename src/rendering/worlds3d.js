@@ -26,10 +26,11 @@
       sky.color.set("#99bafa");sky.groundColor.set("#925b88");sky.intensity=2.08;
       sun.intensity=1.68;
       scene.background.set("#11172f");scene.fog.color.set("#14213b");
-    }else if(snow){
-      sky.color.set("#d1e5ff");scene.fog.color.set("#cbd5eb");
+
     }else if(england)sun.intensity=2.35;
     const root=new T.Group(),owned=[],zones=new Map(),clock={value:0};
+    const dome=snow?A.Winter3D.evening(scene,sun,sky,owned):null;
+    const needles=snow?A.Winter3D.needles(materials):null;
     root.name="landscape-"+id;track.group.add(root);
     const box=new T.BoxGeometry(),leaf=new T.SphereGeometry(.5,9,6),cone=new T.CylinderGeometry(0,.5,1,5);
     const distantLeaf=new T.SphereGeometry(.5,6,4);
@@ -85,7 +86,7 @@
     }
     // Cull small cells first, then submit their instances together. The GPU
     // buffers only change when the set of visible cells (or their LOD) changes.
-    const counts={solid:0,trunk:0,trim:0,cap:0,leaves:0,crown:0,fir:0,pine:0,farPine:0};
+    const counts={solid:0,trunk:0,trim:0,cap:0,leaves:0,crown:0,fir:0,pine:0,farPine:0,forest:0};
     const cellSize=64;
     function part(type,x,y,z,w,h,d,c,rot=0,tilt=0,anchorX=x,anchorZ=z){
       if(type==="trim"&&w>2&&d>1)type="cap";
@@ -109,9 +110,9 @@
       return {matrices,colors,count:list.length};
     }
     const streams=[];
-    function stream(kind,geometry,capacity){
+    function stream(kind,geometry,capacity,override){
       if(!capacity)return null;
-      const m=new T.InstancedMesh(geometry,geometry===leaf||geometry===cone||geometry===distantLeaf?foliage:paint,capacity);
+      const m=new T.InstancedMesh(geometry,override||(geometry===leaf||geometry===cone||geometry===distantLeaf?foliage:paint),capacity);
       m.name=id+"-"+kind;m.castShadow=kind!=="trim";m.receiveShadow=true;
       // The visible prefix moves across the board. A cached sphere of the
       // previous frame would incorrectly reject newly visible instances.
@@ -205,6 +206,7 @@
     const brush=occlusion.getContext("2d");
     const spanX=east-west+320,spanZ=south-north+320;
     brush.setTransform(768/spanX,0,0,-768/spanZ,(160-west)*768/spanX,(south+160)*768/spanZ);
+    const forestShade=snow?A.Winter3D.shadows(brush,needles,materials,west,north,spanX,spanZ):null;
     function contact(x,z,w,d,rotation=0){
       brush.save();brush.translate(x,z);brush.rotate(rotation);brush.scale(w,d);
       const grad=brush.createRadialGradient(0,0,.05,0,0,1);
@@ -271,25 +273,25 @@
         part("solid",p.x,h-.11,p.y,1.46,.4,2*r,i%3?"#946640":"#ae8358",-p.ang);
       }
     }
+    function forest(x,y,z,h,width,i,key="farPine"){
+      for(const a of [i,i+Math.PI/2])
+        part(key,x,y+h*.5,z,width,h,width,i%3?"#ffffff":"#cadbec",a);
+    }
     function tree(x,y,z,i,h){
       const evergreen=snow||vines||italy&&i%2;
       contact(x,z,h*.39,h*.35);
       part("trunk",x,y+h*.21,z,h*.072,h*.59,h*.067,evergreen?"#544538":"#694328",i);
       if(evergreen){
-        if(snow&&i%5===0){
-          for(let j=0;j<5;j++)part("trim",x+sin(j)*2,y+h*.48+j,z+cos(j)*2,.66,h*.49,.66,"#564940",j,.48);
+        if(snow){
+          const width=h*(.51+.16*noise(i,9));
+          part("pine",x,y+h*.5,z,width,h,width,"#ffffff",i);
+          forest(x,y,z,h,width,i);
+          forestShade.cast(x,z,h);
           return;
         }
-        if(snow){
-          // Two nested cones preserve both the dark skirt and the snow cap
-          // beyond the nearest cells. The church spire is never substituted.
-          part("farPine",x,y+h*.58,z,h*.55,h*.91,h*.55,"#285440",i);
-          part("farPine",x,y+h*.65,z,h*.53,h*.83,h*.53,"#f1f7ff",i);
-        }
         for(let j=0;j<3;j++){
-          const w=h*(snow ? 0.53:.23)*(1-.18*j),top=y+h*(.38+.2*j);
-          part(snow?"pine":"fir",x,top,z,w,h*.51,w,"#285440",i);
-          if(snow)part("pine",x,top+h*.065,z,w*.88,h*.45,w*.88,"#f1f7ff",i);
+          const w=h*.23*(1-.18*j),top=y+h*(.38+.2*j);
+          part("fir",x,top,z,w,h*.51,w,"#285440",i);
         }
       }else{
         const c=autumn?["#c3481f","#e78b19","#a5a139","#f3bd38","#a9341e","#5c7935"][i%6]
@@ -312,9 +314,9 @@
       if(desert){
         if(i%3)continue;
         for(let j=0;j<5;j++)part("trim",p.x+sin(j)*1.7,y+1,p.y+cos(j)*1.6,1,4+4*n,.85,"#bb8d42",j,.55);
-      }else if(autumn||england&&i%2===0||snow&&i%2===0||vines&&i%6===0||
+      }else if(autumn||england&&i%2===0||snow&&i%3!==0||vines&&i%6===0||
           italy&&i%4===0||city&&i%4===0&&s<1550){
-        tree(p.x,y,p.y,i,Math.min(gap*1.5,autumn?20+28*n:12+21*n));
+        tree(p.x,y,p.y,i,snow?Math.min(gap*2.7,34+36*n):Math.min(gap*1.5,autumn?20+28*n:12+21*n));
       }
       if((autumn||desert||italy)&&i%4===0&&gap>18){
         contact(p.x,p.y,21,19);
@@ -500,7 +502,9 @@
           materials.daylight(shader);
           shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",`
             float recess=1.-smoothstep(.0,.13,vMapUv.y);
-            outgoingLight*=1.-recess*.24;
+            outgoingLight*=1.-recess*${snow?".41":".24"};
+            ${snow?`float snowLine=smoothstep(.979,.997,vMapUv.y+.012*sin(71.*vMapUv.x));
+              outgoingLight=mix(outgoingLight,vec3(.69,.75,.9),snowLine);`:""}
             ${night?`vec3 glow=texture2D(map,vec2(vMapUv.x,.18)).rgb;
               outgoingLight+=glow*.23*(1.-smoothstep(.18,.47,vMapUv.y));`:""}
             #include <opaque_fragment>`);
@@ -516,12 +520,35 @@
         part("solid",p.x,b.height+11.96,p.y,4.2,.65,3.8,"#f7faff",-p.ang);
       }
     }
+    let nearTrees,farTrees;
+    if(snow){
+      for(let i=0;i<g.len/18;i++)for(const side of [-1,1]){
+        const p=surface.at(i*18,side*(r+52+98*noise(i,side+9)));
+        const {y,gap}=field(p.x,p.y);
+        if(gap<32||lots.some(l=>Math.hypot(l.x-p.x,l.z-p.y)<l.radius+14))continue;
+        const h=35+40*noise(i,side);
+        forest(p.x,y,p.y,h,h*.60,i,"forest");
+        contact(p.x,p.y,h*.4,h*.38);
+      }
+      const close=A.Winter3D.branches(),flat=new T.PlaneGeometry();
+      owned.push(close,flat);
+      nearTrees=stream("spruce",close,counts.pine,needles);
+      farTrees=stream("groves",flat,counts.farPine+counts.forest,needles);
+      A.Winter3D.drift(paint);
+    }
     const structure=stream("solid",box,counts.solid),trim=stream("trim",box,counts.trim);
     const caps=stream("cap",cap,counts.cap);
     const stems=stream("trunk",trunk,counts.trunk),farStems=stream("far-trunk",box,counts.trunk);
-    const conifers=stream("fir",cone,counts.fir+counts.pine),crowns=stream("leaves",leaf,counts.leaves);
+    const conifers=stream("fir",cone,counts.fir),crowns=stream("leaves",leaf,counts.leaves);
     const farCrowns=stream("distant-leaves",distantLeaf,counts.crown);
     const air=A.WorldWeather?.create(surface,materials,track,root,clock,lights,lanterns);
+    if(snow){
+      const verge=track.group.getObjectByName("unchanged-offroad-corridor");
+      verge.material=materials.lit("#c2d4eb");
+      for(const b of surface.bridge.specs)forestShade.underpass(surface.at(b.under),r);
+      forestShade.apply(verge.material);
+      forestShade.apply(track.group.getObjectByName("unchanged-road").material);
+    }
     // The rope, road and terrain span the board. Frustum checks on their
     // whole bounding boxes therefore reject almost nothing. Partition the
     // index lists once, keeping the original vertices, UVs and normals.
@@ -633,8 +660,9 @@
     const forward=new T.Vector3();
     function update(camera,snapshot,over,quality,time){
       clock.value=time;
+      if(dome){dome.position.copy(camera.position);dome.visible=!over;}
       if(!over&&(night||snow)){
-        scene.fog.near=night?46:68;scene.fog.far=night?315:495;
+        scene.fog.near=night?46:68;scene.fog.far=night?315:385;
       }
       camera.getWorldDirection(forward);
       // Conservative horizontal view cone. The margin covers the vertical
@@ -649,7 +677,7 @@
         return depth>=-q.radius && lateral<=depth*tanHalf+q.radius*margin &&
           Math.hypot(dx,dz)<=Math.min(camera.far,scene.fog.far)+q.radius;
       };
-      strength.value=quality==="low"?.28:night?.33:.43;
+      strength.value=snow?(quality==="low"?.44:.59):quality==="low"?.28:night?.33:.43;
       submitSections(visible,camera,quality,over);
       for(const item of root.children){
         // A one-time directional shadow bake needs complete, stable geometry.
@@ -662,9 +690,12 @@
         q.near=!over&&dist<(quality==="low"?175:vines?192:225)+(q.near?25:0);
         q.fine=!over&&dist<(quality==="low"?67:quality==="high"?190:105)+(q.fine?16:0);
         structure?.include(q,"solid");
-        (q.fine?stems:farStems)?.include(q,"trunk");
+        if(!snow||q.fine)(q.fine?stems:farStems)?.include(q,"trunk");
         conifers?.include(q,"fir");
-        if(snow)conifers?.include(q,q.fine?"pine":"farPine");
+        if(snow){
+          (q.fine?nearTrees:farTrees)?.include(q,q.fine?"pine":"farPine");
+          farTrees?.include(q,"forest");
+        }
         (q.fine?crowns:farCrowns)?.include(q,q.fine?"leaves":"crown");
         if(q.near){trim?.include(q,"trim");caps?.include(q,"cap");}
       }
