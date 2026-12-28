@@ -9,8 +9,8 @@ it('plant auf allen 22 Strecken eine gemeinsame sichere stehende Anfahrt ohne Pi
     expect(A.PitLane.contains(surface,car)).toBe(false);
   }
 });
-it('startet die einzige Zeit erst an der Linie, beendet sie beim zweiten Überqueren und überlebt Reload ohne zweite versteckte Runde',()=>{
-  const {api:A}=loadArcade({race:true}),weekend=A.QualifyingSession.create(A.TrackCatalog.get('bahrain'),{circuit:3,landscape:1,playerTeam:'t13',performance:A.VehiclePerformance.campaign,difficulty:'expert'});
+it.each([1,2])('Bahrain Gelände v%i startet die einzige Zeit erst an der Linie, beendet sie beim zweiten Überqueren und überlebt Reload ohne zweite versteckte Runde',landscape=>{
+  const {api:A}=loadArcade({race:true}),weekend=A.QualifyingSession.create(A.TrackCatalog.get('bahrain'),{circuit:3,landscape,playerTeam:'t13',performance:A.VehiclePerformance.campaign,difficulty:'expert'});
   weekend.pause(false);expect(weekend.snapshot().car.speed).toBe(0);
   expect(weekend.snapshot().car.s).toBeLessThan(-100);
   const display=A.RacePresentation.create({track:()=>weekend.surface});expect(display.update(weekend.snapshot()).lap).toBe('ANFAHRT');
@@ -30,10 +30,13 @@ it('startet die einzige Zeit erst an der Linie, beendet sie beim zweiten Überqu
   expect(display.update(q).lap).toBe('QUALIFYING ABGESCHLOSSEN');
   for(const row of q.qualifying.standings){expect(row.completed).toBe(1);expect(row.laps).toHaveLength(1);expect(row.bestLap).toBe(row.laps[0]);expect(row.bestLap).toBe(q.entries.find(e=>e.id===row.id).timing.lastLap.seconds);}
   const profiles=q.entries.map(e=>[e.id,e.performance]);
-  const native=A.RaceWeekend.create(A.TrackCatalog.get('bahrain'),{playerTeam:'t13',performance:A.VehiclePerformance.campaign,difficulty:'expert'});native.startQualifying();
+  const native=A.RaceWeekend.create(A.TrackCatalog.get('bahrain'),{landscape:landscape===1?1:undefined,playerTeam:'t13',performance:A.VehiclePerformance.campaign,difficulty:'expert'});native.startQualifying();
   // Compose a valid weekend checkpoint using the ACTUAL finished native
   // qualifying session above; no times, cars or sector states are invented.
   const checkpoint=native.exportState();checkpoint.session=weekend.exportState();
+  const mixed=structuredClone(checkpoint);
+  mixed.config.landscape=landscape===1?2:1;
+  expect(()=>A.RaceWeekend.restore(mixed)).toThrow();
   const loaded=A.RaceWeekend.restore(checkpoint);loaded.advance({},0);
   expect(loaded.snapshot().entries.map(e=>[e.id,e.performance]).sort()).toEqual(profiles.sort());
   expect(loaded.snapshot().paused).toBe(true);expect(loaded.snapshot().race.phase).toBe('grid');expect(loaded.acceptQualifying()).toBe(false);
