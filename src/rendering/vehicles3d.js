@@ -2,7 +2,7 @@
   "use strict";
   const A = globalThis.CGPArcade,
     T = globalThis.CGPThree;
-  function create(materials) {
+  function create(materials, enhancedContact=false) {
     const group = new T.Group(),
       model = new T.Group();
     group.add(model);
@@ -50,7 +50,7 @@
         .replace("#include <map_fragment>", `
           float contact = texture2D(map, vMapUv).a;
           float projected = texture2D(map, vMapUv + vOffset * 1.12).a;
-          diffuseColor.a = 1.0 - (1.0 - contact * 0.84) * (1.0 - projected * 0.52);`);
+          diffuseColor.a = 1.0 - (1.0 - contact * ${enhancedContact?"0.93":"0.84"}) * (1.0 - projected * 0.52);`);
     };
     const shadow = new T.Mesh(geometry(new T.PlaneGeometry(18, 12)), shade);
     shadow.rotation.x = -Math.PI / 2;

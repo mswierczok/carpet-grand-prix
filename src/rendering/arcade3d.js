@@ -67,7 +67,7 @@
     const motion=A.Studio3D.motion(renderer);
     const speedView=A.Studio3D.createSpeedView();
     const track = A.Tracks3D.create(surface, materials),
-      vehicle = A.Vehicles3D.create(materials);
+      vehicle = A.Vehicles3D.create(materials,A.Worlds3D?.supports(surface.id));
     scene.add(track.group, vehicle.group);
     const world=A.Worlds3D?.create(surface,materials,track,scene,light);
     const effects=A.Studio3D.feedback(scene);

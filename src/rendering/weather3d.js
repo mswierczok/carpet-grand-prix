@@ -50,10 +50,123 @@
           #include <opaque_fragment>`);
     };
   }
+  // Four local world-space rectangles share one alpha atlas. A tyre width
+  // occupies about three texels at the default resolution. No per-lap arrays.
+  function sandRoad(surface,track,materials){
+    const road=track.group.getObjectByName("unchanged-carpet-road").material;
+    const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+
+    const zones=[[1525,0,190,0],[625,6,36,14],[2180,-9,24,12],[2970,11,45,11]].map(([s,l,w,h],i)=>{
+      const p=surface.at(s,l);
+      return {x:p.x,z:p.y,dx:Math.cos(p.ang),dz:Math.sin(p.ang),w,h,i};
+    });
+    function local(q,x,z){
+      const a=x-q.x,b=z-q.z;
+      return [a*q.dx+b*q.dz,b*q.dx-a*q.dz];
+    }
+    function region(s,x,z){
+      const d=Math.abs(surface.gap(s,1525));
+      if(d<169)return 0;
+      for(let i=1;i<4;i++){
+        const q=zones[i],[a,b]=local(q,x,z);
+        const t=b+1.6*Math.sin(a*.32)+1.2*Math.sin(a*.63+b*.24);
+        if((a/q.w)**2+(t/q.h)**2<1)return i;
+      }
+      return -1;
+    }
+    // Fit the whole curved dune sector, including the shoulders.
+    function uv(q,a,b){
+      return q.i===0?[.5+a/400,.3+b/200]:[(q.i-.5+a/130)/3,.8+b/135];
+    }
+    const mask=materials.canvasTexture(canvas);
+    mask.generateMipmaps=false;mask.minFilter=T.LinearFilter;
+    const texel=new T.Vector2();
+    function resize(n){
+      if(n===canvas.width)return;
+      const copy=document.createElement("canvas");
+      copy.width=canvas.width;copy.height=canvas.height;
+      copy.getContext("2d").drawImage(canvas,0,0);
+      canvas.width=n;canvas.height=n/2;
+      ctx.drawImage(copy,0,0,n,n/2);
+      ctx.lineCap="round";
+      mask.dispose();mask.needsUpdate=true;
+      texel.set(1/n,2/n);
+    }
+    resize(1024);
+    const base=road.onBeforeCompile;
+    road.customProgramCacheKey=()=>"drift-and-ruts";
+    road.onBeforeCompile=shader=>{
+      base(shader);
+      Object.assign(shader.uniforms,{ruts:{value:mask},stepUV:{value:texel}});
+      const patches=zones.map((q,i)=>{
+        const [u,v]=uv(q,0,0);
+        return `{
+          vec2 offset=vRoadPosition-vec2(${q.x},${q.z});
+          vec2 a=mat2(${q.dx},${-q.dz},${q.dz},${q.dx})*offset;
+          float b=a.y+1.6*sin(a.x*.32)+1.2*sin(a.x*.63+a.y*.24);
+          float cover=${i?`1.-smoothstep(.76,1.19,length(vec2(a.x,b)/vec2(${q.w}.,${q.h}.))+grit*.5+fleck*.7)`
+            :"1.-smoothstep(148.,189.,abs(vCourse.x-1525.)+5.*sin(a.y*.48)+fleck*12.)"};
+          if(cover>sand){sand=cover;stamp=vec2(${u},${v})+a/vec2(${i?"390.,135.":"400.,200."});}
+        }`;
+      }).join("\n");
+      shader.fragmentShader="uniform sampler2D ruts; uniform vec2 stepUV;\n"+shader.fragmentShader.replace(
+        "#include <lights_phong_fragment>",`
+        float sand=0.;vec2 stamp=vec2(0.);
+        ${patches}
+        if(sand>0.){
+          float rut=texture2D(ruts,stamp).a;
+          float lip=texture2D(ruts,stamp+stepUV).a-texture2D(ruts,stamp-stepUV).a;
+          float wave=sin(vRoadPosition.x*2.7+sin(vRoadPosition.y*.66)+fleck*2.);
+          vec3 grain=mix(vec3(.58,.32,.115),vec3(.92,.67,.34),clamp(.47+fleck*1.6+grit,0.,1.));
+          grain*=1.+wave*.067+grit*.45-rut*.53+lip*.46;
+          grain*=.76+.24*smoothstep(0.,2.,rim);
+          diffuseColor.rgb=mix(diffuseColor.rgb,grain,sand);
+        }
+        #include <lights_phong_fragment>`);
+    };
+    const previous=new Map();
+    let last=-1;
+    function update(snapshot,quality){
+      const time=snapshot.race?.elapsed??0;
+      if(time<last){
+        previous.clear();ctx.clearRect(0,0,canvas.width,canvas.height);mask.needsUpdate=true;
+      }
+      if(snapshot.paused||time===last)return;
+      last=time;
+      resize(quality==="low"?512:quality==="high"?2048:1024);
+      let dirty=false;
+      for(const entry of snapshot.visibleEntries||snapshot.entries||[]){
+        const v=entry.player?snapshot.visual:entry.visual;
+        if(!v)continue;
+        let points=previous.get(entry.id);
+        if(!points){points=Array.from({length:4},()=>({zone:-1}));previous.set(entry.id,points);}
+        const dx=Math.cos(v.heading),dz=Math.sin(v.heading);
+        for(let i=0;i<4;i++){
+          const axle=(i<2?-4.03:3.14)*Math.cos(v.pitch||0),side=i%2?2.1:-2.1;
+          const x=v.x+dx*axle-dz*side,z=v.y+dz*axle+dx*side;
+          const zone=region(v.s+axle,x,z),old=points[i];
+          if(zone>=0&&old.zone===zone){
+            const distance=Math.hypot(x-old.x,z-old.z);
+            if(distance>.01&&distance<35){
+              const q=zones[zone],[a,b]=uv(q,...local(q,x,z)),[u,vv]=uv(q,...local(q,old.x,old.z));
+              ctx.beginPath();ctx.moveTo(u*canvas.width,(1-vv)*canvas.height);
+              ctx.lineTo(a*canvas.width,(1-b)*canvas.height);
+              ctx.strokeStyle="rgba(255,255,255,.21)";ctx.lineWidth=canvas.width/390;ctx.stroke();
+              dirty=true;
+            }
+          }
+          old.x=x;old.z=z;old.zone=zone;
+        }
+      }
+      if(dirty)mask.needsUpdate=true;
+    }
+    return {region,update};
+  }
   function create(surface,materials,track,group,clock,lights,palette){
     const rain=surface.id==="japan",dust=surface.id==="bahrain";
     if(!rain&&!dust&&surface.id!=="canada")return;
     if(rain)wetRoad(surface,track,materials,clock,lights,palette);
+    const sand=dust?sandRoad(surface,track,materials):null;
     const geo=new T.BoxGeometry(),marker=new T.Object3D();
     function particles(name,n,color,opacity){
       const mat=materials.basic(color,{transparent:true,opacity,depthWrite:false});
@@ -62,9 +175,21 @@
       return mesh;
     }
     const fall=particles(rain?"rain":"leaves",rain?530:44,rain?"#befaff":"#ff8b12",rain ? 0.43:.92);
-    const droplet=new T.SphereGeometry(.48,4,3);
-    const spray=particles(dust?"dust":"spray",156,dust?"#edb967":"#c3eeff",.28);
+    // Camera-facing pooled quads, two triangles per particle. Z scale
+    // stores opacity so dense spray stays translucent behind the player.
+    const droplet=new T.PlaneGeometry(),shade=new T.Color(),white=new T.Color("#ffffff");
+    const spray=particles(dust?"dust":"spray",13*72,"#ffffff",1);
     spray.geometry=droplet;
+    spray.material.onBeforeCompile=shader=>{
+      shader.vertexShader="varying vec3 plume;\n"+shader.vertexShader.replace("#include <project_vertex>",`
+        vec4 mvPosition=modelViewMatrix*instanceMatrix[3];
+        mvPosition.xy+=position.xy*vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));
+        gl_Position=projectionMatrix*mvPosition;
+        plume=vec3(position.xy*2.,length(instanceMatrix[2].xyz));`);
+      shader.fragmentShader="varying vec3 plume;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+        diffuseColor.a*=plume.z*(1.-smoothstep(.0,1.,dot(plume.xy,plume.xy)));
+        #include <opaque_fragment>`);
+    };
     function put(mesh,i,x,y,z,w,h,d,angle,tilt){
       marker.position.set(x,y,z);marker.rotation.set(tilt,angle,.12,"YXZ");
       marker.scale.set(w,h,d);marker.updateMatrix();mesh.setMatrixAt(i,marker.matrix);
@@ -72,6 +197,7 @@
     const tunnel=surface.tunnel;
     const inside=s=>tunnel&&Math.abs(surface.gap(s,tunnel.center))<=tunnel.half;
     function update(snapshot,quality,over){
+      sand?.update(snapshot,quality);
       const car=snapshot.visual,time=clock.value,low=quality==="low";
       const speed=Math.min(1,Math.abs(car.speed||0)/180);
       fall.visible=!over&&!dust&&!inside(car.s);
@@ -90,25 +216,47 @@
       }
       let n=0;
       function wheels(v){
-        if(!v||v.speed<8||inside(v.s)||(!rain&&(!dust||!v.offroad))||
-           Math.hypot(v.x-car.x,v.y-car.y)>120)return;
-        const a=v.heading,s=v.s,dx=Math.cos(a),dz=Math.sin(a);
+        if(!v||v.speed<8||(!rain&&!dust))return;
+        const distance=Math.hypot(v.x-car.x,v.y-car.y);
+        if(distance>170)return;
+        const s=(v.s%surface.g.len+surface.g.len)%surface.g.len;
         const tile=Math.floor(s/34),p=surface.at(s);
         const lane=(v.y-p.y)*Math.cos(p.ang)-(v.x-p.x)*Math.sin(p.ang);
         const pool=(tile%2===0?-1:1)*(4+5*Math.sin(tile*8));
-        const splash=rain&&Math.hypot(((s%34+34)%34-17)/12,Math.max(0,Math.abs(lane-pool)-2)/5)<1;
-        const count=low?4:splash||dust?12:6;
-        for(let i=0;i<count&&n<156;i++){
-          const t=(time*2.85+noise(i))%1,side=(i%2?-1:1)*(2+t*(splash?6:1.9));
-          const d=3+t*Math.min(15,v.speed*.09),w=(dust?1.58:splash ? 0.36:.19)*(.6+t);
-          put(spray,n++,v.x-d*dx-side*dz,(v.elevation||0)+.4+Math.sin(t*2.6)*(splash?3:1.15),
-            v.y-d*dz+side*dx,w,w*.65,w*1.8,-a,i);
+        const splash=rain&&!inside(s)&&Math.hypot((s%34-17)/12,Math.max(0,Math.abs(lane-pool)-2)/5)<1;
+        const a=v.heading,dx=Math.cos(a),dz=Math.sin(a);
+        const heading=Math.atan2(v.vy||0,v.vx||0);
+        const drift=v.vx||v.vy?heading:a;
+        const f=Math.min(1.34,v.speed/165),far=distance>76;
+        const count=2*Math.ceil((low?7:quality==="high"?20:15)*(.45+f)*(far?.46:1));
+        let tint=dust?"#efbd71":"#92cded",nearest=40;
+        if(rain&&!inside(s))for(const [at,tile] of lights){
+          const delta=Math.abs(surface.gap(s,at));
+          if(delta<nearest){nearest=delta;tint=palette[tile];}
+        }
+        for(let i=0;i<count;i++){
+          const side=i%2?1:-1;
+          const x=v.x-4.03*dx-side*2.1*dz,z=v.y-4.03*dz+side*2.1*dx;
+          if(dust&&!v.offroad&&sand.region(s-4,x,z)<0)continue;
+          // Stratified ages keep a continuous plume even at low frame rates.
+          const t=((time*(dust?1.86:2.65)+i/count+noise(i,3)/count)%1);
+          const mist=i%4<2,spread=t*(1+f*(splash&&!mist?7.4:2.25))*(.36+noise(i,7));
+          const d=t*(3+f*(mist?9:6));
+          const w=(mist?(dust?2.55:2.67):splash?.31:.21)*(.55+f)*(.45+t);
+          const height=.43+Math.sin(t*2.93)*(.37+f*(splash?3.7:2.15))*(.36+noise(i,8));
+          put(spray,n,x-d*Math.cos(drift)-side*spread*dz,
+              (v.elevation||0)+height-(4+d)*Math.sin(v.pitch||0),
+              z-d*Math.sin(drift)+side*spread*dx,w,w*(mist?.89:1.75),(mist?.36:.87)*(1-t)*Math.min(1,f*2.4),0,0);
+          shade.set(tint).lerp(white,dust?.16:mist?.47:.79);
+          shade.multiplyScalar(mist?1:1.35);
+          spray.setColorAt(n++,shade);
         }
       }
       if(!over&&(rain||dust)){
         wheels(car);
         for(const e of snapshot.visibleEntries||snapshot.entries||[])if(!e.player)wheels(e.visual);
       }
+      if(n)spray.instanceColor.needsUpdate=true;
       spray.count=n;spray.visible=n>0;spray.instanceMatrix.needsUpdate=true;
     }
     return {update,dispose(){geo.dispose();droplet.dispose();fall.dispose();spray.dispose();}};
