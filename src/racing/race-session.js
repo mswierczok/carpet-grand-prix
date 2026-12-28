@@ -38,7 +38,7 @@
     const deposits=[[625,40],[1520,195],[2180,30],[2970,50]];
     const snow = !!options.landscape && track.id === "russia";
     const landscape = !!options.landscape && A.RoadTerrain.hasRelief(track.id);
-    const surface = snow ? Object.freeze({...baseSurface, snow: options.landscape, snowResponse:current?winterResponse:snowResponse}) : landscape ? A.RoadTerrain.landscape(baseSurface) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel,current) : baseSurface,
+    const surface = snow ? Object.freeze({...baseSurface, snow: options.landscape, snowResponse:current?winterResponse:snowResponse}) : landscape ? A.RoadTerrain.landscape(baseSurface) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel,options.landscape) : baseSurface,
       parameters = A.Physics.parameters,
       teams = options.teams || CGPArcadeData.roster.teams,
       laps = options.laps ?? A.RaceFormats.get(track.id).laps;
@@ -326,7 +326,7 @@
           e.timing,
           e.previous,
           e.car,
-          surface,
+          surface.fork?.timing && surface.fork.lower(e.previous) ? surface.fork.timing : surface,
           fixedStep,
         );
         if(teamAbilities)A.TeamAbilityRacing.observe(e,previousTiming,!!options.qualifyingDrivers);
@@ -362,8 +362,14 @@
       for (let back = 0; back <= 140; back += 14)
         for (const lane of [0, -6, 6]) {
           const car = pose(entry.lastSafe - back, lane);
+          const f=surface.fork;
+          const below=f?.at&&f.lower(entry.car)&&f.station(car.s)>f.from;
+          if(below){
+            const u=f.station(car.s),p=f.at(u,lane);
+            Object.assign(car,{x:p.x,y:p.y,heading:p.ang,elevation:f.height(u),pitch:f.pitch(u)});
+          }
           if (
-            surface.boundary.blocksFootprint(
+            !below && surface.boundary.blocksFootprint(
               A.VehicleContacts.footprint(car, parameters),
               car.s,
             ) ||

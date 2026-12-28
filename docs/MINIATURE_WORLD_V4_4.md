@@ -1,6 +1,6 @@
 # Miniature World V4.4
 
-Vergleich mit [V4.3](https://github.com/mswierczok/carpet-grand-prix/commit/164ddc34595a0c91a55b17db28f43ecd26f422ad). Die bestehenden Fahrzeugparameter, KI-Profile, Items, Zeitmesslinien und horizontalen Hauptkurse bleiben erhalten. Neue Wochenenden in Russland, Bahrain V3 und Japan V4 verwenden `landscape: 2`. Die Prüfung akzeptiert die Kennung nur in diesen Kombinationen. Vorhandene Wochenenden behalten ihren gespeicherten Stand, auch ohne Kennung. Der Tunnel nutzt die bereits gespeicherten Werte für Höhe, Längsposition und Neigung.
+Vergleich mit [V4.3](https://github.com/mswierczok/carpet-grand-prix/commit/164ddc34595a0c91a55b17db28f43ecd26f422ad). Die bestehenden Fahrzeugparameter, KI-Profile, Items, Zeitmesslinien und horizontalen Hauptkurse bleiben erhalten. Die Erstfassung von V4.4 für Russland, Bahrain V3 und Japan V4 verwendet `landscape: 2`. Die Prüfung akzeptiert die Kennung nur in diesen Kombinationen. Vorhandene Wochenenden behalten ihren gespeicherten Stand, auch ohne Kennung. Der Tunnel nutzt die bereits gespeicherten Werte für Höhe, Längsposition und Neigung.
 
 ## Russland
 
@@ -21,7 +21,41 @@ Die Probe beginnt bei Station 1510 mit 97,2 km/h, Fahrzeugmitte 1,6 Einheiten au
 
 Der Randwiderstand blendet in den vier Sandbereichen über eine Fahrzeugbreite ein. Außerhalb dieser Bereiche oder weiter draußen bleibt die bisherige Randregel wirksam. In der Probe ist der Wagen nach 0,3 s mit 105,51 km/h auf der Strecke. Die Auswurfprüfung berücksichtigt den tatsächlichen Radort und lässt Reststaub nach Verlassen schneller auslaufen. Im Dünenbereich folgen zwei durchgehende Sandbänke mit sechs zusätzlichen Erhebungen dem bestehenden Höhenprofil. Die Aufwehungen selbst sind visuell, die äußere Grenze bleibt gleich.
 
-## Japan
+## Japan nach der Streckenskizze
+
+![Streckenkarte mit Westschleife und rechtem Tunnel](world-v4/v44-crossing/japan-map.png)
+
+Die Ampelkreuzung verwendet die Position des gelben Richtungspfeils direkt aus der Kartenberechnung (Station 148,96). Nach der linken Haarnadel weisen türkise Pfeile auf die linke Spur. Sie führt bei Station 945 nach unten, durch die enge obere Kehre, unter zwei Hauptstreckenabschnitten hindurch und bei Station 2240 auf die lange untere Gerade zurück. Die rechte Tunnelkurve um Station 3134 bleibt unverändert.
+
+Neue Japan-Wochenenden verwenden `landscape: 3`. Ein laufendes Wochenende mit Kennung 2 behält die frühere Abzweigung auf der unteren Geraden. Die Hauptlinie, Fahrerwerte, Items und Rundenzahl bleiben erhalten. Die Fahrbahn, die seitliche Begrenzung, die Kameraführung und die Karten verwenden dieselbe abgetastete Kurve. Die physische Strecke im Tunnel wird entlang ihrer eigenen Bogenlänge gemessen. Der Rennfortschritt wird auf das gemeinsame Intervall abgebildet. Der erste Sektor hat unten ein eigenes Tor. Höhe und Fortschritt bestimmen die Ebene auch nach dem Laden. Weiterhin meldet die Zeitnahme erst nach allen Sektoren eine Runde.
+
+### Vergleich der beiden Wege
+
+[Messdaten](world-v4/west-loop.json) für Station 864 bis 2305. Der automatisierte Testpilot fährt den Spielerwagen t13 mit der jeweiligen Linienführung und bremst vor Kurven. Die Solofahrten verwenden 120 Hz, die zwei Expertenrennen 30 Hz Eingaben und 120 Hz Physik. Die Zeiten sind keine menschlichen Rekorde.
+
+| Starttempo | Hauptweg | Westschleife | Zeitvorteil der Schleife |
+|---|---:|---:|---:|
+|70,2 km/h|13,658 s|13,617 s|0,042 s|
+|91,8 km/h|13,525 s|13,025 s|0,500 s|
+|108,0 km/h|13,492 s|12,958 s|0,533 s|
+
+Die Schleife ist im Solotest etwas schneller, aber enger. In der schnellsten Solofahrt meldeten zwei Physikschritte Wandkontakt. Bei Verkehr entscheidet die tatsächliche Linie an der Einfahrt. In beiden Rennen kamen 13 von 13 Fahrzeugen über drei Runden ins Ziel. Die KI benötigte im Median 13,800 s unten (13 Durchfahrten) und 13,867 s oben (59). Der gesteuerte Spielerwagen fuhr zweimal unten und viermal oben. Bei einem separaten Qualifying mit dem Spielerwagen auf der Westschleife hatten alle 13 Fahrzeuge eine gewertete Zeit.
+
+| Verfolgerkamera | Ansicht |
+|---|---|
+| Kreuzung | ![Ampeln und Zebrastreifen](world-v4/v44-crossing/japan-chase.jpg) |
+| Abzweig | ![Linke Einfahrt](world-v4/v44-crossing/japan-fork.jpg) |
+| Kehre | ![Tunnelkurve](world-v4/v44-crossing/japan-under.jpg) |
+| Auffahrt | ![Rückkehr zur Geraden](world-v4/v44-crossing/japan-exit.jpg) |
+| Bestehender Tunnel | ![Rechte Tunnelkurve](world-v4/v44-crossing/japan-tunnel.jpg) |
+
+[Mobile Ansicht](world-v4/v44-crossing/japan-mobile.jpg) · [Detail der Kreuzung](world-v4/v44-crossing/japan-cross.jpg) · [WebGL-Messdaten](world-v4/v44-crossing/japan.json)
+
+Chromium mit SwiftShader, Profil Mittel. Auf der Anfahrt wurden im mobilen Viewport 80 Draw Calls und 28.017 Dreiecke gemessen, in der Desktopansicht 81 und 30.948. In der Westkehre lagen die Werte bei 159 und 69.435. Es handelt sich um feste Kameraposen mit Software-Rendering. Die Zeiten mit synchronem Readback erlauben keine Aussage über iPhone-Bildraten.
+
+Reproduktion mit `node scripts/measure-underpass.js --west` und bei lokalem Server unter `/carpet-grand-prix/` mit `node scripts/measure-worlds.js 8792 v44-crossing medium japan`. Das Prüfskript kontrolliert auch, dass in beiden Tunneln der Regen von oben aussetzt.
+
+## Japan vor der Streckenskizze (gespeicherte Wochenenden mit Kennung 2)
 
 Auf der unteren Geraden rechts den Pfeilen folgen. Zwischen Station 2040 und 2520 führt die Spur 31 Einheiten unter die Stammstrecke und rechts wieder hinaus. Die mittlere Biegung unterquert den oberen Fahrkorridor. Die äußere Seilbegrenzung bleibt bestehen. Die Fahrspur wird an der Einfahrt gewählt und an der trennenden Wand seitlich begrenzt. Die bestehende Kollisionsprüfung trennt Fahrzeuge mit mehr als sechs Einheiten Höhenabstand. Beide Routen liegen vollständig zwischen denselben Sektortoren. Die Verfolgerkamera bleibt innerhalb des Einschnitts. Der Regen wird im geschlossenen Teil abgeschaltet, Reifenspray bleibt aktiv.
 
@@ -52,7 +86,41 @@ Der Tunnel ist ein annähernd neutraler Ausweichweg mit kleinem Zeitnachteil im 
 
 Chromium mit SwiftShader und mittlerem Profil. Die Vergleichsbilder verwenden feste Posen in der Spielkamera. Die Zeiten sind die Mediane von drei Frame-Aufrufen mit synchronem WebGL-Readback. Sie enthalten CPU-Last, Rasterisierung, Treiber und Auslesen. Die Messung liefert weder isolierte Hardware-GPU-Zeiten noch eine iPhone-Bildrate. Bei parallelen Tests kann die Ausführungszeit deutlich schwanken. Die Messung ohne Fahne schaltet nur das Auswurfmaterial ab, die Simulation bleibt aktiv. Partikelzahlen betreffen den Reifenauswurf. Die Rohdaten enthalten auch die CDP-Taskzeiten, Objekt- und Texturzahlen.
 
-### Japan
+### Japan nach der Streckenskizze
+
+![Streckenkarte mit Westschleife und rechtem Tunnel](world-v4/v44-crossing/japan-map.png)
+
+Die Ampelkreuzung verwendet die Position des gelben Richtungspfeils direkt aus der Kartenberechnung (Station 148,96). Nach der linken Haarnadel weisen türkise Pfeile auf die linke Spur. Sie führt bei Station 945 nach unten, durch die enge obere Kehre, unter zwei Hauptstreckenabschnitten hindurch und bei Station 2240 auf die lange untere Gerade zurück. Die rechte Tunnelkurve um Station 3134 bleibt unverändert.
+
+Neue Japan-Wochenenden verwenden `landscape: 3`. Ein laufendes Wochenende mit Kennung 2 behält die frühere Abzweigung auf der unteren Geraden. Die Hauptlinie, Fahrerwerte, Items und Rundenzahl bleiben erhalten. Die Fahrbahn, die seitliche Begrenzung, die Kameraführung und die Karten verwenden dieselbe abgetastete Kurve. Die physische Strecke im Tunnel wird entlang ihrer eigenen Bogenlänge gemessen. Der Rennfortschritt wird auf das gemeinsame Intervall abgebildet. Der erste Sektor hat unten ein eigenes Tor. Höhe und Fortschritt bestimmen die Ebene auch nach dem Laden. Weiterhin meldet die Zeitnahme erst nach allen Sektoren eine Runde.
+
+### Vergleich der beiden Wege
+
+[Messdaten](world-v4/west-loop.json) für Station 864 bis 2305. Der automatisierte Testpilot fährt den Spielerwagen t13 mit der jeweiligen Linienführung und bremst vor Kurven. Die Solofahrten verwenden 120 Hz, die zwei Expertenrennen 30 Hz Eingaben und 120 Hz Physik. Die Zeiten sind keine menschlichen Rekorde.
+
+| Starttempo | Hauptweg | Westschleife | Zeitvorteil der Schleife |
+|---|---:|---:|---:|
+|70,2 km/h|13,658 s|13,617 s|0,042 s|
+|91,8 km/h|13,525 s|13,025 s|0,500 s|
+|108,0 km/h|13,492 s|12,958 s|0,533 s|
+
+Die Schleife ist im Solotest etwas schneller, aber enger. In der schnellsten Solofahrt meldeten zwei Physikschritte Wandkontakt. Bei Verkehr entscheidet die tatsächliche Linie an der Einfahrt. In beiden Rennen kamen 13 von 13 Fahrzeugen über drei Runden ins Ziel. Die KI benötigte im Median 13,800 s unten (13 Durchfahrten) und 13,867 s oben (59). Der gesteuerte Spielerwagen fuhr zweimal unten und viermal oben. Bei einem separaten Qualifying mit dem Spielerwagen auf der Westschleife hatten alle 13 Fahrzeuge eine gewertete Zeit.
+
+| Verfolgerkamera | Ansicht |
+|---|---|
+| Kreuzung | ![Ampeln und Zebrastreifen](world-v4/v44-crossing/japan-chase.jpg) |
+| Abzweig | ![Linke Einfahrt](world-v4/v44-crossing/japan-fork.jpg) |
+| Kehre | ![Tunnelkurve](world-v4/v44-crossing/japan-under.jpg) |
+| Auffahrt | ![Rückkehr zur Geraden](world-v4/v44-crossing/japan-exit.jpg) |
+| Bestehender Tunnel | ![Rechte Tunnelkurve](world-v4/v44-crossing/japan-tunnel.jpg) |
+
+[Mobile Ansicht](world-v4/v44-crossing/japan-mobile.jpg) · [Detail der Kreuzung](world-v4/v44-crossing/japan-cross.jpg) · [WebGL-Messdaten](world-v4/v44-crossing/japan.json)
+
+Chromium mit SwiftShader, Profil Mittel. Auf der Anfahrt wurden im mobilen Viewport 80 Draw Calls und 28.017 Dreiecke gemessen, in der Desktopansicht 81 und 30.948. In der Westkehre lagen die Werte bei 159 und 69.435. Es handelt sich um feste Kameraposen mit Software-Rendering. Die Zeiten mit synchronem Readback erlauben keine Aussage über iPhone-Bildraten.
+
+Reproduktion mit `node scripts/measure-underpass.js --west` und bei lokalem Server unter `/carpet-grand-prix/` mit `node scripts/measure-worlds.js 8792 v44-crossing medium japan`. Das Prüfskript kontrolliert auch, dass in beiden Tunneln der Regen von oben aussetzt.
+
+## Japan vor der Streckenskizze (gespeicherte Wochenenden mit Kennung 2)
 
 | V4.3 | V4.4 |
 |---|---|

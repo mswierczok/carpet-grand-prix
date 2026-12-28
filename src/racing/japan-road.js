@@ -94,7 +94,7 @@
     // A single continuous level. Use the same height contract as bridges
     // without adding a crossing, a collision patch or an invisible obstacle.
     const bridge=Object.freeze({specs:[],fieldAt:()=>field,covered:()=>false,heightAt,pitchAt,boundary});
-    return Object.freeze({...surface,bridge,boundary,radiusAt,tunnel,...(urban?{fork:underpass(surface)}:{})});
+    return Object.freeze({...surface,bridge,boundary,radiusAt,tunnel,...(urban?{fork:urban===3?A.JapanWest.create(surface):underpass(surface)}:{})});
   }
   // Elevation is independent of bridge clearance. Only terrain contributes
   // grade forces, so the existing overpass keeps its original dynamics.
@@ -133,16 +133,22 @@
     if(surface.tunnel)local.roadRadius=surface.radiusAt(car.s);
     const fork=surface.fork,s=fork?.station(car.s);
     const below=fork?.lower(car);
-    if(fork&&s>1930&&s<2595&&fork.lane(car)>0)local.roadRadius=surface.outerRadius;
+    if(fork&&!fork.at&&s>1930&&s<2595&&fork.lane(car)>0)local.roadRadius=surface.outerRadius;
     const slope=below?fork.pitch(s):surface.terrain?surface.terrain.grade(car.s):surface.bridge.pitchAt(car.s);
     if(slope&&car.longitudinalSpeed){
       // Signed gravity along the vehicle axis, also when reversing.
-      const along=Math.cos(car.heading-surface.at(car.s).ang)*Math.sign(car.longitudinalSpeed);
+      const heading=below&&fork.at?fork.at(s).ang:surface.at(car.s).ang;
+      const along=Math.cos(car.heading-heading)*Math.sign(car.longitudinalSpeed);
       p={...p,rollingDrag:p.rollingDrag+9.81/p.metersPerUnit*Math.sin(slope)*along};
+    }
+    if(below&&fork.at){
+      const underground={...local,roadRadius:fork.half,boundary:{blocksFootprint:()=>false},
+        project:point=>fork.project(point,car.s)};
+      return base.step(car,input,underground,p,dt);
     }
     const next=base.step(car,input,local,p,dt);
     if(surface.tunnel)next.offroad=surface.project(next,next.s).distance>surface.radiusAt(next.s);
-    if(fork&&s>1930&&s<2595&&fork.lane(next)>0)next.offroad=false;
+    if(fork&&!fork.at&&s>1930&&s<2595&&fork.lane(next)>0)next.offroad=false;
     return next;
   }});
   // Distances on the existing centreline. Flat spans leave room for the arch

@@ -11,12 +11,16 @@
     lower.copy(pavement);
     lower.onBeforeCompile=pavement.onBeforeCompile;
     lower.customProgramCacheKey=()=>"wet-underground";
-    const holes=[f.from,f.to-f.ramp].map(start=>{
-      const [a,b,c]=[0,.5,1].map(k=>surface.at(start+k*f.ramp,f.split));
+    const openings=f.at?[[f.from,f.enter],[f.leave,f.to]]:[[f.from,f.from+f.ramp],[f.to-f.ramp,f.to]];
+    const holes=openings.map(([start,end])=>{
+      const [a,b,c]=[0,.5,1].map(k=>f.at?f.at(start+k*(end-start)):surface.at(start+k*(end-start),f.split+f.half));
+      const vertical=Math.abs(c.y-a.y)>Math.abs(c.x-a.x);
+      const u=vertical?"y":"x",v=vertical?"x":"y";
+      const literal=x=>x.toFixed(6);
       return `{
-        float t=(cutXZ.x-${a.x})/${c.x-a.x};
-        float edge=mix(${a.y},${c.y},t)+${4*(b.y-(a.y+c.y)/2)}*t*(1.-t);
-        if(t>-.016 && t<1.014 && cutXZ.y>edge-.15 && cutXZ.y<edge+23.2)discard;
+        float t=(cutXZ.${u}-${literal(a[u])})/${literal(c[u]-a[u])};
+        float mid=mix(${literal(a[v])},${literal(c[v])},t)+${literal(4*(b[v]-(a[v]+c[v])/2))}*t*(1.-t);
+        if(t>-.006 && t<1.006 && abs(cutXZ.${v}-mid)<${literal(f.half+.38)})discard;
       }`;
     }).join("\n");
     for(const name of ["unchanged-road","unchanged-offroad-corridor","theme-playing-surface","existing-bridge-underside","blended-ground"]){
@@ -33,8 +37,9 @@
   function district(surface,root,mesh,materials,part,lights,cross){
     const f=surface.fork;
     const stone=A.Diorama3D.batch(),lamps=A.Diorama3D.batch(),haze=A.Diorama3D.batch();
+    let onLoop=false;
     function vertex(s,l,y,color,a=1){
-      const p=surface.at(s,l);
+      const p=onLoop?f.at(s,l):surface.at(s,l);
       return [p.x,y,p.y,new T.Color(color),a];
     }
     function strip(batch,start,end,l1,l2,h,c){
@@ -42,45 +47,51 @@
         [vertex(end,l1,h,c),vertex(end,l2,h,c)],false);
     }
     function fixture(s,l,y,w,h,d,c){
-      const p=surface.at(s,l);
+      const p=onLoop?f.at(s,l):surface.at(s,l);
       part("solid",p.x,y,p.y,w,h,d,c,-p.ang);
     }
     if(f){
-      for(const [a,b] of [[1930,f.from],[f.to,2595]]){
+      if(!f.at)for(const [a,b] of [[1930,f.from],[f.to,2595]]){
         for(let s=a;s<b;s+=5)strip(stone,s,Math.min(s+5,b),18,33,.091,"#374467");
       }
       const deck=A.Diorama3D.batch();
+      const enter=f.enter??f.from+f.ramp,leave=f.leave??f.to-f.ramp;
+      const axis=f.at?()=>0:f.axis;
+      onLoop=!!f.at;
       let last;
       for(let s=f.from-4;s<=f.to+4;s+=4){
-        const y=f.height(s)+.095,l=f.axis(s),w=f.half;
+        const y=f.height(s)+.095,l=axis(s),w=f.half;
         const row=[1,-1].map(side=>[...vertex(s,l+side*w,y,"#ffffff"),s,side*w]);
         if(last)deck.band(last,row,false);
         last=row;
         if(s>=f.to)continue;
-        if(s%16===0)lights.push([s,0,1]);
-        if(s>=f.from){
+        if((s-f.from)%16===0)lights.push([s,0,1]);
+        if(!f.at&&s>=f.from){
           const parapet=u=>[vertex(u,f.split,.09,"#20385b"),vertex(u,f.split,1.42,"#81b5cf")];
           stone.band(parapet(s),parapet(s+4),false);
           strip(lamps,s,s+4,f.split-.23,f.split+.23,1.45,s%12?"#ff7844":"#fff6b8");
         }
         for(const side of [-1,1]){
           const edge=l+side*w;
-          const rail=(u,dy,c)=>vertex(u,f.axis(u)+side*w,f.height(u)+dy,c);
+          const rail=(u,dy,c)=>vertex(u,axis(u)+side*w,f.height(u)+dy,c);
           const wall=u=>[rail(u,0,"#202d4d"),rail(u,1.1,"#697695"),
-            rail(u,1.8,"#434b68"),vertex(u,f.axis(u)+side*w,u>2183&&u<2377?-2:1.3,"#647ba0")];
+            rail(u,1.8,"#434b68"),vertex(u,axis(u)+side*w,u>enter&&u<leave?-2:1.3,"#647ba0")];
           stone.band(wall(s),wall(s+4),false);
-          const glow=u=>[2.2,2.65].map(k=>vertex(u,f.axis(u)+side*(w-.12),f.height(u)+k,"#15eaff"));
+          if(f.at&&(s<enter||s>leave)){
+            strip(lamps,s,s+4,edge-.28,edge+.28,1.35,side===1?"#ff7744":"#5fffff");
+          }
+          const glow=u=>[2.2,2.65].map(k=>vertex(u,axis(u)+side*(w-.12),f.height(u)+k,"#15eaff"));
           lamps.band(glow(s),glow(s+4),false);
-          if(s%16===0&&y<-28)fixture(s,edge-side*.5,-12,1.4,18,1,"#172745");
-          if(s%16===0){
-            const stripe=u=>[vertex(u,f.axis(u)+side*(w-2),f.height(u)+.13,"#fff3c8"),
-              vertex(u,f.axis(u)+side*(w-2.45),f.height(u)+.13,"#fff3c8")];
+          if((s-f.from)%16===0&&y<-28)fixture(s,edge-side*.5,-12,1.4,18,1,"#172745");
+          if((s-f.from)%16===0){
+            const stripe=u=>[vertex(u,axis(u)+side*(w-2),f.height(u)+.13,"#fff3c8"),
+              vertex(u,axis(u)+side*(w-2.45),f.height(u)+.13,"#fff3c8")];
             lamps.band(stripe(s),stripe(s+4),false);
           }
         }
-        if(s>=f.from+f.ramp && s<=f.to-f.ramp){
+        if(s>=enter && s<=leave){
           strip(stone,s,s+4,l-w-1,l+w+1,-2,"#283753");
-          if(s%16===0)strip(lamps,s,s+1,l-8,l+8,-2.16,"#94feff");
+          if((s-f.from)%16===0)strip(lamps,s,s+1,l-8,l+8,-2.16,"#94feff");
         }
       }
       const geo=deck.build();
@@ -90,18 +101,22 @@
       for(let i=0;i<uv.count;i++)coords.push(uv.getX(i)/32,uv.getZ(i)/32);
       geo.setAttribute("uv",new T.Float32BufferAttribute(coords,2));
       mesh(root,"lower-road",geo,materials.lit("#ffffff"));
+      onLoop=false;
+      const arrow=f.offset??20;
       for(const s of [f.from-62,f.from-31,f.to+32]){
         const direction=s>f.to?-1:1;
         for(const sign of [-1,1]){
-          const tip=vertex(s+7,20,.14,"#85faff");
-          lamps.tri(tip,vertex(s,20+sign*4,.14,"#85faff"),vertex(s,20+sign*2,.14,"#85faff"));
+          const tip=vertex(s+7,arrow,.14,"#85faff");
+          lamps.tri(tip,vertex(s,arrow+sign*4,.14,"#85faff"),vertex(s,arrow+sign*2,.14,"#85faff"));
         }
         lights.push([s,0,direction]);
       }
       for(const side of [-1,1]){
-        const s=side<0?f.from+f.ramp:f.to-f.ramp;
-        fixture(s,21.5,2,2,4,24,"#202639");
-        strip(lamps,s-1.1,s+1.1,10,33,4.1,"#30eeee");
+        onLoop=!!f.at;
+        const s=side<0?enter:leave,l=axis(s);
+        fixture(s,l,2,2,4,2*f.half+1,"#202639");
+        strip(lamps,s-1.1,s+1.1,l-f.half,l+f.half,4.1,"#30eeee");
+        onLoop=false;
       }
     }
     for(const side of [-1,1]){
