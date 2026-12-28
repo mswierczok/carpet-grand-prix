@@ -1,0 +1,95 @@
+[
+  {
+    "name": "mobile",
+    "quality": "low",
+    "particles": 22,
+    "dust": 22,
+    "drawCalls": 75,
+    "triangles": 33588,
+    "textures": 29,
+    "meshes": 199,
+    "visible": 186,
+    "submitted": 67,
+    "motion": {
+      "amount": 0.48730540250552684,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 1,
+      "loaded": 1,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        1
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        617.1,
+        622.9
+      ],
+      [
+        465.9,
+        474.3
+      ],
+      [
+        302.1,
+        307.7
+      ]
+    ]
+  },
+  {
+    "name": "fast",
+    "quality": "low",
+    "particles": 26,
+    "dust": 26,
+    "drawCalls": 77,
+    "triangles": 36829,
+    "textures": 29,
+    "meshes": 199,
+    "visible": 186,
+    "submitted": 65,
+    "motion": {
+      "amount": 0.5922923190119372,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.68713513513514
+    },
+    "detail": {
+      "chunks": 1,
+      "loaded": 1,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        1
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        318.4,
+        320
+      ],
+      [
+        295.4,
+        296.8
+      ],
+      [
+        418.9,
+        420.1
+      ]
+    ],
+    "withoutPlume": [
+      386.2,
+      504.8,
+      442.1
+    ]
+  }
+]

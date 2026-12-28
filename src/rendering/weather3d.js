@@ -52,11 +52,11 @@
   }
   // Four local world-space rectangles share one alpha atlas. A tyre width
   // occupies about three texels at the default resolution. No per-lap arrays.
-  function sandRoad(surface,track,materials){
-    const road=track.group.getObjectByName("unchanged-carpet-road").material;
+  function deformableRoad(surface,track,materials,snow){
+    const road=track.group.getObjectByName(snow?"unchanged-road":"unchanged-carpet-road").material;
     const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
 
-    const zones=[[1525,0,190,0],[625,6,36,14],[2180,-9,24,12],[2970,11,45,11]].map(([s,l,w,h],i)=>{
+    const zones=snow?[]:[[1525,0,190,0],[625,6,36,14],[2180,-9,24,12],[2970,11,45,11]].map(([s,l,w,h],i)=>{
       const p=surface.at(s,l);
       return {x:p.x,z:p.y,dx:Math.cos(p.ang),dz:Math.sin(p.ang),w,h,i};
     });
@@ -65,6 +65,7 @@
       return [a*q.dx+b*q.dz,b*q.dx-a*q.dz];
     }
     function region(s,x,z){
+      if(snow)return 0;
       const d=Math.abs(surface.gap(s,1525));
       if(d<169)return 0;
       for(let i=1;i<4;i++){
@@ -79,22 +80,25 @@
       return q.i===0?[.5+a/400,.3+b/200]:[(q.i-.5+a/130)/3,.8+b/135];
     }
     const mask=materials.canvasTexture(canvas);
+    if(snow)mask.wrapS=T.RepeatWrapping;
     mask.generateMipmaps=false;mask.minFilter=T.LinearFilter;
     const texel=new T.Vector2();
     function resize(n){
-      if(n===canvas.width)return;
+      const height=snow?n/8:n/2;
+      if(snow)n=Math.min(4096,4*n);
+      if(n===canvas.width&&height===canvas.height)return;
       const copy=document.createElement("canvas");
       copy.width=canvas.width;copy.height=canvas.height;
       copy.getContext("2d").drawImage(canvas,0,0);
-      canvas.width=n;canvas.height=n/2;
-      ctx.drawImage(copy,0,0,n,n/2);
+      canvas.width=n;canvas.height=height;
+      ctx.drawImage(copy,0,0,n,height);
       ctx.lineCap="round";
       mask.dispose();mask.needsUpdate=true;
-      texel.set(1/n,2/n);
+      texel.set(1/n,1/height);
     }
     resize(1024);
     const base=road.onBeforeCompile;
-    road.customProgramCacheKey=()=>"drift-and-ruts";
+    road.customProgramCacheKey=()=>snow?"snow-relief":"sand-relief";
     road.onBeforeCompile=shader=>{
       base(shader);
       Object.assign(shader.uniforms,{ruts:{value:mask},stepUV:{value:texel}});
@@ -109,21 +113,107 @@
           if(cover>sand){sand=cover;stamp=vec2(${u},${v})+a/vec2(${i?"390.,135.":"400.,200."});}
         }`;
       }).join("\n");
-      shader.fragmentShader="uniform sampler2D ruts; uniform vec2 stepUV;\n"+shader.fragmentShader.replace(
-        "#include <lights_phong_fragment>",`
-        float sand=0.;vec2 stamp=vec2(0.);
-        ${patches}
-        if(sand>0.){
-          float rut=texture2D(ruts,stamp).a;
-          float lip=texture2D(ruts,stamp+stepUV).a-texture2D(ruts,stamp-stepUV).a;
-          float wave=sin(vRoadPosition.x*2.7+sin(vRoadPosition.y*.66)+fleck*2.);
-          vec3 grain=mix(vec3(.58,.32,.115),vec3(.92,.67,.34),clamp(.47+fleck*1.6+grit,0.,1.));
-          grain*=1.+wave*.067+grit*.45-rut*.53+lip*.46;
-          grain*=.76+.24*smoothstep(0.,2.,rim);
-          diffuseColor.rgb=mix(diffuseColor.rgb,grain,sand);
+      // The alpha channel records cumulative pressure. A broad, compacted
+      // floor is flanked by soft ridges where loose material was displaced.
+      shader.uniforms.powderSun={value:materials.sun};
+      shader.fragmentShader=`
+        uniform sampler2D ruts;
+        uniform vec2 stepUV;
+        uniform vec3 powderSun;
+        float bedHeight(float pressure){
+          float shoulder=smoothstep(.0,.085,pressure)*(1.-smoothstep(.085,.245,pressure));
+          return shoulder*.062-.14*smoothstep(.05,.52,pressure)-.056*pressure;
         }
-        #include <lights_phong_fragment>`);
+        float randomCell(vec2 a){
+          vec3 q=fract(vec3(a.xyx)*vec3(.1031,.103,.0973));
+          q+=dot(q,q.yzx+33.33);
+          return fract((q.x+q.y)*q.z);
+        }
+        float powderNoise(vec2 p){
+          vec2 a=floor(p),u=fract(p);
+          u=u*u*(3.-2.*u);
+          return .48*mix(mix(randomCell(a),randomCell(a+vec2(1.,0.)),u.x),
+                         mix(randomCell(a+vec2(0.,1.)),randomCell(a+1.),u.x),u.y);
+        }
+      `+shader.fragmentShader.replace("#include <lights_phong_fragment>",`
+        ${snow?`float sand=1.;vec2 stamp=vec2(vCourse.x/${surface.g.len},.5+vCourse.y/48.);`:
+          "float sand=0.;vec2 stamp=vec2(0.);"+patches}
+        float fade=1.-smoothstep(42.,130.,length(vViewPosition));
+        float pressure=texture2D(ruts,stamp).a*sand;
+        float drift=powderNoise(vRoadPosition*.33);
+        float micro=texture2D(aggregate,vRoadPosition*.17).r;
+        float wind=vRoadPosition.x*2.7+sin(vRoadPosition.y*.66)+fleck*2.+drift*4.;
+        float ripple=sin(wind)*(1.-smoothstep(.8,2.8,fwidth(wind)));
+        float ice=${snow?"smoothstep(.31,.44,drift+fleck*.32)*smoothstep(.05,.4,pressure+.12)":"0."};
+        float rough=clamp(.97-micro*.13-pressure*.17-ice*.33,.36,1.);
+        vec3 grain=${snow?
+          "mix(vec3(.62,.75,.91),vec3(.98,.99,1.),clamp(.46+fleck+grit+drift,0.,1.))":
+          "mix(vec3(.54,.30,.095),vec3(.91,.67,.34),clamp(.42+fleck*1.35+grit+drift*.55,0.,1.))"};
+        grain*=1.+ripple*${snow?".013":".048"}+grit*.32;
+        grain*=.76+.24*smoothstep(.0,2.,rim);
+        diffuseColor.rgb=mix(diffuseColor.rgb,grain,sand);
+
+        // Central differences give a dynamic normal map. Transform its
+        // gradient through the actual road UV Jacobian, including ramps.
+        vec2 du=dFdx(stamp),dv=dFdy(stamp);
+        vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
+        vec3 rx=cross(dy,normal),ry=cross(normal,dx);
+        float det=dot(dx,rx);
+        float detail=(micro*.029+ripple*${snow?".004":".019"}+drift*.06)*(1.-pressure*.76);
+        vec3 bedNormal=normal;
+        vec2 gradient=vec2(dFdx(detail),dFdy(detail));
+        if(fade*sand>.001){
+          vec2 u=vec2(stepUV.x,0.),v=vec2(0.,stepUV.y);
+          vec2 slope=.5*vec2(
+            bedHeight(texture2D(ruts,stamp+u).a)-bedHeight(texture2D(ruts,stamp-u).a),
+            bedHeight(texture2D(ruts,stamp+v).a)-bedHeight(texture2D(ruts,stamp-v).a))/stepUV;
+          gradient+=vec2(dot(slope,du),dot(slope,dv));
+          normal=normalize(normal-sand*fade*sign(det)*(gradient.x*rx+gradient.y*ry)/max(abs(det),.00001));
+        }
+        #include <lights_phong_fragment>
+        material.specularShininess=mix(material.specularShininess,8.+90.*pow(1.-rough,2.),sand);
+        material.specularColor=mix(material.specularColor,vec3(.012+.026*(1.-rough)+ice*.12),sand);
+      `).replace("#include <opaque_fragment>",`
+        vec3 sunDir=normalize(mat3(viewMatrix)*powderSun);
+        // The mobile lighting path interpolates diffuse irradiance from
+        // vertices. Restore the light difference across the rut in pixels.
+        float relief=dot(normal-bedNormal,sunDir);
+        outgoingLight*=1.+sand*(clamp(relief*1.65,-.48,.5)-.085*pressure);
+        float wrapLight=clamp((dot(normal,sunDir)+.32)/1.32,0.,1.);
+        float scatter=.038+.064*pow(max(0.,dot(-sunDir,normalize(vViewPosition))),4.);
+        outgoingLight+=${snow?"vec3(.80,.91,1.)":"vec3(1.,.62,.24)"}*sand*wrapLight*scatter*(1.-pressure*.4);
+        #include <opaque_fragment>`);
     };
+    // Chart the snow by arc length and signed lane, not X/Z. The same
+    // coordinates on and below a viaduct occupy different atlas columns.
+    function chart(x,z,hint){
+      const p=surface.project({x,y:z},hint);
+      const lane=(z-p.y)*Math.cos(p.ang)-(x-p.x)*Math.sin(p.ang);
+      return [p.s/surface.g.len,.5+lane/48];
+    }
+    function stamp(zone,x,z,hint,old){
+      const q=zones[zone];
+      const [a,b]=snow?chart(x,z,hint):uv(q,...local(q,x,z));
+      const [u,v]=snow?chart(old.x,old.z,old.hint):uv(q,...local(q,old.x,old.z));
+      const w=canvas.width,h=canvas.height;
+      ctx.beginPath();
+      if(snow){
+        const delta=a-u-Math.round(a-u);
+        if(Math.abs(delta)>.012)return;
+        const start=u-Math.floor(u),end=start+delta;
+        const segment=shift=>{
+          ctx.moveTo((start+shift)*w,(1-v)*h);ctx.lineTo((end+shift)*w,(1-b)*h);
+        };
+        segment(0);
+        if(Math.min(start,end)<.002)segment(1);
+        if(Math.max(start,end)>.998)segment(-1);
+      }else{
+        ctx.moveTo(u*w,(1-v)*h);ctx.lineTo(a*w,(1-b)*h);
+      }
+      ctx.strokeStyle="rgba(255,255,255,.21)";
+      ctx.lineWidth=snow?h*1.16/48:w/390;
+      ctx.stroke();
+    }
     const previous=new Map();
     let last=-1;
     function update(snapshot,quality){
@@ -148,14 +238,11 @@
           if(zone>=0&&old.zone===zone){
             const distance=Math.hypot(x-old.x,z-old.z);
             if(distance>.01&&distance<35){
-              const q=zones[zone],[a,b]=uv(q,...local(q,x,z)),[u,vv]=uv(q,...local(q,old.x,old.z));
-              ctx.beginPath();ctx.moveTo(u*canvas.width,(1-vv)*canvas.height);
-              ctx.lineTo(a*canvas.width,(1-b)*canvas.height);
-              ctx.strokeStyle="rgba(255,255,255,.21)";ctx.lineWidth=canvas.width/390;ctx.stroke();
+              stamp(zone,x,z,v.s+axle,old);
               dirty=true;
             }
           }
-          old.x=x;old.z=z;old.zone=zone;
+          old.x=x;old.z=z;old.zone=zone;old.hint=v.s+axle;
         }
       }
       if(dirty)mask.needsUpdate=true;
@@ -163,10 +250,10 @@
     return {region,update};
   }
   function create(surface,materials,track,group,clock,lights,palette){
-    const rain=surface.id==="japan",dust=surface.id==="bahrain";
-    if(!rain&&!dust&&surface.id!=="canada")return;
+    const rain=surface.id==="japan",dust=surface.id==="bahrain",snow=surface.id==="russia";
+    if(!rain&&!dust&&!snow&&surface.id!=="canada")return;
     if(rain)wetRoad(surface,track,materials,clock,lights,palette);
-    const sand=dust?sandRoad(surface,track,materials):null;
+    const bed=dust||snow?deformableRoad(surface,track,materials,snow):null;
     const geo=new T.BoxGeometry(),marker=new T.Object3D();
     function particles(name,n,color,opacity){
       const mat=materials.basic(color,{transparent:true,opacity,depthWrite:false});
@@ -178,14 +265,17 @@
     // Camera-facing pooled quads, two triangles per particle. Z scale
     // stores opacity so dense spray stays translucent behind the player.
     const droplet=new T.PlaneGeometry(),shade=new T.Color(),white=new T.Color("#ffffff");
-    const spray=particles(dust?"dust":"spray",13*72,"#ffffff",1);
+    const spray=particles(dust?"dust":snow?"powder":"spray",13*72,"#ffffff",1);
     spray.geometry=droplet;
     spray.material.onBeforeCompile=shader=>{
       shader.vertexShader="varying vec3 plume;\n"+shader.vertexShader.replace("#include <project_vertex>",`
         vec4 mvPosition=modelViewMatrix*instanceMatrix[3];
         mvPosition.xy+=position.xy*vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));
         gl_Position=projectionMatrix*mvPosition;
-        plume=vec3(position.xy*2.,length(instanceMatrix[2].xyz));`);
+        plume=vec3(position.xy*2.,length(instanceMatrix[2].xyz));
+        ${bed?`// Let large clouds dissolve before they cross the chase camera.
+          plume.z*=smoothstep(8.,23.,-mvPosition.z);
+          if(mvPosition.z>-8.)gl_Position=vec4(2.,2.,2.,1.);`:""}`);
       shader.fragmentShader="varying vec3 plume;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
         diffuseColor.a*=plume.z*(1.-smoothstep(.0,1.,dot(plume.xy,plume.xy)));
         #include <opaque_fragment>`);
@@ -194,13 +284,70 @@
       marker.position.set(x,y,z);marker.rotation.set(tilt,angle,.12,"YXZ");
       marker.scale.set(w,h,d);marker.updateMatrix();mesh.setMatrixAt(i,marker.matrix);
     }
+    // Analytic drag and gravity, three interleaved populations in one draw.
+    // Once emitted, particles stay in world space even if the driver turns.
+    const wakes=bed?Array.from({length:13},()=>({
+      slots:Array.from({length:72},()=>({})),last:-1,speed:0
+    })):null;
+    function powder(v,wake,range,time,quality){
+      const speed=Math.abs(v.speed||0),f=Math.min(1.38,speed/165);
+      const dx=Math.cos(v.heading),dz=Math.sin(v.heading);
+      const angle=v.vx||v.vy?Math.atan2(v.vy,v.vx):v.heading;
+      const ux=Math.cos(angle),uz=Math.sin(angle),slip=uz*dx-ux*dz;
+      const dt=time-wake.last;
+      if(dt<0||dt>.7||wake.x!==undefined&&Math.hypot(wake.x-v.x,wake.z-v.y)>55)for(const slot of wake.slots)slot.life=0;
+      const load=dt>0&&dt<.2?Math.min(1,Math.abs(speed-wake.speed)/dt/80):0;
+      const turn=Math.min(1,Math.abs(v.steering||0)+Math.abs(slip)*3+load*.4);
+      const kick=v.equipment?.active>0?1.23:1;
+      const count=Math.min(72,2*Math.ceil((quality==="low"?8:quality==="high"?18:14)*
+        (.54+f+turn*.28)*kick*(range>95?.35:range>50?.65:1)));
+      const rear=v.s-4.03;
+      const left=snow||v.offroad||bed.region(rear,v.x-4.03*dx+2.1*dz,v.y-4.03*dz-2.1*dx)>=0;
+      const right=snow||v.offroad||bed.region(rear,v.x-4.03*dx-2.1*dz,v.y-4.03*dz+2.1*dx)>=0;
+      for(let i=0;i<72;i++){
+        const slot=wake.slots[i],side=i%2?1:-1;
+        const cloud=i%6<2,heavy=i%6>=4;
+        const duration=heavy?.34:cloud?.42:.47;
+        const drag=heavy?1.3:cloud?4.1:2.6;
+        if(!slot.life||time-slot.start>=duration){
+          if(i>=count||speed<7||!(side===1?right:left))continue;
+          const seed=i+Math.floor(time/duration)*73;
+          const age=slot.life&&dt<.2?(time-slot.start)%duration:noise(seed,2)*duration;
+          slot.life=duration;slot.start=time-age;
+          const spread=(side*(2+noise(seed,4)*10)+slip*18)*(1+turn*.53);
+          const throwSpeed=(5+f*(heavy?19:cloud?12:15))*kick;
+          // Reconstruct the birth position when filling a cold pool.
+          slot.x=v.x-dx*4.03-dz*side*2.1-ux*speed*age;
+          slot.z=v.y-dz*4.03+dx*side*2.1-uz*speed*age;
+          slot.y=(v.elevation||0)+.38-(4+speed*age)*Math.sin(v.pitch||0);
+          const forward=speed-throwSpeed;
+          slot.vx=ux*forward-uz*spread;slot.vz=uz*forward+ux*spread;
+          slot.vy=(3+f*(cloud?30:heavy?8:13))*(.65+noise(seed,1)*.71)*kick+
+            Math.sin(v.pitch||0)*speed;
+          slot.size=(cloud?6.6:heavy?.33:.19)*(.52+f)*(.62+noise(seed,5)*.8)*kick;
+          slot.opacity=(cloud?(quality==="high"?.26:.48)/kick:heavy?.94:.72)*Math.min(1,f*2.4);
+          slot.tone=noise(seed,6);
+        }
+        const age=time-slot.start,t=age/duration;
+        const distance=(1-Math.exp(-drag*age))/drag;
+        const gravity=heavy?66:cloud?5:21;
+        const height=slot.y+slot.vy*distance-gravity*(age-distance)/drag;
+        const w=slot.size*(cloud?.60+1.32*t:1);
+        put(spray,used++,slot.x+slot.vx*distance,height,slot.z+slot.vz*distance,
+          w,w*(cloud?.92:heavy?.77:1.55),slot.opacity*(1-t*t),0,0);
+        shade.set(snow?"#aec9e9":heavy?"#bf8037":"#da9945").lerp(white,slot.tone*(snow?.87:.48));
+        spray.setColorAt(used-1,shade);
+      }
+      wake.last=time;wake.speed=speed;wake.x=v.x;wake.z=v.y;
+    }
+    let used=0;
     const tunnel=surface.tunnel;
     const inside=s=>tunnel&&Math.abs(surface.gap(s,tunnel.center))<=tunnel.half;
     function update(snapshot,quality,over){
-      sand?.update(snapshot,quality);
+      bed?.update(snapshot,quality);
       const car=snapshot.visual,time=clock.value,low=quality==="low";
       const speed=Math.min(1,Math.abs(car.speed||0)/180);
-      fall.visible=!over&&!dust&&!inside(car.s);
+      fall.visible=!over&&!bed&&!inside(car.s);
       if(fall.visible){
         fall.count=rain?(low?205:530):low?15:44;
         const a=car.heading,dx=Math.cos(a),dz=Math.sin(a);
@@ -214,9 +361,34 @@
         }
         fall.instanceMatrix.needsUpdate=true;
       }
+      if(bed){
+        used=0;
+        if(!over){
+          const elapsed=snapshot.race?.elapsed||0;
+          powder(car,wakes[0],0,elapsed,quality);
+          // Standings can reorder between frames. Keep airborne powder
+          // attached to the original emitter's pool when cars swap places.
+          let i=1;
+          for(const e of snapshot.visibleEntries||snapshot.entries||[]){
+            if(e.player||!e.visual||i>=13)continue;
+            const distance=Math.hypot(e.visual.x-car.x,e.visual.y-car.y);
+            let wake=wakes.find(w=>w.id===e.id);
+            if(!wake){
+              wake=wakes.slice(1).find(w=>w.id===undefined);
+              if(!wake)continue;
+              wake.id=e.id;
+            }
+            if(distance<155)powder(e.visual,wake,distance,elapsed,quality);
+            i++;
+          }
+        }
+        spray.count=used;spray.visible=used>0;
+        if(used)spray.instanceColor.needsUpdate=spray.instanceMatrix.needsUpdate=true;
+        return;
+      }
       let n=0;
       function wheels(v){
-        if(!v||v.speed<8||(!rain&&!dust))return;
+        if(!v||v.speed<8||!rain)return;
         const distance=Math.hypot(v.x-car.x,v.y-car.y);
         if(distance>170)return;
         const s=(v.s%surface.g.len+surface.g.len)%surface.g.len;
@@ -229,7 +401,7 @@
         const drift=v.vx||v.vy?heading:a;
         const f=Math.min(1.34,v.speed/165),far=distance>76;
         const count=2*Math.ceil((low?7:quality==="high"?20:15)*(.45+f)*(far?.46:1));
-        let tint=dust?"#efbd71":"#92cded",nearest=40;
+        let tint="#92cded",nearest=40;
         if(rain&&!inside(s))for(const [at,tile] of lights){
           const delta=Math.abs(surface.gap(s,at));
           if(delta<nearest){nearest=delta;tint=palette[tile];}
@@ -237,22 +409,22 @@
         for(let i=0;i<count;i++){
           const side=i%2?1:-1;
           const x=v.x-4.03*dx-side*2.1*dz,z=v.y-4.03*dz+side*2.1*dx;
-          if(dust&&!v.offroad&&sand.region(s-4,x,z)<0)continue;
+
           // Stratified ages keep a continuous plume even at low frame rates.
-          const t=((time*(dust?1.86:2.65)+i/count+noise(i,3)/count)%1);
+          const t=((time*2.65+i/count+noise(i,3)/count)%1);
           const mist=i%4<2,spread=t*(1+f*(splash&&!mist?7.4:2.25))*(.36+noise(i,7));
           const d=t*(3+f*(mist?9:6));
-          const w=(mist?(dust?2.55:2.67):splash?.31:.21)*(.55+f)*(.45+t);
+          const w=(mist?2.67:splash?.31:.21)*(.55+f)*(.45+t);
           const height=.43+Math.sin(t*2.93)*(.37+f*(splash?3.7:2.15))*(.36+noise(i,8));
           put(spray,n,x-d*Math.cos(drift)-side*spread*dz,
               (v.elevation||0)+height-(4+d)*Math.sin(v.pitch||0),
               z-d*Math.sin(drift)+side*spread*dx,w,w*(mist?.89:1.75),(mist?.36:.87)*(1-t)*Math.min(1,f*2.4),0,0);
-          shade.set(tint).lerp(white,dust?.16:mist?.47:.79);
+          shade.set(tint).lerp(white,mist?.47:.79);
           shade.multiplyScalar(mist?1:1.35);
           spray.setColorAt(n++,shade);
         }
       }
-      if(!over&&(rain||dust)){
+      if(!over&&rain){
         wheels(car);
         for(const e of snapshot.visibleEntries||snapshot.entries||[])if(!e.player)wheels(e.visual);
       }

@@ -10,7 +10,7 @@ function scene(id){
   const document={createElement:()=>({width:300,height:150,getContext:()=>context})};
   const A={Diorama3D:{noise:i=>(i*.13)%1}};
   runInNewContext(readFileSync(new URL("src/rendering/weather3d.js",ROOT),"utf8"),{CGPThree:T,CGPArcade:A,document});
-  const surface={id,g:{len:3525},gap:(s,t)=>t-s,at:(s,l=0)=>({x:s,y:l,ang:0}),tunnel:id==="japan"?{center:200,half:25}:null};
+  const surface={id,project:(_,hint)=>({x:hint,y:0,s:hint,ang:0}),g:{len:3525},gap:(s,t)=>t-s,at:(s,l=0)=>({x:s,y:l,ang:0}),tunnel:id==="japan"?{center:200,half:25}:null};
   const group=new T.Group(),track={group:{getObjectByName:()=>({material:new T.MeshPhongMaterial()})}};
   const materials={basic:(color,opts)=>new T.MeshBasicMaterial({color,...opts}),canvasTexture:canvas=>new T.CanvasTexture(canvas)};
   const weather=A.WorldWeather.create(surface,materials,track,group,{value:0},[],[]);
@@ -53,4 +53,41 @@ it("unterdrückt Regen im Tunnel, hält Spray aktiv und begrenzt den Pool bei Bo
   expect(get("spray").instanceMatrix).toBe(buffer);
   expect(get("spray").count).toBeLessThanOrEqual(buffer.count);
   expect(get("spray").count).toBeGreaterThan(13*40);
+});
+
+it("trennt Schneespuren an Überführungen und zeichnet über die Ziellinie ohne Querverbindung",()=>{
+  const {draw,paths,clearRect,get}=scene("russia");
+  draw(0,1436);draw(.03,1440);
+  expect(paths).toHaveLength(52);
+  const x=paths[0][0];
+  draw(2,2511);draw(2.03,2515);
+  expect(paths).toHaveLength(104);
+  expect(paths[52][0]-x).toBeCloseTo((2511-1436)*4096/3525);
+  draw(3,3520);draw(3.05,3528);
+  expect(paths.some(([a])=>a<0)).toBe(true);
+  expect(paths.some(([, ,b])=>b>4096)).toBe(true);
+  expect(paths.every(([a,,b])=>Math.abs(a-b)<10)).toBe(true);
+  const n=paths.length;
+  draw(3.05,3528,0,true);
+  expect(paths).toHaveLength(n);
+  expect(clearRect).not.toHaveBeenCalled();
+  draw(0,0,0,true);
+  expect(clearRect).toHaveBeenCalledOnce();
+  expect(get("powder").count).toBe(0);
+});
+
+it.each([["russia","powder"],["bahrain","dust"]])("begrenzt und leert den Partikelpool in %s", (id,key)=>{
+  const {draw,get}=scene(id);
+  const mesh=get(key),buffer=mesh.instanceMatrix;
+  draw(0,1450,35);
+  const low=mesh.count;
+  draw(1,1510,230,false,"high");
+  expect(mesh.instanceMatrix).toBe(buffer);
+  expect(mesh.count).toBeGreaterThan(low);
+  expect(mesh.count).toBeLessThanOrEqual(13*72);
+  expect(buffer.array.every(Number.isFinite)).toBe(true);
+  draw(1.03,1510,0);
+  expect(mesh.count).toBeGreaterThan(0);
+  draw(1.6,1510,0);
+  expect(mesh.count).toBe(0);
 });

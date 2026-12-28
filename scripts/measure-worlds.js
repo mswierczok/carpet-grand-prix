@@ -4,6 +4,7 @@ import {capture3D} from "../tests/helpers/arcade-browser.js";
 import {mkdirSync,writeFileSync} from "node:fs";
 const [port,label,preset="medium"]=process.argv.slice(2);
 const polish=label.startsWith("v41");
+const powder=label.startsWith("powder-");
 const dir="docs/world-v4/"+label;
 mkdirSync(dir,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,args:["--enable-unsafe-swiftshader"]});
@@ -11,12 +12,15 @@ try {
  const poses={canada:2700,england:1050,italy:1310,france:1690,japan:460,bahrain:1500,korea:540,russia:1436};
  for(const [id,center] of Object.entries(poses)){
   if(process.argv[5]&&!process.argv[5].split(",").includes(id))continue;
-  const views=polish?{mobile:id==="italy"?880:center-100,chase:id==="italy"?842:center-65,...(id==="japan"?{slow:765,medium:765,fast:765,boost:765,tunnel:3134}:id==="bahrain"?{deposit:625}:{})}:label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
-  if(preset!=="medium"){for(const k of Object.keys(views))if(!["mobile","tunnel","boost"].includes(k))delete views[k];}
+  if(powder&&!["bahrain","russia"].includes(id))continue;
+  const at=id==="bahrain"?1460:1560;
+  const views=powder?{mobile:at,slow:at,medium:at,fast:at,boost:at,...(id==="russia"?{overview:at,viaduct:1380}:{})}:polish?{mobile:id==="italy"?880:center-100,chase:id==="italy"?842:center-65,...(id==="japan"?{slow:765,medium:765,fast:765,boost:765,tunnel:3134}:id==="bahrain"?{deposit:625}:{})}:label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
+  if(preset!=="medium"&&!powder){for(const k of Object.keys(views))if(!["mobile","tunnel","boost"].includes(k))delete views[k];}
+  if(powder&&(preset!=="medium"||label==="powder-base"))for(const k of Object.keys(views))if(!["mobile","fast"].includes(k))delete views[k];
   const page=await browser.newPage({viewport:{width:393,height:852}});
   const errors=[];
   page.on("pageerror",e=>errors.push(String(e)));
-  page.on("console",m=>{if(m.type()==="error")errors.push(m.text())});
+  page.on("console",m=>{if(m.type()==="error"){console.error(m.text().slice(0,2000));errors.push(m.text())}});
   await capture3D(page,{reviewCamera:true});
   await page.goto("http://127.0.0.1:"+port+"/carpet-grand-prix/race.html?new=single&team=t13&track="+id+"&quality="+preset);
   await page.clock.runFor(64);
@@ -35,8 +39,8 @@ try {
   },id);
   const rows=[];
   for(const [name,s] of Object.entries(views)){
-    if(name==="chase"||name==="grid"&&page.viewportSize().width<500){await page.setViewportSize({width:960,height:540});await page.clock.runFor(64);}
-    const row=await page.evaluate(({name,s})=>{
+    if(powder&&name!=="mobile"&&page.viewportSize().width<500||name==="chase"||name==="grid"&&page.viewportSize().width<500){await page.setViewportSize({width:960,height:540});await page.clock.runFor(64);}
+    const row=await page.evaluate(({name,s,powder})=>{
       const p=road.at(s);
       globalThis.over=name==="overview";
       const h=road.bridge?.heightAt(s)||0;
@@ -64,6 +68,11 @@ try {
         Object.assign(review.visual,{speed,longitudinalSpeed:speed,vx:speed*Math.cos(p.ang),vy:speed*Math.sin(p.ang)});
         review.race.elapsed=10;
       }
+      if(powder){
+        const v=review.visual;
+        v.vx=Math.cos(p.ang)*v.speed;v.vy=Math.sin(p.ang)*v.speed;
+        review.race.elapsed=v.speed;
+      }
       if(name==="boost")review.visual.equipment={gear:{version:2,rocket:3,duration:3},active:238,cool:0};
       __inspect3D.setMotion?.(name==="detail"?"off":"auto",true);
       __inspect3D.resetCamera();
@@ -78,11 +87,22 @@ try {
       const rain=__reviewScene.getObjectByName("rain"),spray=__reviewScene.getObjectByName("spray");
       if(rain&&!over&&(rain.visible===(name==="tunnel")))throw Error("Rain gate "+name);
       if(rain&&name==="boost"&&(!spray.visible||motion.trail!==1))throw Error("Missing spray or boost");
-      return {name,quality,rain:rain?.visible,spray:spray?.count,dust:__reviewScene.getObjectByName("dust")?.count,drawCalls,triangles,textures,meshes,visible,submitted:shown.size,motion,detail,times:[]};
-    },{name,s});
-    if(polish||["running","mobile","boost","tunnel"].includes(name))for(let i=0;i<(polish?3:4);i++){
+      const particles=__reviewScene.getObjectByName("dust")||__reviewScene.getObjectByName("powder");
+      globalThis.plumeMesh=particles;
+      return {name,quality,...(powder?{particles:particles?.count||0}:{}),rain:rain?.visible,spray:spray?.count,dust:__reviewScene.getObjectByName("dust")?.count,drawCalls,triangles,textures,meshes,visible,submitted:shown.size,motion,detail,times:[]};
+    },{name,s,powder});
+    if(powder&&name!=="overview"||polish||["running","mobile","boost","tunnel"].includes(name))for(let i=0;i<(powder||polish?3:4);i++){
       const a=await metrics();await page.evaluate(()=>frame());const b=await metrics();
       row.times.push(["TaskDuration","Timestamp"].map(k=>Math.round((b[k]-a[k])*10000)/10));
+    }
+    if(powder&&name==="fast"&&row.particles){
+      await page.evaluate(()=>{plumeMesh.material.visible=false;frame()});
+      row.withoutPlume=[];
+      for(let i=0;i<3;i++){
+        const a=await metrics();await page.evaluate(()=>frame());const b=await metrics();
+        row.withoutPlume.push(Math.round((b.Timestamp-a.Timestamp)*10000)/10);
+      }
+      await page.evaluate(()=>plumeMesh.material.visible=true);
     }
     const jpg=await page.evaluate(()=>{ frame();return document.querySelector("#arcadeCanvas").toDataURL("image/jpeg",.9).split(",")[1]; });
     writeFileSync(dir+"/"+id+"-"+name+".jpg",Buffer.from(jpg,"base64"));
