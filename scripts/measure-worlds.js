@@ -117,7 +117,8 @@ try {
           Object.assign(car,{speed,longitudinalSpeed:speed,vx:speed*Math.cos(car.heading),vy:speed*Math.sin(car.heading)});
           const origin={...car};
           for(let k=0;k<(name==="drift"?42:24);k++){
-            car=A.Physics.step(car,{steer:name==="drift"?.95:0,throttle:.3,brake:0},road,params,1/120);
+            const next=A.Physics.step(car,{steer:name==="drift"?.95:0,throttle:.3,brake:0},road,params,1/120);
+            car=road.snowResponse?.(car,next,params) ?? next;
             if(car.hitWall)throw Error("Wall during probe");
             reviewWeather.update({race:{elapsed:35+k/120},entries:[{id:"t13",player:true}],visual:car},"medium",false);
           }

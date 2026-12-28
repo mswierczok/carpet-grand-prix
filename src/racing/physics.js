@@ -52,11 +52,6 @@
       understeer: 0,
     };
   }
-  const winter = Object.freeze({ onset: 32, full: 82, steer: .20, turn: .72, lag: .58 });
-  function ramp(t,lo,hi) {
-    const x=clamp((t-lo)/(hi-lo),0,1);
-    return x*x*(3-2*x);
-  }
   function step(previous, input, surface, p = parameters, dt = 1 / 120) {
     if (!Number.isFinite(dt) || dt <= 0 || dt > 0.05)
       throw Error("Ungültiger Physikschritt");
@@ -113,7 +108,7 @@
         }
       }
     } else speed = Math.max(0, speed - drag * dt);
-    let longitudinalSpeed = speed * direction;
+    const longitudinalSpeed = speed * direction;
     const steeringLimit =
       p.maxSteer /
       (1 +
@@ -134,20 +129,8 @@
       );
     const heading = previous.heading + yaw * dt,
       retain = Math.exp(-p.lateralDamping * dt),
-      residual = lateral * retain;
-    let side = Math.abs(residual) < 0.001 ? 0 : residual;
-    if (surface.snow === 1 && longitudinalSpeed > winter.onset && !offroad) {
-      // A fraction of the heading change is not immediately followed by
-      // the velocity. Rotate, never add kinetic energy or modify yaw input.
-      const lag = winter.lag * ramp(speed,winter.onset,winter.full)
-        * ramp(Math.abs(steering)/steeringLimit,winter.steer,winter.turn);
-      if (lag > 0) {
-        const angle = yaw * dt * lag, c = Math.cos(angle), s = Math.sin(angle);
-        const along = longitudinalSpeed*c + side*s;
-        side = side*c - longitudinalSpeed*s;
-        longitudinalSpeed = along;
-      }
-    }
+      residual = lateral * retain,
+      side = Math.abs(residual) < 0.001 ? 0 : residual;
     let vx = Math.cos(heading) * longitudinalSpeed - Math.sin(heading) * side,
       vy = Math.sin(heading) * longitudinalSpeed + Math.cos(heading) * side;
     const proposed = {

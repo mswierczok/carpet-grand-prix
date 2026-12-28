@@ -28,7 +28,8 @@ it("preserves corrections and produces bounded, reversible sideslip only at spee
     const c=A.Physics.spawn(w.surface,1610);
     let car={...c,speed,longitudinalSpeed:speed,vx:speed*Math.cos(c.heading),vy:speed*Math.sin(c.heading)};
     for(let i=0;i<42;i++){
-      car=A.Physics.step(car,{steer,throttle:.3,brake:0},w.surface,w.parameters,1/120);
+      const next=A.Physics.step(car,{steer,throttle:.3,brake:0},w.surface,w.parameters,1/120);
+      car=w.surface.snowResponse?.(car,next,w.parameters) ?? next;
       expect(car.hitWall).toBe(false);
     }
     const slip=Math.atan2(car.vy*Math.cos(car.heading)-car.vx*Math.sin(car.heading),car.longitudinalSpeed);

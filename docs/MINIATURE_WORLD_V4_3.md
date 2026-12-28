@@ -10,7 +10,7 @@ Vergleich mit [main vor dem Umbau](https://github.com/mswierczok/carpet-grand-pr
 
 ## Russland im Fahrtest
 
-Die bestehende Kennung `landscape: 1` aktiviert für Russland das Schneeprofil. Fehlt sie im gespeicherten Wochenende, bleibt das bisherige Fahrverhalten erhalten, auch beim Übergang vom Qualifying zum Rennen. Es werden keine neuen dynamischen Zustände gespeichert. [Physics.step](../src/racing/physics.js) dreht bei Vorwärtsfahrt auf der Strecke die Geschwindigkeit relativ zur neuen Fahrzeugrichtung leicht zurück. Die Rotation erhält den Betrag des Vektors. Die vorhandene seitliche Dämpfung baut Schlupf wieder ab. Das gilt für Spieler und KI. Die Lenkung selbst, Racecraft, KI-Zielgeschwindigkeit und Items bleiben gleich.
+Die bestehende Kennung `landscape: 1` aktiviert für Russland das Schneeprofil. Fehlt sie im gespeicherten Wochenende, bleibt das bisherige Fahrverhalten erhalten, auch beim Übergang vom Qualifying zum Rennen. Es werden keine neuen dynamischen Zustände gespeichert. [snowResponse](../src/racing/race-session.js) dreht bei Vorwärtsfahrt auf der Strecke die Geschwindigkeit relativ zur neuen Fahrzeugrichtung leicht zurück. Die Rotation erhält den Betrag des Vektors. Die vorhandene seitliche Dämpfung baut Schlupf wieder ab. Das gilt für Spieler und KI. Die Lenkung selbst, Racecraft, KI-Zielgeschwindigkeit und Items bleiben gleich.
 
 Die Parameter in `winter` blenden den Effekt zwischen 32 und 82 Welteinheiten/s sowie zwischen 20 und 72 Prozent des aktuellen Lenklimits weich ein. Der maximale Anteil des Gierwinkels pro Schritt beträgt 58 %. Für die Lenkprobe wurden ab Station 1610 jeweils 42 Physikschritte mit 30 % Gas gefahren. Die Tabelle zeigt den größten Betrag des Winkels zwischen Wagen und tatsächlichem Geschwindigkeitsvektor in Grad. Das Tempo ist die Ausgangsgeschwindigkeit, die Prozentwerte sind Eingaben vor der Lenkglättung.
 
@@ -30,8 +30,8 @@ Im separaten Feldversuch fährt ein automatisierter Fahrer t13 gegen zwölf Gegn
 
 | Versuch | bisher | Schnee | Fahrzeuge über drei Runden |
 |---|---:|---:|---:|
-|[Freies Rennen](world-v4/snow-v43.json)|124.942|125.600|13/13|
-|[Kampagnenfeld](world-v4/snow-campaign-v43.json)|121.367|122.117|13/13|
+|[Freies Rennen](world-v4/snow-v43.json)|124.942|126.233|13/13|
+|[Kampagnenfeld](world-v4/snow-campaign-v43.json)|121.367|122.575|13/13|
 
 ## Bildvergleich und Messwerte
 

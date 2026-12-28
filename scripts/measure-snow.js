@@ -19,7 +19,8 @@ for(const landscape of [0,1]){
     let car={...c,speed,longitudinalSpeed:speed,vx:speed*Math.cos(c.heading),vy:speed*Math.sin(c.heading)};
     let peak=0;
     for(let i=0;i<42;i++){
-      car=A.Physics.step(car,{steer,throttle:.3,brake:0},surface,w.parameters,1/120);
+      const next=A.Physics.step(car,{steer,throttle:.3,brake:0},surface,w.parameters,1/120);
+      car=surface.snowResponse?.(car,next,w.parameters) ?? next;
       if(car.hitWall)throw Error("Probe touched wall");
       peak=Math.max(peak,Math.abs(slip(car)));
     }
