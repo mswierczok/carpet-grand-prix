@@ -3,7 +3,8 @@ import {chromium} from "playwright";
 import {capture3D} from "../tests/helpers/arcade-browser.js";
 import {mkdirSync,writeFileSync} from "node:fs";
 const [port,label,preset="medium"]=process.argv.slice(2);
-const realism=label.startsWith("v43");
+const pass=label.startsWith("v44");
+const realism=pass||label.startsWith("v43");
 const polish=label.startsWith("v41");
 const powder=label.startsWith("powder-");
 const dir="docs/world-v4/"+label;
@@ -15,8 +16,9 @@ try {
   if(process.argv[5]&&!process.argv[5].split(",").includes(id))continue;
   if(powder&&!["bahrain","russia"].includes(id))continue;
   const at=id==="bahrain"?1460:1560;
-  const focus={canada:2645,england:990,france:1620,korea:2300,italy:842,japan:765,bahrain:608,russia:1610}[id];
-  const views=realism?{mobile:focus,chase:focus,...(label==="v43-base"?{}:{detail:center,overview:center,
+  const focus=pass?{bahrain:1480,japan:765,russia:1610}[id]:{canada:2645,england:990,france:1620,korea:2300,italy:842,japan:765,bahrain:608,russia:1610}[id];
+  if(pass&&!["bahrain","japan","russia"].includes(id))continue;
+  const views=pass?{mobile:focus,chase:focus,...(id==="russia"?{drift:1610,ice:1650}:id==="japan"?{fork:1990,under:2270,exit:2450,cross:350}: {edge:1570,clean:1770})}:realism?{mobile:focus,chase:focus,...(label==="v43-base"?{}:{detail:center,overview:center,
     ...(id==="bahrain"?{lip:625}:id==="russia"?{bridge:1410,drift:1660}:{})})}:powder?{mobile:at,slow:at,medium:at,fast:at,boost:at,...(id==="russia"?{overview:at,viaduct:1380}:{})}:polish?{mobile:id==="italy"?880:center-100,chase:id==="italy"?842:center-65,...(id==="japan"?{slow:765,medium:765,fast:765,boost:765,tunnel:3134}:id==="bahrain"?{deposit:625}:{})}:label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
   if(preset!=="medium"&&!powder){for(const k of Object.keys(views))if(!["mobile","tunnel","boost"].includes(k))delete views[k];}
   if(powder&&(preset!=="medium"||label==="powder-base"))for(const k of Object.keys(views))if(!["mobile","fast"].includes(k))delete views[k];
@@ -108,6 +110,11 @@ try {
         const v=review.visual;
         v.vx=Math.cos(p.ang)*v.speed;v.vy=Math.sin(p.ang)*v.speed;
         review.race.elapsed=34;
+        if(name==="ice"||name==="edge")Object.assign(v,road.at(s,road.roadRadius+(name==="ice"?3:-1)));
+        if(road.fork&&["under","exit"].includes(name)){
+          const f=road.fork,pt=road.at(s,f.axis(s));
+          Object.assign(v,pt,{heading:pt.ang+Math.atan((f.axis(s+1)-f.axis(s-1))/2),elevation:f.height(s),pitch:f.pitch(s)});
+        }
         if(name==="drift"||name==="lip"){
           const A=CGPArcade,params=A.RaceWeekend.create(CGPArcadeData.tracks[road.id],{playerTeam:"t13"}).parameters;
           const start=name==="drift"?1610:612;
@@ -148,7 +155,7 @@ try {
       __reviewScene.traverseVisible(n=>{if(n.isMesh)visible++});
       const {drawCalls,triangles,textures,motion,detail,quality}=__inspect3D.diagnostics();
       const rain=__reviewScene.getObjectByName("rain"),spray=__reviewScene.getObjectByName("spray");
-      if(rain&&!over&&(rain.visible===(name==="tunnel")))throw Error("Rain gate "+name);
+      if(rain&&!over&&(rain.visible===(name==="tunnel"||name==="under"&&!!road.fork)))throw Error("Rain gate "+name);
       if(rain&&name==="boost"&&(!spray.visible||motion.trail!==1))throw Error("Missing spray or boost");
       const particles=__reviewScene.getObjectByName("dust")||__reviewScene.getObjectByName("powder");
       if(["lip","drift"].includes(name)&&!particles?.count)throw Error("Missing wheel plume");

@@ -10,27 +10,35 @@
   }
   // Leave the collision-tested footprint intact. Carry the rotated velocity
   // into vehicle contacts and the next step without adding kinetic energy.
-  function snowResponse(previous,car,p) {
-    if (car.longitudinalSpeed <= winter.onset || car.hitWall || car.offroad) return car;
+  function snowResponse(previous,car,p,profile=winter) {
+    if (car.longitudinalSpeed <= profile.onset || car.hitWall || (car.offroad && profile===winter)) return car;
     const limit=p.maxSteer/(1+p.steerSpeedReduction*
       (previous.longitudinalSpeed/p.steerSpeedReference)**2);
-    const lag=winter.lag*ramp(car.longitudinalSpeed,winter.onset,winter.full)
-      *ramp(Math.abs(car.steering)/limit,winter.steer,winter.turn);
+    const lag=profile.lag*ramp(car.longitudinalSpeed,profile.onset,profile.full)
+      *ramp(Math.abs(car.steering)/limit,profile.steer,profile.turn);
     if (!lag) return car;
     const angle=(car.heading-previous.heading)*lag;
     const c=Math.cos(angle),s=Math.sin(angle);
     const vx=car.vx*c+car.vy*s,vy=car.vy*c-car.vx*s;
     return {...car,vx,vy,longitudinalSpeed:vx*Math.cos(car.heading)+vy*Math.sin(car.heading)};
   }
+  const powder = Object.freeze({onset:25, full:76, steer:.20, turn:.63, lag:.87});
+  const ice = Object.freeze({onset:10, full:42, steer:.08, turn:.47, lag:.98});
+  function winterResponse(previous,car,p) {
+    return snowResponse(previous,car,p,car.offroad?ice:powder);
+  }
   function create(track, options = {}) {
     const variant=CGPArcadeData.course?.(track.id,options.circuit);
     const circuit=variant?options.circuit:undefined;
     const baseSurface=A.Surface.create(variant||track);
-    // Landscape v1 pins the winter surface to new Russian weekends.
+    // Keep old weekends on their original surface, including unmarked saves.
     // Older checkpoints have neither drift nor a terrain override.
-    const snow = options.landscape === 1 && track.id === "russia";
-    const landscape = options.landscape === 1 && A.RoadTerrain.hasRelief(track.id);
-    const surface = snow ? Object.freeze({...baseSurface, snow: 1, snowResponse}) : landscape ? A.RoadTerrain.landscape(baseSurface) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel) : baseSurface,
+    const current=options.landscape===2;
+    const sand=current && track.id==="bahrain";
+    const deposits=[[625,40],[1520,195],[2180,30],[2970,50]];
+    const snow = !!options.landscape && track.id === "russia";
+    const landscape = !!options.landscape && A.RoadTerrain.hasRelief(track.id);
+    const surface = snow ? Object.freeze({...baseSurface, snow: options.landscape, snowResponse:current?winterResponse:snowResponse}) : landscape ? A.RoadTerrain.landscape(baseSurface) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel,current) : baseSurface,
       parameters = A.Physics.parameters,
       teams = options.teams || CGPArcadeData.roster.teams,
       laps = options.laps ?? A.RaceFormats.get(track.id).laps;
@@ -222,8 +230,10 @@
           })),
         );
         entries.forEach((e, i) => {
-          if (!e.player || e.finishTime !== null)
+          if (!e.player || e.finishTime !== null) {
             e.command = controller.input(traffic[i], isolated ? [traffic[i]] : traffic, e.driver);
+            if(surface.fork)e.command=surface.fork.follow(e.car,e.command,e.driver.index%4===1,isolated?[]:traffic);
+          }
         });
       }
       // elapsed starts at green and advances only in live simulation steps.
@@ -243,17 +253,27 @@
           const base=abilitySteps?.[i].parameters || parametersByTeam[e.id];
           // Only ease the verge resistance under power after an actual impact.
           // Keep some drag to discourage riding the rail instead of rejoining.
-          const p = e.contactRecovery &&
+          let p = e.contactRecovery &&
             command.throttle > 0 && !command.brake && e.car.longitudinalSpeed >= 0
             ? { ...base, offroadDrag: base.offroadDrag * (1 - 0.75 * Math.min(1, command.throttle)) }
             : base;
+          if(current && snow && e.car.offroad)
+            p={...p,offroadGrip:.32,lateralDamping:p.lateralDamping*.31};
+          if(sand && e.car.offroad && deposits.some(([s,w])=>Math.abs(surface.gap(s,e.car.s))<w)){
+            // Blend loose shoulder drag back to zero as the inner tyres
+            // regain the road. No persistent flag or speed override.
+            const gap=surface.project(e.car).distance-surface.roadRadius;
+            const weight=ramp(gap,0,2*p.halfWidth);
+            if(weight<1)p={...p,offroadDrag:p.offroadDrag*weight};
+          }
           const wake=teamAbilities ? abilityWakes[i] : catchupEnabled
             ? { ...(wakes?.[i] || { strength: 0 }), catchup: e.catchup.pace }
             : wakes?.[i] || null;
           const car = gear && (e.player && gear.rocket || equipment.targets[e.id]?.slow)
             ? special.drive(equipment,gear,e,command,surface,p,fixedStep,wake)
             : A.Physics.step(e.car,command,surface,p,fixedStep,wake);
-          return snow ? snowResponse(e.car,car,p) : car;
+          if(surface.fork)return surface.fork.constrain(e.car,car,p);
+          return snow ? surface.snowResponse(e.car,car,p) : car;
         }),
         // Each isolated run has its own track: cars may occupy identical world
         // coordinates but never share traffic or physical contacts. Rope/road
@@ -293,6 +313,7 @@
       entries.forEach((e, i) => {
         e.previous = previous[i];
         e.car = resolved.cars[i];
+        if(surface.fork && e.car.hitCar)surface.fork.constrain(e.previous,e.car,parameters);
         if (!e.car.offroad && !e.car.hitWall && !e.car.hitCar)
           e.lastSafe = e.car.s;
         if (e.finishTime !== null) return;
@@ -467,7 +488,7 @@
     function exportState() {
       return A.POVCheckpoint.copy({ kind: "race", version: 1, trackId: track.id,
         signature: A.POVCheckpoint.signature(track.id,circuit),
-        config: { ...(landscape || snow ? { landscape: 1 } : {}), ...(contactModel ? { contactModel } : {}), ...(circuit?{circuit}:{}), ...(linePlan?{linePlan}:{}), playerTeam, difficulty: difficulty.id, catchup: catchupEnabled, slipstream: slipstreamEnabled,
+        config: { ...(landscape || snow || surface.fork ? { landscape: options.landscape } : {}), ...(contactModel ? { contactModel } : {}), ...(circuit?{circuit}:{}), ...(linePlan?{linePlan}:{}), playerTeam, difficulty: difficulty.id, catchup: catchupEnabled, slipstream: slipstreamEnabled,
           isolated, qualifying: !!options.qualifyingDrivers, laps, gridOrder: grid, diagnostics: !!options.diagnostics,
           ...(performance ? { performance } : {}),
           ...(driving ? { driving } : {}),

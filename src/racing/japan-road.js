@@ -1,7 +1,78 @@
 (() => {
   "use strict";
   const A=globalThis.CGPArcade;
-  function create(surface,tunnel){
+  // Both carriageways share the same progress coordinate and sector gates.
+  // The right lane descends, passes beneath the left lane and climbs back.
+  // At both mouths the selected lane determines the deck. Inside the cut
+  // elevation (already saved for bridges) disambiguates overlapping cars.
+  function underpass(surface){
+    const from=2040,to=2520,ramp=143,depth=31,split=10,half=11.5;
+    const station=s=>((s%surface.g.len)+surface.g.len)%surface.g.len;
+    const ease=t=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,t)));
+    const height=s=>-depth*ease(Math.min(s-from,to-s)/ramp);
+    const pitch=s=>Math.atan(height(s+.5)-height(s-.5));
+    const axis=s=>split+half-17*ease((97-Math.abs(s-2280))/97);
+    function lane(car){
+      const p=surface.at(car.s);
+      return (car.y-p.y)*Math.cos(p.ang)-(car.x-p.x)*Math.sin(p.ang);
+    }
+    const inZone=s=>s>from&&s<to;
+    function lower(car){
+      const s=station(car.s);
+      return inZone(s)&&(car.elevation<-.01||lane(car)>split);
+    }
+    function follow(car,command,choose,traffic){
+      const s=station(car.s);
+      if(s<1930||s>2595)return command;
+      const below=inZone(s)?lower(car):s<from&&choose;
+      if(!below&&lane(car)<2&&s>=from)return command;
+      const look=Math.max(32,Math.min(57,car.speed*.45));
+      const target=surface.at(s+look,below?axis(s+look):-3);
+      const delta=Math.atan2(target.y-car.y,target.x-car.x)-car.heading;
+      const steer=Math.max(-1,Math.min(1,Math.sin(delta)*1.1));
+      // The centreline controller sees the ramp as a missed apex. Use
+      // the actual bend and nearest car on this deck until the merge.
+      if((below&&s>1945)||(s>=to&&s<to+38&&lane(car)>10)){
+        let limit=Math.sqrt(A.Physics.parameters.maxLateralAcceleration*57);
+        for(const other of traffic){
+          const d=surface.gap(s,other.s);
+          if(d<.001||d>48||Math.abs(other.elevation-car.elevation)>9)continue;
+          if(Math.abs(lane(other)-lane(car))<7)limit=Math.min(limit,Math.max(10,other.speed+(d-16)*2));
+        }
+        return {steer,throttle:car.speed<limit?1:0,brake:car.speed>limit+2?1:0};
+      }
+      return {...command,steer};
+    }
+    // A sliding contact against each side of the separating parapet. The
+    // external rope and all vehicle contacts remain in the usual integrator.
+    function constrain(previous,car,p){
+      const s=station(car.s);
+      if(!inZone(s))return car;
+      const below=inZone(station(previous.s))?lower(previous):lane(car)>split;
+      const point=surface.at(s),offset=lane(car),a=car.heading-point.ang;
+      const width=p.halfWidth*Math.abs(Math.cos(a))+p.halfLength*Math.abs(Math.sin(a))+.23;
+      const left=below?axis(s)-half+width:-Infinity;
+      const right=(below?axis(s)+half:split)-width;
+      const shift=Math.min(right,Math.max(left,offset))-offset;
+      if(shift){
+        const nx=-Math.sin(point.ang),ny=Math.cos(point.ang);
+        car.x+=nx*shift;car.y+=ny*shift;
+        const lateral=car.vx*nx+car.vy*ny;
+        if(lateral*shift<0){
+          car.vx-=nx*lateral;car.vy-=ny*lateral;
+          car.speed=Math.hypot(car.vx,car.vy);
+          car.longitudinalSpeed=car.vx*Math.cos(car.heading)+car.vy*Math.sin(car.heading);
+        }
+        car.hitWall=true;
+      }
+      car.elevation=below?height(s):0;
+      car.pitch=below?pitch(s):0;
+      if(below)car.offroad=false;
+      return car;
+    }
+    return Object.freeze({from,to,ramp,split,half,height,pitch,axis,lower,station,follow,constrain,lane});
+  }
+  function create(surface,tunnel,urban=false){
     const {center,depth,half,ramp,throats}=tunnel;
     const clamp=x=>Math.max(0,Math.min(1,x));
     const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x));
@@ -23,7 +94,7 @@
     // A single continuous level. Use the same height contract as bridges
     // without adding a crossing, a collision patch or an invisible obstacle.
     const bridge=Object.freeze({specs:[],fieldAt:()=>field,covered:()=>false,heightAt,pitchAt,boundary});
-    return Object.freeze({...surface,bridge,boundary,radiusAt,tunnel});
+    return Object.freeze({...surface,bridge,boundary,radiusAt,tunnel,...(urban?{fork:underpass(surface)}:{})});
   }
   // Elevation is independent of bridge clearance. Only terrain contributes
   // grade forces, so the existing overpass keeps its original dynamics.
@@ -60,7 +131,10 @@
       corridors.set(surface,local);
     }
     if(surface.tunnel)local.roadRadius=surface.radiusAt(car.s);
-    const slope=surface.terrain?surface.terrain.grade(car.s):surface.bridge.pitchAt(car.s);
+    const fork=surface.fork,s=fork?.station(car.s);
+    const below=fork?.lower(car);
+    if(fork&&s>1930&&s<2595&&fork.lane(car)>0)local.roadRadius=surface.outerRadius;
+    const slope=below?fork.pitch(s):surface.terrain?surface.terrain.grade(car.s):surface.bridge.pitchAt(car.s);
     if(slope&&car.longitudinalSpeed){
       // Signed gravity along the vehicle axis, also when reversing.
       const along=Math.cos(car.heading-surface.at(car.s).ang)*Math.sign(car.longitudinalSpeed);
@@ -68,6 +142,7 @@
     }
     const next=base.step(car,input,local,p,dt);
     if(surface.tunnel)next.offroad=surface.project(next,next.s).distance>surface.radiusAt(next.s);
+    if(fork&&s>1930&&s<2595&&fork.lane(next)>0)next.offroad=false;
     return next;
   }});
   // Distances on the existing centreline. Flat spans leave room for the arch

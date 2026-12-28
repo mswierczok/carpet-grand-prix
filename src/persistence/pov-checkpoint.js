@@ -24,7 +24,7 @@
   }
   function config(v) {
     keys(v, ["landscape", "contactModel", "linePlan", "circuit", "playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving", "progression", "teamAbilities"]);
-    if ("landscape" in v) need(v.landscape === 1);
+    if ("landscape" in v) need(v.landscape === 1 || v.landscape === 2);
     if ("contactModel" in v) need(v.contactModel === 1 && v.performance?.version === 2);
     if ('teamAbilities' in v) { A.TeamAbilities.validateDescriptor(v.teamAbilities); need(v.performance?.version===2&&v.performance.context==='campaign'&&v.driving?.version===5); }
     if ('progression' in v) { A.RunProgression.validate(v.progression); need(v.performance?.version === 2 && v.performance.context === 'campaign' && v.driving?.version === 5); }
@@ -132,7 +132,10 @@
     const v = value;
     keys(v, ["kind", "version", "trackId", "signature", "config", "state"]);
     need(v.kind === "race" && v.version === 1 && v.signature === signature(v.trackId,v.config?.circuit)); config(v.config);
-    if (v.config.landscape) need(["canada","england","italy","russia"].includes(v.trackId) ||
+    if (v.config.landscape === 2) need(v.trackId === "russia" ||
+      (v.trackId === "japan" && v.config.circuit === 4) ||
+      (v.trackId === "bahrain" && v.config.circuit === 3));
+    else if (v.config.landscape) need(["canada","england","italy","russia"].includes(v.trackId) ||
       (v.trackId === "france" && v.config.circuit === 2) ||
       (v.trackId === "bahrain" && v.config.circuit === 3));
     if("linePlan" in v.config)need(v.config.difficulty==="expert"&&v.config.driving?.version===5&&(

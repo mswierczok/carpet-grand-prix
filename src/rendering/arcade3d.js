@@ -164,6 +164,19 @@
         const rise=Math.max(0,Math.min(1,((car.elevation||0)-18)/6));
         pose.position.y+=.9*rise*rise*(3-2*rise);
       }
+      if(!overview&&surface.fork?.lower(car)){
+        // Keep the chase lens inside the cut even at the crest and merge.
+        const f=surface.fork;
+        const s=f.station(surface.project({x:pose.position.x,y:pose.position.z},car.s).s);
+        if(s>f.from&&s<f.to){
+          const p=surface.at(s),normal={x:-Math.sin(p.ang),z:Math.cos(p.ang)};
+          const lane=(pose.position.x-p.x)*normal.x+(pose.position.z-p.y)*normal.z;
+          const dx=Math.max(-8,Math.min(8,lane-f.axis(s)))+f.axis(s)-lane;
+          pose.position.x+=normal.x*dx;
+          pose.position.z+=normal.z*dx;
+          pose.position.y=Math.min(pose.position.y,f.height(s)+22);
+        }
+      }
       lastOverview = overview;
       camera.position.set(pose.position.x, pose.position.y, pose.position.z);
       camera.lookAt(pose.target.x, pose.target.y, pose.target.z);

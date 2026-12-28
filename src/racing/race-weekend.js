@@ -7,8 +7,8 @@
     if (restored && restored.trackId !== track.id) throw Error("Falsche Strecke im Wochenend-Spielstand.");
     delete config.restore;
     if (!restored && options.circuit !== 1 && options.performance !== null &&
-        (track.id === "russia" || A.RoadTerrain?.hasRelief(track.id)) && (track.id !== "bahrain" || (options.circuit ?? 3) === 3))
-      config.landscape = options.landscape ?? 1;
+        ((track.id === "japan" && (options.circuit ?? 4) === 4) || track.id === "russia" || A.RoadTerrain?.hasRelief(track.id)) && (track.id !== "bahrain" || (options.circuit ?? 3) === 3))
+      config.landscape = options.landscape ?? (["russia","japan","bahrain"].includes(track.id) ? 2 : 1);
     if (restored || options.circuit === 1) config.contactModel = config.contactModel ?? 0;
     if(CGPArcadeData.circuits?.[track.id]&&!restored&&options.circuit!==1)config.circuit=options.circuit??CGPArcadeData.latestCircuit[track.id];
     // Absence in an existing weekend is a preserved legacy mode. Generic free

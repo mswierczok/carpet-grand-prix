@@ -36,8 +36,8 @@
           float wet=(1.-smoothstep(.7,1.01,length(pool/vec2(10.+2.*sin(pos.x*.4),4.+sin(pos.x*.7)))+(.23-ripples)*1.25+.14*sin(pos.y*2.+pos.x*.4)))*outside;
           diffuseColor.rgb*=mix(vec3(.68,.77,.94),vec3(.21,.32,.49),wet);
           #include <lights_phong_fragment>
-          material.specularShininess=mix(38.,124.,wet);
-          material.specularColor=mix(vec3(.09),vec3(.52),wet);
+          material.specularShininess=mix(77.,137.,wet);
+          material.specularColor=mix(vec3(.28),vec3(.56),wet);
         `).replace("#include <opaque_fragment>",`
           float fresnel=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.);
           vec3 neon=texture2D(shopStrip,vec2((pos.x+13.+(ripples-.22)*7.)/roadLength,smoothstep(-9.,9.,pos.y))).rgb;
@@ -45,7 +45,7 @@
           float cycle=fract(seconds*1.72+sin(dot(floor(cell),vec2(3.9,8.2)))*77.);
           float radius=length(fract(cell)-.5);
           float ring=(1.-smoothstep(.01,.048,abs(radius-cycle*.44)))*(1.-cycle);
-          outgoingLight+=neon*(.034+.73*wet+fresnel*.2)*outside*(.69+ripples)
+          outgoingLight+=neon*(.18+.58*wet+fresnel*.46)*outside*(.69+ripples)
              +wet*(vec3(.019,.046,.062)+ring*.23);
           #include <opaque_fragment>`);
     };
@@ -304,13 +304,17 @@
       const rear=v.s-4.03;
       function touchesPowder(side){
         const x=v.x-4.03*dx-side*2.1*dz,z=v.y-4.03*dz+side*2.1*dx;
-        return snow||v.offroad||bed.region(rear,x,z)>=0||A.Landscape43?.lipAt(surface,rear,x,z);
+        return snow||bed.region(rear,x,z)>=0||A.Landscape43?.lipAt(surface,rear,x,z)||
+          (v.offroad&&surface.project({x,y:z},rear).distance>surface.roadRadius);
       }
       const left=touchesPowder(-1),right=touchesPowder(1);
       for(let i=0;i<72;i++){
         const slot=wake.slots[i],side=i%2?1:-1;
         const cloud=i%6<2,heavy=i%6>=4;
-        const duration=heavy?.34:cloud?.42:.47;
+        const duration=heavy?.34:cloud?(snow?.55:.42):.47;
+        // Airborne dust survives a short exit but cannot be reattached
+        // to the tyres by a stale interpolated offroad flag.
+        if(!snow&&!(side===1?right:left)&&time-slot.start>.18)slot.life=0;
         const drag=heavy?1.3:cloud?4.1:2.6;
         if(!slot.life||time-slot.start>=duration){
           if(i>=count||speed<7||!(side===1?right:left))continue;
@@ -327,8 +331,8 @@
           slot.vx=ux*forward-uz*spread;slot.vz=uz*forward+ux*spread;
           slot.vy=(3+f*(cloud?30:heavy?8:13))*(.65+noise(seed,1)*.71)*kick+
             Math.sin(v.pitch||0)*speed;
-          slot.size=(cloud?6.6:heavy?.33:.19)*(.52+f)*(.62+noise(seed,5)*.8)*kick;
-          slot.opacity=(cloud?(quality==="high"?.26:.48)/kick:heavy?.94:.72)*Math.min(1,f*2.4);
+          slot.size=(cloud?(snow?9.4:6.6):heavy?(snow?.48:.33):.19)*(.52+f)*(.62+noise(seed,5)*.8)*kick;
+          slot.opacity=(cloud?(snow?.29:quality==="high"?.26:.48)/kick:heavy?.94:.72)*Math.min(1,f*2.4);
           slot.tone=noise(seed,6);
         }
         const age=time-slot.start,t=age/duration;
@@ -337,8 +341,9 @@
         const height=slot.y+slot.vy*distance-gravity*(age-distance)/drag;
         const w=slot.size*(cloud?.60+1.32*t:1);
         put(spray,used++,slot.x+slot.vx*distance,height,slot.z+slot.vz*distance,
-          w,w*(cloud?.92:heavy?.77:1.55),slot.opacity*(1-t*t),0,0);
-        shade.set(snow?"#aec9e9":heavy?"#bf8037":"#da9945").lerp(white,slot.tone*(snow?.87:.48));
+          w,w*(cloud?(snow?1.13:.92):heavy?.77:1.55),slot.opacity*(1-t*t),0,0);
+        shade.set(snow?"#d3edff":heavy?"#bf8037":"#da9945").lerp(white,slot.tone*(snow?.87:.48));
+        if(snow)shade.multiplyScalar(heavy?1.55:1.28);
         spray.setColorAt(used-1,shade);
       }
       wake.last=time;wake.speed=speed;wake.x=v.x;wake.z=v.y;
@@ -350,7 +355,7 @@
       bed?.update(snapshot,quality);
       const car=snapshot.visual,time=clock.value,low=quality==="low";
       const speed=Math.min(1,Math.abs(car.speed||0)/180);
-      fall.visible=!over&&!bed&&!inside(car.s);
+      fall.visible=!over&&!bed&&!inside(car.s)&&!(surface.fork?.lower(car)&&car.elevation<-28);
       if(fall.visible){
         fall.count=rain?(low?205:530):low?15:44;
         const a=car.heading,dx=Math.cos(a),dz=Math.sin(a);
@@ -398,7 +403,7 @@
         const tile=Math.floor(s/34),p=surface.at(s);
         const lane=(v.y-p.y)*Math.cos(p.ang)-(v.x-p.x)*Math.sin(p.ang);
         const pool=(tile%2===0?-1:1)*(4+5*Math.sin(tile*8));
-        const splash=rain&&!inside(s)&&Math.hypot((s%34-17)/12,Math.max(0,Math.abs(lane-pool)-2)/5)<1;
+        const splash=rain&&!inside(s)&&!surface.fork?.lower(v)&&Math.hypot((s%34-17)/12,Math.max(0,Math.abs(lane-pool)-2)/5)<1;
         const a=v.heading,dx=Math.cos(a),dz=Math.sin(a);
         const heading=Math.atan2(v.vy||0,v.vx||0);
         const drift=v.vx||v.vy?heading:a;

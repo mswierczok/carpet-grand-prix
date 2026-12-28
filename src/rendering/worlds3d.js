@@ -467,10 +467,10 @@
     const lots=[];
     function house(x,z,rot,i,church=false){
       const f=field(x,z);
-      const w=night?25+i%8:29+i%10,d=night?20:22,h=night?32+noise(i)*57:snow?33+i%15:england?15:19+i%13;
+      const w=night?38+i%3:29+i%10,d=night?20:22,h=night?32+noise(i)*57:snow?33+i%15:england?15:19+i%13;
       const radius=Math.hypot(w,d)*.51;
-      if(f.gap<radius+3||f.coast<radius||lots.some(p=>Math.hypot(p.x-x,p.z-z)<p.radius+radius))return;
-      if(track.layout?.objects.some(p=>Math.hypot(p.at.x-x,p.at.y-z)<radius+Math.hypot(p.w,p.d)/2))return;
+      if(f.gap<radius+3||f.coast<radius||lots.some(p=>Math.hypot(p.x-x,p.z-z)<(night?26:p.radius+radius)))return;
+      if(!night&&track.layout?.objects.some(p=>Math.hypot(p.at.x-x,p.at.y-z)<radius+Math.hypot(p.w,p.d)/2))return;
       contact(x,z,w*.94,d*.98,rot);
       lots.push({x,z,radius});
       const y=f.y,roof=y+h,tile=i%8;
@@ -537,8 +537,31 @@
     if(night||vines||england||snow||italy){
       if(night){
         let index=0;
+        const cross=400;
+        A.Tokyo3D.district(surface,root,mesh,materials,part,lights,cross);
+        // Adjoining street-level shop units follow the bend even where
+        // there is not enough depth for a complete tower footprint.
+        const shops=Math.ceil(g.len/22),length=g.len/shops;
+        for(let i=0;i<shops;i++)for(const side of [-1,1]){
+          const s=i*length,dist=Math.abs(surface.gap(s,cross));
+          if(dist<34||Math.abs(surface.gap(s,surface.tunnel.center))<286)continue;
+          const tile=(i+(side>0?3:0))%8,h=12+noise(i,side)*12;
+          const p=surface.at(s-length/2,side*(r+10)),q=surface.at(s+length/2,side*(r+10));
+          if([p,q,{x:(p.x+q.x)/2,y:(p.y+q.y)/2}].some(a=>surface.project(a).distance<r+2))continue;
+          const c=new T.Color("#ffffff");
+          const col=(a,u)=>[[a.x,0,a.y,c,1,(tile+u)/8,.006],[a.x,h,a.y,c,1,(tile+u)/8,.49]];
+          architecture.band(col(p,.01),col(q,.99),false);
+          const glow=new T.Color(lanterns[tile%5]);
+          const bar=a=>[[a.x,5,a.y,glow,1,.021,.992],[a.x,6,a.y,glow,1,.021,.992]];
+          const left=surface.at(s-length/2,side*(r+9.6)),right=surface.at(s+length/2,side*(r+9.6));
+          signs.band(bar(left),bar(right),false);
+          lights.push([s,tile%5,side]);
+          const mid=surface.at(s,side*(r+13));
+          part("solid",mid.x,h,mid.y,Math.hypot(p.x-q.x,p.y-q.y)+.3,.52,7,"#232e46",-mid.ang);
+        }
         for(let s=0;s<g.len;s+=37)for(const side of [-1,1]){
           if(surface.tunnel&&Math.abs(surface.gap(s,surface.tunnel.center))<292)continue;
+          if(Math.abs(surface.gap(s,cross))<42)continue;
           const p=surface.at(s,side*(r+27));
           house(p.x,p.y,p.ang,index++);
           const edge=surface.at(s,side*(r+4));
@@ -571,7 +594,7 @@
       if(lots.length){
         const map=facadeAtlas();
         const facade=materials.lit("#ffffff",map,{side:T.DoubleSide,shininess:night?85:9,
-          ...(night?{emissive:"#ffffff",emissiveMap:map,emissiveIntensity:.62,specular:"#6e8fa6"}:{})});
+          ...(night?{emissive:"#ffffff",emissiveMap:map,emissiveIntensity:.76,specular:"#6e8fa6"}:{})});
         facade.onBeforeCompile=shader=>{
           materials.daylight(shader);
           shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",`
@@ -585,7 +608,7 @@
         };
         if(!snow)A.Landscape43.finish(facade,night);
         mesh(root,"masonry-and-glass",architecture.build(),facade).castShadow=true;
-        if(night)mesh(root,"lantern-row",signs.build(),materials.basic("#ffffff",{map,vertexColors:true,side:T.DoubleSide})).material.color.multiplyScalar(3.2);
+        if(night)mesh(root,"lantern-row",signs.build(),materials.basic("#ffffff",{map,vertexColors:true,side:T.DoubleSide})).material.color.multiplyScalar(3.9);
       }
     }
     if(!night&&!city)mesh(root,"layered-outcrops",rock.build(),materials.terrain(false,!desert)).castShadow=true;
@@ -641,9 +664,20 @@
     const conifers=stream("fir",cone,counts.fir),crowns=stream("leaves",leaf,counts.leaves);
     const farCrowns=stream("distant-leaves",distantLeaf,counts.crown);
     const air=A.WorldWeather?.create(surface,materials,track,root,clock,lights,lanterns);
+    if(night)A.Tokyo3D.cut(surface,track);
     if(snow){
       const verge=track.group.getObjectByName("unchanged-offroad-corridor");
-      verge.material=materials.lit("#c2d4eb");
+      verge.material=materials.lit("#82bad8",null,{shininess:112,specular:"#e6fcff"});
+      const frost=verge.material.onBeforeCompile;
+      verge.material.onBeforeCompile=shader=>{
+        frost(shader);
+        shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",`
+          vec3 icePos=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+          float streak=sin(icePos.x*1.6+icePos.z*2.7+sin(icePos.z*.4));
+          float edge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+          outgoingLight=mix(outgoingLight,vec3(.62,.85,1.),.09+.41*edge+.08*pow(abs(streak),12.));
+          #include <opaque_fragment>`);
+      };
       for(const b of surface.bridge.specs)forestShade.underpass(surface.at(b.under),r);
       forestShade.apply(verge.material);
       forestShade.apply(track.group.getObjectByName("unchanged-road").material);
@@ -725,7 +759,7 @@
       sections.push({geometry,groups,first:true});
     }
     const names=new Set(["drift-banks","unchanged-rope","unchanged-offroad-corridor","unchanged-road",
-      "existing-bridge-underside","blended-ground","shallow-water","hillsides",
+      "lower-road","city-cut","city-light","city-mist","existing-bridge-underside","blended-ground","shallow-water","hillsides",
       "layered-outcrops","lantern-row","masonry-and-glass"]);
     for(const parent of [track.group,root]){
       for(const item of parent.children)if(item.isMesh&&names.has(item.name))partition(item);

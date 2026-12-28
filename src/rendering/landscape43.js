@@ -5,7 +5,9 @@
   const {batch,noise}=A.Diorama3D;
   // Station, side, half length and crest height. The toes overlap the three
   // sand patches in WorldWeather; the high point stays outside the racing line.
-  const lips=[[625,1,29,1.05],[2180,-1,22,.86],[2970,1,37,1.22]];
+  const lips=[[625,1,29,1.05],[2180,-1,22,.86],[2970,1,37,1.22],
+    [1390,-1,42,1.48],[1453,1,55,1.23],[1500,-1,61,1.74],
+    [1555,1,44,1.51],[1610,-1,47,1.33],[1653,1,48,1.8]];
   function wind(s,side){
     return .5+.24*Math.sin(s*.13+side)+.17*Math.cos(s*.26)+.09*Math.sin(.63*s);
   }
@@ -30,13 +32,19 @@
         const h=surface.bridge?.heightAt(s)||0;
         const wave=wind(s,side);
         const fade=snow?Math.min(1,j/2,(count-j)/2):Math.sin(Math.PI*j/count)**1.4;
-        const height=peak*fade*(.54+.81*wave);
+        let mound=peak;
+        if(!snow&&start===1330)for(const [at,sign,span,top] of lips){
+          const t=Math.abs(s-at)/span;
+          if(side===sign&&t<1)mound+=top*(.5+.5*Math.cos(t*Math.PI));
+        }
+        const height=mound*fade*(.54+.81*wave);
         const toe=snow?radius-6-wave*3:surface.roadRadius-5-wave*3;
         const crest=snow?radius-.5:radius-3.4;
         const row=[];
         for(const [t,k,shade] of [[0,0,.7],[.38,.19,.91],[.78,.86,1.02],[1,1,1.09],[1.24,.79,.92],[1.7,0,.63]]){
           const p=surface.at(s,side*(toe+(crest-toe)*t));
-          const y=h-.1+k*height;
+          const base=snow?-.1:-.1+.23*Math.min(1,fade*6)*Math.min(1,t*3);
+          const y=h+base+k*height;
           row.push([p.x,y,p.y,tint.clone().multiplyScalar(shade*(.91+.14*wave))]);
         }
         geometry.band(last,row,false);last=row;
@@ -51,7 +59,10 @@
           start=b.center+span;
         }
         ridge(start,length,side,3.8);
-      }else for(const [s,sign,d,h] of lips)if(side===sign)ridge(s-d,s+d,side,h);
+      }else {
+        ridge(1330,1710,side,.56);
+        for(const [s,sign,d,h] of lips)if(side===sign&&(s<1330||s>1710))ridge(s-d,s+d,side,h);
+      }
     }
     const mat=materials.terrain();
     mat.roughness=.97;
