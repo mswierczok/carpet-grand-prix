@@ -302,8 +302,11 @@
       const count=Math.min(72,2*Math.ceil((quality==="low"?8:quality==="high"?18:14)*
         (.54+f+turn*.28)*kick*(range>95?.35:range>50?.65:1)));
       const rear=v.s-4.03;
-      const left=snow||v.offroad||bed.region(rear,v.x-4.03*dx+2.1*dz,v.y-4.03*dz-2.1*dx)>=0;
-      const right=snow||v.offroad||bed.region(rear,v.x-4.03*dx-2.1*dz,v.y-4.03*dz+2.1*dx)>=0;
+      function touchesPowder(side){
+        const x=v.x-4.03*dx-side*2.1*dz,z=v.y-4.03*dz+side*2.1*dx;
+        return snow||v.offroad||bed.region(rear,x,z)>=0||A.Landscape43?.lipAt(surface,rear,x,z);
+      }
+      const left=touchesPowder(-1),right=touchesPowder(1);
       for(let i=0;i<72;i++){
         const slot=wake.slots[i],side=i%2?1:-1;
         const cloud=i%6<2,heavy=i%6>=4;

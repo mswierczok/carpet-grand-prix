@@ -32,7 +32,7 @@
     const dome=snow?A.Winter3D.evening(scene,sun,sky,owned):null;
     const needles=snow?A.Winter3D.needles(materials):null;
     root.name="landscape-"+id;track.group.add(root);
-    const box=new T.BoxGeometry(),leaf=new T.SphereGeometry(.5,9,6),cone=new T.CylinderGeometry(0,.5,1,5);
+    const box=new T.BoxGeometry(),leaf=new T.SphereGeometry(.5,10,7),cone=new T.CylinderGeometry(0,.5,1,5);
     const distantLeaf=new T.SphereGeometry(.5,6,4);
     const trunk=new T.CylinderGeometry(.33,.56,1,7,2);
     // Chamfered masonry caps share the same instanced stream as near trim.
@@ -49,7 +49,7 @@
       const a=shape.attributes.position;
       for(let i=0;i<a.count;i++){
         const x=a.getX(i),y=a.getY(i),z=a.getZ(i);
-        const k=1+.16*sin(x*13+z*21+y*5)+.07*cos(x*18+z*12);
+        const k=1+.21*sin(x*13+z*21+y*5)+.11*cos(x*18+z*12);
         a.setXYZ(i,x*k+.13*y,y*k,z*k);
       }
       shape.computeVertexNormals();
@@ -74,11 +74,20 @@
         vec3 p=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
         vec2 st=vec2(p.x+p.z*.55,p.y+p.z*.32);
         float flecks=texture2D(canopy,st/18.).r+.7*texture2D(canopy,st/43.).r;
-        outgoingLight*=.45+.73*flecks;
+        float rim=1.-abs(dot(normal,normalize(vViewPosition)));
+        // Cut a broken leaf edge where clusters meet the sky.
+        if(rim>.49 && flecks<.14+rim*.39)discard;
+        outgoingLight*=.53+.67*flecks;
+        outgoingLight+=diffuseColor.rgb*.14*smoothstep(.72,1.15,flecks);
         float backLight=max(0.,-dot(normal,normalize(mat3(viewMatrix)*leafSun)));
         outgoingLight+=diffuseColor.rgb*backLight*vec3(.46,.29,.08);
         #include <opaque_fragment>`);
     };
+    if(!snow&&!desert)A.Landscape43.finish(paint,night);
+    if(snow||desert){
+      const edge=A.Landscape43.edge(surface,materials);
+      edge.name="drift-banks";edge.receiveShadow=true;root.add(edge);owned.push(edge.geometry);
+    }
     const dummy=new T.Object3D();
     function mesh(parent,name,geometry,material){
       const o=new T.Mesh(geometry,material);o.name=name;o.receiveShadow=true;
@@ -86,7 +95,7 @@
     }
     // Cull small cells first, then submit their instances together. The GPU
     // buffers only change when the set of visible cells (or their LOD) changes.
-    const counts={solid:0,trunk:0,trim:0,cap:0,leaves:0,crown:0,fir:0,pine:0,farPine:0,forest:0};
+    const counts={solid:0,trunk:0,trim:0,cap:0,leaves:0,crown:0,fir:0,pine:0,farPine:0,forest:0,grove:0,sprigs:0,slats:0};
     const cellSize=64;
     function part(type,x,y,z,w,h,d,c,rot=0,tilt=0,anchorX=x,anchorZ=z){
       if(type==="trim"&&w>2&&d>1)type="cap";
@@ -158,9 +167,13 @@
     const field=(x,z)=>{
       const p=surface.project({x,y:z}),gap=p.distance-r;
 
-      const grain=.5+.24*sin(x/41+sin(z/18))+.16*cos(z/19)+.1*sin(x/9+z/10);
+      const variation=(england||vines||autumn||italy)?.065*sin(x*.145+cos(z*.073))*cos(z*.18+x*.046):0;
+      const grain=.5+.24*sin(x/41+sin(z/18))+.16*cos(z/19)+.1*sin(x/9+z/10)+variation;
       let rise=grain*(desert?23:england?19:autumn?13:italy?29:vines?27:snow?6:2);
-      if(vines||italy)rise=5*Math.floor((rise+gap*.14)/5);
+      if(vines||italy){
+        const level=(rise+gap*.14)/5;
+        rise=5*(Math.floor(level)+.35*(level%1));
+      }
       const coast=shore(x,z),alpha=clamp((200-gap)/80);
       const y=Math.max(0,rise*clamp((gap-7)/56)*alpha)*clamp(coast/24);
       return {y,gap,grain,coast,alpha,s:p.s};
@@ -231,6 +244,10 @@
       const p=surface.at(b.center+side*b.plateau);
       contact(p.x,p.y,25,r+13,p.ang);
     }
+    if(!desert&&!snow){
+      bank.aoMapIntensity=.94;
+      bank.normalScale.set(.82,.82);
+    }
     const terrain=mesh(root,"blended-ground",ground.build(),bank);
     terrain.renderOrder=-2;
     if(surface.landscape){
@@ -263,6 +280,12 @@
           part("solid",p.x,(h+soffit)/2,p.y,3.2,h-soffit,2,autumn?"#835736":"#958672",rot);
           if(!autumn||i%3===0)part("solid",p.x,h+1.9,p.y,autumn?1.6:3.1,3.8,1.8,autumn?"#673d23":"#b3a68e",rot);
           part("trim",p.x,h+4,p.y,3.2,.65,2.1,autumn?"#b47a3e":"#d4c3a9",rot);
+          if(autumn&&i%3===0){
+            part("slats",p.x,h+2.6,p.y,8.9,.45,.6,"#d6a86e",rot);
+            part("slats",p.x,h+1.9,p.y,.58,.58,2.1,"#353534",rot);
+          }
+          if(!autumn&&Math.abs(i)<8)
+            part("trim",p.x,soffit+.42,p.y,2.83,1.3,2.64,"#c0b197",rot);
           if(autumn&&Math.abs(i)===7)part("solid",p.x,h/2,p.y,3,h,3,"#58331e",rot);
           if(!autumn)for(let j=soffit+1;j<h;j+=1.8)
             part("trim",p.x,j,p.y,2.9,1.58,2.32,i%3?"#877e6c":"#a39781",rot);
@@ -277,9 +300,15 @@
       for(const a of [i,i+Math.PI/2])
         part(key,x,y+h*.5,z,width,h,width,i%3?"#ffffff":"#cadbec",a);
     }
+    const palette=autumn?["#c3481f","#e78b19","#a5a139","#f3bd38","#a9341e","#5c7935"]:
+      italy?["#78844c","#9f9b59","#708556"]:["#426836","#618831","#83994c","#3e6432"];
+    function grove(key,x,y,z,h,w,color,i){
+      for(const a of [i,i+Math.PI/2])part(key,x,y+h*.5,z,w,h,w,color,a);
+    }
     function tree(x,y,z,i,h){
       const evergreen=snow||vines||italy&&i%2;
       contact(x,z,h*.39,h*.35);
+      if(!snow)contact(x-h*.29,z+h*.39,h*.67,h*.31,2.18);
       part("trunk",x,y+h*.21,z,h*.072,h*.59,h*.067,evergreen?"#544538":"#694328",i);
       if(evergreen){
         if(snow){
@@ -289,18 +318,21 @@
           forestShade.cast(x,z,h);
           return;
         }
+        grove("sprigs",x,y,z,h*1.17,h*.32,"#335b39",i);
         for(let j=0;j<3;j++){
-          const w=h*.23*(1-.18*j),top=y+h*(.38+.2*j);
+          const w=h*(.215+.05*noise(i,j))*(1-.18*j),top=y+h*(.38+.2*j);
           part("fir",x,top,z,w,h*.51,w,"#285440",i);
         }
       }else{
-        const c=autumn?["#c3481f","#e78b19","#a5a139","#f3bd38","#a9341e","#5c7935"][i%6]
-          :italy?"#839354":i%2?"#4a7c3d":"#638c3c";
+        const c=palette[i%palette.length];
+        grove("grove",x,y,z,h*1.38,h*1.47,c,i);
+        for(const a of [i,i+2.7])
+          part("slats",x+sin(a)*h*.09,y+h*.43,z+cos(a)*h*.09,h*.036,h*.37,h*.034,"#5b402a",a,.65);
         // One simplified crown replaces three eight-face diamonds at range.
         // Anchor all three clusters in the trunk cell so the LOD swaps together.
-        part("crown",x,y+h*.69,z,h*.83,h*.91,h*.80,c,i,.53*sin(i));
+        part("crown",x,y+h*.69,z,h*.73,h*.72,h*.70,c,i,.53*sin(i));
         for(let j=0;j<3;j++){
-          const w=h*(.57-.045*j)*(.9+.21*noise(i,j));
+          const w=h*(.53-.045*j)*(.9+.21*noise(i,j));
           part("leaves",x+sin(i+2*j)*h*.16,y+h*(.56+.105*j+.1*noise(j,i)),z+cos(i+2*j)*h*.16,w,w*1.24,w,c,j,0,x,z);
         }
       }
@@ -316,7 +348,19 @@
         for(let j=0;j<5;j++)part("trim",p.x+sin(j)*1.7,y+1,p.y+cos(j)*1.6,1,4+4*n,.85,"#bb8d42",j,.55);
       }else if(autumn||england&&i%2===0||snow&&i%3!==0||vines&&i%6===0||
           italy&&i%4===0||city&&i%4===0&&s<1550){
-        tree(p.x,y,p.y,i,snow?Math.min(gap*2.7,34+36*n):Math.min(gap*1.5,autumn?20+28*n:12+21*n));
+        tree(p.x,y,p.y,i,snow?Math.min(gap*2.9,39+41*n):Math.min(gap*1.5,autumn?20+28*n:12+21*n));
+      }
+      if((autumn||england||city||italy||vines)&&i%2===0&&gap>11){
+        const h=4+5*noise(i,5);
+        grove("sprigs",p.x,y,p.y,h,1.9*h,palette[(i+1)%palette.length],i);
+        contact(p.x,p.y,h,h*.73);
+      }
+      if((river||italy)&&coast<32&&gap>9){
+        for(let j=0;j<4;j++){
+          const x=p.x+5*cos(j+i),z=p.y+5*sin(j+i),f=field(x,z);
+          const size=2+noise(i,j)*5;
+          part("cap",x,f.y+.29*size,z,size*1.5,size,size,j%2?"#877d65":"#a19276",j,.28);
+        }
       }
       if((autumn||desert||italy)&&i%4===0&&gap>18){
         contact(p.x,p.y,21,19);
@@ -340,6 +384,11 @@
           const u=surface.at(s+k*4.3,side*(r+3));
           part("trim",u.x,h+3,u.y,4.14,.84+n,2.76,"#c6b99b",-u.ang);
         }
+        if(england)grove("sprigs",at.x,h+1,at.y,8+4*n,17,"#91b44d",i);
+        if(i%2===0)for(let k=-1;k<=1;k++){
+          const block=surface.at(s+4*k,side*(r+1.79));
+          part("slats",block.x,h+1.1+n*.35,block.y,3.89,1.28,.51,k%2?"#baac90":"#807866",-block.ang);
+        }
         if(england)for(const type of ["leaves","crown"])part(type,at.x,h+4,at.y,21,5+3*n,6,"#527936",-at.ang);
       }
     }
@@ -348,8 +397,10 @@
         const x=590+j*10-i*2.15,z=90+i*18;
         const {y,gap}=field(x,z);
         if(gap<8||gap>128)continue;
-        part("solid",x,y+.65,z,3.2,4.7,18.3,j%3?"#55762b":"#738b31",-.117);
+        part("solid",x,y+.65,z,2.8,4.3,18.3,j%3?"#55762b":"#738b31",-.117);
         part("trim",x,y+3,z,3.7,1.3,17.6,"#839d3e",-.117);
+        for(const offset of [-4,4])
+          grove("sprigs",x,y+.2,z+offset,5.3+noise(i,j)*2,9,j%2?"#b8c84b":"#739344",j);
         if(i%2===0)part("trim",x-2,y+1,z,.52,6,.58,"#745236");
       }
     }
@@ -360,6 +411,11 @@
         part("solid",x,2.8,z,6,3,9,"#fdf9dd",.15);
         part("solid",x,4.5,z,5,.9,6,"#30607c",.15);
         part("solid",x,11,z,.37,21,.37,"#fff9e0");
+      }
+      for(let j=0;j<20;j++){
+        const x=465+j*13;
+        part("slats",x,1.3,646,1.4,4,1.4,"#856040");
+        part("slats",x,3.3,646,1.6,.6,1.6,"#f9efce");
       }
       // Two jetties and a breakwater tie the pier into the rising shoreline.
       for(const x of [500,640])part("solid",x,.68,610,7,1.3,83,"#ba8658");
@@ -391,9 +447,13 @@
           for(let k=0;k<3;k++){
             const x=12+k*42;
             if(!night)fill(i%2?"#365f51":"#396083",x-8,y+7,36,51);
+            if(!night)for(let l=0;l<9;l++)fill("#173c4570",x-7,y+9+l*5,34,2);
+            if(night)fill("#162638",x-6,y+5,32,63);
             fill("#10132465",x-5,y+3,31,65);
             fill("#ffeeca",x-2,y+5,24,55);
             fill(night&&noise(k+j,i)>.4?"#ffcd85":"#273a4c",x,y+8,20,49);
+            fill("#ffe4b933",x+2,y+9,6,46);
+            fill("#000c2466",x+1,y+8,18,6);
             fill("#efdbb3",x+9,y+8,2,49);fill("#edd3a6",x,y+25,20,2);
             fill("#fffae1",x-3,y+60,26,4);
           }
@@ -430,9 +490,12 @@
         panel(architecture,side*w*.5,-d*.5,side*w*.5,d*.5,y,roof);
         detail("trim",0,roof-.4,side*d*.5,w+1,.84,1.8,"#ddcebc");
         for(let j=-1;j<=1;j++){
-          detail("trim",j*w*.328,h*.15,side*(d*.5+.35),w*.22,.68,1.45,"#dccfba");
+          detail("trim",j*w*.328,y+h*.15,side*(d*.5+.35),w*.22,.68,1.45,"#dccfba");
         }
         if(night){
+          for(const k of [7,27])detail("slats",side*w*.35,k,side*(d/2+3.5),.55,.63,7.2,"#31384e");
+          detail("slats",-w*.37,5,side*(d/2+2),.48,10,.48,"#465069");
+          detail("slats",-w*.37,10,side*(d/2+2),1.6,2.3,1.6,lanterns[tile%5]);
           panel(signs,side*w*.35,side*(d/2+1),side*w*.35,side*(d/2+7),6,29,true);
           panel(signs,side*w*.35-3,side*(d/2+1),side*w*.35+3,side*(d/2+1),6,29,true);
           detail("solid",0,6,side*(d/2+1),w,1,4,lanterns[tile%5]);
@@ -445,6 +508,12 @@
         }
         if(!night){
           const clay=england?"#595454":snow?"#f2f4ff":i%2?"#b94c29":"#d97c49";
+          if(side===1)detail("slats",0,roof+5.9,0,w+3,1.25,1.65,clay);
+          detail("slats",side*w*.44,y+h/2,side*(d*.5+.32),.58,h,.6,"#675d50");
+          if(england||vines){
+            detail("slats",0,y+4.9,side*(d/2+1),w*.36,.8,3.4,clay,side*.26);
+            for(const a of [-1,1])detail("slats",a*w*.15,y+2,side*(d/2+2),.42,4,.42,"#654b33");
+          }
           detail("solid",0,roof+2.6,side*d/4,w+3,1.8,d*.68,clay,side*.48);
           const tip=u=>{const [px,pz]=at(side*w/2,u);return [px,roof+(u?-.4:6),pz,new T.Color("#ceb390")];};
           rock.tri(tip(-d/2),tip(0),tip(d/2));
@@ -477,6 +546,11 @@
             part("solid",edge.x,.24,edge.y,37,.52,6,"#536579",-edge.ang);
             part("trim",edge.x,6,edge.y,.34,12,.34,"#92acb9");
             part("trim",edge.x,12,edge.y,1,.52,4,"#ffe7bb",-edge.ang);
+            const left=surface.at(s-1.6,side*(r+4)),right=surface.at(s+1.6,side*(r+4));
+            const glow=new T.Color(lanterns[index%5]);
+            signs.band([[left.x,8,left.y,glow,1,.021,.992],[right.x,8,right.y,glow,1,.021,.992]],
+              [[left.x,11,left.y,glow,1,.021,.992],[right.x,11,right.y,glow,1,.021,.992]],false);
+            part("slats",edge.x,7.85,edge.y,3.45,.42,.71,"#192334",-edge.ang);
           }
         }
       }else{
@@ -509,24 +583,49 @@
               outgoingLight+=glow*.23*(1.-smoothstep(.18,.47,vMapUv.y));`:""}
             #include <opaque_fragment>`);
         };
+        if(!snow)A.Landscape43.finish(facade,night);
         mesh(root,"masonry-and-glass",architecture.build(),facade).castShadow=true;
-        if(night)mesh(root,"lantern-row",signs.build(),materials.basic("#ffffff",{map,side:T.DoubleSide})).material.color.multiplyScalar(3.2);
+        if(night)mesh(root,"lantern-row",signs.build(),materials.basic("#ffffff",{map,vertexColors:true,side:T.DoubleSide})).material.color.multiplyScalar(3.2);
       }
     }
     if(!night&&!city)mesh(root,"layered-outcrops",rock.build(),materials.terrain(false,!desert)).castShadow=true;
+    if(city)for(const b of surface.bridge?.specs||[])for(const side of [-1,1]){
+      for(let d=-b.plateau;d<=b.plateau;d+=6){
+        const p=surface.at(b.center+d,side*(r+.3));
+        part("solid",p.x,b.height-.44,p.y,6.2,1.2,1.7,"#526072",-p.ang);
+        part("trim",p.x,b.height+1.8,p.y,6.2,.39,.61,"#cad7db",-p.ang);
+        part("trim",p.x,b.height+.8,p.y,.41,2,.61,"#96a5b4",-p.ang);
+      }
+    }
     if(snow)for(const b of surface.bridge.specs)for(const side of [-1,1]){
       for(let d=-b.plateau;d<=b.plateau;d+=4){
         const p=surface.at(b.center+d,side*(r+1));
         part("solid",p.x,b.height+11.96,p.y,4.2,.65,3.8,"#f7faff",-p.ang);
       }
     }
+    let brushTrees;
+    if(autumn||england||city||vines||italy){
+      const end=city?1480:g.len;
+      for(let i=0;i<end/21;i++)for(const side of [-1,1]){
+        const p=surface.at(i*21,side*(r+48+86*noise(i,side)));
+        const f=field(p.x,p.y);
+        if(f.coast<14||f.gap<29||lots.some(l=>Math.hypot(l.x-p.x,l.z-p.y)<l.radius+12))continue;
+        if(!autumn&&i%3!==0)continue;
+        const h=(autumn?28:13)+noise(i,3)*(autumn?25:17);
+        grove("grove",p.x,f.y,p.y,h,h*1.14,palette[i%palette.length],i);
+        contact(p.x,p.y,h*.4,h*.3);
+      }
+      const card=new T.PlaneGeometry();owned.push(card);
+      brushTrees=stream("thickets",card,counts.grove+counts.sprigs,A.Landscape43.branches(materials));
+    }
+    const slats=stream("joinery",box,counts.slats);
     let nearTrees,farTrees;
     if(snow){
-      for(let i=0;i<g.len/18;i++)for(const side of [-1,1]){
-        const p=surface.at(i*18,side*(r+52+98*noise(i,side+9)));
+      for(let i=0;i<g.len/15;i++)for(const side of [-1,1]){
+        const p=surface.at(i*15,side*(r+52+106*noise(i,side+9)));
         const {y,gap}=field(p.x,p.y);
         if(gap<32||lots.some(l=>Math.hypot(l.x-p.x,l.z-p.y)<l.radius+14))continue;
-        const h=35+40*noise(i,side);
+        const h=39+44*noise(i,side);
         forest(p.x,y,p.y,h,h*.60,i,"forest");
         contact(p.x,p.y,h*.4,h*.38);
       }
@@ -568,7 +667,8 @@
           if(key==="position"){
             const amount=noise(data[j],data[j+2]);
             if(stone){
-              for(let d=0;d<3;d++)data[j+d]+=(amount-.36)*1.21*attrs.normal.array[i*3+d];
+              const flake=desert?1.21:1.55+.58*sin(data[j]*.56+data[j+2]*.32);
+              for(let d=0;d<3;d++)data[j+d]+=(amount-.36)*flake*attrs.normal.array[i*3+d];
             }else{
               const f=field(data[j],data[j+2]);
               if(f.gap>10&&f.coast>4)data[j+1]+=(f.y+.018-data[j+1])*.7;
@@ -624,7 +724,7 @@
       }
       sections.push({geometry,groups,first:true});
     }
-    const names=new Set(["unchanged-rope","unchanged-offroad-corridor","unchanged-road",
+    const names=new Set(["drift-banks","unchanged-rope","unchanged-offroad-corridor","unchanged-road",
       "existing-bridge-underside","blended-ground","shallow-water","hillsides",
       "layered-outcrops","lantern-row","masonry-and-glass"]);
     for(const parent of [track.group,root]){
@@ -677,7 +777,7 @@
         return depth>=-q.radius && lateral<=depth*tanHalf+q.radius*margin &&
           Math.hypot(dx,dz)<=Math.min(camera.far,scene.fog.far)+q.radius;
       };
-      strength.value=snow?(quality==="low"?.44:.59):quality==="low"?.28:night?.33:.43;
+      strength.value=snow?(quality==="low"?.44:.59):quality==="low"?.33:night?.41:.51;
       submitSections(visible,camera,quality,over);
       for(const item of root.children){
         // A one-time directional shadow bake needs complete, stable geometry.
@@ -689,6 +789,9 @@
         const dist=Math.hypot(q.x-camera.position.x,q.z-camera.position.z);
         q.near=!over&&dist<(quality==="low"?175:vines?192:225)+(q.near?25:0);
         q.fine=!over&&dist<(quality==="low"?67:quality==="high"?190:105)+(q.fine?16:0);
+        brushTrees?.include(q,"grove");
+        if(q.near)brushTrees?.include(q,"sprigs");
+        if(q.fine)slats?.include(q,"slats");
         structure?.include(q,"solid");
         if(!snow||q.fine)(q.fine?stems:farStems)?.include(q,"trunk");
         conifers?.include(q,"fir");

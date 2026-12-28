@@ -7,7 +7,7 @@
     if (restored && restored.trackId !== track.id) throw Error("Falsche Strecke im Wochenend-Spielstand.");
     delete config.restore;
     if (!restored && options.circuit !== 1 && options.performance !== null &&
-        A.RoadTerrain?.hasRelief(track.id) && (track.id !== "bahrain" || (options.circuit ?? 3) === 3))
+        (track.id === "russia" || A.RoadTerrain?.hasRelief(track.id)) && (track.id !== "bahrain" || (options.circuit ?? 3) === 3))
       config.landscape = options.landscape ?? 1;
     if (restored || options.circuit === 1) config.contactModel = config.contactModel ?? 0;
     if(CGPArcadeData.circuits?.[track.id]&&!restored&&options.circuit!==1)config.circuit=options.circuit??CGPArcadeData.latestCircuit[track.id];

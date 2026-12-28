@@ -1,0 +1,230 @@
+[
+  {
+    "name": "mobile",
+    "quality": "medium",
+    "particles": 36,
+    "drawCalls": 80,
+    "triangles": 24957,
+    "textures": 35,
+    "meshes": 176,
+    "visible": 166,
+    "submitted": 72,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        764.7,
+        768
+      ],
+      [
+        648.4,
+        652
+      ],
+      [
+        601.5,
+        602.2
+      ]
+    ]
+  },
+  {
+    "name": "chase",
+    "quality": "medium",
+    "particles": 36,
+    "drawCalls": 82,
+    "triangles": 28602,
+    "textures": 35,
+    "meshes": 176,
+    "visible": 166,
+    "submitted": 73,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        1573,
+        1575.7
+      ],
+      [
+        1528,
+        1538.3
+      ],
+      [
+        1579,
+        1580.4
+      ]
+    ],
+    "withoutPlume": [
+      1496.4,
+      1624.4,
+      1484.6
+    ]
+  },
+  {
+    "name": "detail",
+    "quality": "medium",
+    "particles": 36,
+    "drawCalls": 86,
+    "triangles": 40272,
+    "textures": 35,
+    "meshes": 176,
+    "visible": 165,
+    "submitted": 79,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "overview",
+    "quality": "medium",
+    "particles": 0,
+    "drawCalls": 169,
+    "triangles": 106479,
+    "textures": 35,
+    "meshes": 176,
+    "visible": 162,
+    "submitted": 157,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "bridge",
+    "quality": "medium",
+    "particles": 36,
+    "drawCalls": 87,
+    "triangles": 40587,
+    "textures": 35,
+    "meshes": 176,
+    "visible": 166,
+    "submitted": 71,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "drift",
+    "quality": "medium",
+    "car": {
+      "x": 256.754483800409,
+      "y": 267.5663195689105,
+      "heading": 3.5739891048498964,
+      "vx": -89.31168961416408,
+      "vy": -31.30766957730028,
+      "s": 1642.5624896091203,
+      "steering": 0.18621286406396367,
+      "speed": 94.64009761247183,
+      "longitudinalSpeed": 94.21122360510667,
+      "reverseHold": 0,
+      "offroad": false,
+      "hitWall": false,
+      "understeer": 0.12785181850126426,
+      "elevation": 0,
+      "pitch": 0
+    },
+    "particles": 36,
+    "drawCalls": 79,
+    "triangles": 29130,
+    "textures": 35,
+    "meshes": 176,
+    "visible": 166,
+    "submitted": 72,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55.93498273804852
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  }
+]
