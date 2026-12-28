@@ -60,6 +60,30 @@
       return shape;
     }
     const ribbons=surface.radiusAt?[ribbon(0),ribbon(1.8)]:null;
+    // Cache the underpass once. At the two crossings the camera's deck
+    // determines which road is on top in the Canvas fallback.
+    const west=surface.fork?.at?surface.fork:null;
+    const loop=new Path2D(),ramps=new Path2D();
+    if(west){
+      function segment(path,a,b){
+        for(let i=0;i<=120;i++){
+          const p=west.at(a+(b-a)*i/120);
+          if(i)path.lineTo(p.x,p.y);else path.moveTo(p.x,p.y);
+        }
+      }
+      segment(loop,west.from,west.to);
+      segment(ramps,west.from,west.enter);
+      segment(ramps,west.leave,west.to);
+    }
+    function underpass(path){
+      ctx.save();
+      ctx.lineCap="butt";
+      ctx.lineWidth=west.half*2+1;
+      ctx.strokeStyle="#54eced";ctx.stroke(path);
+      ctx.lineWidth=west.half*2-1;
+      ctx.strokeStyle="#253555";ctx.stroke(path);
+      ctx.restore();
+    }
     function road(strip) {
       ctx.strokeStyle = "#f4ecd8";
       ctx.lineWidth = g.width;
@@ -128,6 +152,8 @@
         focus.x - width / (2 * scale), focus.y - height / (2 * scale),
         width / scale, height / scale,
       );
+      const below=west?.lower(snapshot.visual);
+      if(west&&!below)underpass(loop);
       // Outer solid yarn rail, softer carpet shoulder, then the unchanged-width road.
       if (surface.boundary) {
         ctx.fillStyle = shoulder;
@@ -225,6 +251,7 @@
           ctx.stroke();
         }
       }
+      if(west)underpass(below?loop:ramps);
       for (const stroke of A.WakeVisuals?.strokes(snapshot) || []) {
         if (surface.bridge?.covered(stroke.pose)) continue;
         for (let i = 0; i < stroke.points.length - 1; i++) {

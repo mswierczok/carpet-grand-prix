@@ -50,8 +50,10 @@
     const cars = proposed.map((car) => ({ ...car, hitCar: false })),
       contacts = new Map(),
       count = cars.length;
-    const clear = (car) =>
-      !surface.boundary.blocksFootprint(footprint(car, p), car.s);
+    const loop=surface.fork?.at ? surface.fork : null;
+    const clear = (car) => loop?.lower(car)
+      ? footprint(car,p).every(c=>loop.project(c,car.s).distance<=loop.half)
+      : !surface.boundary.blocksFootprint(footprint(car, p), car.s);
     for (let pass = 0; pass < 4; pass++) {
       let changed = false;
       for (let row = 0; row < count; row++) {
@@ -123,6 +125,9 @@
       car.speed = Math.hypot(car.vx, car.vy);
       car.longitudinalSpeed =
         car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
+      // RaceSession resolves the loop's projection and side walls after
+      // contact. Projecting onto the upper road here would change decks.
+      if(loop?.lower(car))continue;
       const projection = surface.project(car, car.s);
       car.s = projection.s;
       car.offroad =

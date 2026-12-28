@@ -31,6 +31,10 @@ export function pilotRace({ stopOnQualifiedGrid = false, difficulty = "normal", 
     ),
     p = globalThis.__driveSnapshot?.entries.find(e=>e.player)?.performance?.parameters || A.Physics.parameters,
     driver = A.Opponents.create(surface, p, { difficulty }),
+    // A keyboard pilot can enter the west loop while overtaking. Track
+    // the actual deck instead of steering towards the road overhead.
+    west = surface.id==="japan" && globalThis.__driveSnapshot?.race?.circuit===4
+      ? A.JapanWest.create(surface) : null,
     memory = driver.memory(0, -6),
     held = new Set();
   let pedalFrame = 0;
@@ -70,7 +74,7 @@ export function pilotRace({ stopOnQualifiedGrid = false, difficulty = "normal", 
         })),
       ),
       car = traffic.find((e) => e.id === s.race.playerTeam),
-      input = driver.input(car, traffic, memory),
+      input = west?.lower(car) ? west.follow(car,{},true,traffic) : driver.input(car, traffic, memory),
       limit =
         p.maxSteer /
         (1 + p.steerSpeedReduction * (car.speed / p.steerSpeedReference) ** 2),

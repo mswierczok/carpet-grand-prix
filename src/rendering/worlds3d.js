@@ -537,7 +537,7 @@
     if(night||vines||england||snow||italy){
       if(night){
         let index=0;
-        const cross=400;
+        const cross=A.JapanWest.crossing(surface);
         A.Tokyo3D.district(surface,root,mesh,materials,part,lights,cross);
         // Adjoining street-level shop units follow the bend even where
         // there is not enough depth for a complete tower footprint.

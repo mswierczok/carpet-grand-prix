@@ -9,7 +9,7 @@
 
   // Both the briefing and the live map use the racing surface, including
   // Bahrain's custom route and the extended southern corners in England.
-  function create(surface,tunnel=surface.tunnel) {
+  function create(surface,tunnel=surface.tunnel,fork=surface.fork) {
     const points = surface.g.pts;
     const xs = points.map(p => p.x), ys = points.map(p => p.y);
     const x = Math.min(...xs), y = Math.min(...ys);
@@ -20,6 +20,14 @@
       viewBox: [x - 10 * unit, y - 10 * unit, width + 20 * unit, height + 20 * unit].join(" "),
     });
     const path = "M" + points.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join("L") + "Z";
+    if(fork?.at){
+      const samples=Array.from({length:121},(_,i)=>{
+        const p=fork.at(fork.from+(fork.to-fork.from)*i/120);
+        return p.x.toFixed(1)+","+p.y.toFixed(1);
+      });
+      svg.append(element("polyline",{points:samples.join(" "),stroke:"#48e8ef",
+        "stroke-width":4*unit,fill:"none","stroke-linecap":"round"}));
+    }
     svg.append(element("path", {
       d: path, fill: "none", stroke: "#fff2ce", "stroke-width": 3.5 * unit, "stroke-linejoin": "round",
     }), element("rect", {
@@ -31,7 +39,7 @@
         const {x,y}=surface.at(tunnel.center+tunnel.half*(i/20-1));
         return x+","+y;
       });
-      const tip=surface.at(23*unit);
+      const tip=surface.at(A.JapanWest.crossing(surface));
       svg.append(element("polyline",{points:arc.join(" "),stroke:"#48e8ef",
         "stroke-width":4.5*unit,fill:"none"}),element("polygon",{
         points:"-6,-5 5,0 -6,5",fill:"#ffbc40",

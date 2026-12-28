@@ -52,6 +52,36 @@ it("Japan trennt überlappende Ebenen, behält das Deck beim Laden und lässt de
   }
   expect(b.surface.checkpoints).toEqual(legacy.surface.checkpoints);
   const save=b.exportState();
-  save.config.landscape=save.session.config.landscape=3;
+  save.config.landscape=save.session.config.landscape=4;
   expect(()=>A.RaceWeekend.restore(save)).toThrow();
+},120000);
+it("Japan West verbindet die linke Schleife mit der Geraden und behält Tor und Ebene beim Laden",()=>{
+  const w=A.RaceWeekend.create(data.tracks.japan,{playerTeam:"t13"});
+  const road=w.surface,f=road.fork;
+  expect(A.JapanWest.crossing(road)).toBeCloseTo(148.96,2);
+  expect(f.at(f.from).x).toBeCloseTo(road.at(f.from,f.offset).x);
+  expect(f.at(f.to).y).toBeCloseTo(road.at(f.to,f.offset).y);
+  expect(f.at(1250).x).toBeLessThan(300);
+  expect(road.bridge.heightAt(road.tunnel.center)).toBe(-33);
+  for(const s of [f.from,f.to]){
+    expect(f.height(s)).toBeCloseTo(0);
+    expect(f.pitch(s)).toBeCloseTo(0,2);
+  }
+  const save=w.exportState(),dto=save.session.state,e=dto.entries.find(e=>e.id==="t13");
+  const s=road.checkpoints[1].s-1,point=f.at(s);
+  Object.assign(e.car,{x:point.x,y:point.y,s,heading:point.ang,
+    vx:64*Math.cos(point.ang),vy:64*Math.sin(point.ang),speed:64,longitudinalSpeed:64,
+    elevation:f.height(s),pitch:f.pitch(s)});
+  e.previous={...e.car};e.lastSafe=s;
+  Object.assign(e.timing,{started:true,nextGate:1,lapStart:0});
+  dto.phase="racing";dto.countdown=0;
+  const game=A.RaceWeekend.restore(save);
+  game.pause(false);
+  expect(drive(game,6).elevation).toBe(-31);
+  expect(game.snapshot().timing.nextGate).toBe(2);
+  expect(game.recover()).toBe(true);
+  expect(f.lower(game.snapshot().car)).toBe(true);
+  const loaded=A.RaceWeekend.restore(game.exportState());
+  expect(loaded.snapshot().car).toEqual(game.snapshot().car);
+  expect(loaded.snapshot().timing.nextGate).toBe(2);
 },120000);

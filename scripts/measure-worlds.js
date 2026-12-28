@@ -18,8 +18,9 @@ try {
   const at=id==="bahrain"?1460:1560;
   const focus=pass?{bahrain:1480,japan:765,russia:1610}[id]:{canada:2645,england:990,france:1620,korea:2300,italy:842,japan:765,bahrain:608,russia:1610}[id];
   if(pass&&!["bahrain","japan","russia"].includes(id))continue;
-  const views=pass?{mobile:focus,chase:focus,...(id==="russia"?{drift:1610,ice:1650}:id==="japan"?{fork:1990,under:2270,exit:2450,cross:350}: {edge:1570,clean:1770})}:realism?{mobile:focus,chase:focus,...(label==="v43-base"?{}:{detail:center,overview:center,
+  const views=label==="v44-crossing"?{mobile:90,chase:90,cross:123,fork:903,under:1215,exit:2160,tunnel:3134}:pass?{mobile:focus,chase:focus,...(id==="russia"?{drift:1610,ice:1650}:id==="japan"?{fork:1990,under:2270,exit:2450,cross:350}: {edge:1570,clean:1770})}:realism?{mobile:focus,chase:focus,...(label==="v43-base"?{}:{detail:center,overview:center,
     ...(id==="bahrain"?{lip:625}:id==="russia"?{bridge:1410,drift:1660}:{})})}:powder?{mobile:at,slow:at,medium:at,fast:at,boost:at,...(id==="russia"?{overview:at,viaduct:1380}:{})}:polish?{mobile:id==="italy"?880:center-100,chase:id==="italy"?842:center-65,...(id==="japan"?{slow:765,medium:765,fast:765,boost:765,tunnel:3134}:id==="bahrain"?{deposit:625}:{})}:label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
+  if(label==="v44-crossing"&&id!=="japan")continue;
   if(preset!=="medium"&&!powder){for(const k of Object.keys(views))if(!["mobile","tunnel","boost"].includes(k))delete views[k];}
   if(powder&&(preset!=="medium"||label==="powder-base"))for(const k of Object.keys(views))if(!["mobile","fast"].includes(k))delete views[k];
   const page=await browser.newPage({viewport:{width:393,height:852}});
@@ -112,8 +113,8 @@ try {
         review.race.elapsed=34;
         if(name==="ice"||name==="edge")Object.assign(v,road.at(s,road.roadRadius+(name==="ice"?3:-1)));
         if(road.fork&&["under","exit"].includes(name)){
-          const f=road.fork,pt=road.at(s,f.axis(s));
-          Object.assign(v,pt,{heading:pt.ang+Math.atan((f.axis(s+1)-f.axis(s-1))/2),elevation:f.height(s),pitch:f.pitch(s)});
+          const f=road.fork,pt=f.at?f.at(s):road.at(s,f.axis(s));
+          Object.assign(v,pt,{heading:f.at?pt.ang:pt.ang+Math.atan((f.axis(s+1)-f.axis(s-1))/2),elevation:f.height(s),pitch:f.pitch(s)});
         }
         if(name==="drift"||name==="lip"){
           const A=CGPArcade,params=A.RaceWeekend.create(CGPArcadeData.tracks[road.id],{playerTeam:"t13"}).parameters;
