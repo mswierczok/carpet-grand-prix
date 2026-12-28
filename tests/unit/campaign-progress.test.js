@@ -183,6 +183,8 @@ it("zählt nach acht archivierten Strecken keine zusätzliche Station, Punkte od
     all.rosters,
   );
   all.weekend.trackId = all.weekend.session.trackId = "italy";
+  // Italy uses the original landscape, unlike the Bahrain source weekend.
+  all.weekend.config.landscape = all.weekend.session.config.landscape = 1;
   all.weekend.session.signature = A.POVCheckpoint.signature("italy");
   retargetDriverDTO(A,all.weekend,all.lineup);
   const last = all.completed.at(-1);

@@ -114,7 +114,7 @@ node scripts/measure-snow.js --v44 --campaign
 node scripts/measure-underpass.js
 node scripts/measure-worlds.js 8791 v44-base medium
 node scripts/measure-worlds.js 8792 v44-after medium
-npm test -- tests/unit/{one-lap-qualifying,world44,winter-surface,landscape43,world-weather,japan-pressure,road-terrain,pov-checkpoint}.test.js
+npm test -- tests/unit/{campaign-progress,one-lap-qualifying,world44,winter-surface,landscape43,world-weather,japan-pressure,road-terrain,pov-checkpoint}.test.js
 npm run build:offline
 npm run build:arcade-offline
 ```
