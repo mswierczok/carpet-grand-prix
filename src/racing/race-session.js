@@ -3,12 +3,34 @@
   const A = globalThis.CGPArcade,
     fixedStep = 1 / 120,
     neutral = Object.freeze({ throttle: 0, brake: 0, steer: 0 });
+  const winter = Object.freeze({ onset: 32, full: 82, steer: .20, turn: .72, lag: .58 });
+  function ramp(t,lo,hi) {
+    const x=Math.max(0, Math.min(1,(t-lo)/(hi-lo)));
+    return x*x*(3-2*x);
+  }
+  // Leave the collision-tested footprint intact. Carry the rotated velocity
+  // into vehicle contacts and the next step without adding kinetic energy.
+  function snowResponse(previous,car,p) {
+    if (car.longitudinalSpeed <= winter.onset || car.hitWall || car.offroad) return car;
+    const limit=p.maxSteer/(1+p.steerSpeedReduction*
+      (previous.longitudinalSpeed/p.steerSpeedReference)**2);
+    const lag=winter.lag*ramp(car.longitudinalSpeed,winter.onset,winter.full)
+      *ramp(Math.abs(car.steering)/limit,winter.steer,winter.turn);
+    if (!lag) return car;
+    const angle=(car.heading-previous.heading)*lag;
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const vx=car.vx*c+car.vy*s,vy=car.vy*c-car.vx*s;
+    return {...car,vx,vy,longitudinalSpeed:vx*Math.cos(car.heading)+vy*Math.sin(car.heading)};
+  }
   function create(track, options = {}) {
     const variant=CGPArcadeData.course?.(track.id,options.circuit);
     const circuit=variant?options.circuit:undefined;
     const baseSurface=A.Surface.create(variant||track);
+    // Landscape v1 pins the winter surface to new Russian weekends.
+    // Older checkpoints have neither drift nor a terrain override.
+    const snow = options.landscape === 1 && track.id === "russia";
     const landscape = options.landscape === 1 && A.RoadTerrain.hasRelief(track.id);
-    const surface = landscape ? A.RoadTerrain.landscape(baseSurface) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel) : baseSurface,
+    const surface = snow ? Object.freeze({...baseSurface, snow: 1, snowResponse}) : landscape ? A.RoadTerrain.landscape(baseSurface) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel) : baseSurface,
       parameters = A.Physics.parameters,
       teams = options.teams || CGPArcadeData.roster.teams,
       laps = options.laps ?? A.RaceFormats.get(track.id).laps;
@@ -228,9 +250,10 @@
           const wake=teamAbilities ? abilityWakes[i] : catchupEnabled
             ? { ...(wakes?.[i] || { strength: 0 }), catchup: e.catchup.pace }
             : wakes?.[i] || null;
-          if(gear&&(e.player&&gear.rocket||equipment.targets[e.id]?.slow))
-            return special.drive(equipment,gear,e,command,surface,p,fixedStep,wake);
-          return A.Physics.step(e.car,command,surface,p,fixedStep,wake);
+          const car = gear && (e.player && gear.rocket || equipment.targets[e.id]?.slow)
+            ? special.drive(equipment,gear,e,command,surface,p,fixedStep,wake)
+            : A.Physics.step(e.car,command,surface,p,fixedStep,wake);
+          return snow ? snowResponse(e.car,car,p) : car;
         }),
         // Each isolated run has its own track: cars may occupy identical world
         // coordinates but never share traffic or physical contacts. Rope/road
@@ -444,7 +467,7 @@
     function exportState() {
       return A.POVCheckpoint.copy({ kind: "race", version: 1, trackId: track.id,
         signature: A.POVCheckpoint.signature(track.id,circuit),
-        config: { ...(landscape ? { landscape: 1 } : {}), ...(contactModel ? { contactModel } : {}), ...(circuit?{circuit}:{}), ...(linePlan?{linePlan}:{}), playerTeam, difficulty: difficulty.id, catchup: catchupEnabled, slipstream: slipstreamEnabled,
+        config: { ...(landscape || snow ? { landscape: 1 } : {}), ...(contactModel ? { contactModel } : {}), ...(circuit?{circuit}:{}), ...(linePlan?{linePlan}:{}), playerTeam, difficulty: difficulty.id, catchup: catchupEnabled, slipstream: slipstreamEnabled,
           isolated, qualifying: !!options.qualifyingDrivers, laps, gridOrder: grid, diagnostics: !!options.diagnostics,
           ...(performance ? { performance } : {}),
           ...(driving ? { driving } : {}),

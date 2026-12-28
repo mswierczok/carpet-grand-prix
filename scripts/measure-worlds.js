@@ -3,6 +3,7 @@ import {chromium} from "playwright";
 import {capture3D} from "../tests/helpers/arcade-browser.js";
 import {mkdirSync,writeFileSync} from "node:fs";
 const [port,label,preset="medium"]=process.argv.slice(2);
+const realism=label.startsWith("v43");
 const polish=label.startsWith("v41");
 const powder=label.startsWith("powder-");
 const dir="docs/world-v4/"+label;
@@ -14,7 +15,9 @@ try {
   if(process.argv[5]&&!process.argv[5].split(",").includes(id))continue;
   if(powder&&!["bahrain","russia"].includes(id))continue;
   const at=id==="bahrain"?1460:1560;
-  const views=powder?{mobile:at,slow:at,medium:at,fast:at,boost:at,...(id==="russia"?{overview:at,viaduct:1380}:{})}:polish?{mobile:id==="italy"?880:center-100,chase:id==="italy"?842:center-65,...(id==="japan"?{slow:765,medium:765,fast:765,boost:765,tunnel:3134}:id==="bahrain"?{deposit:625}:{})}:label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
+  const focus={canada:2645,england:990,france:1620,korea:2300,italy:842,japan:765,bahrain:608,russia:1610}[id];
+  const views=realism?{mobile:focus,chase:focus,...(label==="v43-base"?{}:{detail:center,overview:center,
+    ...(id==="bahrain"?{lip:625}:id==="russia"?{bridge:1410,drift:1660}:{})})}:powder?{mobile:at,slow:at,medium:at,fast:at,boost:at,...(id==="russia"?{overview:at,viaduct:1380}:{})}:polish?{mobile:id==="italy"?880:center-100,chase:id==="italy"?842:center-65,...(id==="japan"?{slow:765,medium:765,fast:765,boost:765,tunnel:3134}:id==="bahrain"?{deposit:625}:{})}:label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
   if(preset!=="medium"&&!powder){for(const k of Object.keys(views))if(!["mobile","tunnel","boost"].includes(k))delete views[k];}
   if(powder&&(preset!=="medium"||label==="powder-base"))for(const k of Object.keys(views))if(!["mobile","fast"].includes(k))delete views[k];
   const page=await browser.newPage({viewport:{width:393,height:852}});
@@ -22,6 +25,26 @@ try {
   page.on("pageerror",e=>errors.push(String(e)));
   page.on("console",m=>{if(m.type()==="error"){console.error(m.text().slice(0,2000));errors.push(m.text())}});
   await capture3D(page,{reviewCamera:true});
+  // The review lens must drive culling too. Override only this temporary
+  // Playwright response, never the game or normal chase camera.
+  if(realism)await page.addInitScript(()=>{
+    Object.defineProperty(CGPArcade,"WorldWeather",{configurable:true,set(api){
+      Object.defineProperty(CGPArcade,"WorldWeather",{value:{create(...args){
+        return globalThis.reviewWeather=api.create(...args);
+      }}});
+    }});
+  });
+  if(realism)await page.route("**/camera3d.js*",async route=>{
+    const response=await route.fetch();
+    const body=(await response.text()).replace("      const speed = pose.",`
+      if(globalThis.__reviewDetail){
+        const point=([x,y,z])=>({x,y,z});
+        const {position,target}=globalThis.__reviewDetail;
+        return {position:point(position),target:point(target)};
+      }
+      const speed = pose.`);
+    await route.fulfill({response,body});
+  });
   await page.goto("http://127.0.0.1:"+port+"/carpet-grand-prix/race.html?new=single&team=t13&track="+id+"&quality="+preset);
   await page.clock.runFor(64);
   await page.addStyleTag({content:"body *:not(#arcadeCanvas){visibility:hidden!important} #arcadeCanvas{visibility:visible!important}"});
@@ -40,7 +63,7 @@ try {
   const rows=[];
   for(const [name,s] of Object.entries(views)){
     if(powder&&name!=="mobile"&&page.viewportSize().width<500||name==="chase"||name==="grid"&&page.viewportSize().width<500){await page.setViewportSize({width:960,height:540});await page.clock.runFor(64);}
-    const row=await page.evaluate(({name,s,powder})=>{
+    const row=await page.evaluate(({name,s,powder,realism})=>{
       const p=road.at(s);
       globalThis.over=name==="overview";
       const h=road.bridge?.heightAt(s)||0;
@@ -52,6 +75,18 @@ try {
         russia:[[570,62,388],[438,18,246]],korea:[[390,165,770],[745,56,540]],
         bahrain:[[525,21,699],[450,3,565]]
       };
+      if(realism){
+        views.italy=[[554,63,734],[534,8,603]];
+        views.korea=[[575,101,510],[742,45,410]];
+        views.france=[[820,82,388],[684,19,288]];
+        views.england=[[537,24,280],[475,9,263]];
+        views.canada=[[251,26,408],[222,11,410]];
+        views.russia=[[590,70,363],[465,16,268]];
+      }
+      if(realism&&road.id==="bahrain"){
+        const a=road.at(604,11),b=road.at(625,21);
+        views.bahrain=[[a.x,6,a.y],[b.x,.4,b.y]];
+      }
       const [position,target]=views[road.id];
       globalThis.__reviewDetail=name==="detail"?{position,target}:null;
       globalThis.review=structuredClone(__driveSnapshot);
@@ -68,13 +103,41 @@ try {
         Object.assign(review.visual,{speed,longitudinalSpeed:speed,vx:speed*Math.cos(p.ang),vy:speed*Math.sin(p.ang)});
         review.race.elapsed=10;
       }
+      if(realism){
+
+        const v=review.visual;
+        v.vx=Math.cos(p.ang)*v.speed;v.vy=Math.sin(p.ang)*v.speed;
+        review.race.elapsed=34;
+        if(name==="drift"||name==="lip"){
+          const A=CGPArcade,params=A.RaceWeekend.create(CGPArcadeData.tracks[road.id],{playerTeam:"t13"}).parameters;
+          const start=name==="drift"?1610:612;
+          let car=A.Physics.spawn(road,start);
+          if(name==="lip")Object.assign(car,road.at(start,road.roadRadius-1));
+          const speed=name==="drift"?95:68;
+          Object.assign(car,{speed,longitudinalSpeed:speed,vx:speed*Math.cos(car.heading),vy:speed*Math.sin(car.heading)});
+          const origin={...car};
+          for(let k=0;k<(name==="drift"?42:24);k++){
+            const next=A.Physics.step(car,{steer:name==="drift"?.95:0,throttle:.3,brake:0},road,params,1/120);
+            car=road.snowResponse?.(car,next,params) ?? next;
+            if(car.hitWall)throw Error("Wall during probe");
+            reviewWeather.update({race:{elapsed:35+k/120},entries:[{id:"t13",player:true}],visual:car},"medium",false);
+          }
+          if(name==="drift"){
+            const dx=Math.cos(origin.heading),dz=Math.sin(origin.heading);
+            globalThis.__reviewDetail={position:[origin.x-7*dx-10*dz,26,origin.y-7*dz+10*dx],
+              target:[car.x-8*dx,0,car.y-8*dz]};
+          }
+          Object.assign(v,car);
+          review.race.elapsed=35+(name==="drift"?41:23)/120;
+        }
+      }
       if(powder){
         const v=review.visual;
         v.vx=Math.cos(p.ang)*v.speed;v.vy=Math.sin(p.ang)*v.speed;
         review.race.elapsed=v.speed;
       }
       if(name==="boost")review.visual.equipment={gear:{version:2,rocket:3,duration:3},active:238,cool:0};
-      __inspect3D.setMotion?.(name==="detail"?"off":"auto",true);
+      __inspect3D.setMotion?.(name==="detail"||name==="drift"?"off":"auto",true);
       __inspect3D.resetCamera();
       if(name==="running"||name==="mobile"||name==="boost"||name==="tunnel")frame();
       const shown=new Set(),restore=[];
@@ -88,14 +151,15 @@ try {
       if(rain&&!over&&(rain.visible===(name==="tunnel")))throw Error("Rain gate "+name);
       if(rain&&name==="boost"&&(!spray.visible||motion.trail!==1))throw Error("Missing spray or boost");
       const particles=__reviewScene.getObjectByName("dust")||__reviewScene.getObjectByName("powder");
-      globalThis.plumeMesh=particles;
-      return {name,quality,...(powder?{particles:particles?.count||0}:{}),rain:rain?.visible,spray:spray?.count,dust:__reviewScene.getObjectByName("dust")?.count,drawCalls,triangles,textures,meshes,visible,submitted:shown.size,motion,detail,times:[]};
-    },{name,s,powder});
-    if(powder&&name!=="overview"||polish||["running","mobile","boost","tunnel"].includes(name))for(let i=0;i<(powder||polish?3:4);i++){
+      if(["lip","drift"].includes(name)&&!particles?.count)throw Error("Missing wheel plume");
+      globalThis.plumeMesh=particles||spray;
+      return {name,quality,...(["lip","drift"].includes(name)?{car:review.visual}:{}),...(realism||powder?{particles:particles?.count||spray?.count||0}:{}),rain:rain?.visible,spray:spray?.count,dust:__reviewScene.getObjectByName("dust")?.count,drawCalls,triangles,textures,meshes,visible,submitted:shown.size,motion,detail,times:[]};
+    },{name,s,powder,realism});
+    if(realism?["mobile","chase"].includes(name):powder&&name!=="overview"||polish||["running","mobile","boost","tunnel"].includes(name))for(let i=0;i<(powder||polish||realism?3:4);i++){
       const a=await metrics();await page.evaluate(()=>frame());const b=await metrics();
       row.times.push(["TaskDuration","Timestamp"].map(k=>Math.round((b[k]-a[k])*10000)/10));
     }
-    if(powder&&name==="fast"&&row.particles){
+    if((powder&&name==="fast"||realism&&name==="chase")&&row.particles){
       await page.evaluate(()=>{plumeMesh.material.visible=false;frame()});
       row.withoutPlume=[];
       for(let i=0;i<3;i++){

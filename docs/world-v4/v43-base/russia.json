@@ -1,0 +1,93 @@
+[
+  {
+    "name": "mobile",
+    "quality": "medium",
+    "particles": 36,
+    "drawCalls": 78,
+    "triangles": 23894,
+    "textures": 35,
+    "meshes": 174,
+    "visible": 164,
+    "submitted": 70,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        738,
+        742.5
+      ],
+      [
+        717,
+        752.8
+      ],
+      [
+        704.9,
+        706.2
+      ]
+    ]
+  },
+  {
+    "name": "chase",
+    "quality": "medium",
+    "particles": 36,
+    "drawCalls": 80,
+    "triangles": 26448,
+    "textures": 35,
+    "meshes": 174,
+    "visible": 164,
+    "submitted": 71,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        1296.3,
+        1297.7
+      ],
+      [
+        1294.1,
+        1295.2
+      ],
+      [
+        1285.7,
+        1286.9
+      ]
+    ],
+    "withoutPlume": [
+      1222.5,
+      1277.4,
+      1317.1
+    ]
+  }
+]

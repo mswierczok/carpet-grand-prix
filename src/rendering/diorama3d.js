@@ -104,7 +104,7 @@
     // weathering direction. Shadowed seams alternate with pale ledges.
     function crag(b,x,z,rx,rz,h,seed){
       let last;
-      const n=7;
+      const n=8;
       for(const [layer,t] of [0,.22,.48,.54,.82,1].entries()){
         const row=[],radius=[1,.89,.69,.8,.58,.38][layer];
         for(let i=0;i<n;i++){
@@ -125,11 +125,13 @@
         const {main,mid,near}=cell(250+sector*432,south),b=batch(),outcrops=batch(),soil=batch(),stones=[],trees=[];
         for(let k=0;k<12;k++){
           const i=sector*12+k,x=52+i*36,z=south+8*Math.sin(i);
-          const depth=Math.min(53,clearance(x,z)*.69);
+          const depth=Math.min(60,clearance(x,z)*.71);
           if(depth<22)continue;
           const h=65+68*Math.sin(i*.48)**2+noise(i)*40;
           crag(b,x,z,32,depth,h,i);
           mound(soil,x,z+depth*.45,54,depth,16,"#577052",i);
+          // A second eroded saddle joins the freestanding granite peaks.
+          mound(soil,x+15,z-8,43,depth*.8,h*.47,"#777c56",i+36);
           // Broken outcrops in front of the ridge cast across the seams.
           for(let j=0;j<3;j++){
             const px=x-15+14*j,pz=z+depth*(.65+.36*noise(i,j));
@@ -212,6 +214,10 @@
           ctx.fillStyle=tint>.93?"#ffdb93":tint>.8?"#8fc6d7":["#305776","#4d5a69","#32445f","#234366"][f];
           const x=f*128+i*16,y=j*16;
           ctx.fillRect(x+1,y+1,f===1?11:15,f===2?9:13);
+          ctx.fillStyle="rgba(13,25,48,.42)";
+          ctx.fillRect(x+1,y+1,14,3);
+          ctx.fillStyle=f===2?"#bba380":"#a5cfdb";
+          ctx.fillRect(x+5+(f%2)*4,y+2,1,13);
           ctx.fillStyle=j%6===0?"#ffe0ab":"#b9dbe6";
           ctx.fillRect(x,y,16,j%6===0?2:1);
           if(f!==2)ctx.fillRect(x,y,f===1?3:1,16);
@@ -243,6 +249,8 @@
         for(let j=0;j<shape;j++)walls.tri([x,h,z,color],lower[j+1],lower[j]);
         const ivory="#e3e3da",silver="#8ba9ba";
         trim.push([x,1,z,w+5,2,d+5,silver],[x,h+1,z,w*.45,3,d*.4,ivory]);
+        if(family===2)for(const side of [-1,1])
+          street.push([x+w*.43*side,h*.5,z+d*.5,.64,h,1.3,ivory]);
         if(beacon)trim.push([x,h+9,z,1.3,25,1.3,"#ffd48b"]);
         for(const sign of [-1,1]){
           trim.push([x,7,z+sign*d*.5,w+1,1.4,2,ivory]);
@@ -256,7 +264,10 @@
         const adjacent=lots.find(p=>p.z===z&&x-p.x===40);
         if(adjacent&&clearance(x-20,z)>12){
           trim.push([x-20,.15,z,40,.34,9,"#627281"]);
-          if(i%4===0)trim.push([x-20,21,z,40,4,5,"#7ab6c9"],[x-20,24,z,40,1,6,ivory]);
+          if(i%4===0){
+            trim.push([x-20,21,z,40,4,5,"#7ab6c9"],[x-20,24,z,40,1,6,ivory]);
+            for(let j=0;j<5;j++)street.push([x-28+j*4,21,z,.39,5,5.25,silver]);
+          }
         }
         // Terraces, projecting balcony slabs and planted courtyards between towers.
         if(family===1)for(let y=14;y<h*.8;y+=11)
