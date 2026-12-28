@@ -31,6 +31,7 @@ export function loadArcade({
     "racing/track-surface",
     "racing/track-catalog",
     "racing/physics",
+    ...(existsSync(new URL("src/racing/snow-drive.js",sourceRoot))?["racing/snow-drive"]:[]),
     ...(ropeContacts ? ["racing/rope-contact"] : []),
     ...(existsSync(new URL("src/racing/japan-west.js",sourceRoot))?["racing/japan-west"]:[]),
     ...(existsSync(new URL("src/racing/japan-road.js",sourceRoot))?["racing/japan-road"]:[]),

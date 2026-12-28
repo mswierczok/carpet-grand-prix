@@ -3,7 +3,7 @@ import {loadArcade} from "../tests/helpers/arcade.js";
 import {writeFileSync} from "node:fs";
 const {api:A,data}=loadArcade({race:true,processRealm:true});
 const west=process.argv.includes("--west");
-const options={difficulty:"expert",playerTeam:"t13",landscape:west?3:2};
+const options={difficulty:"expert",playerTeam:"t13",landscape:west?(process.argv.includes("--wide")?4:3):2};
 const start=west?864:1930,end=west?2305:2600;
 // Same player car and inputs apart from lane tracking. Isolate geometry
 // from driver recovery decisions, traffic and team differences.
@@ -57,4 +57,4 @@ for(const alternate of [true,false]){
    if(i===7499)throw Error(JSON.stringify(snap.entries.map(e=>[e.id,e.timing.completed,e.car.s])));
  }
 }
-writeFileSync(west?"docs/world-v4/west-loop.json":"docs/world-v4/underpass-v44.json",JSON.stringify({solo,trials},null,2)+"\n");
+writeFileSync(west&&options.landscape===4?"docs/world-v4/wide-loop.json":west?"docs/world-v4/west-loop.json":"docs/world-v4/underpass-v44.json",JSON.stringify({solo,trials},null,2)+"\n");

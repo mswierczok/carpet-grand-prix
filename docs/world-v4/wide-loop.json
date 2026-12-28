@@ -1,0 +1,840 @@
+{
+  "solo": [
+    {
+      "speed": 65,
+      "alt": false,
+      "hits": 0,
+      "min": 0,
+      "seconds": 13.658333333333333
+    },
+    {
+      "speed": 65,
+      "alt": true,
+      "hits": 0,
+      "min": -31,
+      "seconds": 13.533333333333333
+    },
+    {
+      "speed": 85,
+      "alt": false,
+      "hits": 0,
+      "min": 0,
+      "seconds": 13.525
+    },
+    {
+      "speed": 85,
+      "alt": true,
+      "hits": 0,
+      "min": -31,
+      "seconds": 13.033333333333333
+    },
+    {
+      "speed": 100,
+      "alt": false,
+      "hits": 0,
+      "min": 0,
+      "seconds": 13.491666666666667
+    },
+    {
+      "speed": 100,
+      "alt": true,
+      "hits": 1,
+      "min": -31,
+      "seconds": 12.983333333333333
+    }
+  ],
+  "trials": [
+    {
+      "alternate": true,
+      "elapsed": 132.7833333333769,
+      "runs": [
+        {
+          "id": "t01",
+          "player": false,
+          "lap": 1,
+          "start": 9.266666666666781,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.233
+        },
+        {
+          "id": "t03",
+          "player": false,
+          "lap": 1,
+          "start": 9.70000000000009,
+          "min": 0,
+          "wall": 0,
+          "traffic": 32,
+          "seconds": 15
+        },
+        {
+          "id": "t05",
+          "player": false,
+          "lap": 1,
+          "start": 9.733333333333421,
+          "min": 0,
+          "wall": 0,
+          "traffic": 4,
+          "seconds": 14.067
+        },
+        {
+          "id": "t07",
+          "player": false,
+          "lap": 1,
+          "start": 9.93333333333341,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 14.067
+        },
+        {
+          "id": "t09",
+          "player": false,
+          "lap": 1,
+          "start": 10.100000000000067,
+          "min": 0,
+          "wall": 0,
+          "traffic": 7,
+          "seconds": 14.133
+        },
+        {
+          "id": "t02",
+          "player": false,
+          "lap": 1,
+          "start": 10.200000000000061,
+          "min": -31,
+          "wall": 0,
+          "traffic": 10,
+          "seconds": 13.467
+        },
+        {
+          "id": "t11",
+          "player": false,
+          "lap": 1,
+          "start": 10.233333333333393,
+          "min": 0,
+          "wall": 0,
+          "traffic": 22,
+          "seconds": 14.167
+        },
+        {
+          "id": "t04",
+          "player": false,
+          "lap": 1,
+          "start": 10.40000000000005,
+          "min": 0,
+          "wall": 0,
+          "traffic": 18,
+          "seconds": 14.633
+        },
+        {
+          "id": "t13",
+          "player": true,
+          "lap": 1,
+          "start": 10.40000000000005,
+          "min": -31,
+          "wall": 0,
+          "traffic": 33,
+          "seconds": 14.433
+        },
+        {
+          "id": "t06",
+          "player": false,
+          "lap": 1,
+          "start": 10.666666666666702,
+          "min": -31,
+          "wall": 0,
+          "traffic": 31,
+          "seconds": 13.833
+        },
+        {
+          "id": "t12",
+          "player": false,
+          "lap": 1,
+          "start": 10.833333333333359,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 14.833
+        },
+        {
+          "id": "t08",
+          "player": false,
+          "lap": 1,
+          "start": 11.066666666666679,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 14.8
+        },
+        {
+          "id": "t10",
+          "player": false,
+          "lap": 1,
+          "start": 11.233333333333336,
+          "min": -31,
+          "wall": 0,
+          "traffic": 1,
+          "seconds": 13.8
+        },
+        {
+          "id": "t01",
+          "player": false,
+          "lap": 2,
+          "start": 49.73333333333115,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.333
+        },
+        {
+          "id": "t02",
+          "player": false,
+          "lap": 2,
+          "start": 50.99999999999775,
+          "min": 0,
+          "wall": 6,
+          "traffic": 0,
+          "seconds": 13.833
+        },
+        {
+          "id": "t07",
+          "player": false,
+          "lap": 2,
+          "start": 52.03333333333102,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.8
+        },
+        {
+          "id": "t09",
+          "player": false,
+          "lap": 2,
+          "start": 52.533333333330994,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.633
+        },
+        {
+          "id": "t05",
+          "player": false,
+          "lap": 2,
+          "start": 52.59999999999766,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 14.067
+        },
+        {
+          "id": "t03",
+          "player": false,
+          "lap": 2,
+          "start": 53.29999999999762,
+          "min": 0,
+          "wall": 0,
+          "traffic": 6,
+          "seconds": 13.933
+        },
+        {
+          "id": "t11",
+          "player": false,
+          "lap": 2,
+          "start": 53.39999999999761,
+          "min": 0,
+          "wall": 0,
+          "traffic": 7,
+          "seconds": 14.267
+        },
+        {
+          "id": "t06",
+          "player": false,
+          "lap": 2,
+          "start": 53.5999999999976,
+          "min": -31,
+          "wall": 0,
+          "traffic": 1,
+          "seconds": 13.367
+        },
+        {
+          "id": "t04",
+          "player": false,
+          "lap": 2,
+          "start": 54.06666666666424,
+          "min": 0,
+          "wall": 0,
+          "traffic": 3,
+          "seconds": 13.8
+        },
+        {
+          "id": "t13",
+          "player": true,
+          "lap": 2,
+          "start": 54.2333333333309,
+          "min": -31,
+          "wall": 0,
+          "traffic": 3,
+          "seconds": 13.633
+        },
+        {
+          "id": "t10",
+          "player": false,
+          "lap": 2,
+          "start": 55.03333333333085,
+          "min": 0,
+          "wall": 4,
+          "traffic": 14,
+          "seconds": 14.433
+        },
+        {
+          "id": "t08",
+          "player": false,
+          "lap": 2,
+          "start": 55.06666666666418,
+          "min": -31,
+          "wall": 0,
+          "traffic": 14,
+          "seconds": 13.1
+        },
+        {
+          "id": "t12",
+          "player": false,
+          "lap": 2,
+          "start": 56.19999999999745,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.833
+        },
+        {
+          "id": "t01",
+          "player": false,
+          "lap": 3,
+          "start": 90.36666666668465,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.333
+        },
+        {
+          "id": "t02",
+          "player": false,
+          "lap": 3,
+          "start": 92.13333333335272,
+          "min": 0,
+          "wall": 6,
+          "traffic": 0,
+          "seconds": 13.833
+        },
+        {
+          "id": "t07",
+          "player": false,
+          "lap": 3,
+          "start": 93.50000000002048,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.5
+        },
+        {
+          "id": "t09",
+          "player": false,
+          "lap": 3,
+          "start": 94.96666666668831,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 14
+        },
+        {
+          "id": "t05",
+          "player": false,
+          "lap": 3,
+          "start": 95.13333333335511,
+          "min": 0,
+          "wall": 0,
+          "traffic": 3,
+          "seconds": 14
+        },
+        {
+          "id": "t03",
+          "player": false,
+          "lap": 3,
+          "start": 95.23333333335519,
+          "min": 0,
+          "wall": 0,
+          "traffic": 3,
+          "seconds": 14.2
+        },
+        {
+          "id": "t06",
+          "player": false,
+          "lap": 3,
+          "start": 95.86666666668903,
+          "min": -31,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 12.967
+        },
+        {
+          "id": "t11",
+          "player": false,
+          "lap": 3,
+          "start": 96.43333333335615,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.7
+        },
+        {
+          "id": "t13",
+          "player": true,
+          "lap": 3,
+          "start": 96.9666666666899,
+          "min": 0,
+          "wall": 6,
+          "traffic": 3,
+          "seconds": 13.933
+        },
+        {
+          "id": "t04",
+          "player": false,
+          "lap": 3,
+          "start": 97.00000000002326,
+          "min": 0,
+          "wall": 0,
+          "traffic": 3,
+          "seconds": 14.4
+        },
+        {
+          "id": "t08",
+          "player": false,
+          "lap": 3,
+          "start": 98.00000000002406,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.6
+        },
+        {
+          "id": "t10",
+          "player": false,
+          "lap": 3,
+          "start": 98.23333333335758,
+          "min": -31,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.8
+        },
+        {
+          "id": "t12",
+          "player": false,
+          "lap": 3,
+          "start": 98.73333333335798,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.667
+        }
+      ]
+    },
+    {
+      "alternate": false,
+      "elapsed": 133.12500000004326,
+      "runs": [
+        {
+          "id": "t01",
+          "player": false,
+          "lap": 1,
+          "start": 9.266666666666781,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.233
+        },
+        {
+          "id": "t03",
+          "player": false,
+          "lap": 1,
+          "start": 9.70000000000009,
+          "min": 0,
+          "wall": 0,
+          "traffic": 34,
+          "seconds": 15.7
+        },
+        {
+          "id": "t05",
+          "player": false,
+          "lap": 1,
+          "start": 9.733333333333421,
+          "min": 0,
+          "wall": 0,
+          "traffic": 6,
+          "seconds": 14.1
+        },
+        {
+          "id": "t07",
+          "player": false,
+          "lap": 1,
+          "start": 9.93333333333341,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 14.1
+        },
+        {
+          "id": "t09",
+          "player": false,
+          "lap": 1,
+          "start": 10.100000000000067,
+          "min": 0,
+          "wall": 0,
+          "traffic": 7,
+          "seconds": 14.167
+        },
+        {
+          "id": "t02",
+          "player": false,
+          "lap": 1,
+          "start": 10.200000000000061,
+          "min": -31,
+          "wall": 0,
+          "traffic": 13,
+          "seconds": 13.5
+        },
+        {
+          "id": "t11",
+          "player": false,
+          "lap": 1,
+          "start": 10.233333333333393,
+          "min": 0,
+          "wall": 0,
+          "traffic": 21,
+          "seconds": 14.2
+        },
+        {
+          "id": "t04",
+          "player": false,
+          "lap": 1,
+          "start": 10.40000000000005,
+          "min": 0,
+          "wall": 0,
+          "traffic": 4,
+          "seconds": 14.233
+        },
+        {
+          "id": "t13",
+          "player": true,
+          "lap": 1,
+          "start": 10.40000000000005,
+          "min": 0,
+          "wall": 0,
+          "traffic": 13,
+          "seconds": 15.533
+        },
+        {
+          "id": "t06",
+          "player": false,
+          "lap": 1,
+          "start": 10.666666666666702,
+          "min": -31,
+          "wall": 0,
+          "traffic": 23,
+          "seconds": 14.467
+        },
+        {
+          "id": "t12",
+          "player": false,
+          "lap": 1,
+          "start": 10.833333333333359,
+          "min": 0,
+          "wall": 0,
+          "traffic": 5,
+          "seconds": 15.567
+        },
+        {
+          "id": "t08",
+          "player": false,
+          "lap": 1,
+          "start": 11.066666666666679,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 15.567
+        },
+        {
+          "id": "t10",
+          "player": false,
+          "lap": 1,
+          "start": 11.466666666666656,
+          "min": -31,
+          "wall": 0,
+          "traffic": 1,
+          "seconds": 14.1
+        },
+        {
+          "id": "t01",
+          "player": false,
+          "lap": 2,
+          "start": 49.73333333333115,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.333
+        },
+        {
+          "id": "t02",
+          "player": false,
+          "lap": 2,
+          "start": 51.03333333333108,
+          "min": 0,
+          "wall": 6,
+          "traffic": 0,
+          "seconds": 13.8
+        },
+        {
+          "id": "t07",
+          "player": false,
+          "lap": 2,
+          "start": 52.36666666666434,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 14.3
+        },
+        {
+          "id": "t05",
+          "player": false,
+          "lap": 2,
+          "start": 52.86666666666431,
+          "min": 0,
+          "wall": 0,
+          "traffic": 5,
+          "seconds": 13.933
+        },
+        {
+          "id": "t09",
+          "player": false,
+          "lap": 2,
+          "start": 52.93333333333097,
+          "min": 0,
+          "wall": 0,
+          "traffic": 10,
+          "seconds": 14.033
+        },
+        {
+          "id": "t11",
+          "player": false,
+          "lap": 2,
+          "start": 53.33333333333095,
+          "min": 0,
+          "wall": 0,
+          "traffic": 10,
+          "seconds": 13.8
+        },
+        {
+          "id": "t04",
+          "player": false,
+          "lap": 2,
+          "start": 53.63333333333093,
+          "min": 0,
+          "wall": 0,
+          "traffic": 19,
+          "seconds": 14.033
+        },
+        {
+          "id": "t06",
+          "player": false,
+          "lap": 2,
+          "start": 53.83333333333092,
+          "min": -31,
+          "wall": 0,
+          "traffic": 11,
+          "seconds": 13.6
+        },
+        {
+          "id": "t03",
+          "player": false,
+          "lap": 2,
+          "start": 54.1333333333309,
+          "min": 0,
+          "wall": 0,
+          "traffic": 2,
+          "seconds": 14.133
+        },
+        {
+          "id": "t10",
+          "player": false,
+          "lap": 2,
+          "start": 54.433333333330886,
+          "min": -31,
+          "wall": 0,
+          "traffic": 4,
+          "seconds": 13.267
+        },
+        {
+          "id": "t13",
+          "player": true,
+          "lap": 2,
+          "start": 55.3999999999975,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.667
+        },
+        {
+          "id": "t08",
+          "player": false,
+          "lap": 2,
+          "start": 55.799999999997475,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.667
+        },
+        {
+          "id": "t12",
+          "player": false,
+          "lap": 2,
+          "start": 56.09999999999746,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.9
+        },
+        {
+          "id": "t01",
+          "player": false,
+          "lap": 3,
+          "start": 90.36666666668465,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.333
+        },
+        {
+          "id": "t02",
+          "player": false,
+          "lap": 3,
+          "start": 92.16666666668608,
+          "min": 0,
+          "wall": 6,
+          "traffic": 0,
+          "seconds": 13.8
+        },
+        {
+          "id": "t07",
+          "player": false,
+          "lap": 3,
+          "start": 94.66666666668807,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.533
+        },
+        {
+          "id": "t11",
+          "player": false,
+          "lap": 3,
+          "start": 95.43333333335535,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.667
+        },
+        {
+          "id": "t05",
+          "player": false,
+          "lap": 3,
+          "start": 95.96666666668911,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.9
+        },
+        {
+          "id": "t06",
+          "player": false,
+          "lap": 3,
+          "start": 96.1333333333559,
+          "min": -31,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 14.267
+        },
+        {
+          "id": "t09",
+          "player": false,
+          "lap": 3,
+          "start": 96.6333333333563,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.467
+        },
+        {
+          "id": "t04",
+          "player": false,
+          "lap": 3,
+          "start": 96.66666666668966,
+          "min": 0,
+          "wall": 0,
+          "traffic": 2,
+          "seconds": 14.1
+        },
+        {
+          "id": "t03",
+          "player": false,
+          "lap": 3,
+          "start": 97.3000000000235,
+          "min": 0,
+          "wall": 0,
+          "traffic": 2,
+          "seconds": 13.767
+        },
+        {
+          "id": "t08",
+          "player": false,
+          "lap": 3,
+          "start": 97.76666666669054,
+          "min": 0,
+          "wall": 0,
+          "traffic": 20,
+          "seconds": 14.067
+        },
+        {
+          "id": "t13",
+          "player": true,
+          "lap": 3,
+          "start": 97.76666666669054,
+          "min": 0,
+          "wall": 0,
+          "traffic": 20,
+          "seconds": 13.9
+        },
+        {
+          "id": "t10",
+          "player": false,
+          "lap": 3,
+          "start": 98.26666666669094,
+          "min": -31,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 13.033
+        },
+        {
+          "id": "t12",
+          "player": false,
+          "lap": 3,
+          "start": 98.70000000002462,
+          "min": 0,
+          "wall": 0,
+          "traffic": 0,
+          "seconds": 14.2
+        }
+      ]
+    }
+  ]
+}

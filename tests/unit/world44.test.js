@@ -52,7 +52,7 @@ it("Japan trennt überlappende Ebenen, behält das Deck beim Laden und lässt de
   }
   expect(b.surface.checkpoints).toEqual(legacy.surface.checkpoints);
   const save=b.exportState();
-  save.config.landscape=save.session.config.landscape=4;
+  save.config.landscape=save.session.config.landscape=5;
   expect(()=>A.RaceWeekend.restore(save)).toThrow();
 },120000);
 it("Japan West verbindet die linke Schleife mit der Geraden und behält Tor und Ebene beim Laden",()=>{
@@ -84,4 +84,33 @@ it("Japan West verbindet die linke Schleife mit der Geraden und behält Tor und 
   const loaded=A.RaceWeekend.restore(game.exportState());
   expect(loaded.snapshot().car).toEqual(game.snapshot().car);
   expect(loaded.snapshot().timing.nextGate).toBe(2);
+},120000);
+it("Japan West verbreitert nur neue Wochenenden",()=>{
+  for(const [landscape,half] of [[3,10],[4,15]]){
+    const game=A.RaceWeekend.create(data.tracks.japan,{landscape});
+    expect(A.RaceWeekend.restore(game.exportState()).surface.fork.half).toBe(half);
+  }
+  expect(A.RaceWeekend.create(data.tracks.japan).surface.fork.half).toBe(15);
+},120000);
+it("Russland speichert den Flug und baut beim Aufsetzen die Haftung wieder auf",()=>{
+  const game=probe("russia",4,1070,-4),surface=game.surface;
+  for(const [s,,length] of surface.snowDrive.banks){
+    for(const b of surface.bridge.specs){
+      expect(Math.abs(surface.gap(s,b.center))).toBeGreaterThan(length+3+b.ramp+b.plateau);
+      expect(Math.abs(surface.gap(s,b.under))).toBeGreaterThan(length+3+surface.outerRadius);
+    }
+  }
+  let car=drive(game,40);
+  for(let i=0;i<50&&!car.snow.air;i++)car=drive(game,1);
+  expect(car.snow.air).toBe(true);
+  const save=game.exportState(),loaded=A.RaceWeekend.restore(save);
+  loaded.pause(false);
+  const next=drive(loaded,1,1);
+  expect(next.vx).toBe(car.vx);
+  expect(next.vy).toBe(car.vy);
+  expect(next).toEqual(drive(game,1,1));
+  for(let i=0;i<65&&car.snow.air;i++)car=drive(game,1);
+  expect(car.snow.air).toBe(false);
+  expect(car.snow.landing).toBeGreaterThan(0);
+  expect(drive(game,36).snow.landing).toBe(0);
 },120000);

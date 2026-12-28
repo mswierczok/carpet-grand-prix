@@ -315,8 +315,8 @@
       const weekend = run.campaign.weekend;
       const laps = weekend?.trackId === node.id ? weekend.config.laps : A.RaceFormats.get(node.id).laps;
       const west=node.trackId==="japan"&&version===4&&!past&&
-        (current?.trackId!==node.trackId||current.config.landscape===3);
-      briefing.append(A.CircuitMap.create(surface,CGPArcadeData.course(node.trackId,version)?.pov.tunnel,west?A.JapanWest.create(surface):null).svg, n("strong", laps === 1 ? "1 Runde" : laps + " Runden"));
+        (current?.trackId!==node.trackId||current.config.landscape>=3);
+      briefing.append(A.CircuitMap.create(surface,CGPArcadeData.course(node.trackId,version)?.pov.tunnel,west?A.JapanWest.create(surface,current?.trackId===node.trackId?current.config.landscape:4):null).svg, n("strong", laps === 1 ? "1 Runde" : laps + " Runden"));
       art.append(briefing);
     }
     el("runStationStatus").textContent = `${station.flag ? station.flag + " " : ""}${station.subtitle} · ${available ? "erreichbar" : state}`;

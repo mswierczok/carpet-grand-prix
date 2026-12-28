@@ -7,8 +7,8 @@
   }
   // Distances on the west loop are measured along its own centreline. Only
   // standings and sector order use the equivalent distance on the main road.
-  function westLoop(surface){
-    const from=945,to=2240,half=10,offset=-15,split=offset+half,depth=31;
+  function westLoop(surface,version=4){
+    const from=945,to=2240,half=version===4?15:10,offset=version===4?-18.5:-15,split=offset+half,depth=31;
     const station=s=>((s%surface.g.len)+surface.g.len)%surface.g.len;
     const start=surface.at(from,offset),end=surface.at(to,offset);
     const points=[{...start,d:0}];
@@ -82,6 +82,7 @@
       const s=station(car.s),old=station(previous.s);
       const entering=(old<=from&&s>from&&s<from+5)||(old>=to&&s<to&&s>to-5);
       const below=lower(previous)||(entering&&lane(car)<split);
+      if(version===4&&!below&&(s<=from||s>=to))return car;
       const wallEdge=below?-half:limitAt(s);
       if(!Number.isFinite(wallEdge))return car;
       const point=below?project(car,previous.s):surface.at(car.s);
@@ -113,7 +114,7 @@
       const s=station(car.s),below=lower(car);
       if(!below&&(s<856||s>from+105&&s<to-207||s>to+65))return command;
       const look=Math.min(36,Math.max(17,car.speed*.38));
-      const target=below?at(s+look/scale):surface.at(s+look,s<from&&choose?offset:7);
+      const target=below?at(s+look/scale):surface.at(s+look,s<from&&choose?(version===4?-14:offset):7);
       const delta=Math.atan2(target.y-car.y,target.x-car.x)-car.heading;
       const steer=Math.max(-1,Math.min(1,Math.sin(delta)*1.6));
       if(!below)return {...command,steer};

@@ -5,7 +5,7 @@ const {api:A,data}=loadArcade({race:true});
 const track=data.tracks.russia;
 it("pins snow handling through qualifying and preserves unmarked weekends",()=>{
   for(const landscape of [0,1,2]){
-    const w=A.RaceWeekend.create(track,landscape===2?{}:{landscape});
+    const w=A.RaceWeekend.create(track,{landscape});
     expect(w.surface.snow).toBe(landscape||undefined);
     for(const qualifying of [false,true]){
       if(qualifying)expect(w.startQualifying()).toBe(true);
@@ -44,4 +44,24 @@ it("preserves corrections and produces bounded, reversible sideslip only at spee
   expect(Math.abs(turn(game,.55,95).slip)).toBeLessThan(.035);
   expect(turn(old,.95,95).slip).toBeCloseTo(0,8);
   expect(strong.car.speed).toBeLessThanOrEqual(turn(old,.95,95).car.speed);
+},120000);
+
+it("V2 trennt Kurs und Gierwinkel, lenkt beidseitig gegen und hält die Gerade",()=>{
+  const game=A.RaceWeekend.create(track);
+  expect(game.surface.snow).toBe(4);
+  function turn(steer,ice=false){
+    const surface={...game.surface,roadRadius:ice?-1:1000};
+    let car=A.Physics.spawn(surface,1610);
+    Object.assign(car,{speed:95,longitudinalSpeed:95,vx:95*Math.cos(car.heading),vy:95*Math.sin(car.heading)});
+    for(let i=0;i<42;i++)car=A.Physics.step(car,{steer,throttle:.3,brake:0},surface,game.parameters);
+    const side=car.vx*Math.sin(car.heading)-car.vy*Math.cos(car.heading);
+    return {side,angle:Math.atan2(side,car.longitudinalSpeed),wheel:car.snow.wheel};
+  }
+  expect(Math.abs(turn(.12).side)).toBeLessThan(.2);
+  for(const sign of [-1,1]){
+    const snow=turn(sign*.95);
+    expect(sign*snow.side).toBeGreaterThan(12);
+    expect(sign*snow.wheel).toBeLessThan(-.06);
+    expect(sign*turn(sign*.95,true).angle).toBeGreaterThan(sign*snow.angle);
+  }
 },120000);
