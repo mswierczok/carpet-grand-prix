@@ -96,5 +96,37 @@
     }
     return Object.freeze({plan,planar,vertical,ground,banks,snowHeight});
   }
-  A.SnowDrive={create};
+  // Like the tunnel and bridge adapters, keep this outside the shared
+  // drivetrain. Install before RopeContact so sliding along a rail can
+  // request the same free snow trajectory with an open boundary.
+  const base=A.Physics,freeViews=new WeakMap();
+  function step(previous,input,surface,p=base.parameters,dt=1/120){
+    if(!surface.snowDrive)return base.step(previous,input,surface,p,dt);
+    let free=freeViews.get(surface);
+    if(!free){
+      // The uncorrected asphalt prediction must never trigger a wall hit.
+      free={...surface,boundary:{blocksFootprint:()=>false}};
+      freeViews.set(surface,free);
+    }
+    const car=base.step(previous,input,free,p,dt);
+    car.offroad=surface.project(previous,previous.s).distance>surface.roadRadius;
+    surface.snowDrive.planar(previous,car,p,dt);
+    const cs=Math.cos(car.heading),sn=Math.sin(car.heading);
+    const corners=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b])=>({
+      x:car.x+a*p.halfLength*cs-b*p.halfWidth*sn,
+      y:car.y+a*p.halfLength*sn+b*p.halfWidth*cs,
+    }));
+    if(surface.boundary ? surface.boundary.blocksFootprint(corners)
+        : corners.some(q=>surface.project(q,previous.s).distance>surface.outerRadius)){
+      Object.assign(car,{x:previous.x,y:previous.y,heading:previous.heading,
+        vx:0,vy:0,speed:0,longitudinalSpeed:0,hitWall:true});
+    }
+    const local=surface.project(car,previous.s),nearest=surface.boundary?surface.project(car):local;
+    car.s=surface.boundary&&local.distance>nearest.distance+surface.g.width*.25
+      ? previous.s+surface.gap(previous.s,nearest.s):local.s;
+    car.offroad=nearest.distance>surface.roadRadius;
+    return car;
+  }
+  A.Physics=Object.freeze({...base,step});
+  A.SnowDrive=Object.freeze({create});
 })();

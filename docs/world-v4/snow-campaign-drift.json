@@ -208,6 +208,7 @@
       "offroad": false,
       "hitWall": false,
       "understeer": 0,
+      "s": 2911.71828217579,
       "snow": {
         "yaw": 1.014588700324505,
         "wheel": -0.1756136168897251,
@@ -216,7 +217,6 @@
         "air": false,
         "landing": 0
       },
-      "s": 2911.71828217579,
       "elevation": 0,
       "pitch": 0,
       "hitCar": false

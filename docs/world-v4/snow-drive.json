@@ -737,6 +737,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 1127.19483,
         "snow": {
           "yaw": 0.14623,
           "wheel": 0.00727,
@@ -745,7 +746,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 1127.19483,
         "elevation": 1.77395,
         "pitch": 0.04334,
         "hitCar": false
@@ -915,6 +915,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 1733.25613,
         "snow": {
           "yaw": 0.01114,
           "wheel": 0.00031,
@@ -923,7 +924,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 1733.25613,
         "elevation": 1.84268,
         "pitch": 0.02927,
         "hitCar": false
@@ -1093,6 +1093,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 2177.29904,
         "snow": {
           "yaw": -0.12424,
           "wheel": -0.03416,
@@ -1101,7 +1102,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 2177.29904,
         "elevation": 0.32235,
         "pitch": 0.01919,
         "hitCar": false
@@ -1366,6 +1366,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 3109.77172,
         "snow": {
           "yaw": 0.77567,
           "wheel": 0.05969,
@@ -1374,7 +1375,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 3109.77172,
         "elevation": 1.55991,
         "pitch": 0.04247,
         "hitCar": false
@@ -1620,6 +1620,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 3521.90441,
         "snow": {
           "yaw": 1.24938,
           "wheel": 0.12003,
@@ -1628,7 +1629,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 3521.90441,
         "elevation": 2.07487,
         "pitch": 0.03056,
         "hitCar": false
@@ -1855,6 +1855,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 5307.13822,
         "snow": {
           "yaw": -0.17247,
           "wheel": -0.06124,
@@ -1863,7 +1864,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 5307.13822,
         "elevation": 1.69739,
         "pitch": 0.03072,
         "hitCar": false
@@ -2090,6 +2090,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 5911.51115,
         "snow": {
           "yaw": 0.02812,
           "wheel": 0.00318,
@@ -2098,7 +2099,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 5911.51115,
         "elevation": 1.18348,
         "pitch": 0.02831,
         "hitCar": false
@@ -2287,6 +2287,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 6374.49719,
         "snow": {
           "yaw": 0.71191,
           "wheel": 0.05808,
@@ -2295,7 +2296,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 6374.49719,
         "elevation": 2.31312,
         "pitch": 0.02715,
         "hitCar": false
@@ -2522,6 +2522,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 7289.01092,
         "snow": {
           "yaw": -0.30143,
           "wheel": -0.01644,
@@ -2530,7 +2531,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 7289.01092,
         "elevation": 1.82754,
         "pitch": 0.03531,
         "hitCar": false
@@ -3099,6 +3099,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 9481.53123,
         "snow": {
           "yaw": -0.27467,
           "wheel": -0.02844,
@@ -3107,7 +3108,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 9481.53123,
         "elevation": 2.19781,
         "pitch": 0.04162,
         "hitCar": false
@@ -3296,6 +3296,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 10086.75973,
         "snow": {
           "yaw": 0.03757,
           "wheel": 0.00395,
@@ -3304,7 +3305,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 10086.75973,
         "elevation": 1.18583,
         "pitch": 0.03235,
         "hitCar": false
@@ -3436,6 +3436,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 10547.47336,
         "snow": {
           "yaw": 0.12766,
           "wheel": 0.00721,
@@ -3444,7 +3445,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 10547.47336,
         "elevation": 0.05434,
         "pitch": 0.0022,
         "hitCar": false
@@ -3804,6 +3804,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 11465.51434,
         "snow": {
           "yaw": 0.10052,
           "wheel": 0.01284,
@@ -3812,7 +3813,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 11465.51434,
         "elevation": 2.01031,
         "pitch": 0.04355,
         "hitCar": false
@@ -3982,6 +3982,7 @@
         "offroad": false,
         "hitWall": false,
         "understeer": 0,
+        "s": 11877.11136,
         "snow": {
           "yaw": -0.01824,
           "wheel": -0.01468,
@@ -3990,7 +3991,6 @@
           "air": true,
           "landing": 0
         },
-        "s": 11877.11136,
         "elevation": 1.8379,
         "pitch": 0.04443,
         "hitCar": false

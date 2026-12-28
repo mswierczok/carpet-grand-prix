@@ -147,7 +147,6 @@
       hitWall: false,
       understeer: Math.abs(desiredYaw - yaw),
     };
-    surface.snowDrive?.planar(previous,proposed,p,dt);
     // Small fixed steps check all four corners against the local corridor. Reject penetration; never snap to the driving line.
     const footprint = (state) => {
       const cs = Math.cos(state.heading),
