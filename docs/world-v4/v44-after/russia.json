@@ -1,0 +1,170 @@
+[
+  {
+    "name": "mobile",
+    "quality": "medium",
+    "particles": 36,
+    "drawCalls": 80,
+    "triangles": 24957,
+    "textures": 35,
+    "meshes": 176,
+    "visible": 166,
+    "submitted": 72,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        851.6,
+        854.6
+      ],
+      [
+        798.8,
+        799.6
+      ],
+      [
+        745.9,
+        746.8
+      ]
+    ]
+  },
+  {
+    "name": "chase",
+    "quality": "medium",
+    "particles": 36,
+    "drawCalls": 82,
+    "triangles": 28602,
+    "textures": 35,
+    "meshes": 176,
+    "visible": 166,
+    "submitted": 73,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        2830.2,
+        2835.9
+      ],
+      [
+        2536.9,
+        2540
+      ],
+      [
+        2277.6,
+        2278.6
+      ]
+    ],
+    "withoutPlume": [
+      2474.8,
+      2187,
+      2554.2
+    ]
+  },
+  {
+    "name": "drift",
+    "quality": "medium",
+    "car": {
+      "x": 256.7091420615439,
+      "y": 268.0923117824133,
+      "heading": 3.574287163118341,
+      "vx": -90.03290388730501,
+      "vy": -25.66698957320439,
+      "s": 1642.6417696764129,
+      "steering": 0.18725762060566464,
+      "speed": 93.6200733610676,
+      "longitudinalSpeed": 92.49804209030893,
+      "reverseHold": 0,
+      "offroad": false,
+      "hitWall": false,
+      "understeer": 0.0657369683626774,
+      "elevation": 0,
+      "pitch": 0
+    },
+    "particles": 38,
+    "drawCalls": 79,
+    "triangles": 29261,
+    "textures": 35,
+    "meshes": 176,
+    "visible": 166,
+    "submitted": 72,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55.91798056906923
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "ice",
+    "quality": "medium",
+    "particles": 36,
+    "drawCalls": 78,
+    "triangles": 17927,
+    "textures": 35,
+    "meshes": 176,
+    "visible": 166,
+    "submitted": 70,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  }
+]

@@ -4,8 +4,8 @@ import {loadArcade} from "../helpers/arcade.js";
 const {api:A,data}=loadArcade({race:true});
 const track=data.tracks.russia;
 it("pins snow handling through qualifying and preserves unmarked weekends",()=>{
-  for(const landscape of [0,1]){
-    const w=A.RaceWeekend.create(track,landscape?{}:{landscape:0});
+  for(const landscape of [0,1,2]){
+    const w=A.RaceWeekend.create(track,landscape===2?{}:{landscape});
     expect(w.surface.snow).toBe(landscape||undefined);
     for(const qualifying of [false,true]){
       if(qualifying)expect(w.startQualifying()).toBe(true);
@@ -15,7 +15,7 @@ it("pins snow handling through qualifying and preserves unmarked weekends",()=>{
       expect(loaded.surface.snow).toBe(landscape||undefined);
       expect(loaded.exportState()).toEqual(state);
       if(landscape){
-        state.config.landscape=2;
+        state.config.landscape=landscape===1?2:1;
         expect(()=>A.RaceWeekend.restore(state)).toThrow();
       }
     }
@@ -23,7 +23,7 @@ it("pins snow handling through qualifying and preserves unmarked weekends",()=>{
 },120000);
 
 it("preserves corrections and produces bounded, reversible sideslip only at speed",()=>{
-  const game=A.RaceWeekend.create(track),old=A.RaceWeekend.create(track,{landscape:0});
+  const game=A.RaceWeekend.create(track,{landscape:1}),old=A.RaceWeekend.create(track,{landscape:0});
   function turn(w,steer,speed){
     const c=A.Physics.spawn(w.surface,1610);
     let car={...c,speed,longitudinalSpeed:speed,vx:speed*Math.cos(c.heading),vy:speed*Math.sin(c.heading)};

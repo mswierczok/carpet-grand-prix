@@ -1,0 +1,149 @@
+// The road, shoulder, mat and bridge underside must all have the same two
+// openings. Fit each mouth to a quadratic through three road samples.
+(() => {
+  "use strict";
+  const A=globalThis.CGPArcade,T=globalThis.CGPThree;
+  function cut(surface,track){
+    const f=surface.fork;
+    if(!f)return;
+    const pavement=track.group.getObjectByName("unchanged-road").material;
+    const lower=track.group.getObjectByName("lower-road").material;
+    lower.copy(pavement);
+    lower.onBeforeCompile=pavement.onBeforeCompile;
+    lower.customProgramCacheKey=()=>"wet-underground";
+    const holes=[f.from,f.to-f.ramp].map(start=>{
+      const [a,b,c]=[0,.5,1].map(k=>surface.at(start+k*f.ramp,f.split));
+      return `{
+        float t=(cutXZ.x-${a.x})/${c.x-a.x};
+        float edge=mix(${a.y},${c.y},t)+${4*(b.y-(a.y+c.y)/2)}*t*(1.-t);
+        if(t>-.016 && t<1.014 && cutXZ.y>edge-.15 && cutXZ.y<edge+23.2)discard;
+      }`;
+    }).join("\n");
+    for(const name of ["unchanged-road","unchanged-offroad-corridor","theme-playing-surface","existing-bridge-underside","blended-ground"]){
+      const mat=track.group.getObjectByName(name).material;
+      const base=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+      mat.customProgramCacheKey=()=>key+"-south-cut";
+      mat.onBeforeCompile=shader=>{
+        base.call(mat,shader);
+        shader.vertexShader="varying vec2 cutXZ;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ncutXZ=position.xz;");
+        shader.fragmentShader="varying vec2 cutXZ;\n"+shader.fragmentShader.replace("#include <clipping_planes_fragment>","#include <clipping_planes_fragment>\n"+holes);
+      };
+    }
+  }
+  function district(surface,root,mesh,materials,part,lights,cross){
+    const f=surface.fork;
+    const stone=A.Diorama3D.batch(),lamps=A.Diorama3D.batch(),haze=A.Diorama3D.batch();
+    function vertex(s,l,y,color,a=1){
+      const p=surface.at(s,l);
+      return [p.x,y,p.y,new T.Color(color),a];
+    }
+    function strip(batch,start,end,l1,l2,h,c){
+      batch.band([vertex(start,l1,h,c),vertex(start,l2,h,c)],
+        [vertex(end,l1,h,c),vertex(end,l2,h,c)],false);
+    }
+    function fixture(s,l,y,w,h,d,c){
+      const p=surface.at(s,l);
+      part("solid",p.x,y,p.y,w,h,d,c,-p.ang);
+    }
+    if(f){
+      for(const [a,b] of [[1930,f.from],[f.to,2595]]){
+        for(let s=a;s<b;s+=5)strip(stone,s,Math.min(s+5,b),18,33,.091,"#374467");
+      }
+      const deck=A.Diorama3D.batch();
+      let last;
+      for(let s=f.from-4;s<=f.to+4;s+=4){
+        const y=f.height(s)+.095,l=f.axis(s),w=f.half;
+        const row=[1,-1].map(side=>[...vertex(s,l+side*w,y,"#ffffff"),s,side*w]);
+        if(last)deck.band(last,row,false);
+        last=row;
+        if(s>=f.to)continue;
+        if(s%16===0)lights.push([s,0,1]);
+        if(s>=f.from){
+          const parapet=u=>[vertex(u,f.split,.09,"#20385b"),vertex(u,f.split,1.42,"#81b5cf")];
+          stone.band(parapet(s),parapet(s+4),false);
+          strip(lamps,s,s+4,f.split-.23,f.split+.23,1.45,s%12?"#ff7844":"#fff6b8");
+        }
+        for(const side of [-1,1]){
+          const edge=l+side*w;
+          const rail=(u,dy,c)=>vertex(u,f.axis(u)+side*w,f.height(u)+dy,c);
+          const wall=u=>[rail(u,0,"#202d4d"),rail(u,1.1,"#697695"),
+            rail(u,1.8,"#434b68"),vertex(u,f.axis(u)+side*w,u>2183&&u<2377?-2:1.3,"#647ba0")];
+          stone.band(wall(s),wall(s+4),false);
+          const glow=u=>[2.2,2.65].map(k=>vertex(u,f.axis(u)+side*(w-.12),f.height(u)+k,"#15eaff"));
+          lamps.band(glow(s),glow(s+4),false);
+          if(s%16===0&&y<-28)fixture(s,edge-side*.5,-12,1.4,18,1,"#172745");
+          if(s%16===0){
+            const stripe=u=>[vertex(u,f.axis(u)+side*(w-2),f.height(u)+.13,"#fff3c8"),
+              vertex(u,f.axis(u)+side*(w-2.45),f.height(u)+.13,"#fff3c8")];
+            lamps.band(stripe(s),stripe(s+4),false);
+          }
+        }
+        if(s>=f.from+f.ramp && s<=f.to-f.ramp){
+          strip(stone,s,s+4,l-w-1,l+w+1,-2,"#283753");
+          if(s%16===0)strip(lamps,s,s+1,l-8,l+8,-2.16,"#94feff");
+        }
+      }
+      const geo=deck.build();
+      geo.setAttribute("course",geo.attributes.uv);
+      const uv=geo.attributes.position;
+      const coords=[];
+      for(let i=0;i<uv.count;i++)coords.push(uv.getX(i)/32,uv.getZ(i)/32);
+      geo.setAttribute("uv",new T.Float32BufferAttribute(coords,2));
+      mesh(root,"lower-road",geo,materials.lit("#ffffff"));
+      for(const s of [f.from-62,f.from-31,f.to+32]){
+        const direction=s>f.to?-1:1;
+        for(const sign of [-1,1]){
+          const tip=vertex(s+7,20,.14,"#85faff");
+          lamps.tri(tip,vertex(s,20+sign*4,.14,"#85faff"),vertex(s,20+sign*2,.14,"#85faff"));
+        }
+        lights.push([s,0,direction]);
+      }
+      for(const side of [-1,1]){
+        const s=side<0?f.from+f.ramp:f.to-f.ramp;
+        fixture(s,21.5,2,2,4,24,"#202639");
+        strip(lamps,s-1.1,s+1.1,10,33,4.1,"#30eeee");
+      }
+    }
+    for(const side of [-1,1]){
+      const l=side*37;
+      strip(stone,cross-21,cross+21,side*20,side*84,.11,"#334360");
+      for(let i=-5;i<=5;i++)
+        strip(stone,cross+side*25-4,cross+side*25+4,i*3.4-1,i*3.4+1,.15,"#bed5ee");
+      for(const dir of [-1,1]){
+        const s=cross+dir*27;
+        fixture(s,l,9,1,18,1,"#344460");
+        fixture(s,l-side*8,17,1,1,17,"#526281");
+        fixture(s,l-side*16,15,2,5,2.4,"#131c34");
+        for(let i=0;i<3;i++){
+          const color=i===2?"#29ffc3":"#472033";
+          fixture(s,l-side*16,16.5-i*1.52,2.3,1.12,1.3,color);
+          if(i===2)strip(lamps,s-1,s+1,l-side*9,l-side*14,16.45,"#ffdba2");
+        }
+        lights.push([s,0,side],[s+7,4,side]);
+        // Soft additive shaft with opacity fading towards the wet kerb.
+        const ray=(t,y,width,alpha)=>[-1,0,1].map(k=>
+          vertex(s+k*width,l-side*t,y,"#80cfff",k?0:alpha));
+        haze.band(ray(11,16,2,.31),ray(19,.2,9,.015),false);
+        if(dir===1)for(let i=0;i<4;i++)strip(stone,cross-14,cross+14,side*(36+i*3),side*(37+i*3),.15,"#bccae0");
+        fixture(s+dir*4,l+side*14,.36,16,.68,30,"#70839b");
+      }
+    }
+    const options={vertexColors:true,side:T.DoubleSide};
+    const tile=materials.lit("#ffffff",null,{...options,shininess:85,specular:"#99cee9"});
+    const base=tile.onBeforeCompile;
+    tile.onBeforeCompile=shader=>{
+      base(shader);
+      shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",`
+        vec3 panel=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+        vec2 seam=abs(fract(panel.xy*vec2(.17,.43))-.5);
+        float grout=smoothstep(.43,.5,max(seam.x,seam.y));
+        outgoingLight*=1.-.19*grout;
+        outgoingLight+=diffuseColor.rgb*.24+vec3(.02,.18,.28)*exp(-abs(panel.y+28.6)*.55);
+        #include <opaque_fragment>`);
+    };
+    mesh(root,"city-cut",stone.build(),tile);
+    mesh(root,"city-light",lamps.build(),materials.basic("#ffffff",options)).material.color.multiplyScalar(2.6);
+    mesh(root,"city-mist",haze.build(),materials.basic("#ffffff",{...options,transparent:true,depthWrite:false}));
+  }
+  A.Tokyo3D={district,cut};
+})();

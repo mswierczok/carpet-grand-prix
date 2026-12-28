@@ -1,0 +1,162 @@
+[
+  {
+    "id": "bahrain",
+    "landscape": 1,
+    "step": 12,
+    "kmh": 85.94,
+    "angle": 0,
+    "offroad": true
+  },
+  {
+    "id": "bahrain",
+    "landscape": 1,
+    "step": 24,
+    "kmh": 76.54,
+    "angle": 0,
+    "offroad": true
+  },
+  {
+    "id": "bahrain",
+    "landscape": 1,
+    "step": 36,
+    "kmh": 68.68,
+    "angle": 0,
+    "offroad": true
+  },
+  {
+    "id": "bahrain",
+    "landscape": 1,
+    "step": 60,
+    "kmh": 75.56,
+    "angle": 0,
+    "offroad": false
+  },
+  {
+    "id": "bahrain",
+    "landscape": 1,
+    "step": 90,
+    "kmh": 85.77,
+    "angle": 0,
+    "offroad": false
+  },
+  {
+    "id": "bahrain",
+    "landscape": 2,
+    "step": 12,
+    "kmh": 98.63,
+    "angle": 0,
+    "offroad": true
+  },
+  {
+    "id": "bahrain",
+    "landscape": 2,
+    "step": 24,
+    "kmh": 101.84,
+    "angle": 0,
+    "offroad": true
+  },
+  {
+    "id": "bahrain",
+    "landscape": 2,
+    "step": 36,
+    "kmh": 105.51,
+    "angle": 0,
+    "offroad": false
+  },
+  {
+    "id": "bahrain",
+    "landscape": 2,
+    "step": 60,
+    "kmh": 112.27,
+    "angle": 0,
+    "offroad": false
+  },
+  {
+    "id": "bahrain",
+    "landscape": 2,
+    "step": 90,
+    "kmh": 115.69,
+    "angle": 0,
+    "offroad": false
+  },
+  {
+    "id": "russia",
+    "landscape": 1,
+    "step": 12,
+    "kmh": 85.84,
+    "angle": -2.76,
+    "offroad": true
+  },
+  {
+    "id": "russia",
+    "landscape": 1,
+    "step": 24,
+    "kmh": 76.5,
+    "angle": -9.18,
+    "offroad": true
+  },
+  {
+    "id": "russia",
+    "landscape": 1,
+    "step": 36,
+    "kmh": 68.79,
+    "angle": -17.83,
+    "offroad": true
+  },
+  {
+    "id": "russia",
+    "landscape": 1,
+    "step": 60,
+    "kmh": 67.22,
+    "angle": -39.49,
+    "offroad": false
+  },
+  {
+    "id": "russia",
+    "landscape": 1,
+    "step": 90,
+    "kmh": 77.6,
+    "angle": -75.87,
+    "offroad": false
+  },
+  {
+    "id": "russia",
+    "landscape": 2,
+    "step": 12,
+    "kmh": 85.84,
+    "angle": -2.76,
+    "offroad": true
+  },
+  {
+    "id": "russia",
+    "landscape": 2,
+    "step": 24,
+    "kmh": 76.48,
+    "angle": -7.75,
+    "offroad": true
+  },
+  {
+    "id": "russia",
+    "landscape": 2,
+    "step": 36,
+    "kmh": 68.66,
+    "angle": -13.35,
+    "offroad": true
+  },
+  {
+    "id": "russia",
+    "landscape": 2,
+    "step": 60,
+    "kmh": 56.27,
+    "angle": -26.66,
+    "offroad": true
+  },
+  {
+    "id": "russia",
+    "landscape": 2,
+    "step": 90,
+    "kmh": 50.77,
+    "angle": -50.35,
+    "offroad": false
+  }
+]
