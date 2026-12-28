@@ -3,6 +3,7 @@ import {chromium} from "playwright";
 import {capture3D} from "../tests/helpers/arcade-browser.js";
 import {mkdirSync,writeFileSync} from "node:fs";
 const [port,label,preset="medium"]=process.argv.slice(2);
+const polish=label.startsWith("v41");
 const dir="docs/world-v4/"+label;
 mkdirSync(dir,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,args:["--enable-unsafe-swiftshader"]});
@@ -10,7 +11,7 @@ try {
  const poses={canada:2700,england:1050,italy:1310,france:1690,japan:460,bahrain:1500,korea:540,russia:1436};
  for(const [id,center] of Object.entries(poses)){
   if(process.argv[5]&&!process.argv[5].split(",").includes(id))continue;
-  const views=label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
+  const views=polish?{mobile:id==="italy"?880:center-100,chase:id==="italy"?842:center-65,...(id==="japan"?{slow:765,medium:765,fast:765,boost:765,tunnel:3134}:id==="bahrain"?{deposit:625}:{})}:label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
   if(preset!=="medium"){for(const k of Object.keys(views))if(!["mobile","tunnel","boost"].includes(k))delete views[k];}
   const page=await browser.newPage({viewport:{width:393,height:852}});
   const errors=[];
@@ -58,6 +59,11 @@ try {
         globalThis.review=session.snapshot();
         if(!review.visual.speed||review.entries.length!==13)throw Error("Inactive field");
       }else if(name!=="grid")Object.assign(review.visual,{s,x:p.x,y:p.y,heading:p.ang,speed:122,longitudinalSpeed:122,elevation:h,pitch:road.bridge?.pitchAt(s)||0});
+      if(["slow","medium","fast","boost","tunnel","deposit"].includes(name)){
+        const speed=({slow:35,medium:96,fast:170,boost:222})[name]||122;
+        Object.assign(review.visual,{speed,longitudinalSpeed:speed,vx:speed*Math.cos(p.ang),vy:speed*Math.sin(p.ang)});
+        review.race.elapsed=10;
+      }
       if(name==="boost")review.visual.equipment={gear:{version:2,rocket:3,duration:3},active:238,cool:0};
       __inspect3D.setMotion?.(name==="detail"?"off":"auto",true);
       __inspect3D.resetCamera();
@@ -72,9 +78,9 @@ try {
       const rain=__reviewScene.getObjectByName("rain"),spray=__reviewScene.getObjectByName("spray");
       if(rain&&!over&&(rain.visible===(name==="tunnel")))throw Error("Rain gate "+name);
       if(rain&&name==="boost"&&(!spray.visible||motion.trail!==1))throw Error("Missing spray or boost");
-      return {name,quality,rain:rain?.visible,spray:spray?.count,drawCalls,triangles,textures,meshes,visible,submitted:shown.size,motion,detail,times:[]};
+      return {name,quality,rain:rain?.visible,spray:spray?.count,dust:__reviewScene.getObjectByName("dust")?.count,drawCalls,triangles,textures,meshes,visible,submitted:shown.size,motion,detail,times:[]};
     },{name,s});
-    if(["running","mobile","boost","tunnel"].includes(name))for(let i=0;i<4;i++){
+    if(polish||["running","mobile","boost","tunnel"].includes(name))for(let i=0;i<(polish?3:4);i++){
       const a=await metrics();await page.evaluate(()=>frame());const b=await metrics();
       row.times.push(["TaskDuration","Timestamp"].map(k=>Math.round((b[k]-a[k])*10000)/10));
     }

@@ -232,7 +232,7 @@
           vec3 d=point(st+offset*clamp(280./max(1.,-p.z),1.5,9.))-p;
           ao+=max(0.,dot(n,d)/max(.001,length(d))-.12)*(1.-smoothstep(.2,4.,length(d)));
         }
-        if(ao>0.)c*=1.-.045*ao;
+        if(ao>0.)c*=1.-${A.Worlds3D?.supports(track)?"min(.29,.078*ao)":".045*ao"};
         ${volume?`
           vec3 ray=mat3(world)*p;
           float span=min(420.,length(ray));

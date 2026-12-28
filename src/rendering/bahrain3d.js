@@ -304,6 +304,8 @@
         for (let j = 0; j < length; j += 2) {
           const s = u * surface.g.len - length + j,
             p = surface.at(s, lane + (bend * j) / length);
+          // Painted rubber belongs to the underlying asphalt.
+          if (A.WorldWeather && (Math.abs(s-625)<48 || Math.abs(s-1525)<190)) continue;
           if (surface.project(p).distance > surface.roadRadius - 1) continue;
           markings.flat(
             [p.x, 0.084, p.y],

@@ -1,0 +1,134 @@
+[
+  {
+    "name": "mobile",
+    "quality": "low",
+    "rain": true,
+    "spray": 18,
+    "drawCalls": 73,
+    "triangles": 20343,
+    "textures": 30,
+    "meshes": 162,
+    "visible": 154,
+    "submitted": 65,
+    "motion": {
+      "amount": 0.48730540250552684,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        105.5,
+        107.4
+      ],
+      [
+        150.1,
+        151
+      ],
+      [
+        122.8,
+        123.7
+      ]
+    ]
+  },
+  {
+    "name": "boost",
+    "quality": "low",
+    "rain": true,
+    "spray": 26,
+    "drawCalls": 74,
+    "triangles": 22005,
+    "textures": 30,
+    "meshes": 164,
+    "visible": 156,
+    "submitted": 66,
+    "motion": {
+      "amount": 1.25230448432333,
+      "zoom": 0.6321205588285577,
+      "trail": 1,
+      "pull": 0.12642411176571153,
+      "fov": 68.7
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        170.5,
+        175.4
+      ],
+      [
+        171.6,
+        174.7
+      ],
+      [
+        119.7,
+        121.4
+      ]
+    ]
+  },
+  {
+    "name": "tunnel",
+    "quality": "low",
+    "rain": false,
+    "spray": 18,
+    "drawCalls": 115,
+    "triangles": 41368,
+    "textures": 30,
+    "meshes": 162,
+    "visible": 155,
+    "submitted": 107,
+    "motion": {
+      "amount": 0.48730540250552684,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        137.1,
+        140.8
+      ],
+      [
+        154.8,
+        156.4
+      ],
+      [
+        115.4,
+        117.3
+      ]
+    ]
+  }
+]

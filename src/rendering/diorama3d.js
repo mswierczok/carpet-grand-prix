@@ -41,6 +41,23 @@
     const box=new T.BoxGeometry(),stone=new T.SphereGeometry(.5,4,2);
     const brush=new T.CylinderGeometry(.035,.48,1,5,1,true);
     owned.push(box,stone,brush);
+    // Only the two close mountain/desert sets switch away from the small
+    // distant proxies. Smaller off-calendar dioramas keep their old meshes.
+    let boulder,tuft;
+    if(id==="bahrain"||id==="korea"){
+      boulder=new T.SphereGeometry(.5,8,5);
+      tuft=new T.CylinderGeometry(.065,.48,1,7,2,true);
+      for(const shape of [boulder,tuft]){
+        const v=shape.attributes.position;
+        for(let i=0;i<v.count;i++){
+          const x=v.getX(i),y=v.getY(i),z=v.getZ(i);
+          const f=1+.22*Math.sin(13*x+7*y+5*z)+.08*Math.sin(29*z);
+          v.setXYZ(i,x*f+(shape===tuft?.22*y:.09*y),y*(.95+.09*f),z*f);
+        }
+        shape.computeVertexNormals();
+      }
+      owned.push(boulder,tuft);
+    }
     const paint=materials.lit("#ffffff"),dummy=new T.Object3D();
     function instances(parent,name,geo,parts){
       if(!parts.length)return;
@@ -54,6 +71,7 @@
         dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,new T.Color(c));
       });
       mesh.name=name;mesh.receiveShadow=true;
+      if(boulder&&(geo===stone||geo===brush))mesh.userData.proxy=geo;
       mesh.computeBoundingSphere();parent.add(mesh);owned.push(mesh);
     }
     function cell(x,z){
@@ -319,7 +337,7 @@
       }
       return false;
     }
-    function activate(group,active,p){
+    function activate(group,active,p,close){
       group.visible=active;
       if(!active)return;
       const queue=group.userData.pending;
@@ -328,6 +346,8 @@
         queue.forEach(load=>load());
       }
       for(const mesh of group.children){
+        const proxy=mesh.userData.proxy;
+        if(proxy)mesh.geometry=close&&quality!=="low"?(proxy===stone?boulder:tuft):proxy;
         mesh.visible=!mesh.isInstancedMesh||!hidden(p,mesh.boundingSphere);
         if(!mesh.visible)culled++;
       }
@@ -340,8 +360,8 @@
         const near=dist<(c.level===2?265:240)*scale;
         const mid=dist<(c.level?475:440)*scale;
         c.level=overview?0:near?2:mid?1:0;
-        activate(c.mid,c.level>0,p);
-        activate(c.near,c.level===2,p);
+        activate(c.mid,c.level>0,p,near);
+        activate(c.near,c.level===2,p,near);
       }
     }
     return {sites,update,setQuality(value){quality=value;},
