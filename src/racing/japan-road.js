@@ -99,7 +99,7 @@
   }
   // Elevation is independent of bridge clearance. Only terrain contributes
   // grade forces, so the existing overpass keeps its original dynamics.
-  function terrain(surface,rows,south){
+  function terrain(surface,rows,south,bank){
     const deck=south?surface.bridge:surface.bridge && A.BridgeSurface.create({...surface,definition:CGPArcadeData.koreaBoundaryV3});
     const {len}=surface.g;
     const ease=x=>.5-.5*Math.cos(Math.PI*x);
@@ -114,7 +114,7 @@
     const base=deck?.boundary||surface.boundary;
     const lines=base.rails||base.loops.map(points=>({points,closed:true}));
     const rails=lines.map(r=>({...r,points:r.points.map(([x,y,z=0])=>
-      [x,y,z+rise(surface.project({x,y}).s)])}));
+      [x,y,z+(bank?bank.height({x,y},surface.project({x,y}).s,rise):rise(surface.project({x,y}).s))])}));
     const boundary=Object.freeze({...base,rails});
     const bridge=Object.freeze({specs:[],covered:()=>false,fieldAt:()=>base,...deck,boundary,
       heightAt:s=>rise(s)+(deck?.heightAt(s)||0),
@@ -159,6 +159,11 @@
         project:point=>fork.project(point,car.s)};
       return base.step(car,input,underground,p,dt);
     }
+    if(surface.bank){
+      // Inward component of the bank normal, shared by every driver.
+      const slope=surface.bank.slope(car.s);
+      if(slope&&input.steer<0)p={...p,maxLateralAcceleration:p.maxLateralAcceleration+9.81*slope/p.metersPerUnit};
+    }
     if(surface.ford){
       // Integrate resistance over distance, independent of frame rate. A
       // stopped car sees no water drag, and there is no state to reset.
@@ -188,7 +193,7 @@
     italy: [[810,1180,1380,1750,26],[1810,1970,2010,2200,10]],
   };
   A.RoadTerrain=Object.freeze({create:terrain,hasRelief:id=>Object.hasOwn(relief,id),
-    landscape(surface,version){
+    landscape(surface,version,profile){
       if(surface.id==="canada"&&version===2){
         // The northbound return arm opposite the timber span at 2700.
         // Two low banks keep the bed clear of the room floor.
@@ -197,6 +202,40 @@
           depth:s=>Math.max(0,Math.min(1,(half-Math.abs(surface.gap(center,s)))/fade))});
         const rows=[relief.canada[0],[1540,1583,1586,1626,2.4],
           [1638,1678,1681,1724,2.4],relief.canada[1]];
+        if(profile?.carousel){
+          const {timber,carousel}=profile,r=surface.outerRadius;
+          const [a,b,c,d]=carousel,h=r*Math.tan(17*Math.PI/180);
+          rows.splice(3,1,[a,b,c,d,h],relief.canada[1].map((v,i)=>i===4?v:v+timber-2700));
+          const weight=s=>{
+            const u=surface.gap(a,s);
+            return .5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,u/(b-a),(d-a-u)/(d-c))));
+          };
+          const slope=s=>weight(s)*h/r;
+          function height(car,s,rise){
+            const k=slope(s);
+            if(!k)return rise(s);
+            const p=surface.at(s);
+            const lane=(car.y-p.y)*Math.cos(p.ang)-(car.x-p.x)*Math.sin(p.ang);
+            return k*Math.max(0,r+lane);
+          }
+          function gradients(car){
+            const p=surface.at(car.s),angle=car.heading-p.ang;
+            const lane=(car.y-p.y)*Math.cos(p.ang)-(car.x-p.x)*Math.sin(p.ang);
+            const grade=(r+lane)*(slope(car.s+.5)-slope(car.s-.5)),k=slope(car.s);
+            return {pitch:Math.atan(grade*Math.cos(angle)+k*Math.sin(angle)),
+              roll:Math.atan(grade*Math.sin(angle)-k*Math.cos(angle))};
+          }
+          const bank=Object.freeze({timber,carousel,slope,height,
+            roll:car=>slope(car.s)?gradients(car).roll:0,
+            place(car){
+              if(slope(car.s)){
+                car.elevation=height(car,car.s);
+                car.pitch=gradients(car).pitch;
+              }
+              return car;
+            }});
+          return Object.freeze({...terrain(surface,rows,null,bank),landscape:true,ford,bank});
+        }
         return Object.freeze({...terrain(surface,rows),landscape:true,ford});
       }
       const road=terrain(surface,relief[surface.id]);

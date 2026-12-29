@@ -265,14 +265,16 @@ function corridorPolygons(pts, r, track, closed = true) {
   );
 }
 
-export function boundaryData(track = arcadeData().track) {
-  const scope = {};
+export function courseSurface(track,scope={}) {
   for (const module of ["track-shape", "track-surface"])
     runInNewContext(
       readFileSync(new URL(`src/racing/${module}.js`, root), "utf8"),
       scope,
     );
-  const surface = scope.CGPArcade.Surface.create(track),
+  return scope.CGPArcade.Surface.create(track);
+}
+export function boundaryData(track = arcadeData().track) {
+  const scope = {}, surface = courseSurface(track,scope),
     pts = surface.g.pts,
     r = surface.outerRadius;
   if (track.bridgeU.length) {

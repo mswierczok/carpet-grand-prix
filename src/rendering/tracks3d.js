@@ -12,7 +12,9 @@
       if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0)
         [b, c] = [c, b];
       for (const p of [a, b, c]) {
-        if(surface.radiusAt && radius===surface.roadRadius){
+        if(surface.bank){
+          positions.push(p.x,height+(p.elevation||0)+p.lane*surface.bank.slope(p.s),p.y);
+        }else if(surface.radiusAt && radius===surface.roadRadius){
           const c=surface.at(p.s),k=surface.radiusAt(p.s)/radius;
           positions.push(c.x+(p.x-c.x)*k,height+(p.elevation||0),c.y+(p.y-c.y)*k);
         }else positions.push(p.x, height + (p.elevation || 0), p.y);
@@ -138,7 +140,8 @@
       const steps=Math.ceil(Math.abs(to-from)/5);
       let last;
       for(let i=0;i<=steps;i++){
-        const s=from+(to-from)*i/steps, h=surface.bridge.heightAt(s);
+        const s=from+(to-from)*i/steps;
+        const h=surface.bridge.heightAt(s)+side*(surface.outerRadius-.5)*(surface.bank?.slope(s)||0);
         const top=surface.at(s,side*(surface.outerRadius-.5));
         const foot=surface.at(s,side*(surface.outerRadius+flare*h));
         const row=[[top.x,h,top.y],[foot.x,-.15,foot.y]];

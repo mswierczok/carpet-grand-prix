@@ -165,19 +165,30 @@
       streams.push(output);
       return output;
     }
-    const center=autumn?2700:1050,river=surface.landscape&&(autumn||england);
+    const center=autumn?(surface.bank?.timber??2700):1050,river=surface.landscape&&(autumn||england);
     const origin=surface.at(center);
     // The channel bends between two opposite straights and broadens into
     // a sheltered pool along the inside of the long return bend.
     const ford=surface.ford,crossing=ford&&surface.at(ford.center);
+    // Surveyed cross sections (east, north/south, half span). Narrow the
+    // river between the two road envelopes, then fan out at the plunge pool.
+    const gorge=[[530,369,32],[575,355,29],[620,321,25],[645,300,21],
+      [670,274,17],[690,250,15],[710,223,14],[731,198,16],[763,182,21],
+      [818,177,22],[865,171,29],[917,166,32],[960,160,20]];
     function reach(x){
+      if(surface.bank&&x>=530){
+        const i=Math.max(1,gorge.findIndex(q=>q[0]>x));
+        const [a,z,w]=gorge[x>=960?gorge.length-2:i-1],[b,v,h]=gorge[x>=960?gorge.length-1:i];
+        const f=clamp((x-a)/(b-a));
+        return {z:z+(v-z)*f,half:w+(h-w)*f};
+      }
       const blend=clamp((x-origin.x-24)/(crossing.x-origin.x-66));
       const z=origin.y+(crossing.y-origin.y)*blend*blend*(3-2*blend);
       const pool=clamp((x-crossing.x-42)/115);
       return {z:z+pool*(10+7*sin(x/25))+7*sin((x-origin.x)/30)*clamp((origin.x-x)/50),
         half:ford.half+pool*12+sin(x*.07)*clamp(Math.abs(x-crossing.x)/80)*2};
     }
-    const mouth=604;
+    const mouth=surface.bank?958:604;
     function bankDistance(x,z){
       const c=reach(x);
       return Math.hypot(Math.max(0,x-mouth+29),z-c.z)-c.half;
@@ -260,7 +271,8 @@
         const c=reach(x),line=[];
         for(let j=-5;j<=5;j++){
           const z=c.z+j*c.half*.23,coast=bankDistance(x,z);
-          const edge=clamp(-coast*.28)*clamp((x-west+153)/43);
+          const room=surface.bank&&x>530?clamp((surface.project({x,y:z}).distance-r)/4):1;
+          const edge=clamp(-coast*.28)*clamp((x-west+153)/43)*room;
           const color=deep.clone().lerp(shoal,clamp(.65+coast*.03+.15*noise(x,j)));
           line.push([x,ford.level,z,color,edge*(.68+.21*noise(x,j))]);
         }
@@ -275,10 +287,60 @@
           if(x%3!==0)grove("sprigs",x,f.y,z+side*3,3+size,6,"#b19b54",x);
         }
       }
+      if(surface.bank){
+        // A broken basalt shelf with a notch for the stream. Keep the
+        // stepped talus behind the curtain and away from the first sweepers.
+        function bluff(x,z,w,h,seed){
+          let last;
+          for(const [j,t] of [0,.24,.31,.52,.57,.84,1].entries()){
+            const ring=[];
+            for(let k=0;k<12;k++){
+              const a=k*Math.PI/6,scale=w*(.78+.22*noise(seed,k))*(1-.41*t+.06*(j%2));
+              const c=new T.Color(j%2?"#8b7963":"#685b50").multiplyScalar(.69+.5*noise(k,seed+j));
+              ring.push([x+scale*cos(a),-5+(h+5)*t*(.96+.07*noise(k,seed)),z+scale*sin(a),c]);
+            }
+            rock.band(last,ring);last=ring;
+          }
+          for(let k=1;k<11;k++)rock.tri(last[0],last[k],last[k+1]);
+          contact(x,z,w*1.3,w);
+        }
+        bluff(962,138,55,77,1);
+        for(let i=0;i<9;i++){
+          const side=i%2?1:-1;
+          bluff(916+12*i,147+side*(42+18*noise(i,5)),29+15*noise(i,7),68+58*noise(i,4),i+2);
+        }
+        for(let i=0;i<10;i++)bluff(868+6*i,133+67*(i%2),6+11*noise(i,2),8+14*noise(i,4),20+i);
+        // Strips share the river's material, animation clock and spatial tiles.
+        let prior;
+        for(let i=0;i<=22;i++){
+          const t=i/22,line=[];
+          for(let j=-10;j<=10;j++){
+            const drift=sin(j*3.1+t*2)*1.3;
+            const x=927-39*t-4*sin(t*3.14)+drift;
+            const y=ford.level+79*(1-t*t);
+            const z=150+14*t+j*(1.55+.58*t)+drift;
+            line.push([x,y,z,new T.Color(j%3?"#a0e2e8":"#effffd"),.94-.36*noise(j,6)]);
+          }
+          water.band(prior,line,false);prior=line;
+        }
+      }
       const pavement=track.group.getObjectByName("unchanged-road").material;
       const compile=pavement.onBeforeCompile;
       pavement.onBeforeCompile=shader=>{
         compile.call(pavement,shader);
+        if(surface.bank){
+          const [a,b,c,d]=surface.bank.carousel.map(n=>n.toFixed(3));
+          shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",`
+            float s=vCourse.x;
+            float onBank=smoothstep(${a},${b},s)*(1.-smoothstep(${c},${d},s));
+            float slabs=onBank*(1.-smoothstep(8.,8.35,vCourse.y))*smoothstep(-band+1.6,-band+2.,vCourse.y);
+            float joint=abs(fract((s-${b})/8.5+.003*vCourse.y+.5)-.5);
+            float seam=smoothstep(.011,.026+fwidth(joint),joint);
+            float panel=fract(sin(floor((s-${b})/8.5+.003*vCourse.y))*319.);
+            vec3 concrete=vec3(.40,.37,.31)*(.93+.14*panel+.42*grit-.10*rubber)*(.38+.62*seam);
+            outgoingLight=mix(outgoingLight,outgoingLight*concrete/max(vec3(.07),road),slabs);
+            #include <opaque_fragment>`);
+        }
         shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",`
           float damp=1.-smoothstep(${ford.half.toFixed(1)},39.,abs(vCourse.x-${ford.center.toFixed(1)}));
           outgoingLight=mix(outgoingLight,outgoingLight*.54+vec3(.09,.17,.19)*
@@ -328,12 +390,21 @@
           vec2 uv=pos.xz*.44;
           float fringe=pow(1.-abs(dot(normal,normalize(vViewPosition))),4.);
           ${ford?`
-          vec2 flow=vec2(pos.x-seconds*3.,pos.z);
+          vec2 flow=vec2(pos.x${surface.bank?"+":"-"}seconds*3.,pos.z);
           float ripples=sin(flow.x*1.6+sin(flow.y*2.))+sin(flow.y*.82+sin(flow.x*.61));
           float glint=pow(max(0.,ripples*.5),8.);
           vec3 sky=mix(vec3(.075,.16,.135),vec3(.57,.77,.89),
             smoothstep(-.45,.64,sin(pos.z*.31+pos.x*.24+ripples*.43)));
-          outgoingLight=mix(outgoingLight,sky,.18+.44*fringe)+vec3(.51,.68,.67)*glint;`:`
+          outgoingLight=mix(outgoingLight,sky,.18+.44*fringe)+vec3(.51,.68,.67)*glint;
+          ${surface.bank?`
+          if(pos.x>855.){
+            float stream=sin(pos.z*3.7+.7*sin(pos.y*.52+seconds*10.));
+            float froth=sin(pos.y*.76+seconds*19.+stream*3.+pos.z*.92);
+            float fan=length((pos.xz-vec2(888.,164.))*vec2(.95,.56));
+            float foam=1.-smoothstep(8.,20.,fan+2.*ripples+2.*sin(fan-seconds*6.));
+            outgoingLight=mix(outgoingLight,vec3(.62,.85,.86)+.14*ripples,.85*foam);
+            if(pos.y>.7)outgoingLight=vec3(.36,.73,.81)+vec3(.28,.22,.21)*(.62*stream+.38*froth);
+          }`:""}`:`
           float chop=sin(uv.x+seconds+cos(uv.y))+sin(uv.y*1.7-seconds*.7+sin(uv.x));
           outgoingLight=mix(outgoingLight,vec3(.45,.81,.94),.48*fringe)
              +vec3(.18,.31,.29)*pow(max(0.,1.-abs(chop)),6.);`}

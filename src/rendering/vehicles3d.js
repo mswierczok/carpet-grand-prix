@@ -388,6 +388,7 @@
       group.position.set(pose.x, pose.elevation || 0, pose.y);
       group.rotation.y = -pose.heading;
       group.rotation.z = pose.pitch || 0;
+      if(pose.roll!==undefined)group.rotation.set(pose.roll,-pose.heading,pose.pitch||0,"YZX");
       frontWheels.forEach((w) => (w.rotation.y = -(pose.steering || 0)));
       wheels.forEach((w) => (w.rotation.z = -(pose.s || 0) / 1.18));
     }

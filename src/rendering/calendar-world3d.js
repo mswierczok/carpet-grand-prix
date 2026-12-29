@@ -510,7 +510,7 @@
         config.signature,
         config.signature === "bedPassage" ? 0.53 : 0.27,
       );
-    else place(config.signature, "signature-landmark", 0.25, -1);
+    else place(config.signature, "signature-landmark", surface.bank ? 0.89 : 0.25, surface.bank ? 1 : -1);
     // Deep cut: underside plus the two-unit roof finishes flush with the mat.
     const deep=tunnel?.depth>31, clearance=deep?tunnel.depth-2:31;
     if(tunnel){

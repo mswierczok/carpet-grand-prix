@@ -10,7 +10,8 @@
         ((track.id === "japan" && (options.circuit ?? 4) === 4) || track.id === "russia" || A.RoadTerrain?.hasRelief(track.id)) && (track.id !== "bahrain" || (options.circuit ?? 3) === 3))
       config.landscape = options.landscape ?? (track.id==="japan"?5:track.id==="russia"?4:track.id==="bahrain"||track.id==="canada"?2:1);
     if (restored || options.circuit === 1) config.contactModel = config.contactModel ?? 0;
-    if(CGPArcadeData.circuits?.[track.id]&&!restored&&options.circuit!==1)config.circuit=options.circuit??CGPArcadeData.latestCircuit[track.id];
+    if(CGPArcadeData.circuits?.[track.id]&&!restored&&options.circuit!==1&&
+        (track.id!=="canada"||config.landscape===2))config.circuit=options.circuit??CGPArcadeData.latestCircuit[track.id];
     // Absence in an existing weekend is a preserved legacy mode. Generic free
     // races do not silently acquire campaign driver identities.
     config.driving = restored ? restored.config.driving || null
