@@ -33,7 +33,7 @@
     const needles=snow?A.Winter3D.needles(materials):null;
     root.name="landscape-"+id;track.group.add(root);
     const box=new T.BoxGeometry(),leaf=new T.SphereGeometry(.5,surface.ford?12:10,surface.ford?9:7),cone=new T.CylinderGeometry(0,.5,1,5);
-    const distantLeaf=new T.SphereGeometry(.5,6,4);
+    const distantLeaf=surface.ford?new T.SphereGeometry(.5,5,3):new T.SphereGeometry(.5,6,4);
     const trunk=new T.CylinderGeometry(.33,.56,1,surface.ford?9:7,surface.ford?4:2);
     if(surface.ford){
       const a=trunk.attributes.position;
@@ -104,7 +104,7 @@
     // Cull small cells first, then submit their instances together. The GPU
     // buffers only change when the set of visible cells (or their LOD) changes.
     const counts={solid:0,trunk:0,trim:0,cap:0,leaves:0,crown:0,fir:0,pine:0,farPine:0,forest:0,grove:0,sprigs:0,slats:0};
-    const cellSize=night?40:64;
+    const cellSize=night||surface.ford?40:64;
     function part(type,x,y,z,w,h,d,c,rot=0,tilt=0,anchorX=x,anchorZ=z){
       if(type==="trim"&&w>2&&d>1)type="cap";
       const a=Math.floor(anchorX/cellSize),b=Math.floor(anchorZ/cellSize),key=a+":"+b;
@@ -316,33 +316,29 @@
         materials.lit(shade,materials.maps.wood,{side:T.DoubleSide}));
     }
     if(italy||river){
-      const wet=materials.terrain(true);wet.roughness=.22;
+      // Flat, top-lit channel. Only one side can be visible from the road.
+      const wet=ford?materials.lit("#ffffff",null,{vertexColors:true,transparent:true,
+        depthWrite:false,side:T.DoubleSide,shininess:30}):materials.terrain(true);
+      if(ford)wet.forceSinglePass=true;
+      else wet.roughness=.22;
       wet.onBeforeCompile=shader=>{
         shader.uniforms.seconds=clock;
         shader.fragmentShader="uniform float seconds;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
           vec3 pos=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
           vec2 uv=pos.xz*.44;
-          float chop=sin(uv.x+seconds+cos(uv.y))+sin(uv.y*1.7-seconds*.7+sin(uv.x));
           float fringe=pow(1.-abs(dot(normal,normalize(vViewPosition))),4.);
+          ${ford?`
+          vec2 flow=vec2(pos.x-seconds*3.,pos.z);
+          float ripples=sin(flow.x*1.6+sin(flow.y*2.))+sin(flow.y*.82+sin(flow.x*.61));
+          float glint=pow(max(0.,ripples*.5),8.);
+          vec3 sky=mix(vec3(.075,.16,.135),vec3(.57,.77,.89),
+            smoothstep(-.45,.64,sin(pos.z*.31+pos.x*.24+ripples*.43)));
+          outgoingLight=mix(outgoingLight,sky,.18+.44*fringe)+vec3(.51,.68,.67)*glint;`:`
+          float chop=sin(uv.x+seconds+cos(uv.y))+sin(uv.y*1.7-seconds*.7+sin(uv.x));
           outgoingLight=mix(outgoingLight,vec3(.45,.81,.94),.48*fringe)
-             +${ford?"vec3(.055,.105,.093)":"vec3(.18,.31,.29)"}*pow(max(0.,1.-abs(chop)),6.);
+             +vec3(.18,.31,.29)*pow(max(0.,1.-abs(chop)),6.);`}
           #include <opaque_fragment>`);
       };
-      if(ford){
-        const compile=wet.onBeforeCompile;
-        wet.normalScale.set(.27,.27);
-        wet.onBeforeCompile=shader=>{
-          compile(shader);
-          shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",`
-            vec2 flow=vec2(pos.x-seconds*3.,pos.z);
-            float ripples=sin(flow.x*1.6+sin(flow.y*2.))+sin(flow.y*.82+sin(flow.x*.61));
-            float glint=pow(max(0.,ripples*.5),8.);
-            vec3 sky=mix(vec3(.075,.16,.135),vec3(.57,.77,.89),
-              smoothstep(-.45,.64,sin(pos.z*.31+pos.x*.24+ripples*.43)));
-            outgoingLight=mix(outgoingLight,sky,.18+.44*fringe)+vec3(.51,.68,.67)*glint;
-            #include <opaque_fragment>`);
-        };
-      }
       mesh(root,"shallow-water",water.build(),wet);
     }
     // Track-aligned timber deck or masonry span. The arch is open over water.
@@ -971,7 +967,7 @@
         for(const cell of groups){
           const show=visible(cell);
           const fine=show&&cell.detail&&!over&&quality!=="low"&&
-            Math.hypot(cell.x-camera.position.x,cell.z-camera.position.z)<(quality==="high"?195:125)+(cell.fine?24:0);
+            Math.hypot(cell.x-camera.position.x,cell.z-camera.position.z)<(quality==="high"?195:ford?98:125)+(cell.fine?24:0);
           if(show!==cell.active||fine!==cell.fine)dirty=true;
           cell.fine=fine;
           cell.active=show;
@@ -1019,7 +1015,7 @@
         if(!visible(q))continue;
         const dist=Math.hypot(q.x-camera.position.x,q.z-camera.position.z);
         q.near=!over&&dist<(night?(quality==="low"?107:147):quality==="low"?175:vines?192:225)+(q.near?25:0);
-        q.fine=!over&&dist<(quality==="low"?67:quality==="high"?190:105)+(q.fine?16:0);
+        q.fine=!over&&dist<(quality==="low"?67:quality==="high"?(ford?135:190):ford?79:105)+(q.fine?16:0);
         brushTrees?.include(q,"grove");
         if(q.near)brushTrees?.include(q,"sprigs");
         if(q.fine)slats?.include(q,"slats");

@@ -4,12 +4,12 @@
     "quality": "medium",
     "particles": 30,
     "spray": 30,
-    "drawCalls": 83,
-    "triangles": 36935,
+    "drawCalls": 82,
+    "triangles": 24815,
     "textures": 32,
     "meshes": 168,
-    "visible": 164,
-    "submitted": 74,
+    "visible": 163,
+    "submitted": 73,
     "motion": {
       "amount": 0.8324800626136083,
       "zoom": 0,
@@ -30,16 +30,16 @@
     },
     "times": [
       [
-        2925.1,
-        2951.4
+        1644.6,
+        1652
       ],
       [
-        4519.7,
-        4811.2
+        1888.7,
+        1890.4
       ],
       [
-        3601.1,
-        3648.6
+        1693.5,
+        1695.2
       ]
     ]
   },
@@ -48,12 +48,12 @@
     "quality": "medium",
     "particles": 30,
     "spray": 30,
-    "drawCalls": 84,
-    "triangles": 43059,
+    "drawCalls": 83,
+    "triangles": 31157,
     "textures": 32,
     "meshes": 168,
-    "visible": 164,
-    "submitted": 72,
+    "visible": 163,
+    "submitted": 71,
     "motion": {
       "amount": 0.8324800626136083,
       "zoom": 0,
@@ -74,22 +74,22 @@
     },
     "times": [
       [
-        5855.1,
-        5855.2
+        4830.1,
+        4836.2
       ],
       [
-        8334.3,
-        8334.3
+        6887,
+        6887.3
       ],
       [
-        4827.1,
-        4827.9
+        3741.7,
+        3745.8
       ]
     ],
     "withoutPlume": [
-      5881.3,
-      4828.6,
-      7333.4
+      4857.6,
+      3969,
+      4187.6
     ]
   },
   {
@@ -98,11 +98,11 @@
     "particles": 0,
     "spray": 0,
     "drawCalls": 82,
-    "triangles": 58611,
+    "triangles": 36865,
     "textures": 32,
     "meshes": 168,
     "visible": 162,
-    "submitted": 74,
+    "submitted": 73,
     "motion": {
       "amount": 0.8324800626136083,
       "zoom": 0,
@@ -128,12 +128,12 @@
     "quality": "medium",
     "particles": 60,
     "spray": 60,
-    "drawCalls": 96,
-    "triangles": 57937,
+    "drawCalls": 95,
+    "triangles": 38853,
     "textures": 32,
     "meshes": 168,
-    "visible": 104,
-    "submitted": 85,
+    "visible": 103,
+    "submitted": 84,
     "motion": {
       "amount": 0.8324800626136083,
       "zoom": 0,
@@ -160,11 +160,11 @@
     "particles": 0,
     "spray": 0,
     "drawCalls": 82,
-    "triangles": 48101,
+    "triangles": 38405,
     "textures": 32,
     "meshes": 168,
     "visible": 160,
-    "submitted": 74,
+    "submitted": 73,
     "motion": {
       "amount": 0.8324800626136083,
       "zoom": 0,
@@ -191,7 +191,7 @@
     "particles": 0,
     "spray": 0,
     "drawCalls": 76,
-    "triangles": 55905,
+    "triangles": 50897,
     "textures": 32,
     "meshes": 168,
     "visible": 155,
@@ -222,7 +222,7 @@
     "particles": 0,
     "spray": 0,
     "drawCalls": 162,
-    "triangles": 96279,
+    "triangles": 91271,
     "textures": 32,
     "meshes": 168,
     "visible": 155,

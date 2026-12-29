@@ -36,7 +36,7 @@ Zwei vollständige Expert-Rennen mit demselben Kampagnenfeld, Startwert 4171 und
 
 ## Gestaltung und Kosten
 
-Der Fluss schwenkt unter der Holzbrücke zur Furt und verbreitert sich am inneren Ufer. Tiefenfarben, bewegte Lichtmuster und blickwinkelabhängige Reflexe nutzen den vorhandenen Wassershader. Die Straße dunkelt am Ufer ab. Die Reflexe sind eine Näherung ohne zweite Szenenberechnung. Steine, Schilf und Kontaktverschattung folgen der Uferlinie.
+Der Fluss schwenkt unter der Holzbrücke zur Furt und verbreitert sich am inneren Ufer. Tiefenfarben, bewegte Lichtmuster und blickwinkelabhängige Reflexe nutzen das vorhandene Wassermaterial mit einer vereinfachten Phong-Variante für Kanada und einem einzigen transparenten Durchgang. Die Straße dunkelt am Ufer ab. Die Reflexe sind eine Näherung ohne zweite Szenenberechnung. Steine, Schilf und Kontaktverschattung folgen der Uferlinie.
 
 Die Laubkronen haben in der Nähe mehr Segmente, unterschiedliche Neigung und hellere obere Büschel. Geschwungene Stämme mit breiterem Fuß, zusätzliche Äste und gestaffelte Baumgruppen ergänzen den Herbstwald. Die Felsringe haben zwölf statt acht Seiten. Das Gelände steigt besonders im Norden und Osten an. Die bestehenden Normal- und Rauheitskarten, die Bodenschatten, Detailstufen und Instanzgruppen bleiben im Einsatz.
 
@@ -44,17 +44,19 @@ Die Spritzer verwenden analytische Flugbahnen mit seitlichem Auswurf, Schwerkraf
 
 ## Renderingvergleich
 
+Die erste CI-Messung am Start überschritt mit 94.422 Dreiecken die Grenze von 90.000. Kleinere Sichtbarkeitszellen, vereinfachte Fernkronen und geringere Entfernungen für die feinste Geometrie senkten die Zahl im lokalen WebGL-Nachtest auf 74.530 am Desktop und 66.286 in der mobilen Chromium-Emulation. Die Tabelle zeigt die anschließende Messung mit dem vereinfachten Wasser-Shader.
+
 Chromium mit SwiftShader auf Stufe Mittel. Die Werte stammen aus den gleichen Kamerapositionen bei 122 Spieleinheiten/s. Die Kamerabilder verwenden reproduzierbar gesetzte Posen, beim Gruppenbild auch für zwei Gegner. Die Rennmessungen oben stammen separat aus der laufenden Simulation.
 
 | Ansicht | Draw Calls vorher → jetzt | Dreiecke vorher → jetzt | Median je Bild vorher → jetzt |
 |---|---:|---:|---:|
-| Furt, 393 × 852 | 80 → 83 | 33.046 → 36.935 | 2.964 → 3.649 ms |
-| Furt, 960 × 540 | 81 → 84 | 38.295 → 43.059 | 4.771 → 5.855 ms |
-| Zwei Gegner im Wasser | 93 → 96 | 48.944 → 57.937 | – |
-| Holzbrücke | 82 → 82 | 39.333 → 48.101 | – |
-| Übersicht | 162 → 162 | 92.913 → 96.279 | – |
+| Furt, 393 × 852 | 80 → 82 | 33.046 → 24.815 | 1.459 → 1.695 ms |
+| Furt, 960 × 540 | 81 → 83 | 38.295 → 31.157 | 4.511 → 4.836 ms |
+| Zwei Gegner im Wasser | 93 → 95 | 48.944 → 38.853 | – |
+| Holzbrücke | 82 → 82 | 39.333 → 38.405 | – |
+| Übersicht | 162 → 162 | 92.913 → 91.271 | – |
 
-Das Hochformat ist ein mobiler Viewport in Chromium. Die Messung umfasst drei synchronisierte Einzelbilder mit WebGL-Auslesen auf einer geteilten CPU. Beide Mediane stiegen um rund 23 %. Die Streuung ist groß. Allein im Querformat schwankten die neuen Messungen zwischen 4.828 und 8.334 ms. Das Ausblenden des Sprays ergab 5.881 ms im Median, sein isolierter Zeitanteil ist damit nicht belastbar messbar. 30 Tropfen beim Einzelwagen, 60 bei den zwei vorausfahrenden Wagen. Auf trockener Anfahrt und Brücke wurden keine Tropfen gemeldet. Flüssigkeit und Energieverbrauch auf Smartphone-Hardware, insbesondere iPhone Safari, bleiben offen.
+Das Hochformat ist ein mobiler Viewport in Chromium. Die Messung umfasst drei synchronisierte Einzelbilder mit WebGL-Auslesen auf einer geteilten CPU. Der Median stieg im Hochformat um rund 16 %, im Querformat um rund 7 %. Die Streuung ist groß. Allein im Querformat schwankten die neuen Messungen zwischen 3.746 und 6.887 ms. Das Ausblenden des Sprays ergab 4.188 ms im Median, sein isolierter Zeitanteil ist damit nicht belastbar messbar. 30 Tropfen beim Einzelwagen, 60 bei den zwei vorausfahrenden Wagen. Auf trockener Anfahrt und Brücke wurden keine Tropfen gemeldet. Flüssigkeit und Energieverbrauch auf Smartphone-Hardware, insbesondere iPhone Safari, bleiben offen.
 
 [Rendering vorher](world-v4/river-before/canada.json) · [Rendering jetzt](world-v4/river-after/canada.json)
 
