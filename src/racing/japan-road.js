@@ -159,6 +159,20 @@
         project:point=>fork.project(point,car.s)};
       return base.step(car,input,underground,p,dt);
     }
+    if(surface.ford){
+      // Integrate resistance over distance, independent of frame rate. A
+      // stopped car sees no water drag, and there is no state to reset.
+      const wet=surface.ford.depth(car.s);
+      if(wet>0){
+        const loss=10/(3.6*p.metersPerUnit);
+        // At race speed the bow wave absorbs most drive thrust. Leave
+        // low-speed acceleration intact for recovery from a standing start.
+        const speed=Math.abs(car.longitudinalSpeed);
+        const load=wet*Math.min(1,Math.max(0,(speed-38)/34));
+        p={...p,acceleration:p.acceleration*(1-.78*load),
+          rollingDrag:p.rollingDrag+wet*speed*loss/surface.ford.integral};
+      }
+    }
     const next=base.step(car,input,local,p,dt);
     if(surface.radiusAt)next.offroad=surface.project(next,next.s).distance>surface.radiusAt(next.s);
     if(fork&&!fork.at&&s>1930&&s<2595&&fork.lane(next)>0)next.offroad=false;
@@ -174,7 +188,17 @@
     italy: [[810,1180,1380,1750,26],[1810,1970,2010,2200,10]],
   };
   A.RoadTerrain=Object.freeze({create:terrain,hasRelief:id=>Object.hasOwn(relief,id),
-    landscape(surface){
+    landscape(surface,version){
+      if(surface.id==="canada"&&version===2){
+        // The northbound return arm opposite the timber span at 2700.
+        // Two low banks keep the bed clear of the room floor.
+        const center=1632,half=20,fade=8;
+        const ford=Object.freeze({center,half,level:.64,integral:2*half-fade,
+          depth:s=>Math.max(0,Math.min(1,(half-Math.abs(surface.gap(center,s)))/fade))});
+        const rows=[relief.canada[0],[1540,1583,1586,1626,2.4],
+          [1638,1678,1681,1724,2.4],relief.canada[1]];
+        return Object.freeze({...terrain(surface,rows),landscape:true,ford});
+      }
       const road=terrain(surface,relief[surface.id]);
       return surface.id==="bahrain"?road:Object.freeze({...road,landscape:true});
     }});

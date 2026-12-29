@@ -48,7 +48,7 @@ it.each(["canada","england","france","italy"])("%s – V4 relief follows the sav
   expect(old.exportState()).toEqual(legacy);
   expect(s.g.len).toBe(old.surface.g.len);
   expect(s.checkpoints).toEqual(old.surface.checkpoints);
-  expect(game.exportState().config.landscape).toBe(1);
+  expect(game.exportState().config.landscape).toBe(id==="canada"?2:1);
   if(id==="france")expect(game.exportState().config.circuit).toBe(2);
   for(const [a,b,c,d,h] of s.terrain.rows){
     expect(s.bridge.heightAt(a)).toBeCloseTo(0);
@@ -66,6 +66,6 @@ it.each(["canada","england","france","italy"])("%s – V4 relief follows the sav
   game.pause(true);
   const state=game.exportState();
   expect(A.RaceWeekend.restore(state).exportState()).toEqual(state);
-  state.config.landscape=2;
+  state.config.landscape=id==="canada"?3:2;
   expect(()=>A.RaceWeekend.restore(state)).toThrow();
 },120000);
