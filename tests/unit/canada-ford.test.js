@@ -3,7 +3,7 @@ import {loadArcade} from "../helpers/arcade.js";
 const {api:A,data}=loadArcade({race:true});
 
 it("Kanada erhält die Linie und Holzbrücke und versenkt nur den parallelen Rückweg",()=>{
-  const track=data.tracks.canada,game=A.RaceWeekend.create(track),s=game.surface;
+  const track=data.tracks.canada,game=A.RaceWeekend.create(track,{circuit:1,landscape:2}),s=game.surface;
   const legacy=A.RaceWeekend.create(track,{landscape:1});
   const old=A.RaceWeekend.restore(legacy.exportState()).surface;
   expect(old.ford).toBeUndefined();
@@ -46,4 +46,40 @@ it("Kanada erhält die Linie und Holzbrücke und versenkt nur den parallelen Rü
   const restart=A.Physics.spawn(s,1730),command={steer:0,throttle:1,brake:0};
   expect(A.Physics.step(restart,command,s,game.parameters,1/120))
     .toEqual(A.Physics.step(restart,command,old,game.parameters,1/120));
+},120000);
+
+it("Kanadas Karussell überhöht den Außenrand und erhält Brücke, Furt und alte Spielstände",()=>{
+  const track=data.tracks.canada,game=A.RaceWeekend.create(track),s=game.surface;
+  const legacy=A.RaceWeekend.create(track,{circuit:1,landscape:2});
+  const old=A.RaceWeekend.restore(legacy.exportState()).surface;
+  expect(old.bank).toBeUndefined();
+  expect(s.g.pts.slice(0,622)).toEqual(old.g.pts.slice(0,622));
+  expect(s.g.pts.slice(-223)).toEqual(old.g.pts.slice(-223));
+  expect(s.ford.center).toBe(old.ford.center);
+  expect(s.ford.depth(1632)).toBe(1);
+  const {timber,carousel:[a,b,c,d]}=s.bank;
+  for(const delta of [-100,0,100]){
+    expect(s.at(timber+delta).x).toBeCloseTo(old.at(2700+delta).x,6);
+    expect(s.at(timber+delta).y).toBeCloseTo(old.at(2700+delta).y,6);
+    expect(s.bridge.heightAt(timber+delta)).toBeCloseTo(old.bridge.heightAt(2700+delta));
+  }
+  expect(s.bank.slope(a-1)).toBe(0);
+  expect(s.bank.slope(d+1)).toBe(0);
+  for(let u=a;u<timber;u+=4){
+    const cars=[-12,0,12].map(lane=>{
+      const car=s.bank.place({...A.Physics.spawn(s,u),...s.at(u,lane)});
+      expect(s.boundary.blocksFootprint(A.VehicleContacts.footprint(car,game.parameters),u)).toBe(false);
+      expect(Math.abs(car.pitch)).toBeLessThan(.25);
+      return car;
+    });
+    if(u>b&&u<c){
+      expect(cars[2].elevation-cars[0].elevation).toBeCloseTo(24*Math.tan(17*Math.PI/180),4);
+      expect(s.bank.roll(cars[1])*180/Math.PI).toBeCloseTo(-17);
+    }
+  }
+  expect(game.startQualifying()).toBe(true);
+  game.pause(true);
+  const save=game.exportState();
+  expect(save.config.circuit).toBe(2);
+  expect(A.RaceWeekend.restore(save).exportState()).toEqual(save);
 },120000);

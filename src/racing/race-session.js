@@ -38,7 +38,7 @@
     const deposits=[[625,40],[1520,195],[2180,30],[2970,50]];
     const snow = !!options.landscape && track.id === "russia";
     const landscape = !!options.landscape && A.RoadTerrain.hasRelief(track.id);
-    const surface = snow ? Object.freeze({...baseSurface, snow: options.landscape, ...(options.landscape===4?{snowDrive:A.SnowDrive.create(baseSurface)}:{snowResponse:current?winterResponse:snowResponse})}) : landscape ? A.RoadTerrain.landscape(baseSurface,options.landscape) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain,variant.pov.south) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel,options.landscape) : baseSurface,
+    const surface = snow ? Object.freeze({...baseSurface, snow: options.landscape, ...(options.landscape===4?{snowDrive:A.SnowDrive.create(baseSurface)}:{snowResponse:current?winterResponse:snowResponse})}) : landscape ? A.RoadTerrain.landscape(baseSurface,options.landscape,variant?.pov) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain,variant.pov.south) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel,options.landscape) : baseSurface,
       parameters = A.Physics.parameters,
       teams = options.teams || CGPArcadeData.roster.teams,
       laps = options.laps ?? A.RaceFormats.get(track.id).laps;
@@ -122,7 +122,8 @@
     function pose(s, lane) {
       const car = A.Physics.spawn(surface, s),
         at = surface.at(s, lane);
-      return { ...car, x: at.x, y: at.y, heading: at.ang };
+      const placed={ ...car, x: at.x, y: at.y, heading: at.ang };
+      return surface.bank?.place(placed)??placed;
     }
     function driverMemory(team, lane) {
       const memory = controller.memory(driverSeeds.get(team.id), lane),
@@ -273,6 +274,7 @@
           const car = gear && (e.player && gear.rocket || equipment.targets[e.id]?.slow)
             ? special.drive(equipment,gear,e,command,surface,p,fixedStep,wake)
             : A.Physics.step(e.car,command,surface,p,fixedStep,wake);
+          if(surface.bank)return surface.bank.place(car);
           if(surface.snowDrive)return surface.snowDrive.vertical(e.car,car,fixedStep);
           if(surface.fork)return surface.fork.constrain(e.car,car,p);
           return snow ? surface.snowResponse(e.car,car,p) : car;
@@ -315,6 +317,7 @@
       entries.forEach((e, i) => {
         e.previous = previous[i];
         e.car = resolved.cars[i];
+        if(surface.bank&&e.car.hitCar)surface.bank.place(e.car);
         if(surface.snowDrive&&e.car.hitCar)surface.snowDrive.vertical(e.previous,e.car,fixedStep);
         if(surface.fork && e.car.hitCar)surface.fork.constrain(e.previous,e.car,parameters);
         if (!e.car.offroad && !e.car.hitWall && !e.car.hitCar)
@@ -421,6 +424,7 @@
               ...(gear&&e.player?{equipment:{gear,active:e.finishTime===null?equipment.active:0,cool:equipment.cool,flash:Math.max(0,156-(tick-lastImpact))}}:{}),
               ...(gear?.ripper&&!e.player?visibleHit(e):{}),
               ...e.car,
+              ...(surface.bank?{roll:surface.bank.roll(e.car)}:{}),
               x: e.previous.x + (e.car.x - e.previous.x) * alpha,
               y: e.previous.y + (e.car.y - e.previous.y) * alpha,
               heading: e.previous.heading + turn * alpha,

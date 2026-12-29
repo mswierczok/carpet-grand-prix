@@ -1,0 +1,245 @@
+[
+  {
+    "name": "mobile",
+    "quality": "medium",
+    "particles": 0,
+    "spray": 0,
+    "drawCalls": 78,
+    "triangles": 31235,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 159,
+    "submitted": 70,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        3630.9,
+        3641.8
+      ],
+      [
+        3649.2,
+        3651
+      ],
+      [
+        2960.6,
+        2962.9
+      ]
+    ]
+  },
+  {
+    "name": "chase",
+    "quality": "medium",
+    "particles": 0,
+    "spray": 0,
+    "drawCalls": 80,
+    "triangles": 36522,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 159,
+    "submitted": 71,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        5803,
+        5803.1
+      ],
+      [
+        5345,
+        5347.3
+      ],
+      [
+        4784,
+        4785.5
+      ]
+    ]
+  },
+  {
+    "name": "swoop",
+    "quality": "medium",
+    "particles": 0,
+    "spray": 0,
+    "drawCalls": 85,
+    "triangles": 47101,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 160,
+    "submitted": 76,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "bend",
+    "quality": "medium",
+    "particles": 0,
+    "spray": 0,
+    "drawCalls": 80,
+    "triangles": 27358,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 159,
+    "submitted": 72,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "bridge",
+    "quality": "medium",
+    "particles": 0,
+    "spray": 0,
+    "drawCalls": 83,
+    "triangles": 40951,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 160,
+    "submitted": 74,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "falls",
+    "quality": "medium",
+    "particles": 0,
+    "spray": 0,
+    "drawCalls": 26,
+    "triangles": 55235,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 155,
+    "submitted": 26,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "overview",
+    "quality": "medium",
+    "particles": 0,
+    "spray": 0,
+    "drawCalls": 162,
+    "triangles": 98919,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 155,
+    "submitted": 155,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  }
+]

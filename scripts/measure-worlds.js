@@ -6,7 +6,8 @@ const [port,label,preset="medium"]=process.argv.slice(2);
 const pass=label.startsWith("v44");
 const layout=label.startsWith("layout-");
 const canada=label.startsWith("river-");
-const realism=canada||layout||pass||label.startsWith("v43");
+const maple=label==="maple";
+const realism=maple||canada||layout||pass||label.startsWith("v43");
 const polish=label.startsWith("v41");
 const powder=label.startsWith("powder-");
 const dir="docs/world-v4/"+label;
@@ -20,7 +21,7 @@ try {
   const at=id==="bahrain"?1460:1560;
   const focus=pass?{bahrain:1480,japan:765,russia:1610}[id]:{canada:2645,england:990,france:1620,korea:2300,italy:842,japan:765,bahrain:608,russia:1610}[id];
   if(pass&&!["bahrain","japan","russia"].includes(id))continue;
-  const views=canada?{mobile:1637,chase:1637,approach:1587,pack:1613,bridge:2645,river:1632,overview:0}:layout?(id==="japan"?{mobile:890,chase:890,fork:922,under:1215,exit:2190,merge:2260,overview:0}:
+  const views=maple?{mobile:1990,chase:1990,swoop:2200,bend:2530,bridge:2780,falls:1050,overview:0}:canada?{mobile:1637,chase:1637,approach:1587,pack:1613,bridge:2645,river:1632,overview:0}:layout?(id==="japan"?{mobile:890,chase:890,fork:922,under:1215,exit:2190,merge:2260,overview:0}:
     {mobile:label==="layout-before"?3150:3210,chase:label==="layout-before"?3150:3210,bridge:2700,overview:0}):label==="v44-winter"?{mobile:1070,chase:1070,jump:1070,landing:1070,drift:1610}:label.startsWith("v44-urban")?{mobile:460,chase:460,cross:90,fork:903,under:1215,exit:2160,tunnel:3134}:label==="v44-crossing"?{mobile:90,chase:90,cross:123,fork:903,under:1215,exit:2160,tunnel:3134}:pass?{mobile:focus,chase:focus,...(id==="russia"?{drift:1610,ice:1650}:id==="japan"?{fork:1990,under:2270,exit:2450,cross:350}: {edge:1570,clean:1770})}:realism?{mobile:focus,chase:focus,...(label==="v43-base"?{}:{detail:center,overview:center,
     ...(id==="bahrain"?{lip:625}:id==="russia"?{bridge:1410,drift:1660}:{})})}:powder?{mobile:at,slow:at,medium:at,fast:at,boost:at,...(id==="russia"?{overview:at,viaduct:1380}:{})}:polish?{mobile:id==="italy"?880:center-100,chase:id==="italy"?842:center-65,...(id==="japan"?{slow:765,medium:765,fast:765,boost:765,tunnel:3134}:id==="bahrain"?{deposit:625}:{})}:label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
   if(label==="v44-crossing"&&id!=="japan")continue;
@@ -71,7 +72,7 @@ try {
     if(powder&&name!=="mobile"&&page.viewportSize().width<500||name==="chase"||name==="grid"&&page.viewportSize().width<500){await page.setViewportSize({width:960,height:540});await page.clock.runFor(64);}
     const row=await page.evaluate(({name,s,powder,realism})=>{
       const p=road.at(s);
-      globalThis.over=name==="overview"||name==="river";
+      globalThis.over=name==="overview"||name==="river"||name==="falls";
       const h=road.bridge?.heightAt(s)||0;
 
       const views={
@@ -94,7 +95,7 @@ try {
         views.bahrain=[[a.x,6,a.y],[b.x,.4,b.y]];
       }
       const [position,target]=views[road.id];
-      globalThis.__reviewDetail=name==="river"?{position:[294,200,411],target:[294,0,373]}:name==="detail"?{position,target}:null;
+      globalThis.__reviewDetail=name==="falls"?{position:[774,90,249],target:[920,40,154]}:name==="river"?{position:[294,200,411],target:[294,0,373]}:name==="detail"?{position,target}:null;
       globalThis.review=structuredClone(__driveSnapshot);
       review.paused=false;
       if(name==="running"){
@@ -114,6 +115,10 @@ try {
         const v=review.visual;
         v.vx=Math.cos(p.ang)*v.speed;v.vy=Math.sin(p.ang)*v.speed;
         review.race.elapsed=34;
+        if(road.bank){
+          road.bank.place(v);
+          v.roll=road.bank.roll(v);
+        }
         if(name==="pack"){
           const bots=review.entries.filter(e=>!e.player).slice(0,2);
           for(const [i,e] of bots.entries()){
