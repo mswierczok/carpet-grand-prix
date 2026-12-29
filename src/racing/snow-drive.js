@@ -29,7 +29,7 @@
       const last=old.snow,ice=c.offroad,v=old.speed;
       const yaw=last?.yaw||0,slip=Math.atan2(old.vx*Math.sin(old.heading)-old.vy*Math.cos(old.heading),Math.max(1,old.longitudinalSpeed));
       const control=c.steering,steerMax=p.maxSteer/(1+p.steerSpeedReduction*(v/p.steerSpeedReference)**2);
-      const load=smooth((v-(ice?10:28))/(ice?32:50))*smooth((Math.abs(control)/steerMax-.12)/.40);
+      const load=smooth((v-(ice?10:28))/(ice?32:50))*smooth((Math.abs(control)/steerMax-.20)/.32);
       const loss=(last?.loss||0)+(load-(last?.loss||0))*(1-Math.exp(-dt*(load>(last?.loss||0)?22:5)));
       const snow=c.snow={yaw:0,wheel:control,loss,vz:0,air:false,landing:Math.max(0,(last?.landing||0)-dt)};
       if(last?.air){
@@ -48,9 +48,9 @@
         const turnLimit=p.maxLateralAcceleration*(ice?1.04:1)*restore/v;
         const target=clamp(v*Math.tan(control)/p.wheelbase,-turnLimit,turnLimit);
         const torque=(fyFront-fyRear)/p.wheelbase;
-        const response=ice?22:21;
+        const response=ice?22:21+46*(1-loss);
         snow.yaw=yaw+(target*(1+.13*loss)+.009*torque*loss-slip*assist*1.65-yaw)*(1-Math.exp(-dt*response));
-        const active=Math.max(Math.sqrt(loss),smooth(Math.abs(slip)/.15),ice?1:0);
+        const active=Math.max(loss,smooth(Math.abs(slip)/.15),ice?1:0);
         const reserve=smooth((Math.abs(slip)-(ice?.25:.145))/(ice?.25:.175));
         const curve=(fyFront+fyRear)/v;// tyre force per unit mass, divided by speed
         const recovery=clamp(slip*(ice?4:8),-grip/v,grip/v);
