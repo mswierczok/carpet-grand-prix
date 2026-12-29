@@ -9,7 +9,7 @@
 
   // Both the briefing and the live map use the racing surface, including
   // Bahrain's custom route and the extended southern corners in England.
-  function create(surface,tunnel=surface.tunnel,fork=surface.fork) {
+  function create(surface,tunnel=surface.tunnel,fork=surface.fork,south=surface.south) {
     const points = surface.g.pts;
     const xs = points.map(p => p.x), ys = points.map(p => p.y);
     const x = Math.min(...xs), y = Math.min(...ys);
@@ -20,6 +20,15 @@
       viewBox: [x - 10 * unit, y - 10 * unit, width + 20 * unit, height + 20 * unit].join(" "),
     });
     const path = "M" + points.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join("L") + "Z";
+    if(south){
+      const [a,,b]=south;
+      const line=Array.from({length:64},(_,i)=>{
+        const {x,y}=surface.at(a+84+(b-a-168)*i/63);
+        return x.toFixed(1)+","+y.toFixed(1);
+      });
+      svg.append(element("polyline",{points:line.join(" "),stroke:"#fff2ce",
+        "stroke-width":5.5*unit,fill:"none","stroke-linecap":"round","stroke-linejoin":"round"}));
+    }
     if(fork?.at){
       const samples=Array.from({length:121},(_,i)=>{
         const p=fork.at(fork.from+(fork.to-fork.from)*i/120);

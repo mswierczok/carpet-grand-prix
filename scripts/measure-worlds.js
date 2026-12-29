@@ -4,7 +4,8 @@ import {capture3D} from "../tests/helpers/arcade-browser.js";
 import {mkdirSync,writeFileSync} from "node:fs";
 const [port,label,preset="medium"]=process.argv.slice(2);
 const pass=label.startsWith("v44");
-const realism=pass||label.startsWith("v43");
+const layout=label.startsWith("layout-");
+const realism=layout||pass||label.startsWith("v43");
 const polish=label.startsWith("v41");
 const powder=label.startsWith("powder-");
 const dir="docs/world-v4/"+label;
@@ -18,7 +19,8 @@ try {
   const at=id==="bahrain"?1460:1560;
   const focus=pass?{bahrain:1480,japan:765,russia:1610}[id]:{canada:2645,england:990,france:1620,korea:2300,italy:842,japan:765,bahrain:608,russia:1610}[id];
   if(pass&&!["bahrain","japan","russia"].includes(id))continue;
-  const views=label==="v44-winter"?{mobile:1070,chase:1070,jump:1070,landing:1070,drift:1610}:label.startsWith("v44-urban")?{mobile:460,chase:460,cross:90,fork:903,under:1215,exit:2160,tunnel:3134}:label==="v44-crossing"?{mobile:90,chase:90,cross:123,fork:903,under:1215,exit:2160,tunnel:3134}:pass?{mobile:focus,chase:focus,...(id==="russia"?{drift:1610,ice:1650}:id==="japan"?{fork:1990,under:2270,exit:2450,cross:350}: {edge:1570,clean:1770})}:realism?{mobile:focus,chase:focus,...(label==="v43-base"?{}:{detail:center,overview:center,
+  const views=layout?(id==="japan"?{mobile:890,chase:890,fork:922,under:1215,exit:2190,merge:2260,overview:0}:
+    {mobile:label==="layout-before"?3150:3210,chase:label==="layout-before"?3150:3210,bridge:2700,overview:0}):label==="v44-winter"?{mobile:1070,chase:1070,jump:1070,landing:1070,drift:1610}:label.startsWith("v44-urban")?{mobile:460,chase:460,cross:90,fork:903,under:1215,exit:2160,tunnel:3134}:label==="v44-crossing"?{mobile:90,chase:90,cross:123,fork:903,under:1215,exit:2160,tunnel:3134}:pass?{mobile:focus,chase:focus,...(id==="russia"?{drift:1610,ice:1650}:id==="japan"?{fork:1990,under:2270,exit:2450,cross:350}: {edge:1570,clean:1770})}:realism?{mobile:focus,chase:focus,...(label==="v43-base"?{}:{detail:center,overview:center,
     ...(id==="bahrain"?{lip:625}:id==="russia"?{bridge:1410,drift:1660}:{})})}:powder?{mobile:at,slow:at,medium:at,fast:at,boost:at,...(id==="russia"?{overview:at,viaduct:1380}:{})}:polish?{mobile:id==="italy"?880:center-100,chase:id==="italy"?842:center-65,...(id==="japan"?{slow:765,medium:765,fast:765,boost:765,tunnel:3134}:id==="bahrain"?{deposit:625}:{})}:label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
   if(label==="v44-crossing"&&id!=="japan")continue;
   if(preset!=="medium"&&!powder){for(const k of Object.keys(views))if(!["mobile","tunnel","boost"].includes(k))delete views[k];}

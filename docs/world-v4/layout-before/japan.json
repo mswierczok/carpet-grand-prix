@@ -1,0 +1,257 @@
+[
+  {
+    "name": "mobile",
+    "quality": "medium",
+    "particles": 36,
+    "rain": true,
+    "spray": 36,
+    "drawCalls": 80,
+    "triangles": 36290,
+    "textures": 32,
+    "meshes": 169,
+    "visible": 161,
+    "submitted": 71,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        3557.2,
+        3560.1
+      ],
+      [
+        4425.4,
+        4430.6
+      ],
+      [
+        4357.4,
+        4357.6
+      ]
+    ]
+  },
+  {
+    "name": "chase",
+    "quality": "medium",
+    "particles": 36,
+    "rain": true,
+    "spray": 36,
+    "drawCalls": 84,
+    "triangles": 41980,
+    "textures": 32,
+    "meshes": 169,
+    "visible": 161,
+    "submitted": 73,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        5903.7,
+        5903.9
+      ],
+      [
+        6963.5,
+        6968.8
+      ],
+      [
+        7573.5,
+        7598.8
+      ]
+    ],
+    "withoutPlume": [
+      7138.8,
+      5435,
+      6152.8
+    ]
+  },
+  {
+    "name": "fork",
+    "quality": "medium",
+    "particles": 36,
+    "rain": true,
+    "spray": 36,
+    "drawCalls": 83,
+    "triangles": 40894,
+    "textures": 32,
+    "meshes": 169,
+    "visible": 161,
+    "submitted": 73,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "under",
+    "quality": "medium",
+    "particles": 36,
+    "rain": false,
+    "spray": 36,
+    "drawCalls": 162,
+    "triangles": 70857,
+    "textures": 32,
+    "meshes": 169,
+    "visible": 160,
+    "submitted": 152,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "exit",
+    "quality": "medium",
+    "particles": 36,
+    "rain": true,
+    "spray": 36,
+    "drawCalls": 91,
+    "triangles": 45258,
+    "textures": 32,
+    "meshes": 169,
+    "visible": 163,
+    "submitted": 80,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "merge",
+    "quality": "medium",
+    "particles": 36,
+    "rain": true,
+    "spray": 36,
+    "drawCalls": 89,
+    "triangles": 45185,
+    "textures": 32,
+    "meshes": 169,
+    "visible": 163,
+    "submitted": 80,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "overview",
+    "quality": "medium",
+    "particles": 0,
+    "rain": false,
+    "spray": 0,
+    "drawCalls": 167,
+    "triangles": 120255,
+    "textures": 32,
+    "meshes": 169,
+    "visible": 158,
+    "submitted": 155,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  }
+]

@@ -310,13 +310,14 @@
       const past=run.campaign.completed.find(r=>r.trackId===node.trackId);
       const current=run.campaign.weekend;
       const version=past?past.circuit:current?.trackId===node.trackId?current.config.circuit:CGPArcadeData.latestCircuit[node.trackId];
-      const surface = A.Surface.create(CGPArcadeData.course(node.trackId,version)||CGPArcadeData.tracks[node.trackId]);
+      const course=CGPArcadeData.course(node.trackId,version);
+      const surface = A.Surface.create(course||CGPArcadeData.tracks[node.trackId]);
       const briefing = n("div", undefined, "run-circuit");
       const weekend = run.campaign.weekend;
       const laps = weekend?.trackId === node.id ? weekend.config.laps : A.RaceFormats.get(node.id).laps;
       const west=node.trackId==="japan"&&version===4&&!past&&
         (current?.trackId!==node.trackId||current.config.landscape>=3);
-      briefing.append(A.CircuitMap.create(surface,CGPArcadeData.course(node.trackId,version)?.pov.tunnel,west?A.JapanWest.create(surface,current?.trackId===node.trackId?current.config.landscape:4):null).svg, n("strong", laps === 1 ? "1 Runde" : laps + " Runden"));
+      briefing.append(A.CircuitMap.create(surface,course?.pov.tunnel,west?A.JapanWest.create(surface,current?.trackId===node.trackId?current.config.landscape:5):null,course?.pov.south).svg, n("strong", laps === 1 ? "1 Runde" : laps + " Runden"));
       art.append(briefing);
     }
     el("runStationStatus").textContent = `${station.flag ? station.flag + " " : ""}${station.subtitle} · ${available ? "erreichbar" : state}`;

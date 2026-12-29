@@ -17,10 +17,11 @@
       const vertical=Math.abs(c.y-a.y)>Math.abs(c.x-a.x);
       const u=vertical?"y":"x",v=vertical?"x":"y";
       const literal=x=>x.toFixed(6);
+      const width=f.twin?`mix(${literal(-f.offset+.38)},${literal(f.half+.38)},.5-.5*cos(3.141593*clamp((${start===f.from?"t":"(1.-t)"}*${literal(end-start)}-28.)/100.,0.,1.)))`:literal(f.half+.38);
       return `{
         float t=(cutXZ.${u}-${literal(a[u])})/${literal(c[u]-a[u])};
         float mid=mix(${literal(a[v])},${literal(c[v])},t)+${literal(4*(b[v]-(a[v]+c[v])/2))}*t*(1.-t);
-        if(t>-.006 && t<1.006 && abs(cutXZ.${v}-mid)<${literal(f.half+.38)})discard;
+        if(t>-.006 && t<1.006 && abs(cutXZ.${v}-mid)<${width})discard;
       }`;
     }).join("\n");
     for(const name of ["unchanged-road","unchanged-offroad-corridor","theme-playing-surface","existing-bridge-underside","blended-ground"]){
@@ -57,11 +58,12 @@
       const deck=A.Diorama3D.batch();
       const enter=f.enter??f.from+f.ramp,leave=f.leave??f.to-f.ramp;
       const axis=f.at?()=>0:f.axis;
+      const width=f.halfAt||(()=>f.half);
       onLoop=!!f.at;
       let last;
       for(let s=f.from-4;s<=f.to+4;s+=4){
-        const y=f.height(s)+.095,l=axis(s),w=f.half;
-        const row=[1,-1].map(side=>[...vertex(s,l+side*w,y,"#ffffff"),s,side*w]);
+        const y=f.height(s)+.095,l=axis(s),w=width(s);
+        const row=[1,-1].map(side=>[...vertex(s,l+side*w,y,"#ffffff"),s,side*(f.twin?surface.roadRadius:w)]);
         if(last)deck.band(last,row,false);
         last=row;
         if(s>=f.to)continue;
@@ -73,24 +75,24 @@
         }
         for(const side of [-1,1]){
           const edge=l+side*w;
-          const rail=(u,dy,c)=>vertex(u,axis(u)+side*w,f.height(u)+dy,c);
+          const rail=(u,dy,c)=>vertex(u,axis(u)+side*width(u),f.height(u)+dy,c);
           const wall=u=>[rail(u,0,"#202d4d"),rail(u,1.1,"#697695"),
-            rail(u,1.8,"#434b68"),vertex(u,axis(u)+side*w,u>enter&&u<leave?-2:1.3,"#647ba0")];
+            rail(u,1.8,"#434b68"),vertex(u,axis(u)+side*width(u),u>enter&&u<leave?-2:1.3,"#647ba0")];
           stone.band(wall(s),wall(s+4),false);
           if(f.at&&(s<enter||s>leave)){
             strip(lamps,s,s+4,edge-.28,edge+.28,1.35,side===1?"#ff7744":"#5fffff");
           }
-          const glow=u=>[2.2,2.65].map(k=>vertex(u,axis(u)+side*(w-.12),f.height(u)+k,"#15eaff"));
+          const glow=u=>[2.2,2.65].map(k=>vertex(u,axis(u)+side*(width(u)-.12),f.height(u)+k,"#15eaff"));
           lamps.band(glow(s),glow(s+4),false);
           if((s-f.from)%16===0&&y<-28)fixture(s,edge-side*.5,-12,1.4,18,1,"#172745");
           if((s-f.from)%16===0){
-            const stripe=u=>[vertex(u,axis(u)+side*(w-2),f.height(u)+.13,"#fff3c8"),
-              vertex(u,axis(u)+side*(w-2.45),f.height(u)+.13,"#fff3c8")];
+            const stripe=u=>[vertex(u,axis(u)+side*(width(u)-2),f.height(u)+.13,"#fff3c8"),
+              vertex(u,axis(u)+side*(width(u)-2.45),f.height(u)+.13,"#fff3c8")];
             lamps.band(stripe(s),stripe(s+4),false);
           }
         }
         if(s>=enter && s<=leave){
-          strip(stone,s,s+4,l-w-1,l+w+1,-2,"#283753");
+          strip(stone,s,s+4,l-f.half-1,l+f.half+1,-2,"#283753");
           if((s-f.from)%16===0)strip(lamps,s,s+1,l-8,l+8,-2.16,"#94feff");
         }
       }
@@ -102,10 +104,15 @@
       geo.setAttribute("uv",new T.Float32BufferAttribute(coords,2));
       mesh(root,"lower-road",geo,materials.lit("#ffffff"));
       onLoop=false;
+      if(f.twin)for(let i=8;i<70;i+=13){
+        strip(lamps,f.from-i-6,f.from-i,-.34,.34,.14,"#f9efce");
+        strip(lamps,f.to+i,f.to+i+6,-.34,.34,.14,"#f9efce");
+      }
       const arrow=f.offset??20;
       for(const s of [f.from-62,f.from-31,f.to+32]){
         const direction=s>f.to?-1:1;
         for(const sign of [-1,1]){
+          if(f.twin)lamps.tri(vertex(s+7,-arrow,.14,"#fff4cb"),vertex(s,-arrow+sign*4,.14,"#fff4cb"),vertex(s,-arrow+sign*2,.14,"#fff4cb"));
           const tip=vertex(s+7,arrow,.14,"#85faff");
           lamps.tri(tip,vertex(s,arrow+sign*4,.14,"#85faff"),vertex(s,arrow+sign*2,.14,"#85faff"));
         }
@@ -114,8 +121,8 @@
       for(const side of [-1,1]){
         onLoop=!!f.at;
         const s=side<0?enter:leave,l=axis(s);
-        fixture(s,l,2,2,4,2*f.half+1,"#202639");
-        strip(lamps,s-1.1,s+1.1,l-f.half,l+f.half,4.1,"#30eeee");
+        fixture(s,l,2,2,4,2*width(s)+1,"#202639");
+        strip(lamps,s-1.1,s+1.1,l-width(s),l+width(s),4.1,"#30eeee");
         onLoop=false;
       }
     }
