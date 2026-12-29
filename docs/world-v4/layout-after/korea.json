@@ -1,0 +1,148 @@
+[
+  {
+    "name": "mobile",
+    "quality": "medium",
+    "particles": 0,
+    "drawCalls": 87,
+    "triangles": 14208,
+    "textures": 32,
+    "meshes": 225,
+    "visible": 212,
+    "submitted": 79,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 18,
+      "loaded": 13,
+      "culled": 0,
+      "lod": [
+        5,
+        7,
+        6
+      ],
+      "towers": 54
+    },
+    "times": [
+      [
+        3218.6,
+        3237.7
+      ],
+      [
+        3531,
+        3532.6
+      ],
+      [
+        3790.7,
+        3840.4
+      ]
+    ]
+  },
+  {
+    "name": "chase",
+    "quality": "medium",
+    "particles": 0,
+    "drawCalls": 98,
+    "triangles": 19505,
+    "textures": 32,
+    "meshes": 225,
+    "visible": 212,
+    "submitted": 82,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 18,
+      "loaded": 13,
+      "culled": 0,
+      "lod": [
+        5,
+        7,
+        6
+      ],
+      "towers": 54
+    },
+    "times": [
+      [
+        3481.5,
+        3486.6
+      ],
+      [
+        2883.1,
+        2886.4
+      ],
+      [
+        2916.1,
+        2918.4
+      ]
+    ]
+  },
+  {
+    "name": "bridge",
+    "quality": "medium",
+    "particles": 0,
+    "drawCalls": 193,
+    "triangles": 83338,
+    "textures": 32,
+    "meshes": 240,
+    "visible": 216,
+    "submitted": 175,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 18,
+      "loaded": 16,
+      "culled": 0,
+      "lod": [
+        4,
+        7,
+        7
+      ],
+      "towers": 54
+    },
+    "times": []
+  },
+  {
+    "name": "overview",
+    "quality": "medium",
+    "particles": 0,
+    "drawCalls": 194,
+    "triangles": 92214,
+    "textures": 32,
+    "meshes": 240,
+    "visible": 187,
+    "submitted": 184,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55
+    },
+    "detail": {
+      "chunks": 18,
+      "loaded": 16,
+      "culled": 0,
+      "lod": [
+        18,
+        0,
+        0
+      ],
+      "towers": 54
+    },
+    "times": []
+  }
+]

@@ -3,14 +3,14 @@ import {loadArcade} from "../tests/helpers/arcade.js";
 import {writeFileSync} from "node:fs";
 const {api:A,data}=loadArcade({race:true,processRealm:true});
 const west=process.argv.includes("--west");
-const options={difficulty:"expert",playerTeam:"t13",landscape:west?(process.argv.includes("--wide")?4:3):2};
+const options={difficulty:"expert",playerTeam:"t13",landscape:process.argv.includes("--twin")?5:west?(process.argv.includes("--wide")?4:3):2};
 const start=west?864:1930,end=west?2305:2600;
 // Same player car and inputs apart from lane tracking. Isolate geometry
 // from driver recovery decisions, traffic and team differences.
 const w=A.RaceWeekend.create(data.tracks.japan,options);
 const road=w.surface,fork=road.fork,solo=[];
 for(const speed of [65,85,100])for(const alt of [false,true]){
- let c=A.Physics.spawn(road,start),hits=0,min=0;
+ let slow=0,c=A.Physics.spawn(road,start),hits=0,min=0;
  const bot=west&&A.Opponents.create(road,w.parameters,{difficulty:"expert"});
  const memory=bot&&bot.memory(12,0);
  Object.assign(c,{speed,longitudinalSpeed:speed,vx:speed*Math.cos(c.heading),vy:speed*Math.sin(c.heading)});
@@ -21,8 +21,9 @@ for(const speed of [65,85,100])for(const alt of [false,true]){
    const next=A.Physics.step(c,west?target:{steer:target.steer,throttle:1,brake:0},road,w.parameters,1/120);
    c=fork.constrain(c,next,w.parameters);
    if(west)min=Math.min(min,c.elevation);
+   if(c.offroad&&(c.s<=965||c.s>=2235))slow++;
    if(c.hitWall)hits++;
-   if(c.s>end){solo.push({speed,alt,hits,...(west?{min}:{}),seconds:tick/120});break;}
+   if(c.s>end){solo.push({...(options.landscape===5?{slow}:{}),speed,alt,hits,...(west?{min}:{}),seconds:tick/120});break;}
  }
 }
 if(solo.length!==6||west&&solo.some(row=>row.alt!==(row.min===-31)))throw Error("Incomplete solo comparison");
@@ -42,6 +43,7 @@ for(const alternate of [true,false]){
      if(!runs.has(key))runs.set(key,{id:e.id,player:e.player,lap:e.timing.completed+1,start:snap.race.elapsed,min:0,wall:0,traffic:0});
      const row=runs.get(key);
      row.min=Math.min(row.min,e.car.elevation);
+     if(options.landscape===5)row.slow=(row.slow||0)+Number(Boolean(e.car.offroad&&(u<=965||u>=2235)));
      if(e.car.hitWall)row.wall++;
      if(e.car.hitCar)row.traffic++;
      row.seconds=+(snap.race.elapsed-row.start).toFixed(3);
@@ -57,4 +59,4 @@ for(const alternate of [true,false]){
    if(i===7499)throw Error(JSON.stringify(snap.entries.map(e=>[e.id,e.timing.completed,e.car.s])));
  }
 }
-writeFileSync(west&&options.landscape===4?"docs/world-v4/wide-loop.json":west?"docs/world-v4/west-loop.json":"docs/world-v4/underpass-v44.json",JSON.stringify({solo,trials},null,2)+"\n");
+writeFileSync(options.landscape===5?"docs/world-v4/twin-loop.json":west&&options.landscape===4?"docs/world-v4/wide-loop.json":west?"docs/world-v4/west-loop.json":"docs/world-v4/underpass-v44.json",JSON.stringify({solo,trials},null,2)+"\n");

@@ -3,7 +3,7 @@ import {loadArcade} from "../helpers/arcade.js";
 
 const {api:A,data}=loadArcade({race:true});
 it.each([["bahrain",3],["korea",3]])("%s – Profil, Startfeld, Qualifikation und alte Wochenenden", (id,version)=>{
-  const track=data.tracks[id], current=A.RaceWeekend.create(track);
+  const track=data.tracks[id], current=A.RaceWeekend.create(track,{circuit:version});
   const old=A.RaceWeekend.create(track,{circuit:version-1});
   const s=current.surface;
   expect(current.exportState().config.circuit).toBe(version);

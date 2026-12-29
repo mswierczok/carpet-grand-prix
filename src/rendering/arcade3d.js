@@ -173,7 +173,7 @@
           const p=f.at?f.at(s):surface.at(s),normal={x:-Math.sin(p.ang),z:Math.cos(p.ang)};
           const lane=(pose.position.x-p.x)*normal.x+(pose.position.z-p.y)*normal.z;
           const axis=f.at?0:f.axis(s);
-          const clearance=f.at?f.half-2:8;
+          const clearance=f.at?f.halfAt(s)-2:8;
           const dx=Math.max(-clearance,Math.min(clearance,lane-axis))+axis-lane;
           pose.position.x+=normal.x*dx;
           pose.position.z+=normal.z*dx;

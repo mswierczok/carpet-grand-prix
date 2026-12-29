@@ -66,6 +66,18 @@
     const loop=new Path2D(),ramps=new Path2D();
     if(west){
       function segment(path,a,b){
+        if(west.twin){
+          for(let i=0;i<=240;i++){
+            const s=a+(b-a)*Math.min(i,240-i)/120,p=west.at(s,(i<=120?1:-1)*west.halfAt(s));
+            if(i)path.lineTo(p.x,p.y);else path.moveTo(p.x,p.y);
+            if(i===120){
+              const q=west.at(b,-west.halfAt(b));
+              path.lineTo(q.x,q.y);
+            }
+          }
+          path.closePath();
+          return;
+        }
         for(let i=0;i<=120;i++){
           const p=west.at(a+(b-a)*i/120);
           if(i)path.lineTo(p.x,p.y);else path.moveTo(p.x,p.y);
@@ -78,8 +90,9 @@
     function underpass(path){
       ctx.save();
       ctx.lineCap="butt";
-      ctx.lineWidth=west.half*2+1;
+      ctx.lineWidth=west.twin?1:west.half*2+1;
       ctx.strokeStyle="#54eced";ctx.stroke(path);
+      if(west.twin){ctx.fillStyle="#253555";ctx.fill(path);ctx.restore();return;}
       ctx.lineWidth=west.half*2-1;
       ctx.strokeStyle="#253555";ctx.stroke(path);
       ctx.restore();

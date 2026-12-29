@@ -52,7 +52,7 @@ it("Japan trennt überlappende Ebenen, behält das Deck beim Laden und lässt de
   }
   expect(b.surface.checkpoints).toEqual(legacy.surface.checkpoints);
   const save=b.exportState();
-  save.config.landscape=save.session.config.landscape=5;
+  save.config.landscape=save.session.config.landscape=6;
   expect(()=>A.RaceWeekend.restore(save)).toThrow();
 },120000);
 it("Japan West verbindet die linke Schleife mit der Geraden und behält Tor und Ebene beim Laden",()=>{
@@ -90,7 +90,8 @@ it("Japan West verbreitert nur neue Wochenenden",()=>{
     const game=A.RaceWeekend.create(data.tracks.japan,{landscape});
     expect(A.RaceWeekend.restore(game.exportState()).surface.fork.half).toBe(half);
   }
-  expect(A.RaceWeekend.create(data.tracks.japan).surface.fork.half).toBe(15);
+  const s=A.RaceWeekend.create(data.tracks.japan).surface;
+  expect(s.fork.half).toBe(s.roadRadius);
 },120000);
 it("Russland speichert den Flug und baut beim Aufsetzen die Haftung wieder auf",()=>{
   const game=probe("russia",4,1070,-4),surface=game.surface;

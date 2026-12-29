@@ -20,8 +20,8 @@ it("Japan V3 fährt links herum mit neuer Startlinie, freien Startplätzen und e
   expect(()=>A.RaceWeekend.restore(dto)).toThrow();
 },60000);
 
-it("verengt den Asphalt und verändert das Ausrollen an beiden Rampen",()=>{
-  const w=A.RaceWeekend.create(data.tracks.japan),s=w.surface;
+it.each([4,5])("Japan Landschaft %i – Asphaltgrenzen und Ausrollen an beiden Rampen",landscape=>{
+  const w=A.RaceWeekend.create(data.tracks.japan,{landscape}),s=w.surface;
   const {center,depth,half,ramp,throats}=s.tunnel;
   function coast(d,lane=0){
     const c=A.Physics.spawn(s,d),at=s.at(d,lane);
@@ -35,6 +35,11 @@ it("verengt den Asphalt und verändert das Ausrollen an beiden Rampen",()=>{
   expect(Math.abs(s.at(center-half).ang-s.at(center+half).ang)).toBeGreaterThan(.8);
   expect(coast(0,s.roadRadius-1).offroad).toBe(false);
   for(const [d,,inset] of throats){
+    if(landscape===5&&d===throats[0][0]){
+      expect(s.radiusAt(d)).toBeGreaterThan(s.roadRadius);
+      expect(coast(d,s.roadRadius-1).offroad).toBe(false);
+      continue;
+    }
     expect(s.radiusAt(d)).toBeCloseTo(s.roadRadius-inset);
     expect(coast(d,s.roadRadius-1).offroad).toBe(true);
   }

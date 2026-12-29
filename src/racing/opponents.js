@@ -362,6 +362,8 @@
       // at an apex. Limit correction to the paved envelope, never the pose.
       const look = clamp(8 + car.speed * profile.look, 12, 35),
         baseTarget = path.route.at(path.s + look);
+      if(surface.southLine&&!avoidance&&!state.lane&&!traffic.some(v=>Math.abs(v.gap)<32))
+        lineOffset+=surface.southLine(car.s+look,state.index,Math.max(0,Math.floor(car.s/surface.g.len)));
       let room=0;
       if(racecraft&&!avoidance){
         const width=surface.radiusAt?.(car.s+look)??surface.roadRadius;

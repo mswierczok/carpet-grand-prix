@@ -81,11 +81,12 @@
       return inside>0?-depth*ease(inside/ramp):0;
     };
     const pitchAt=s=>Math.atan((heightAt(s+.5)-heightAt(s-.5)));
+    const fork=urban>=3?A.JapanWest.create(surface,urban):urban?underpass(surface):null;
     function radiusAt(s){
       let radius=surface.roadRadius;
       for(const [mid,span,inset] of throats)
         radius-=inset*ease((span-Math.abs(surface.gap(mid,s)))/75);
-      return radius;
+      return fork?.twin?radius+(fork.apron-radius)*fork.approach(fork.station(s)):radius;
     }
     const field=surface.boundary;
     const rails=field.loops.map(loop=>({closed:true,points:loop.map(([x,y])=>
@@ -94,12 +95,12 @@
     // A single continuous level. Use the same height contract as bridges
     // without adding a crossing, a collision patch or an invisible obstacle.
     const bridge=Object.freeze({specs:[],fieldAt:()=>field,covered:()=>false,heightAt,pitchAt,boundary});
-    return Object.freeze({...surface,bridge,boundary,radiusAt,tunnel,...(urban?{fork:urban>=3?A.JapanWest.create(surface,urban):underpass(surface)}:{})});
+    return Object.freeze({...surface,bridge,boundary,radiusAt,tunnel,...(fork?{fork}:{})});
   }
   // Elevation is independent of bridge clearance. Only terrain contributes
   // grade forces, so the existing overpass keeps its original dynamics.
-  function terrain(surface,rows){
-    const deck=surface.bridge && A.BridgeSurface.create({...surface,definition:CGPArcadeData.koreaBoundaryV3});
+  function terrain(surface,rows,south){
+    const deck=south?surface.bridge:surface.bridge && A.BridgeSurface.create({...surface,definition:CGPArcadeData.koreaBoundaryV3});
     const {len}=surface.g;
     const ease=x=>.5-.5*Math.cos(Math.PI*x);
     function rise(distance){
@@ -118,7 +119,19 @@
     const bridge=Object.freeze({specs:[],covered:()=>false,fieldAt:()=>base,...deck,boundary,
       heightAt:s=>rise(s)+(deck?.heightAt(s)||0),
       pitchAt:s=>grade(s)||(deck?.pitchAt(s)||0)});
-    return Object.freeze({...surface,bridge,boundary,terrain:{rows,grade,rise}});
+    function spread(s){
+      const [a,tip,b]=south,t=surface.gap(tip,s);
+      return ease(Math.max(0,Math.min(1,(t+tip-a)/112,(b-tip-t)/112)));
+    }
+    const radiusAt=s=>surface.roadRadius+south[3]*spread(s);
+    // Stagger the turn-in line and apex with driver and lap. Traffic,
+    // avoidance and the ordinary passing planner always have priority.
+    function southLine(s,index,lap){
+      const phase=surface.gap(south[1],s);
+      return ((index+lap)%3-1)*spread(s)*6*Math.tanh((phase+79)/44);
+    }
+    return Object.freeze({...surface,bridge,boundary,terrain:{rows,grade,rise},
+      ...(south?{south,radiusAt,southLine}:{})});
   }
   // Loaded before BridgePhysics, which supplies the projection hint and
   // elevation. Keep its immutable corridor view and the V1/V2 integrator.
@@ -130,7 +143,7 @@
       local={...surface};
       corridors.set(surface,local);
     }
-    if(surface.tunnel)local.roadRadius=surface.radiusAt(car.s);
+    if(surface.radiusAt)local.roadRadius=surface.radiusAt(car.s);
     const fork=surface.fork,s=fork?.station(car.s);
     const below=fork?.lower(car);
     if(fork&&!fork.at&&s>1930&&s<2595&&fork.lane(car)>0)local.roadRadius=surface.outerRadius;
@@ -142,12 +155,12 @@
       p={...p,rollingDrag:p.rollingDrag+9.81/p.metersPerUnit*Math.sin(slope)*along};
     }
     if(below&&fork.at){
-      const underground={...local,roadRadius:fork.half,boundary:{blocksFootprint:()=>false},
+      const underground={...local,roadRadius:fork.halfAt(s),boundary:{blocksFootprint:()=>false},
         project:point=>fork.project(point,car.s)};
       return base.step(car,input,underground,p,dt);
     }
     const next=base.step(car,input,local,p,dt);
-    if(surface.tunnel)next.offroad=surface.project(next,next.s).distance>surface.radiusAt(next.s);
+    if(surface.radiusAt)next.offroad=surface.project(next,next.s).distance>surface.radiusAt(next.s);
     if(fork&&!fork.at&&s>1930&&s<2595&&fork.lane(next)>0)next.offroad=false;
     return next;
   }});

@@ -7,8 +7,15 @@
   }
   // Distances on the west loop are measured along its own centreline. Only
   // standings and sector order use the equivalent distance on the main road.
-  function westLoop(surface,version=4){
-    const from=945,to=2240,half=version===4?15:10,offset=version===4?-18.5:-15,split=offset+half,depth=31;
+  function westLoop(surface,version=5){
+    const twin=version===5,from=945,to=2240,depth=31;
+    const apron=surface.outerRadius-2.5;
+    const half=twin?surface.roadRadius:version===4?15:10;
+    const offset=twin?-apron/2:version===4?-18.5:-15,split=twin?0:offset+half;
+    const ease=k=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,k)));
+    // Two equal lanes through each mouth. Widen only below the upper deck.
+    const halfAt=s=>twin?apron/2+(half-apron/2)*ease((Math.min(s-from,to-s)-28)/100):half;
+    const approach=s=>twin?ease(Math.max(Math.min(s-from+138,from+179-s),Math.min(s-to+281,to+127-s))/74):0;
     const station=s=>((s%surface.g.len)+surface.g.len)%surface.g.len;
     const start=surface.at(from,offset),end=surface.at(to,offset);
     const points=[{...start,d:0}];
@@ -60,7 +67,7 @@
     for(const [a,b] of [[from,enter],[leave,to]]){
       const samples=[];
       for(let i=0;i<=48;i++){
-        const edge=at(a+(b-a)*i/48,half);
+        const u=a+(b-a)*i/48,edge=at(u,halfAt(u));
         const p=surface.project(edge,b===enter?from+40:to-60);
         samples.push({s:p.s,l:lane(edge,p)});
       }
@@ -82,8 +89,8 @@
       const s=station(car.s),old=station(previous.s);
       const entering=(old<=from&&s>from&&s<from+5)||(old>=to&&s<to&&s>to-5);
       const below=lower(previous)||(entering&&lane(car)<split);
-      if(version===4&&!below&&(s<=from||s>=to))return car;
-      const wallEdge=below?-half:limitAt(s);
+      if(version>=4&&!below&&(s<=from||s>=to))return car;
+      const wallEdge=below?-halfAt(s):limitAt(s);
       if(!Number.isFinite(wallEdge))return car;
       const point=below?project(car,previous.s):surface.at(car.s);
       if(below){
@@ -95,7 +102,7 @@
       }
       const a=car.heading-point.ang;
       const width=p.halfWidth*Math.abs(Math.cos(a))+p.halfLength*Math.abs(Math.sin(a))+.25;
-      const l=lane(car,point),left=wallEdge,right=below?half:Infinity;
+      const l=lane(car,point),left=below?-halfAt(station(car.s)):wallEdge,right=below?halfAt(station(car.s)):Infinity;
       const shift=Math.min(right-width,Math.max(left+width,l))-l;
       if(shift){
         const nx=-Math.sin(point.ang),ny=Math.cos(point.ang);
@@ -114,7 +121,7 @@
       const s=station(car.s),below=lower(car);
       if(!below&&(s<856||s>from+105&&s<to-207||s>to+65))return command;
       const look=Math.min(36,Math.max(17,car.speed*.38));
-      const target=below?at(s+look/scale):surface.at(s+look,s<from&&choose?(version===4?-14:offset):7);
+      const target=below?at(s+look/scale):surface.at(s+look,s<from&&choose?(version===4?-14:offset):twin?12:7);
       const delta=Math.atan2(target.y-car.y,target.x-car.x)-car.heading;
       const steer=Math.max(-1,Math.min(1,Math.sin(delta)*1.6));
       if(!below)return {...command,steer};
@@ -131,7 +138,7 @@
     }
     const gate=surface.checkpoints[1];
     const timing={checkpoints:surface.checkpoints.map((g,i)=>i===1?{...gate,...at(gate.s),minLane:-half,maxLane:half}:g)};
-    return Object.freeze({from,to,enter,leave,offset,half,split,scale,height,pitch,station,at,project,lower,lane,follow,constrain,timing});
+    return Object.freeze({from,to,enter,leave,offset,half,halfAt,apron,approach,twin,split,scale,height,pitch,station,at,project,lower,lane,follow,constrain,timing});
   }
   globalThis.CGPArcade.JapanWest=Object.freeze({create:westLoop,crossing});
 })();
