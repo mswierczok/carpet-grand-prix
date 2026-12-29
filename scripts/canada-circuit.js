@@ -1,6 +1,15 @@
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+
 // Retain the original sampled lap up to the north hairpin and from the
 // bridge approach onwards. Both joins use the original road tangent.
-export function canadaCircuit(track,g){
+export function canadaCircuit(track){
+  const scope={};
+  for(const name of ["track-shape","track-surface"]){
+    const path=new URL(`../src/racing/${name}.js`,import.meta.url);
+    runInNewContext(readFileSync(path,"utf8"),scope);
+  }
+  const {g}=scope.CGPArcade.Surface.create(track);
   const first=621,last=839;
   const points=g.pts.map(({x,y})=>[x,y]);
   const route=points.slice(0,first),bankStart=g.cum[first];
