@@ -4,7 +4,7 @@
     T = globalThis.CGPThree;
   // Opponents reuse the actual player model and liveries. Bake its static parts
   // into a few material batches; do not render 12 complete articulated trees.
-  function create(template, materials) {
+  function create(template, materials, articulated = false) {
     const group = new T.Group(),
       cache = new Map(),
       geometries = [];
@@ -41,6 +41,7 @@
             ].join(":"),
             b = batches.get(key) || {
               original: m,
+              axle: [],
               position: [],
               normal: [],
               uv: [],
@@ -51,6 +52,7 @@
             normal = source.attributes.normal,
             uv = source.attributes.uv;
           for (let i = range.start; i < range.start + range.count; i++) {
+            if (articulated) b.axle.push(node.userData.axle?.x || 0, node.userData.axle?.z || 0);
             b.position.push(pos.getX(i), pos.getY(i), pos.getZ(i));
             b.normal.push(normal.getX(i), normal.getY(i), normal.getZ(i));
             b.uv.push(uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0);
@@ -60,6 +62,7 @@
         source.dispose();
       });
       const model = new T.Group();
+      const angle = model.userData.angle = { value: 0 };
       model.name = "opponent-" + id;
       for (const b of batches.values()) {
         const geometry = new T.BufferGeometry();
@@ -90,6 +93,26 @@
               ...options, specular: m.specular, shininess: m.shininess,
             })
           : materials.basic("#ffffff", { ...options, map: m.map });
+        // Rotate the two front wheels inside their existing opaque batches.
+        if (b.axle.some(Boolean)) {
+          geometry.setAttribute("axle", new T.Float32BufferAttribute(b.axle, 2));
+          const base = material.onBeforeCompile, key = material.customProgramCacheKey();
+          material.customProgramCacheKey = () => key + "-snow-axle";
+          material.onBeforeCompile = shader => {
+            base.call(material, shader);
+            shader.uniforms.wheelAngle = angle;
+            shader.vertexShader = `attribute vec2 axle;
+              uniform float wheelAngle;
+              mat2 axleRotation(){
+                float a = axle.x == 0. ? 0. : wheelAngle;
+                return mat2(cos(a),sin(a),-sin(a),cos(a));
+              }
+            ` + shader.vertexShader.replace("#include <beginnormal_vertex>",
+              "$&\nobjectNormal.xz = axleRotation() * objectNormal.xz;")
+              .replace("#include <begin_vertex>",
+              "$&\ntransformed.xz = axle + axleRotation() * (transformed.xz - axle);");
+          };
+        }
         const mesh = new T.Mesh(geometry, material);
         mesh.receiveShadow = !!m.isMeshPhongMaterial;
         model.add(mesh);
@@ -115,7 +138,12 @@
     }
     return Object.freeze({
       group,
-      update,
+      update(entries) {
+        update(entries);
+        if (articulated) for (const entry of entries) {
+          if (!entry.player) cache.get(entry.teamId).userData.angle.value = entry.visual.snow?.wheel || 0;
+        }
+      },
       dispose() {
         geometries.forEach((g) => g.dispose());
       },

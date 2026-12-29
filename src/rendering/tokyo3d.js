@@ -134,6 +134,11 @@
           fixture(s,l-side*16,16.5-i*1.52,2.3,1.12,1.3,color);
           if(i===2)strip(lamps,s-1,s+1,l-side*9,l-side*14,16.45,"#ffdba2");
         }
+        const lens=(y,w,c,a=1)=>[-1,0,1].map(k=>vertex(s-1.21,l-side*16+w*k,y,c,k?0:a));
+        const green="#46ffcb";
+        lamps.band(lens(12.8,1.6,green),lens(14.1,1.6,green),false);
+        haze.band(lens(8,5,green,0),lens(13.45,5,green,.48),false);
+        haze.band(lens(13.45,5,green,.48),lens(19,5,green,0),false);
         lights.push([s,0,side],[s+7,4,side]);
         // Soft additive shaft with opacity fading towards the wet kerb.
         const ray=(t,y,width,alpha)=>[-1,0,1].map(k=>

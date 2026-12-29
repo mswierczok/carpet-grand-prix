@@ -9,8 +9,10 @@ const options=campaign?{
   driving:A.DriverPersonalities.create(A.CampaignConfig.lineup("t13","d012","russia"),4171,3),
   linePlan:A.AIDifficulty.campaignPlan("russia")||undefined
 }:{};
-const pass=process.argv.includes("--v44");
-for(const landscape of pass?[1,2]:[0,1]){
+const drift=process.argv.includes("--drift");
+const pass=drift||process.argv.includes("--v44");
+const profiles=drift?[2,4]:pass?[1,2]:[0,1];
+for(const landscape of profiles){
   const w=A.RaceWeekend.create(data.tracks.russia,{difficulty:"expert",playerTeam:"t13",landscape,...options});
   const surface=w.surface;
   const slip=c=>Math.atan2(c.vy*Math.cos(c.heading)-c.vx*Math.sin(c.heading),c.longitudinalSpeed)*180/Math.PI;
@@ -50,7 +52,7 @@ for(const landscape of pass?[1,2]:[0,1]){
     }
     w.advance(driver.input(list.find(e=>e.id==="t13"),list,memory),1/30);
   }
-  if(results.length!==landscape+(pass?0:1))throw Error("Incomplete field");
+  if(results.length!==profiles.indexOf(landscape)+1)throw Error("Incomplete field");
   console.log(landscape,turns,peak,walls,results.at(-1).elapsed);
 }
-writeFileSync((campaign?"docs/world-v4/snow-campaign-v43.json":"docs/world-v4/snow-v43.json").replace("v43",pass?"v44":"v43"),JSON.stringify(results,null,2)+"\n");
+writeFileSync((campaign?"docs/world-v4/snow-campaign-v43.json":"docs/world-v4/snow-v43.json").replace("v43",drift?"drift":pass?"v44":"v43"),JSON.stringify(results,null,2)+"\n");

@@ -23,9 +23,9 @@
     const [light,soil,shade]=themes[id],sky=scene.children.find(n=>n.isHemisphereLight);
     sun.color.set(light);
     if(night){
-      sky.color.set("#99bafa");sky.groundColor.set("#925b88");sky.intensity=2.08;
-      sun.intensity=1.68;
-      scene.background.set("#11172f");scene.fog.color.set("#14213b");
+      sky.color.set("#aac2d0");sky.groundColor.set("#836360");sky.intensity=1.53;
+      sun.intensity=1.28;
+      scene.background.set("#11172f");scene.fog.color.set("#344452");
 
     }else if(england)sun.intensity=2.35;
     const root=new T.Group(),owned=[],zones=new Map(),clock={value:0};
@@ -96,7 +96,7 @@
     // Cull small cells first, then submit their instances together. The GPU
     // buffers only change when the set of visible cells (or their LOD) changes.
     const counts={solid:0,trunk:0,trim:0,cap:0,leaves:0,crown:0,fir:0,pine:0,farPine:0,forest:0,grove:0,sprigs:0,slats:0};
-    const cellSize=64;
+    const cellSize=night?40:64;
     function part(type,x,y,z,w,h,d,c,rot=0,tilt=0,anchorX=x,anchorZ=z){
       if(type==="trim"&&w>2&&d>1)type="cap";
       const a=Math.floor(anchorX/cellSize),b=Math.floor(anchorZ/cellSize),key=a+":"+b;
@@ -424,7 +424,7 @@
     }
     // Eight painted shopfronts share a single texture and a single mesh.
     // The top strip is reserved for vertical light boxes.
-    const lanterns=["#54fcff","#ff3759","#ffad45","#ff66cf","#fff2c6"];
+    const lanterns=night?["#60dfcf","#fc5467","#ffd16b","#e477ae","#fff1d2"]:["#54fcff","#ff3759","#ffad45","#ff66cf","#fff2c6"];
     const lights=[];
     function facadeAtlas(){
       const canvas=document.createElement("canvas");
@@ -437,7 +437,7 @@
         fill(neon,0,0,128,128);fill("#1b1830",8,3,111,122);
         ctx.font="bold 29px sans-serif";ctx.textAlign="center";ctx.fillStyle=neon;
         [...["東京食堂","夜の街","珈琲店","ラーメン","寿司","花火","温泉","星空"][i]].forEach((ch,j)=>{ctx.save();ctx.translate(64,28+j*30);ctx.scale(3.1,1);ctx.fillText(ch,0,0);ctx.restore();});
-        const plaster=night?["#354368","#36546b","#514369"]:snow?["#a14932","#873933","#aa532f"]:england?["#ede0bf","#c5bd98","#ddceac"]:["#ffd396","#e4916d","#ede2b8","#f3ac85","#ffc979"];
+        const plaster=night?["#1b2533","#263039","#312a31"]:snow?["#a14932","#873933","#aa532f"]:england?["#ede0bf","#c5bd98","#ddceac"]:["#ffd396","#e4916d","#ede2b8","#f3ac85","#ffc979"];
         fill(plaster[i%plaster.length],0,128,128,384);
         for(let j=0;j<64;j++)for(let k=-1;k<9;k++)
           fill(snow?"#49140344":"#35280e16",k*16+(j%2)*8,128+j*6,15,5);
@@ -450,16 +450,32 @@
             if(!night)for(let l=0;l<9;l++)fill("#173c4570",x-7,y+9+l*5,34,2);
             if(night)fill("#162638",x-6,y+5,32,63);
             fill("#10132465",x-5,y+3,31,65);
-            fill("#ffeeca",x-2,y+5,24,55);
-            fill(night&&noise(k+j,i)>.4?"#ffcd85":"#273a4c",x,y+8,20,49);
+            fill(night?"#46505a":"#ffeeca",x-2,y+5,24,55);
+            fill(night&&noise(k+j*3,i)>.68?"#ffcd85":"#273a4c",x,y+8,20,49);
             fill("#ffe4b933",x+2,y+9,6,46);
             fill("#000c2466",x+1,y+8,18,6);
-            fill("#efdbb3",x+9,y+8,2,49);fill("#edd3a6",x,y+25,20,2);
-            fill("#fffae1",x-3,y+60,26,4);
+            fill(night?"#1a2429":"#efdbb3",x+9,y+8,2,49);fill(night?"#1b2128":"#edd3a6",x,y+25,20,2);
+            fill(night?"#5b6267":"#fffae1",x-3,y+60,26,4);
           }
         }
         fill("#452c28",44,448,40,64);fill("#d5974f",49,455,30,26);
-        if(night)fill(neon,3,414,122,22);
+        if(night){
+          fill("#111923",0,402,128,110);
+          for(let k=0;k<6;k++){
+            fill(noise(k,i)>.25?"#ebae76":"#406069",k*21+2,435,18,65);
+            fill("#ffffff42",k*21+4,435,3,56);
+            fill("#101921aa",k*21+2,484,18,14);
+          }
+          fill(neon,3,411,122,3);
+          fill("#0b0f16",0,0,128,128);
+          ctx.strokeStyle=neon;ctx.lineWidth=5;ctx.strokeRect(4,3,120,122);
+          ctx.shadowColor=neon;ctx.shadowBlur=6;ctx.fillStyle=neon;
+          const label=["ホテル","夜の街","珈琲","ラーメン","寿司","花火","温泉","星空"][i];
+          [...label].forEach((ch,j)=>{
+            ctx.save();ctx.translate(64,(j+.75)*118/label.length);
+            ctx.scale(3.1,Math.min(1.6,3.5/label.length));ctx.fillText(ch,0,0);ctx.restore();
+          });
+        }
         ctx.restore();
       }
       return materials.canvasTexture(canvas);
@@ -539,42 +555,90 @@
         let index=0;
         const cross=A.JapanWest.crossing(surface);
         A.Tokyo3D.district(surface,root,mesh,materials,part,lights,cross);
-        // Adjoining street-level shop units follow the bend even where
-        // there is not enough depth for a complete tower footprint.
-        const shops=Math.ceil(g.len/22),length=g.len/shops;
+        // Adjacent lots share their front corners. Only the junction, portals
+        // and the safety envelope of a neighbouring bend interrupt a block.
+        const shops=Math.ceil(g.len/23),length=g.len/shops;
+        const mist=batch(),walk=batch(),white=new T.Color("#ffffff");
         for(let i=0;i<shops;i++)for(const side of [-1,1]){
           const s=i*length,dist=Math.abs(surface.gap(s,cross));
-          if(dist<34||Math.abs(surface.gap(s,surface.tunnel.center))<286)continue;
-          const tile=(i+(side>0?3:0))%8,h=12+noise(i,side)*12;
-          const p=surface.at(s-length/2,side*(r+10)),q=surface.at(s+length/2,side*(r+10));
-          if([p,q,{x:(p.x+q.x)/2,y:(p.y+q.y)/2}].some(a=>surface.project(a).distance<r+2))continue;
-          const c=new T.Color("#ffffff");
-          const col=(a,u)=>[[a.x,0,a.y,c,1,(tile+u)/8,.006],[a.x,h,a.y,c,1,(tile+u)/8,.49]];
-          architecture.band(col(p,.01),col(q,.99),false);
-          const glow=new T.Color(lanterns[tile%5]);
-          const bar=a=>[[a.x,5,a.y,glow,1,.021,.992],[a.x,6,a.y,glow,1,.021,.992]];
-          const left=surface.at(s-length/2,side*(r+9.6)),right=surface.at(s+length/2,side*(r+9.6));
-          signs.band(bar(left),bar(right),false);
-          lights.push([s,tile%5,side]);
-          const mid=surface.at(s,side*(r+13));
-          part("solid",mid.x,h,mid.y,Math.hypot(p.x-q.x,p.y-q.y)+.3,.52,7,"#232e46",-mid.ang);
+          if(dist<29||Math.abs(surface.gap(s,surface.tunnel.center))<278)continue;
+          const tile=(i+(side>0?3:0))%8,h=57+noise(i,side)*65;
+          const at=(d,u)=>surface.at(s+u,side*(r+d));
+          const p=at(5,-length/2),q=at(5,length/2),mid=at(5,0);
+          const span=Math.hypot(p.x-q.x,p.y-q.y);
+          if(span<3||[p,q,mid].some(a=>surface.project(a).distance<r+.25))continue;
+          const point=(a,y,u,v)=>[a.x,y,a.y,white,1,(tile+u)/8,v];
+          function wall(a,b,base,top,v0,v1){
+            const row=(y,v)=>[point(a,y,.01,v),point(b,y,.99,v)];
+            architecture.band(row(base,v0),row(top,v1),false);
+          }
+          // Shop windows below the canopy, then a projecting bay with
+          // repeated storeys, returns and a darker recessed roofline.
+          wall(p,q,0,13,.006,.22);
+          const setback=1+noise(i,7)*2;
+          const a=at(5-setback,-length/2),b=at(5-setback,length/2);
+          for(let floor=13;floor<h;floor+=36){
+            const top=Math.min(floor+36,h);
+            wall(a,b,floor,top,.22,.741);
+            for(const [end,u] of [[a,-length/2],[b,length/2]])
+              wall(end,at(10,u),floor,top,.22,.741);
+          }
+          const yaw=-Math.atan2(q.y-p.y,q.x-p.x);
+          const detail=(type,u,d,y,w,height,depth,color)=>{
+            const v=at(d,u);
+            part(type,v.x,y,v.y,w,height,depth,color,yaw);
+          };
+          contact(mid.x,mid.y,span,10,-yaw);
+          detail("solid",0,7,h,span+.4,1.1,10,"#192532");
+          detail("solid",0,2,10.6,span+.3,1.1,6,"#16202a");
+          detail("slats",0,1.7,9.9,span*.92,.28,4,"#ffe4ae");
+          detail("slats",0,1,13,span,.65,4,"#465561");
+          detail("slats",0,2,31,span,.55,2.4,"#314052");
+          for(const k of [-.47,0,.47])detail("slats",k*length,4.7,5,.57,10,.7,"#1b252c");
+          for(const k of [-.49,.49])detail("trim",k*length,4-setback,h/2,.72,h,1.2,"#16212b");
+          const pavement=(u,d,y,c)=>{const a=at(d,u);return [a.x,y,a.y,new T.Color(c)];};
+          const section=u=>[pavement(u,-.2,0,"#29343b"),pavement(u,-.2,.46,"#97a3a1"),
+            pavement(u,1,.46,"#52646b"),pavement(u,5,.46,"#17242b")];
+          walk.band(section(-length/2),section(length/2),false);
+          const signS=s+side*length*.28,low=11+noise(i,9)*6,top=low+15+noise(i,4)*10;
+          const blade=y=>[.02,.98].map(t=>{
+            const v=surface.at(signS,side*(r-5.8+t*7.3));
+            return point(v,y,t,y===low?.757:.995);
+          });
+          signs.band(blade(low),blade(top),false);
+          // Diffusion in rain around each blade and its shop window.
+          const veil=(y,opacity)=>[-1,0,1].map(k=>{
+            const v=surface.at(signS-.5,side*(r-3+12*k));
+            return [v.x,y,v.y,new T.Color(lanterns[tile%5]),k?0:opacity];
+          });
+          mist.band(veil(.2,0),veil(low,.16),false);
+          mist.band(veil(low,.16),veil(top+6,0),false);
+          for(const y of [low,top])detail("trim",side*length*.28,-1.7,y,.7,.45,10,"#33434b");
+          lights.push([signS,tile%5,side]);
+          if(i%3===0){
+            detail("trim",0,.45,8,.5,16,.5,"#5a6668");
+            detail("trim",0,-1,16,.48,.5,3.8,"#3e5057");
+            detail("solid",0,-3,15.6,1.7,.74,2.4,"#ffefcc");
+            lights.push([s,4,side]);
+          }
+        }
+        mesh(root,"shop-mist",mist.build(),materials.basic("#ffffff",{side:T.DoubleSide,
+          vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+        mesh(root,"wet-pavement",walk.build(),materials.lit("#ffffff",null,
+          {side:T.DoubleSide,vertexColors:true,shininess:76,specular:"#a9b5b8"}));
+        // A lit glazed footbridge frames the long view through the crossing.
+        for(const s of [cross+105,2420]){
+          const p=surface.at(s);
+          part("solid",p.x,39,p.y,11,11,86,"#1a2631",-p.ang);
+          for(let j=-5;j<=5;j++){
+            const t=surface.at(s-5.6,j*6.6);
+            part("solid",t.x,39,t.y,.36,5,5.9,j%4?"#fbe5b5":"#546271",-p.ang);
+          }
         }
         for(let s=0;s<g.len;s+=37)for(const side of [-1,1]){
-          if(surface.tunnel&&Math.abs(surface.gap(s,surface.tunnel.center))<292)continue;
-          if(Math.abs(surface.gap(s,cross))<42)continue;
-          const p=surface.at(s,side*(r+27));
+          if(Math.abs(surface.gap(s,surface.tunnel.center))<292||Math.abs(surface.gap(s,cross))<43)continue;
+          const p=surface.at(s,side*(r+32));
           house(p.x,p.y,p.ang,index++);
-          const edge=surface.at(s,side*(r+4));
-          if(surface.project(edge).distance>r+2){
-            part("solid",edge.x,.24,edge.y,37,.52,6,"#536579",-edge.ang);
-            part("trim",edge.x,6,edge.y,.34,12,.34,"#92acb9");
-            part("trim",edge.x,12,edge.y,1,.52,4,"#ffe7bb",-edge.ang);
-            const left=surface.at(s-1.6,side*(r+4)),right=surface.at(s+1.6,side*(r+4));
-            const glow=new T.Color(lanterns[index%5]);
-            signs.band([[left.x,8,left.y,glow,1,.021,.992],[right.x,8,right.y,glow,1,.021,.992]],
-              [[left.x,11,left.y,glow,1,.021,.992],[right.x,11,right.y,glow,1,.021,.992]],false);
-            part("slats",edge.x,7.85,edge.y,3.45,.42,.71,"#192334",-edge.ang);
-          }
         }
       }else{
         const [x0,z0]=italy?[290,510]:vines?[400,430]:england?[285,220]:[615,315];
@@ -594,7 +658,7 @@
       if(lots.length){
         const map=facadeAtlas();
         const facade=materials.lit("#ffffff",map,{side:T.DoubleSide,shininess:night?85:9,
-          ...(night?{emissive:"#ffffff",emissiveMap:map,emissiveIntensity:.76,specular:"#6e8fa6"}:{})});
+          ...(night?{emissive:"#ffffff",emissiveMap:map,emissiveIntensity:.47,specular:"#6e8fa6"}:{})});
         facade.onBeforeCompile=shader=>{
           materials.daylight(shader);
           shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",`
@@ -603,12 +667,16 @@
             ${snow?`float snowLine=smoothstep(.979,.997,vMapUv.y+.012*sin(71.*vMapUv.x));
               outgoingLight=mix(outgoingLight,vec3(.69,.75,.9),snowLine);`:""}
             ${night?`vec3 glow=texture2D(map,vec2(vMapUv.x,.18)).rgb;
-              outgoingLight+=glow*.23*(1.-smoothstep(.18,.47,vMapUv.y));`:""}
+              float edgeAO=smoothstep(.0,.075,min(fract(vMapUv.x*8.),1.-fract(vMapUv.x*8.)));
+              outgoingLight*=mix(.48,1.,edgeAO);
+              outgoingLight+=glow*.15*(1.-smoothstep(.18,.47,vMapUv.y));
+              float mist=smoothstep(18.,144.,length(vViewPosition))*(1.-smoothstep(4.,47.,vViewPosition.y*-1.));
+              outgoingLight+=vec3(.11,.105,.10)*mist;`:""}
             #include <opaque_fragment>`);
         };
         if(!snow)A.Landscape43.finish(facade,night);
         mesh(root,"masonry-and-glass",architecture.build(),facade).castShadow=true;
-        if(night)mesh(root,"lantern-row",signs.build(),materials.basic("#ffffff",{map,vertexColors:true,side:T.DoubleSide})).material.color.multiplyScalar(3.9);
+        if(night)mesh(root,"lantern-row",signs.build(),materials.basic("#ffffff",{map,vertexColors:true,side:T.DoubleSide})).material.color.multiplyScalar(3.25);
       }
     }
     if(!night&&!city)mesh(root,"layered-outcrops",rock.build(),materials.terrain(false,!desert)).castShadow=true;
@@ -663,6 +731,28 @@
     const stems=stream("trunk",trunk,counts.trunk),farStems=stream("far-trunk",box,counts.trunk);
     const conifers=stream("fir",cone,counts.fir),crowns=stream("leaves",leaf,counts.leaves);
     const farCrowns=stream("distant-leaves",distantLeaf,counts.crown);
+    if(surface.snowDrive){
+      // Use the physical profile and the road's course coordinates for ruts.
+      const bed=batch(),white=new T.Color("#ffffff");
+      for(const bank of surface.snowDrive.banks){
+        let previous;
+        for(let i=0;i<=22;i++){
+          const s=bank[0]+(bank[2]+3)*(i/11-1),row=[];
+          for(let j=0;j<=14;j++){
+            const lane=bank[1]+bank[3]*1.05*(1-j/7),p=surface.at(s,lane);
+            const h=surface.snowDrive.snowHeight(bank,s,lane);
+            row.push([p.x,.052+h,p.y,white,1,s,lane]);
+          }
+          bed.band(previous,row,false);
+          previous=row;
+        }
+      }
+      const geo=bed.build(),pos=geo.attributes.position,uv=[];
+      geo.setAttribute("course",geo.attributes.uv);
+      for(let i=0;i<pos.count;i++)uv.push(pos.getX(i)/9,pos.getZ(i)/9);
+      geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      mesh(root,"snow-jumps",geo,track.group.getObjectByName("unchanged-road").material);
+    }
     const air=A.WorldWeather?.create(surface,materials,track,root,clock,lights,lanterns);
     if(night)A.Tokyo3D.cut(surface,track);
     if(snow){
@@ -680,7 +770,27 @@
       };
       for(const b of surface.bridge.specs)forestShade.underpass(surface.at(b.under),r);
       forestShade.apply(verge.material);
-      forestShade.apply(track.group.getObjectByName("unchanged-road").material);
+      const road=track.group.getObjectByName("unchanged-road").material;
+      forestShade.apply(road);
+      if(surface.snowDrive){
+        // Keep the shared rut uniforms and forest shadows. A cool compressed
+        // apron gives way to fresh bright powder on the crown.
+        const cap=road.clone();
+        owned.push(cap);
+        cap.customProgramCacheKey=()=>road.customProgramCacheKey()+"-jump";
+        cap.onBeforeCompile=shader=>{
+          road.onBeforeCompile(shader);
+          shader.vertexShader="varying float bankHeight;\n"+shader.vertexShader.replace(
+            "#include <begin_vertex>","$&\nbankHeight=position.y;");
+          shader.fragmentShader="varying float bankHeight;\n"+shader.fragmentShader.replace(
+            "#include <opaque_fragment>",`
+              float toe=smoothstep(.07,.28,bankHeight)*(1.-smoothstep(.3,1.4,bankHeight));
+              outgoingLight*=vec3(1.)-vec3(.38,.29,.17)*toe;
+              outgoingLight+=vec3(.19,.18,.16)*smoothstep(.7,1.85,bankHeight);
+              #include <opaque_fragment>`);
+        };
+        root.getObjectByName("snow-jumps").material=cap;
+      }
     }
     // The rope, road and terrain span the board. Frustum checks on their
     // whole bounding boxes therefore reject almost nothing. Partition the
@@ -758,7 +868,7 @@
       }
       sections.push({geometry,groups,first:true});
     }
-    const names=new Set(["drift-banks","unchanged-rope","unchanged-offroad-corridor","unchanged-road",
+    const names=new Set(["shop-mist","wet-pavement","snow-jumps","drift-banks","unchanged-rope","unchanged-offroad-corridor","unchanged-road",
       "lower-road","city-cut","city-light","city-mist","existing-bridge-underside","blended-ground","shallow-water","hillsides",
       "layered-outcrops","lantern-row","masonry-and-glass"]);
     for(const parent of [track.group,root]){
@@ -796,7 +906,7 @@
       clock.value=time;
       if(dome){dome.position.copy(camera.position);dome.visible=!over;}
       if(!over&&(night||snow)){
-        scene.fog.near=night?46:68;scene.fog.far=night?315:385;
+        scene.fog.near=night?27:68;scene.fog.far=night?278:385;
       }
       camera.getWorldDirection(forward);
       // Conservative horizontal view cone. The margin covers the vertical
@@ -811,7 +921,7 @@
         return depth>=-q.radius && lateral<=depth*tanHalf+q.radius*margin &&
           Math.hypot(dx,dz)<=Math.min(camera.far,scene.fog.far)+q.radius;
       };
-      strength.value=snow?(quality==="low"?.44:.59):quality==="low"?.33:night?.41:.51;
+      strength.value=snow?(quality==="low"?.44:.59):quality==="low"?.33:night?.57:.51;
       submitSections(visible,camera,quality,over);
       for(const item of root.children){
         // A one-time directional shadow bake needs complete, stable geometry.
@@ -821,7 +931,7 @@
       for(const q of zones.values()){
         if(!visible(q))continue;
         const dist=Math.hypot(q.x-camera.position.x,q.z-camera.position.z);
-        q.near=!over&&dist<(quality==="low"?175:vines?192:225)+(q.near?25:0);
+        q.near=!over&&dist<(night?(quality==="low"?107:147):quality==="low"?175:vines?192:225)+(q.near?25:0);
         q.fine=!over&&dist<(quality==="low"?67:quality==="high"?190:105)+(q.fine?16:0);
         brushTrees?.include(q,"grove");
         if(q.near)brushTrees?.include(q,"sprigs");

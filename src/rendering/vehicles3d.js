@@ -150,7 +150,10 @@
         tire.add(rim);
         pivot.add(tire);
         wheels.push(tire);
-        if (x > 0) frontWheels.push(pivot);
+        if (x > 0) {
+          frontWheels.push(pivot);
+          tire.userData.axle = rim.userData.axle = pivot.position;
+        }
       }
     // Shared hard parts. Keep the driver's full suspension and the rear wing
     // inside the original footprint and reuse the same boxes in every livery.
@@ -396,7 +399,8 @@
       group,
       update(pose, id) {
         updateEquipment(pose.equipment);
-        update(pose, id);
+        shadow.position.y = .115 - (pose.snow?.air ? pose.elevation : 0);
+        update(pose.snow ? { ...pose, steering: pose.snow.wheel } : pose, id);
       },
       dispose() {
         kit?.remove();

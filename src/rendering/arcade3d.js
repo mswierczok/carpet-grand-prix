@@ -138,7 +138,7 @@
         }
         wakes?.update(snapshot);
         if (!fleet) {
-          fleet = A.Fleet3D.create(vehicle, materials);
+          fleet = A.Fleet3D.create(vehicle, materials, !!surface.snowDrive);
           scene.add(fleet.group);
         }
         fleet.update(snapshot.visibleEntries || snapshot.entries);
@@ -173,7 +173,8 @@
           const p=f.at?f.at(s):surface.at(s),normal={x:-Math.sin(p.ang),z:Math.cos(p.ang)};
           const lane=(pose.position.x-p.x)*normal.x+(pose.position.z-p.y)*normal.z;
           const axis=f.at?0:f.axis(s);
-          const dx=Math.max(-8,Math.min(8,lane-axis))+axis-lane;
+          const clearance=f.at?f.half-2:8;
+          const dx=Math.max(-clearance,Math.min(clearance,lane-axis))+axis-lane;
           pose.position.x+=normal.x*dx;
           pose.position.z+=normal.z*dx;
           pose.position.y=Math.max(f.at?f.height(s)+5:-Infinity,Math.min(pose.position.y,f.height(s)+22));

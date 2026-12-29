@@ -38,7 +38,7 @@
     const deposits=[[625,40],[1520,195],[2180,30],[2970,50]];
     const snow = !!options.landscape && track.id === "russia";
     const landscape = !!options.landscape && A.RoadTerrain.hasRelief(track.id);
-    const surface = snow ? Object.freeze({...baseSurface, snow: options.landscape, snowResponse:current?winterResponse:snowResponse}) : landscape ? A.RoadTerrain.landscape(baseSurface) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel,options.landscape) : baseSurface,
+    const surface = snow ? Object.freeze({...baseSurface, snow: options.landscape, ...(options.landscape===4?{snowDrive:A.SnowDrive.create(baseSurface)}:{snowResponse:current?winterResponse:snowResponse})}) : landscape ? A.RoadTerrain.landscape(baseSurface) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel,options.landscape) : baseSurface,
       parameters = A.Physics.parameters,
       teams = options.teams || CGPArcadeData.roster.teams,
       laps = options.laps ?? A.RaceFormats.get(track.id).laps;
@@ -232,6 +232,7 @@
         entries.forEach((e, i) => {
           if (!e.player || e.finishTime !== null) {
             e.command = controller.input(traffic[i], isolated ? [traffic[i]] : traffic, e.driver);
+            if(surface.snowDrive)e.command=surface.snowDrive.plan(e.car,e.command);
             if(surface.fork)e.command=surface.fork.follow(e.car,e.command,e.driver.index%4===1,isolated?[]:traffic);
           }
         });
@@ -272,6 +273,7 @@
           const car = gear && (e.player && gear.rocket || equipment.targets[e.id]?.slow)
             ? special.drive(equipment,gear,e,command,surface,p,fixedStep,wake)
             : A.Physics.step(e.car,command,surface,p,fixedStep,wake);
+          if(surface.snowDrive)return surface.snowDrive.vertical(e.car,car,fixedStep);
           if(surface.fork)return surface.fork.constrain(e.car,car,p);
           return snow ? surface.snowResponse(e.car,car,p) : car;
         }),
@@ -313,6 +315,7 @@
       entries.forEach((e, i) => {
         e.previous = previous[i];
         e.car = resolved.cars[i];
+        if(surface.snowDrive&&e.car.hitCar)surface.snowDrive.vertical(e.previous,e.car,fixedStep);
         if(surface.fork && e.car.hitCar)surface.fork.constrain(e.previous,e.car,parameters);
         if (!e.car.offroad && !e.car.hitWall && !e.car.hitCar)
           e.lastSafe = e.car.s;

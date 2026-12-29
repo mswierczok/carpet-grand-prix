@@ -1,0 +1,4354 @@
+{
+  "tests": [
+    {
+      "speed": 95,
+      "steer": 0.12,
+      "ice": false,
+      "trail": [
+        {
+          "t": 0.2,
+          "speed": 95.09043,
+          "drift": 0,
+          "lateral": 0,
+          "yaw": 11.43612,
+          "wheel": 0.97637,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.35,
+          "speed": 95.15494,
+          "drift": 0,
+          "lateral": 0,
+          "yaw": 16.13736,
+          "wheel": 1.34409,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.4,
+          "speed": 95.17583,
+          "drift": 0,
+          "lateral": 0,
+          "yaw": 17.18954,
+          "wheel": 1.42621,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.5,
+          "speed": 95.21674,
+          "drift": 0,
+          "lateral": 0,
+          "yaw": 8.11095,
+          "wheel": 0.59789,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.75,
+          "speed": 95.31403,
+          "drift": 0,
+          "lateral": 0,
+          "yaw": 0.92415,
+          "wheel": 0.06803,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 1.20833,
+          "speed": 95.47528,
+          "drift": 0,
+          "lateral": 0,
+          "yaw": 0.01722,
+          "wheel": 0.00127,
+          "height": 0,
+          "air": false
+        }
+      ]
+    },
+    {
+      "speed": 95,
+      "steer": 0.55,
+      "ice": false,
+      "trail": [
+        {
+          "t": 0.2,
+          "speed": 95.09043,
+          "drift": 0.05351,
+          "lateral": -0.08881,
+          "yaw": 52.96213,
+          "wheel": 4.47502,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.35,
+          "speed": 95.15463,
+          "drift": 1.24971,
+          "lateral": -2.0753,
+          "yaw": 79.15547,
+          "wheel": 6.16065,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.4,
+          "speed": 95.17474,
+          "drift": 2.06029,
+          "lateral": -3.42163,
+          "yaw": 85.93903,
+          "wheel": 6.53015,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.5,
+          "speed": 95.21183,
+          "drift": 2.34319,
+          "lateral": -3.89273,
+          "yaw": 44.20914,
+          "wheel": 2.65341,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.75,
+          "speed": 95.30714,
+          "drift": 0.26673,
+          "lateral": -0.44368,
+          "yaw": 4.413,
+          "wheel": 0.31186,
+          "height": 0,
+          "air": false
+        }
+      ]
+    },
+    {
+      "speed": 95,
+      "steer": -0.55,
+      "ice": false,
+      "trail": [
+        {
+          "t": 0.2,
+          "speed": 95.09043,
+          "drift": -0.05351,
+          "lateral": 0.08881,
+          "yaw": -52.96213,
+          "wheel": -4.47502,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.35,
+          "speed": 95.15463,
+          "drift": -1.24971,
+          "lateral": 2.0753,
+          "yaw": -79.15547,
+          "wheel": -6.16065,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.4,
+          "speed": 95.17474,
+          "drift": -2.06029,
+          "lateral": 3.42163,
+          "yaw": -85.93903,
+          "wheel": -6.53015,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.5,
+          "speed": 95.21183,
+          "drift": -2.34319,
+          "lateral": 3.89273,
+          "yaw": -44.20914,
+          "wheel": -2.65341,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.75,
+          "speed": 95.30714,
+          "drift": -0.26673,
+          "lateral": 0.44368,
+          "yaw": -4.413,
+          "wheel": -0.31186,
+          "height": 0,
+          "air": false
+        }
+      ]
+    },
+    {
+      "speed": 95,
+      "steer": 0.95,
+      "ice": false,
+      "trail": [
+        {
+          "t": 0.2,
+          "speed": 95.09022,
+          "drift": 1.4611,
+          "lateral": -2.42463,
+          "yaw": 95.37662,
+          "wheel": 7.72986,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.35,
+          "speed": 95.12827,
+          "drift": 10.41348,
+          "lateral": -17.19448,
+          "yaw": 126.01342,
+          "wheel": -4.97317,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.4,
+          "speed": 95.10242,
+          "drift": 13.6737,
+          "lateral": -22.48148,
+          "yaw": 94.2321,
+          "wheel": -8.9736,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.5,
+          "speed": 95.02801,
+          "drift": 12.79455,
+          "lateral": -21.0445,
+          "yaw": 30.85663,
+          "wheel": -12.76932,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.75,
+          "speed": 94.99382,
+          "drift": 4.52273,
+          "lateral": -7.4907,
+          "yaw": 3.63347,
+          "wheel": -1.34328,
+          "height": 0,
+          "air": false
+        }
+      ]
+    },
+    {
+      "speed": 95,
+      "steer": -0.95,
+      "ice": false,
+      "trail": [
+        {
+          "t": 0.2,
+          "speed": 95.09022,
+          "drift": -1.4611,
+          "lateral": 2.42463,
+          "yaw": -95.37662,
+          "wheel": -7.72986,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.35,
+          "speed": 95.12827,
+          "drift": -10.41348,
+          "lateral": 17.19448,
+          "yaw": -126.01342,
+          "wheel": 4.97317,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.4,
+          "speed": 95.10242,
+          "drift": -13.6737,
+          "lateral": 22.48148,
+          "yaw": -94.2321,
+          "wheel": 8.9736,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.5,
+          "speed": 95.02801,
+          "drift": -12.79455,
+          "lateral": 21.0445,
+          "yaw": -30.85663,
+          "wheel": 12.76932,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.75,
+          "speed": 94.99382,
+          "drift": -4.52273,
+          "lateral": 7.4907,
+          "yaw": -3.63347,
+          "wheel": 1.34328,
+          "height": 0,
+          "air": false
+        }
+      ]
+    },
+    {
+      "speed": 95,
+      "steer": 0.95,
+      "ice": true,
+      "trail": [
+        {
+          "t": 0.2,
+          "speed": 68.17754,
+          "drift": 4.6233,
+          "lateral": -5.4954,
+          "yaw": 74.76109,
+          "wheel": 7.78569,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.35,
+          "speed": 53.99547,
+          "drift": 15.39365,
+          "lateral": -14.33306,
+          "yaw": 93.53706,
+          "wheel": -7.07805,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.4,
+          "speed": 50.16772,
+          "drift": 19.06216,
+          "lateral": -16.38446,
+          "yaw": 87.61047,
+          "wheel": -10.1163,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.5,
+          "speed": 43.57164,
+          "drift": 20.82295,
+          "lateral": -15.48891,
+          "yaw": 15.5378,
+          "wheel": -19.54804,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 0.75,
+          "speed": 31.18242,
+          "drift": 10.45467,
+          "lateral": -5.65829,
+          "yaw": -15.95607,
+          "wheel": -12.34348,
+          "height": 0,
+          "air": false
+        },
+        {
+          "t": 1.20833,
+          "speed": 18.4586,
+          "drift": 0.00996,
+          "lateral": -0.00321,
+          "yaw": 0.05506,
+          "wheel": 0.01441,
+          "height": 0,
+          "air": false
+        }
+      ]
+    }
+  ],
+  "banks": [
+    {
+      "bank": [
+        1120,
+        -4,
+        19,
+        14,
+        1.95
+      ],
+      "clearances": [
+        {
+          "over": 141.95686,
+          "under": 1334.98554
+        },
+        {
+          "over": 1288.4144,
+          "under": 1544.32436
+        }
+      ]
+    },
+    {
+      "bank": [
+        1725,
+        6,
+        17,
+        13,
+        1.65
+      ],
+      "clearances": [
+        {
+          "over": 116.60964,
+          "under": 731.98554
+        },
+        {
+          "over": 1895.4144,
+          "under": 941.32436
+        }
+      ]
+    },
+    {
+      "bank": [
+        2190,
+        -7,
+        21,
+        15,
+        2.1
+      ],
+      "clearances": [
+        {
+          "over": 577.60964,
+          "under": 262.98554
+        },
+        {
+          "over": 1467.28512,
+          "under": 472.32436
+        }
+      ]
+    },
+    {
+      "bank": [
+        3105,
+        3,
+        18,
+        14,
+        1.8
+      ],
+      "clearances": [
+        {
+          "over": 1495.60964,
+          "under": 538.77433
+        },
+        {
+          "over": 555.28512,
+          "under": 329.43551
+        }
+      ]
+    },
+    {
+      "bank": [
+        3515,
+        -3,
+        20,
+        13,
+        1.93
+      ],
+      "clearances": [
+        {
+          "over": 1903.60964,
+          "under": 946.77433
+        },
+        {
+          "over": 143.28512,
+          "under": 737.43551
+        }
+      ]
+    }
+  ],
+  "finish": [
+    [
+      "t01",
+      135.71646
+    ],
+    [
+      "t02",
+      129.18791
+    ],
+    [
+      "t03",
+      126.52613
+    ],
+    [
+      "t04",
+      132.04906
+    ],
+    [
+      "t05",
+      128.04713
+    ],
+    [
+      "t06",
+      138.10433
+    ],
+    [
+      "t07",
+      134.19306
+    ],
+    [
+      "t08",
+      130.33921
+    ],
+    [
+      "t09",
+      137.51423
+    ],
+    [
+      "t10",
+      137.24201
+    ],
+    [
+      "t11",
+      133.57044
+    ],
+    [
+      "t12",
+      138.39459
+    ],
+    [
+      "t13",
+      134.78771
+    ]
+  ],
+  "elapsed": 138.4,
+  "walls": 4,
+  "peak": {
+    "id": "t01",
+    "speed": 81.78677,
+    "drift": -31.01368,
+    "lateral": 42.14003,
+    "yaw": -64.29173,
+    "wheel": 12.57148,
+    "height": 0,
+    "air": false
+  },
+  "p90": 13.5538,
+  "flights": [
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 491,
+      "start": 1110.20568,
+      "height": 0.17156,
+      "seconds": 0.13333,
+      "distance": 14.10357,
+      "end": 1124.30924,
+      "landing": {
+        "speed": 108.416,
+        "drift": -3.09625,
+        "lateral": 5.85592,
+        "yaw": -47.87575,
+        "wheel": -3.35051,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 489,
+      "start": 1119.99743,
+      "height": 1.8796,
+      "seconds": 0.33333,
+      "distance": 35.9931,
+      "end": 1155.99053,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -0.27735,
+        "lateral": 0.52397,
+        "yaw": -24.15094,
+        "wheel": -2.58926,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 503,
+      "start": 1121.78337,
+      "height": 2.08965,
+      "seconds": 0.33333,
+      "distance": 35.32293,
+      "end": 1157.10629,
+      "landing": {
+        "speed": 108.19791,
+        "drift": -2.0564,
+        "lateral": 3.88249,
+        "yaw": -28.64099,
+        "wheel": -4.67209,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 524,
+      "start": 1120.94105,
+      "height": 1.84693,
+      "seconds": 0.33333,
+      "distance": 35.82141,
+      "end": 1156.76246,
+      "landing": {
+        "speed": 107.46904,
+        "drift": 0.3088,
+        "lateral": -0.57922,
+        "yaw": -9.34807,
+        "wheel": -0.8721,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 535,
+      "start": 1121.39348,
+      "height": 1.91196,
+      "seconds": 0.33333,
+      "distance": 35.49284,
+      "end": 1156.88632,
+      "landing": {
+        "speed": 107.32463,
+        "drift": 17.6057,
+        "lateral": -32.46191,
+        "yaw": -18.80492,
+        "wheel": -22.91076,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 540,
+      "start": 1121.73581,
+      "height": 1.88342,
+      "seconds": 0.33333,
+      "distance": 35.7601,
+      "end": 1157.49591,
+      "landing": {
+        "speed": 107.16487,
+        "drift": -2.40804,
+        "lateral": 4.50263,
+        "yaw": -25.27775,
+        "wheel": -2.03774,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 552,
+      "start": 1112.70276,
+      "height": 0.06388,
+      "seconds": 0.03333,
+      "distance": 3.55058,
+      "end": 1116.25334,
+      "landing": {
+        "speed": 106.52223,
+        "drift": -0.01334,
+        "lateral": 0.0248,
+        "yaw": -2.54938,
+        "wheel": -0.2002,
+        "height": 0.05764,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 549,
+      "start": 1120.6751,
+      "height": 1.84969,
+      "seconds": 0.33333,
+      "distance": 35.61664,
+      "end": 1156.29174,
+      "landing": {
+        "speed": 106.43026,
+        "drift": 1.30119,
+        "lateral": -2.41683,
+        "yaw": -0.5438,
+        "wheel": -0.23385,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 560,
+      "start": 1120.94726,
+      "height": 1.75987,
+      "pose": {
+        "x": 760.4084,
+        "y": 182.22419,
+        "heading": -3.26261,
+        "steering": -0.00149,
+        "vx": -106.01989,
+        "vy": 15.34547,
+        "speed": 107.1247,
+        "longitudinalSpeed": 107.09703,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 1128.11147,
+        "snow": {
+          "yaw": 0.2501,
+          "wheel": 0.01543,
+          "loss": 0.04282,
+          "vz": 0.48889,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 1.75987,
+        "pitch": 0.03823,
+        "hitCar": false
+      },
+      "seconds": 0.33333,
+      "distance": 35.81,
+      "end": 1156.75727,
+      "landing": {
+        "speed": 107.1247,
+        "drift": 3.80353,
+        "lateral": -7.10616,
+        "yaw": -29.38741,
+        "wheel": -3.68189,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t12",
+      "player": false,
+      "tick": 573,
+      "start": 1119.70845,
+      "height": 1.96857,
+      "seconds": 0.36667,
+      "distance": 39.02289,
+      "end": 1158.73134,
+      "landing": {
+        "speed": 106.17841,
+        "drift": -5.0012,
+        "lateral": 9.25627,
+        "yaw": -6.7392,
+        "wheel": 1.86738,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t10",
+      "player": false,
+      "tick": 583,
+      "start": 1121.17228,
+      "height": 1.96913,
+      "seconds": 0.33333,
+      "distance": 35.6924,
+      "end": 1156.86467,
+      "landing": {
+        "speed": 106.70076,
+        "drift": -3.70393,
+        "lateral": 6.89295,
+        "yaw": -1.1967,
+        "wheel": 1.7051,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 657,
+      "start": 1726.25768,
+      "height": 1.20291,
+      "seconds": 0.3,
+      "distance": 32.42898,
+      "end": 1758.68666,
+      "landing": {
+        "speed": 108.24383,
+        "drift": 0.6883,
+        "lateral": -1.30032,
+        "yaw": 10.82873,
+        "wheel": 1.07462,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 661,
+      "start": 1724.86806,
+      "height": 1.82419,
+      "seconds": 0.3,
+      "distance": 32.76944,
+      "end": 1757.6375,
+      "landing": {
+        "speed": 108.416,
+        "drift": 0.72526,
+        "lateral": -1.3723,
+        "yaw": 2.23156,
+        "wheel": 0.16957,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 670,
+      "start": 1725.79268,
+      "height": 1.17592,
+      "seconds": 0.3,
+      "distance": 32.81088,
+      "end": 1758.60356,
+      "landing": {
+        "speed": 109.44941,
+        "drift": 0.68917,
+        "lateral": -1.31646,
+        "yaw": 10.94744,
+        "wheel": 1.07508,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 693,
+      "start": 1726.67973,
+      "height": 1.17111,
+      "seconds": 0.3,
+      "distance": 32.19605,
+      "end": 1758.87578,
+      "landing": {
+        "speed": 107.46904,
+        "drift": 0.62278,
+        "lateral": -1.16812,
+        "yaw": 12.50198,
+        "wheel": 1.09719,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 697,
+      "start": 1724.25571,
+      "height": 1.84067,
+      "seconds": 0.33333,
+      "distance": 36.36679,
+      "end": 1760.6225,
+      "landing": {
+        "speed": 107.89374,
+        "drift": 0.64442,
+        "lateral": -1.21348,
+        "yaw": 11.90704,
+        "wheel": 1.2137,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 706,
+      "start": 1727.67667,
+      "height": 0.60321,
+      "seconds": 0.23333,
+      "distance": 24.49189,
+      "end": 1752.16856,
+      "landing": {
+        "speed": 106.60243,
+        "drift": 0.01633,
+        "lateral": -0.03038,
+        "yaw": -17.1975,
+        "wheel": -2.95133,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 708,
+      "start": 1724.75644,
+      "height": 1.81768,
+      "seconds": 0.3,
+      "distance": 32.69559,
+      "end": 1757.45203,
+      "landing": {
+        "speed": 108.16954,
+        "drift": 0.7223,
+        "lateral": -1.36361,
+        "yaw": 2.22247,
+        "wheel": 0.16895,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 720,
+      "start": 1729.03147,
+      "height": 0.40517,
+      "seconds": 0.2,
+      "distance": 21.22838,
+      "end": 1750.25984,
+      "landing": {
+        "speed": 107.87689,
+        "drift": 1.41292,
+        "lateral": -2.65998,
+        "yaw": -24.58768,
+        "wheel": -2.42679,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 724,
+      "start": 1724.34967,
+      "height": 1.84923,
+      "seconds": 0.33333,
+      "distance": 35.90998,
+      "end": 1760.25965,
+      "landing": {
+        "speed": 106.52245,
+        "drift": 0.64572,
+        "lateral": -1.20048,
+        "yaw": 11.60424,
+        "wheel": 1.19578,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 732,
+      "start": 1723.72015,
+      "height": 1.85155,
+      "seconds": 0.33333,
+      "distance": 36.74801,
+      "end": 1760.46816,
+      "landing": {
+        "speed": 109.04932,
+        "drift": 0.70941,
+        "lateral": -1.35016,
+        "yaw": 8.42901,
+        "wheel": 1.18749,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 801,
+      "start": 2185.30852,
+      "height": 1.48781,
+      "seconds": 0.33333,
+      "distance": 36.07862,
+      "end": 2221.38715,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -1.82402,
+        "lateral": 3.44538,
+        "yaw": -7.3099,
+        "wheel": -0.5201,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 834,
+      "start": 2186.53468,
+      "height": 1.6128,
+      "seconds": 0.3,
+      "distance": 32.13283,
+      "end": 2218.66751,
+      "landing": {
+        "speed": 107.46904,
+        "drift": -0.07773,
+        "lateral": 0.1458,
+        "yaw": -17.61351,
+        "wheel": -2.9684,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 849,
+      "start": 2189.39789,
+      "height": 1.69202,
+      "seconds": 0.3,
+      "distance": 32.32758,
+      "end": 2221.72547,
+      "landing": {
+        "speed": 108.28172,
+        "drift": 11.60822,
+        "lateral": -21.78829,
+        "yaw": 36.61594,
+        "wheel": 2.6833,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 872,
+      "start": 2183.43208,
+      "height": 1.5822,
+      "seconds": 0.33333,
+      "distance": 29.08875,
+      "end": 2212.52083,
+      "landing": {
+        "speed": 88.26263,
+        "drift": 6.03088,
+        "lateral": -9.27327,
+        "yaw": -34.71109,
+        "wheel": -7.91216,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 873,
+      "start": 2189.37106,
+      "height": 2.29013,
+      "seconds": 0.36667,
+      "distance": 39.1486,
+      "end": 2228.51966,
+      "landing": {
+        "speed": 106.60126,
+        "drift": -9.52569,
+        "lateral": 17.64142,
+        "yaw": 47.06819,
+        "wheel": 15.02814,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 888,
+      "start": 2195.81648,
+      "height": 0.0168,
+      "seconds": 0.03333,
+      "distance": 3.50886,
+      "end": 2199.32534,
+      "landing": {
+        "speed": 106.60555,
+        "drift": -0.01649,
+        "lateral": 0.03069,
+        "yaw": -1.22918,
+        "wheel": -0.09928,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 879,
+      "start": 2190.24125,
+      "height": 2.32703,
+      "pose": {
+        "x": 233.34633,
+        "y": 107.39434,
+        "heading": 0.02425,
+        "steering": -0.04145,
+        "vx": 106.82976,
+        "vy": 7.94372,
+        "speed": 107.1247,
+        "longitudinalSpeed": 106.99098,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 2197.40045,
+        "snow": {
+          "yaw": -0.59089,
+          "wheel": -0.04298,
+          "loss": 0.07956,
+          "vz": 0.48889,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 2.32703,
+        "pitch": 0.04051,
+        "hitCar": false
+      },
+      "seconds": 0.36667,
+      "distance": 39.14011,
+      "end": 2229.38136,
+      "landing": {
+        "speed": 103.24253,
+        "drift": -11.56247,
+        "lateral": 20.69355,
+        "yaw": 9.59465,
+        "wheel": 14.75634,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 898,
+      "start": 2195.00099,
+      "height": 0.0164,
+      "seconds": 0.03333,
+      "distance": 3.66839,
+      "end": 2198.66938,
+      "landing": {
+        "speed": 111.44656,
+        "drift": -0.03242,
+        "lateral": 0.06307,
+        "yaw": -1.81223,
+        "wheel": -0.10979,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 904,
+      "start": 2179.44877,
+      "height": 1.28836,
+      "seconds": 0.23333,
+      "distance": 15.17017,
+      "end": 2194.61894,
+      "landing": {
+        "speed": 67.47489,
+        "drift": -10.08324,
+        "lateral": 11.81342,
+        "yaw": -87.30604,
+        "wheel": 5.83636,
+        "height": 0.49695,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 913,
+      "start": 2187.57405,
+      "height": 2.11325,
+      "seconds": 0.33333,
+      "distance": 23.6469,
+      "end": 2211.22095,
+      "landing": {
+        "speed": 71.43334,
+        "drift": 0.71574,
+        "lateral": -0.89232,
+        "yaw": 20.70202,
+        "wheel": 3.34121,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 921,
+      "start": 2176.29242,
+      "height": 0.99058,
+      "seconds": 0.23333,
+      "distance": 14.49697,
+      "end": 2190.78939,
+      "landing": {
+        "speed": 70.10687,
+        "drift": 10.95759,
+        "lateral": -13.32607,
+        "yaw": -1.45752,
+        "wheel": -24.24964,
+        "height": 0.36089,
+        "air": false
+      }
+    },
+    {
+      "id": "t12",
+      "player": false,
+      "tick": 920,
+      "start": 2190.28408,
+      "height": 2.07847,
+      "seconds": 0.26667,
+      "distance": 18.32725,
+      "end": 2208.61132,
+      "landing": {
+        "speed": 68.48958,
+        "drift": 1.64564,
+        "lateral": -1.96688,
+        "yaw": 5.19544,
+        "wheel": 0.51615,
+        "height": 0.07597,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 1054,
+      "start": 3105.91637,
+      "height": 1.7808,
+      "seconds": 0.3,
+      "distance": 32.51185,
+      "end": 3138.42822,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -2.69959,
+        "lateral": 5.09822,
+        "yaw": -8.30625,
+        "wheel": -0.59362,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 1089,
+      "start": 3102.87523,
+      "height": 1.51702,
+      "seconds": 0.33333,
+      "distance": 35.38858,
+      "end": 3138.26381,
+      "landing": {
+        "speed": 107.46904,
+        "drift": -0.20461,
+        "lateral": 0.38378,
+        "yaw": -2.84565,
+        "wheel": -0.24895,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 1098,
+      "start": 3103.54001,
+      "height": 1.79805,
+      "seconds": 0.33333,
+      "distance": 36.14153,
+      "end": 3139.68154,
+      "landing": {
+        "speed": 108.3058,
+        "drift": -2.55831,
+        "lateral": 4.83436,
+        "yaw": -7.33485,
+        "wheel": -0.28903,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 1147,
+      "start": 3104.63319,
+      "height": 1.57362,
+      "seconds": 0.3,
+      "distance": 32.06202,
+      "end": 3136.69521,
+      "landing": {
+        "speed": 106.43288,
+        "drift": 8.61215,
+        "lateral": -15.9378,
+        "yaw": 0.66402,
+        "wheel": -12.14259,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 1157,
+      "start": 3102.59349,
+      "height": 1.73561,
+      "seconds": 0.33333,
+      "distance": 35.86005,
+      "end": 3138.45354,
+      "landing": {
+        "speed": 107.64577,
+        "drift": 7.50763,
+        "lateral": -14.06481,
+        "yaw": 16.61985,
+        "wheel": -6.32914,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 1163,
+      "start": 3103.66504,
+      "height": 1.47195,
+      "pose": {
+        "x": 201.85563,
+        "y": 618.40349,
+        "heading": 3.1612,
+        "steering": -0.01221,
+        "vx": -107.72673,
+        "vy": -3.59406,
+        "speed": 107.78667,
+        "longitudinalSpeed": 107.77649,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 3110.61588,
+        "snow": {
+          "yaw": -0.18318,
+          "wheel": -0.01314,
+          "loss": 0.00019,
+          "vz": 1.04444,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 1.47195,
+        "pitch": 0.04144,
+        "hitCar": false
+      },
+      "seconds": 0.3,
+      "distance": 31.86384,
+      "end": 3135.52887,
+      "landing": {
+        "speed": 107.78667,
+        "drift": -3.23633,
+        "lateral": 6.08505,
+        "yaw": -10.49564,
+        "wheel": -0.75285,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 1186,
+      "start": 3512.64789,
+      "height": 1.92244,
+      "seconds": 0.33333,
+      "distance": 36.0973,
+      "end": 3548.7452,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -6.04859,
+        "lateral": 11.40586,
+        "yaw": -1.49824,
+        "wheel": 5.57183,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 1192,
+      "start": 3105.3437,
+      "height": 1.79923,
+      "seconds": 0.33333,
+      "distance": 36.18918,
+      "end": 3141.53288,
+      "landing": {
+        "speed": 108.44977,
+        "drift": -2.21151,
+        "lateral": 4.18493,
+        "yaw": -6.21457,
+        "wheel": -0.36141,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 1203,
+      "start": 3103.32175,
+      "height": 1.75143,
+      "seconds": 0.33333,
+      "distance": 35.81968,
+      "end": 3139.14143,
+      "landing": {
+        "speed": 107.20179,
+        "drift": 0.73722,
+        "lateral": -1.37933,
+        "yaw": 0.01686,
+        "wheel": -0.23915,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 1208,
+      "start": 3102.86573,
+      "height": 1.39149,
+      "seconds": 0.3,
+      "distance": 31.98526,
+      "end": 3134.85099,
+      "landing": {
+        "speed": 108.17741,
+        "drift": -3.23367,
+        "lateral": 6.1021,
+        "yaw": -10.71122,
+        "wheel": -0.69127,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 1222,
+      "start": 3519.05387,
+      "height": 0.05238,
+      "seconds": 0.06667,
+      "distance": 7.30993,
+      "end": 3526.36379,
+      "landing": {
+        "speed": 107.46904,
+        "drift": -0.53847,
+        "lateral": 1.00998,
+        "yaw": -1.48234,
+        "wheel": 0.11627,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 1229,
+      "start": 3515.16918,
+      "height": 1.83997,
+      "seconds": 0.33333,
+      "distance": 35.61541,
+      "end": 3550.78459,
+      "landing": {
+        "speed": 108.19791,
+        "drift": 7.227,
+        "lateral": -13.61139,
+        "yaw": 40.45567,
+        "wheel": -3.10511,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 1237,
+      "start": 3105.684,
+      "height": 1.83819,
+      "seconds": 0.33333,
+      "distance": 35.58228,
+      "end": 3141.26628,
+      "landing": {
+        "speed": 106.71749,
+        "drift": -5.25527,
+        "lateral": 9.7746,
+        "yaw": 3.10762,
+        "wheel": 3.11925,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t12",
+      "player": false,
+      "tick": 1241,
+      "start": 3105.66926,
+      "height": 1.58079,
+      "seconds": 0.3,
+      "distance": 31.32773,
+      "end": 3136.99699,
+      "landing": {
+        "speed": 106.29378,
+        "drift": -2.20977,
+        "lateral": 4.09849,
+        "yaw": -17.61157,
+        "wheel": -2.23924,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 1255,
+      "start": 3105.73944,
+      "height": 1.59441,
+      "seconds": 0.3,
+      "distance": 31.47931,
+      "end": 3137.21876,
+      "landing": {
+        "speed": 106.66107,
+        "drift": -1.30362,
+        "lateral": 2.4266,
+        "yaw": -14.13513,
+        "wheel": -1.98047,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 1284,
+      "start": 3518.93785,
+      "height": 0.07769,
+      "seconds": 0.06667,
+      "distance": 7.2202,
+      "end": 3526.15805,
+      "landing": {
+        "speed": 106.43343,
+        "drift": 0.07794,
+        "lateral": -0.14478,
+        "yaw": 8.87263,
+        "wheel": 1.16976,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t10",
+      "player": false,
+      "tick": 1284,
+      "start": 3103.07284,
+      "height": 1.80451,
+      "seconds": 0.33333,
+      "distance": 35.66068,
+      "end": 3138.73352,
+      "landing": {
+        "speed": 106.94225,
+        "drift": -5.43546,
+        "lateral": 10.13004,
+        "yaw": -6.49408,
+        "wheel": 3.5158,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 1298,
+      "start": 3516.87534,
+      "height": 0.26073,
+      "pose": {
+        "x": 136.10548,
+        "y": 489.82902,
+        "heading": 6.09631,
+        "steering": 0.03443,
+        "vx": 104.89331,
+        "vy": -21.75074,
+        "speed": 107.1247,
+        "longitudinalSpeed": 107.10813,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 3520.56378,
+        "snow": {
+          "yaw": 0.42026,
+          "wheel": 0.03162,
+          "loss": 0.01856,
+          "vz": -0.61615,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 0.26073,
+        "pitch": 0.01115,
+        "hitCar": false
+      },
+      "seconds": 0.13333,
+      "distance": 14.51909,
+      "end": 3531.39443,
+      "landing": {
+        "speed": 107.1247,
+        "drift": 2.66744,
+        "lateral": -4.98545,
+        "yaw": 27.09944,
+        "wheel": 1.89981,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 1294,
+      "start": 3514.67839,
+      "height": 1.95548,
+      "seconds": 0.33333,
+      "distance": 35.88026,
+      "end": 3550.55865,
+      "landing": {
+        "speed": 107.64637,
+        "drift": -1.35462,
+        "lateral": 2.5448,
+        "yaw": 11.16906,
+        "wheel": 1.10647,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 1328,
+      "start": 3519.09124,
+      "height": 0.08493,
+      "seconds": 0.06667,
+      "distance": 7.35339,
+      "end": 3526.44463,
+      "landing": {
+        "speed": 108.45096,
+        "drift": 0.15855,
+        "lateral": -0.30012,
+        "yaw": 9.88541,
+        "wheel": 1.21601,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 1336,
+      "start": 3518.8443,
+      "height": 0.05265,
+      "seconds": 0.06667,
+      "distance": 7.41483,
+      "end": 3526.25913,
+      "landing": {
+        "speed": 109.16336,
+        "drift": -0.5619,
+        "lateral": 1.07055,
+        "yaw": -3.53831,
+        "wheel": 0.02218,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 1362,
+      "start": 3514.45354,
+      "height": 1.96094,
+      "seconds": 0.33333,
+      "distance": 35.36449,
+      "end": 3549.81804,
+      "landing": {
+        "speed": 106.93949,
+        "drift": -1.234,
+        "lateral": 2.30301,
+        "yaw": 12.71386,
+        "wheel": 1.25046,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 1376,
+      "start": 3513.46981,
+      "height": 1.95208,
+      "seconds": 0.33333,
+      "distance": 35.53926,
+      "end": 3549.00907,
+      "landing": {
+        "speed": 106.73507,
+        "drift": -5.33901,
+        "lateral": 9.93154,
+        "yaw": -9.66899,
+        "wheel": 2.29531,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t12",
+      "player": false,
+      "tick": 1398,
+      "start": 3520.67701,
+      "height": 0.07463,
+      "seconds": 0.06667,
+      "distance": 6.44561,
+      "end": 3527.12262,
+      "landing": {
+        "speed": 97.83062,
+        "drift": 1.29347,
+        "lateral": -2.20837,
+        "yaw": 29.77089,
+        "wheel": 2.4441,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t10",
+      "player": false,
+      "tick": 1419,
+      "start": 3517.6804,
+      "height": 0.07084,
+      "seconds": 0.06667,
+      "distance": 7.25721,
+      "end": 3524.9376,
+      "landing": {
+        "speed": 106.89301,
+        "drift": -0.17668,
+        "lateral": 0.32962,
+        "yaw": -0.93151,
+        "wheel": 0.07452,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 1427,
+      "start": 3507.86834,
+      "height": 1.36478,
+      "seconds": 0.3,
+      "distance": 31.41537,
+      "end": 3539.28371,
+      "landing": {
+        "speed": 106.78551,
+        "drift": -1.36547,
+        "lateral": 2.54467,
+        "yaw": -27.28348,
+        "wheel": -4.18787,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 1753,
+      "start": 5296.73849,
+      "height": 1.83732,
+      "seconds": 0.33333,
+      "distance": 36.06411,
+      "end": 5332.8026,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -0.24662,
+        "lateral": 0.46592,
+        "yaw": -14.1995,
+        "wheel": -1.26161,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 1778,
+      "start": 5295.44832,
+      "height": 1.75721,
+      "seconds": 0.33333,
+      "distance": 35.82391,
+      "end": 5331.27223,
+      "landing": {
+        "speed": 107.46904,
+        "drift": -0.1838,
+        "lateral": 0.34475,
+        "yaw": 1.29152,
+        "wheel": 0.12585,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 1819,
+      "start": 5294.8101,
+      "height": 1.85128,
+      "seconds": 0.33333,
+      "distance": 36.05921,
+      "end": 5330.8693,
+      "landing": {
+        "speed": 108.19791,
+        "drift": 0.34683,
+        "lateral": -0.65495,
+        "yaw": -5.5502,
+        "wheel": -1.04794,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 1853,
+      "start": 5293.70438,
+      "height": 1.73879,
+      "seconds": 0.33333,
+      "distance": 35.87542,
+      "end": 5329.57979,
+      "landing": {
+        "speed": 107.64693,
+        "drift": -2.59773,
+        "lateral": 4.87892,
+        "yaw": -5.00825,
+        "wheel": 0.12828,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 1865,
+      "start": 5298.42118,
+      "height": 2.04826,
+      "pose": {
+        "x": 758.42409,
+        "y": 179.19621,
+        "heading": 3.14888,
+        "steering": 0.02147,
+        "vx": -106.94124,
+        "vy": 6.26667,
+        "speed": 107.1247,
+        "longitudinalSpeed": 106.89271,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 5305.50915,
+        "snow": {
+          "yaw": 0.71193,
+          "wheel": 0.05026,
+          "loss": 0.02542,
+          "vz": -0.06667,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 2.04826,
+        "pitch": 0.03579,
+        "hitCar": false
+      },
+      "seconds": 0.33333,
+      "distance": 35.45926,
+      "end": 5333.88044,
+      "landing": {
+        "speed": 107.1247,
+        "drift": 13.0932,
+        "lateral": -24.26757,
+        "yaw": -37.10232,
+        "wheel": -22.15905,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 1870,
+      "start": 5297.04658,
+      "height": 2.00218,
+      "seconds": 0.33333,
+      "distance": 35.26822,
+      "end": 5332.31481,
+      "landing": {
+        "speed": 106.43725,
+        "drift": 31.68113,
+        "lateral": -55.89994,
+        "yaw": 34.63119,
+        "wheel": -31.23266,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 1876,
+      "start": 5299.13384,
+      "height": 2.11089,
+      "seconds": 0.33333,
+      "distance": 35.57385,
+      "end": 5334.70769,
+      "landing": {
+        "speed": 109.64496,
+        "drift": 25.74235,
+        "lateral": -47.62155,
+        "yaw": 15.75907,
+        "wheel": -33.23155,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 1890,
+      "start": 5297.14695,
+      "height": 1.93623,
+      "seconds": 0.33333,
+      "distance": 35.68229,
+      "end": 5332.82924,
+      "landing": {
+        "speed": 107.30906,
+        "drift": 15.87579,
+        "lateral": -29.35469,
+        "yaw": -38.05758,
+        "wheel": -25.10498,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 1902,
+      "start": 5295.92214,
+      "height": 1.78754,
+      "seconds": 0.33333,
+      "distance": 35.9827,
+      "end": 5331.90484,
+      "landing": {
+        "speed": 107.94482,
+        "drift": -0.45369,
+        "lateral": 0.85474,
+        "yaw": -1.06546,
+        "wheel": -0.06727,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 1921,
+      "start": 5903.19034,
+      "height": 1.19565,
+      "seconds": 0.3,
+      "distance": 32.42848,
+      "end": 5935.61882,
+      "landing": {
+        "speed": 108.24383,
+        "drift": 0.63905,
+        "lateral": -1.20727,
+        "yaw": 12.86492,
+        "wheel": 1.12117,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 1941,
+      "start": 5295.17889,
+      "height": 1.82134,
+      "seconds": 0.33333,
+      "distance": 35.5803,
+      "end": 5330.7592,
+      "landing": {
+        "speed": 106.74497,
+        "drift": 1.53992,
+        "lateral": -2.8686,
+        "yaw": 4.79918,
+        "wheel": 0.31278,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 1948,
+      "start": 5904.79207,
+      "height": 1.19904,
+      "seconds": 0.26667,
+      "distance": 28.6153,
+      "end": 5933.40737,
+      "landing": {
+        "speed": 107.46904,
+        "drift": 0.74841,
+        "lateral": -1.40374,
+        "yaw": 7.6108,
+        "wheel": 1.01184,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 1963,
+      "start": 5296.01467,
+      "height": 1.69812,
+      "seconds": 0.3,
+      "distance": 31.97965,
+      "end": 5327.99432,
+      "landing": {
+        "speed": 106.70086,
+        "drift": -4.16067,
+        "lateral": 7.74153,
+        "yaw": -11.29101,
+        "wheel": 0.62125,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 1988,
+      "start": 5904.63574,
+      "height": 1.18808,
+      "seconds": 0.26667,
+      "distance": 28.8095,
+      "end": 5933.44524,
+      "landing": {
+        "speed": 108.19791,
+        "drift": 0.75745,
+        "lateral": -1.43033,
+        "yaw": 7.68985,
+        "wheel": 1.01501,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 2023,
+      "start": 5904.01945,
+      "height": 1.20009,
+      "seconds": 0.26667,
+      "distance": 28.66291,
+      "end": 5932.68236,
+      "landing": {
+        "speed": 107.64552,
+        "drift": 0.8382,
+        "lateral": -1.57473,
+        "yaw": 2.95836,
+        "wheel": 0.22906,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 2033,
+      "start": 5904.36367,
+      "height": 1.18704,
+      "pose": {
+        "x": 164.22384,
+        "y": 279.36296,
+        "heading": 3.07844,
+        "steering": 0.00612,
+        "vx": -109.02053,
+        "vy": 7.37182,
+        "speed": 109.26948,
+        "longitudinalSpeed": 109.26844,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 5911.64439,
+        "snow": {
+          "yaw": 0.05232,
+          "wheel": 0.00399,
+          "loss": 0,
+          "vz": 0.13354,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 1.18704,
+        "pitch": 0.02928,
+        "hitCar": false
+      },
+      "seconds": 0.26667,
+      "distance": 29.09507,
+      "end": 5933.45874,
+      "landing": {
+        "speed": 109.2103,
+        "drift": 0.75723,
+        "lateral": -1.4433,
+        "yaw": 7.73739,
+        "wheel": 1.00468,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 2042,
+      "start": 5904.51125,
+      "height": 1.12539,
+      "seconds": 0.26667,
+      "distance": 28.35746,
+      "end": 5932.86871,
+      "landing": {
+        "speed": 106.43865,
+        "drift": 0.2882,
+        "lateral": -0.53539,
+        "yaw": -1.94646,
+        "wheel": -0.44479,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 2060,
+      "start": 5904.64298,
+      "height": 1.1911,
+      "seconds": 0.26667,
+      "distance": 28.54323,
+      "end": 5933.18622,
+      "landing": {
+        "speed": 107.19845,
+        "drift": 0.73794,
+        "lateral": -1.38062,
+        "yaw": 7.53412,
+        "wheel": 1.00526,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 2065,
+      "start": 6361.8517,
+      "height": 1.47707,
+      "seconds": 0.3,
+      "distance": 32.47118,
+      "end": 6394.32288,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -2.26629,
+        "lateral": 4.28038,
+        "yaw": -7.55423,
+        "wheel": -0.54598,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 2068,
+      "start": 5903.43342,
+      "height": 1.19186,
+      "seconds": 0.3,
+      "distance": 32.98287,
+      "end": 5936.41629,
+      "landing": {
+        "speed": 110.2319,
+        "drift": 0.65487,
+        "lateral": -1.25988,
+        "yaw": 13.58571,
+        "wheel": 1.1644,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 2091,
+      "start": 6362.25644,
+      "height": 1.47673,
+      "seconds": 0.3,
+      "distance": 32.23124,
+      "end": 6394.48768,
+      "landing": {
+        "speed": 107.46904,
+        "drift": -2.20895,
+        "lateral": 4.14228,
+        "yaw": -9.21256,
+        "wheel": -0.74386,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 2112,
+      "start": 5903.94168,
+      "height": 1.19968,
+      "seconds": 0.26667,
+      "distance": 28.42137,
+      "end": 5932.36306,
+      "landing": {
+        "speed": 106.738,
+        "drift": 0.80719,
+        "lateral": -1.50368,
+        "yaw": 2.84889,
+        "wheel": 0.22292,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t12",
+      "player": false,
+      "tick": 2116,
+      "start": 5898.23733,
+      "height": 1.82789,
+      "seconds": 0.33333,
+      "distance": 35.683,
+      "end": 5933.92033,
+      "landing": {
+        "speed": 106.3154,
+        "drift": 0.65632,
+        "lateral": -1.2178,
+        "yaw": 7.66142,
+        "wheel": 1.09785,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 2132,
+      "start": 6363.93166,
+      "height": 1.48857,
+      "seconds": 0.3,
+      "distance": 32.4548,
+      "end": 6396.38646,
+      "landing": {
+        "speed": 108.19791,
+        "drift": -1.89181,
+        "lateral": 3.57186,
+        "yaw": -7.20566,
+        "wheel": -0.51161,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 2134,
+      "start": 5904.53518,
+      "height": 1.18452,
+      "seconds": 0.26667,
+      "distance": 28.40734,
+      "end": 5932.94252,
+      "landing": {
+        "speed": 106.68928,
+        "drift": 0.74475,
+        "lateral": -1.38674,
+        "yaw": 7.45877,
+        "wheel": 0.99464,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t10",
+      "player": false,
+      "tick": 2142,
+      "start": 5901.05223,
+      "height": 1.83897,
+      "seconds": 0.33333,
+      "distance": 36.02484,
+      "end": 5937.07708,
+      "landing": {
+        "speed": 106.86824,
+        "drift": 0.57566,
+        "lateral": -1.0737,
+        "yaw": 13.91634,
+        "wheel": 1.23896,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 2166,
+      "start": 6372.30689,
+      "height": 0.01145,
+      "seconds": 0.03333,
+      "distance": 3.54328,
+      "end": 6375.85017,
+      "landing": {
+        "speed": 107.64496,
+        "drift": -0.04319,
+        "lateral": 0.08114,
+        "yaw": -2.65614,
+        "wheel": -0.21529,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 2177,
+      "start": 6370.95867,
+      "height": 0.02476,
+      "pose": {
+        "x": 230.96994,
+        "y": 122.01399,
+        "heading": 6.29025,
+        "steering": -0.00278,
+        "vx": 110.17647,
+        "vy": 0.80871,
+        "speed": 110.17944,
+        "longitudinalSpeed": 110.17943,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 6370.95867,
+        "snow": {
+          "yaw": -0.03338,
+          "wheel": -0.00261,
+          "loss": 0.00017,
+          "vz": -0.65866,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 0.02476,
+        "pitch": 0.00133,
+        "hitCar": false
+      },
+      "seconds": 0.03333,
+      "distance": 3.62818,
+      "end": 6374.58685,
+      "landing": {
+        "speed": 110.21514,
+        "drift": -0.04018,
+        "lateral": 0.07728,
+        "yaw": -2.45834,
+        "wheel": -0.196,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 2185,
+      "start": 6370.8432,
+      "height": 0.02643,
+      "seconds": 0.03333,
+      "distance": 3.64816,
+      "end": 6374.49136,
+      "landing": {
+        "speed": 110.80081,
+        "drift": -0.06993,
+        "lateral": 0.13524,
+        "yaw": -2.74843,
+        "wheel": -0.23674,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 2192,
+      "start": 6371.08131,
+      "height": 0.02859,
+      "seconds": 0.03333,
+      "distance": 3.71652,
+      "end": 6374.79784,
+      "landing": {
+        "speed": 112.84028,
+        "drift": -0.0253,
+        "lateral": 0.04983,
+        "yaw": -1.70039,
+        "wheel": -0.14835,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 2203,
+      "start": 6371.93878,
+      "height": 0.03991,
+      "seconds": 0.03333,
+      "distance": 3.65725,
+      "end": 6375.59604,
+      "landing": {
+        "speed": 111.01195,
+        "drift": 0.19085,
+        "lateral": -0.36978,
+        "yaw": 3.10256,
+        "wheel": 0.11848,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 2210,
+      "start": 6365.16065,
+      "height": 1.5226,
+      "seconds": 0.3,
+      "distance": 32.37908,
+      "end": 6397.53973,
+      "landing": {
+        "speed": 107.93237,
+        "drift": -1.31827,
+        "lateral": 2.48311,
+        "yaw": 3.82563,
+        "wheel": 0.59376,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 2257,
+      "start": 6362.6859,
+      "height": 1.46732,
+      "seconds": 0.3,
+      "distance": 32.01787,
+      "end": 6394.70377,
+      "landing": {
+        "speed": 106.73996,
+        "drift": -2.21164,
+        "lateral": 4.11919,
+        "yaw": -7.75143,
+        "wheel": -0.51888,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t12",
+      "player": false,
+      "tick": 2312,
+      "start": 6361.49325,
+      "height": 1.46445,
+      "seconds": 0.3,
+      "distance": 31.91367,
+      "end": 6393.40692,
+      "landing": {
+        "speed": 106.40906,
+        "drift": -2.09426,
+        "lateral": 3.88857,
+        "yaw": -6.792,
+        "wheel": -0.51454,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 2318,
+      "start": 7282.45895,
+      "height": 1.79078,
+      "seconds": 0.3,
+      "distance": 32.51271,
+      "end": 7314.97166,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -2.75084,
+        "lateral": 5.19492,
+        "yaw": -8.46392,
+        "wheel": -0.60327,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 2345,
+      "start": 7279.95011,
+      "height": 1.76352,
+      "seconds": 0.33333,
+      "distance": 35.86171,
+      "end": 7315.81181,
+      "landing": {
+        "speed": 107.46904,
+        "drift": -2.29538,
+        "lateral": 4.30427,
+        "yaw": -7.03757,
+        "wheel": -0.40696,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 2384,
+      "start": 7280.54584,
+      "height": 1.79702,
+      "seconds": 0.33333,
+      "distance": 36.10554,
+      "end": 7316.65137,
+      "landing": {
+        "speed": 108.19791,
+        "drift": -2.28422,
+        "lateral": 4.3124,
+        "yaw": -6.96498,
+        "wheel": -0.39936,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 2421,
+      "start": 7279.85983,
+      "height": 1.75723,
+      "seconds": 0.33333,
+      "distance": 35.92261,
+      "end": 7315.78244,
+      "landing": {
+        "speed": 107.6527,
+        "drift": -2.29583,
+        "lateral": 4.31246,
+        "yaw": -7.11091,
+        "wheel": -0.41397,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 2450,
+      "start": 7688.91662,
+      "height": 1.92513,
+      "seconds": 0.33333,
+      "distance": 36.09908,
+      "end": 7725.0157,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -6.0728,
+        "lateral": 11.45134,
+        "yaw": -0.97884,
+        "wheel": 5.71355,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 2478,
+      "start": 7279.22313,
+      "height": 1.78329,
+      "seconds": 0.33333,
+      "distance": 36.05134,
+      "end": 7315.27447,
+      "landing": {
+        "speed": 107.94519,
+        "drift": 0.35429,
+        "lateral": -0.66748,
+        "yaw": 5.5456,
+        "wheel": 0.80692,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 2483,
+      "start": 7689.70421,
+      "height": 1.98645,
+      "seconds": 0.33333,
+      "distance": 35.7562,
+      "end": 7725.46041,
+      "landing": {
+        "speed": 107.46904,
+        "drift": -3.81541,
+        "lateral": 7.15123,
+        "yaw": -14.62389,
+        "wheel": -0.46615,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 2516,
+      "start": 7692.99646,
+      "height": 0.19344,
+      "seconds": 0.1,
+      "distance": 10.93443,
+      "end": 7703.93088,
+      "landing": {
+        "speed": 108.19791,
+        "drift": -10.83073,
+        "lateral": 20.33127,
+        "yaw": -4.26224,
+        "wheel": 12.31883,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 2520,
+      "start": 7282.20238,
+      "height": 1.8052,
+      "pose": {
+        "x": 198.95646,
+        "y": 627.04911,
+        "heading": 9.45314,
+        "steering": -0.01948,
+        "vx": -106.98081,
+        "vy": -5.55041,
+        "speed": 107.1247,
+        "longitudinalSpeed": 107.09517,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 7289.36352,
+        "snow": {
+          "yaw": -0.25459,
+          "wheel": -0.0188,
+          "loss": 0.01231,
+          "vz": -0.06667,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 1.8052,
+        "pitch": 0.03452,
+        "hitCar": false
+      },
+      "seconds": 0.3,
+      "distance": 32.12837,
+      "end": 7314.33074,
+      "landing": {
+        "speed": 107.1247,
+        "drift": -4.74878,
+        "lateral": 8.86853,
+        "yaw": -14.58682,
+        "wheel": -1.07729,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 2526,
+      "start": 7281.11406,
+      "height": 1.47095,
+      "seconds": 0.3,
+      "distance": 31.07986,
+      "end": 7312.19392,
+      "landing": {
+        "speed": 105.5894,
+        "drift": -0.72491,
+        "lateral": 1.3359,
+        "yaw": -1.04434,
+        "wheel": -0.01563,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 2532,
+      "start": 7273.48131,
+      "height": 0.51844,
+      "seconds": 0.2,
+      "distance": 21.74306,
+      "end": 7295.22437,
+      "landing": {
+        "speed": 107.24887,
+        "drift": -5.82067,
+        "lateral": 10.87667,
+        "yaw": -26.76123,
+        "wheel": -1.94233,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 2541,
+      "start": 7278.43272,
+      "height": 1.49014,
+      "seconds": 0.33333,
+      "distance": 35.6678,
+      "end": 7314.10052,
+      "landing": {
+        "speed": 108.50448,
+        "drift": -2.1179,
+        "lateral": 4.00988,
+        "yaw": -15.49018,
+        "wheel": -1.20296,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 2549,
+      "start": 7280.30634,
+      "height": 1.40157,
+      "seconds": 0.3,
+      "distance": 31.50462,
+      "end": 7311.81096,
+      "landing": {
+        "speed": 106.69316,
+        "drift": -3.41537,
+        "lateral": 6.35615,
+        "yaw": -10.42372,
+        "wheel": -0.16364,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 2558,
+      "start": 7280.64607,
+      "height": 1.52207,
+      "seconds": 0.3,
+      "distance": 31.53372,
+      "end": 7312.17979,
+      "landing": {
+        "speed": 106.62497,
+        "drift": -1.04675,
+        "lateral": 1.94785,
+        "yaw": -6.23028,
+        "wheel": -0.70431,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 2559,
+      "start": 7689.97298,
+      "height": 1.99604,
+      "seconds": 0.33333,
+      "distance": 35.82022,
+      "end": 7725.7932,
+      "landing": {
+        "speed": 107.65939,
+        "drift": -4.67892,
+        "lateral": 8.78197,
+        "yaw": -15.42899,
+        "wheel": 0.58217,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t10",
+      "player": false,
+      "tick": 2593,
+      "start": 7280.4124,
+      "height": 1.79134,
+      "seconds": 0.33333,
+      "distance": 35.70615,
+      "end": 7316.11856,
+      "landing": {
+        "speed": 106.99916,
+        "drift": -2.27983,
+        "lateral": 4.25644,
+        "yaw": -6.86309,
+        "wheel": -0.3949,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 2612,
+      "start": 7690.52941,
+      "height": 1.94448,
+      "seconds": 0.33333,
+      "distance": 35.9914,
+      "end": 7726.52081,
+      "landing": {
+        "speed": 107.95699,
+        "drift": -2.35943,
+        "lateral": 4.44438,
+        "yaw": 11.20201,
+        "wheel": 1.24051,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t12",
+      "player": false,
+      "tick": 2615,
+      "start": 7280.6286,
+      "height": 1.80383,
+      "seconds": 0.33333,
+      "distance": 35.46943,
+      "end": 7316.09802,
+      "landing": {
+        "speed": 106.47171,
+        "drift": -4.01131,
+        "lateral": 7.44806,
+        "yaw": -13.44301,
+        "wheel": 0.06181,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 2656,
+      "start": 7694.20988,
+      "height": 0.09228,
+      "pose": {
+        "x": 134.11557,
+        "y": 491.48208,
+        "heading": 12.3389,
+        "steering": 0.01211,
+        "vx": 104.43128,
+        "vy": -23.87065,
+        "speed": 107.1247,
+        "longitudinalSpeed": 107.12429,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 7694.20988,
+        "snow": {
+          "yaw": 0.13571,
+          "wheel": 0.01211,
+          "loss": 0.08763,
+          "vz": 0.89945,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 0.09228,
+        "pitch": 0.00851,
+        "hitCar": false
+      },
+      "seconds": 0.1,
+      "distance": 10.98306,
+      "end": 7705.19294,
+      "landing": {
+        "speed": 107.1247,
+        "drift": 0.3504,
+        "lateral": -0.65513,
+        "yaw": 19.47022,
+        "wheel": 1.66582,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 2660,
+      "start": 7690.20378,
+      "height": 2.14995,
+      "seconds": 0.36667,
+      "distance": 37.36229,
+      "end": 7727.56606,
+      "landing": {
+        "speed": 106.69304,
+        "drift": 4.6508,
+        "lateral": -8.65095,
+        "yaw": 40.22427,
+        "wheel": 4.40261,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 2666,
+      "start": 7691.40155,
+      "height": 1.80974,
+      "seconds": 0.3,
+      "distance": 31.57169,
+      "end": 7722.97324,
+      "landing": {
+        "speed": 107.26131,
+        "drift": -3.6751,
+        "lateral": 6.8753,
+        "yaw": 10.41968,
+        "wheel": 6.59861,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 2694,
+      "start": 7690.65592,
+      "height": 1.96482,
+      "seconds": 0.33333,
+      "distance": 35.51984,
+      "end": 7726.17576,
+      "landing": {
+        "speed": 106.56379,
+        "drift": -4.12684,
+        "lateral": 7.66883,
+        "yaw": -4.76316,
+        "wheel": 1.12498,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 2715,
+      "start": 7693.42949,
+      "height": 0.18663,
+      "seconds": 0.1,
+      "distance": 10.79864,
+      "end": 7704.22813,
+      "landing": {
+        "speed": 106.71425,
+        "drift": 1.11863,
+        "lateral": -2.08334,
+        "yaw": 13.20788,
+        "wheel": 1.07273,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 2723,
+      "start": 7690.6075,
+      "height": 2.13056,
+      "seconds": 0.36667,
+      "distance": 39.72907,
+      "end": 7730.33657,
+      "landing": {
+        "speed": 108.61193,
+        "drift": 9.35719,
+        "lateral": -17.65908,
+        "yaw": -25.38293,
+        "wheel": -12.94075,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t10",
+      "player": false,
+      "tick": 2731,
+      "start": 7692.4836,
+      "height": 0.17797,
+      "seconds": 0.1,
+      "distance": 10.81693,
+      "end": 7703.30053,
+      "landing": {
+        "speed": 106.87913,
+        "drift": 1.14951,
+        "lateral": -2.14415,
+        "yaw": 11.46779,
+        "wheel": 0.86174,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t12",
+      "player": false,
+      "tick": 2748,
+      "start": 7691.50614,
+      "height": 2.00131,
+      "seconds": 0.33333,
+      "distance": 35.48452,
+      "end": 7726.99066,
+      "landing": {
+        "speed": 106.49077,
+        "drift": 0.08744,
+        "lateral": -0.16252,
+        "yaw": 4.32292,
+        "wheel": 0.38912,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 3005,
+      "start": 9472.5,
+      "height": 1.81794,
+      "seconds": 0.3,
+      "distance": 32.45936,
+      "end": 9504.95936,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -0.54729,
+        "lateral": 1.03394,
+        "yaw": -1.68485,
+        "wheel": -0.15103,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 3045,
+      "start": 9470.48938,
+      "height": 1.72837,
+      "seconds": 0.33333,
+      "distance": 35.80969,
+      "end": 9506.29907,
+      "landing": {
+        "speed": 107.46904,
+        "drift": -2.71861,
+        "lateral": 5.09736,
+        "yaw": -6.30854,
+        "wheel": -0.15718,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 3080,
+      "start": 9470.87004,
+      "height": 1.86444,
+      "seconds": 0.33333,
+      "distance": 36.05972,
+      "end": 9506.92977,
+      "landing": {
+        "speed": 108.19791,
+        "drift": 0.64826,
+        "lateral": -1.22416,
+        "yaw": -5.37582,
+        "wheel": -1.11613,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 3117,
+      "start": 9470.14625,
+      "height": 1.71581,
+      "seconds": 0.33333,
+      "distance": 35.8761,
+      "end": 9506.02235,
+      "landing": {
+        "speed": 107.66319,
+        "drift": -2.32014,
+        "lateral": 4.35852,
+        "yaw": -6.37429,
+        "wheel": -0.3246,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 3169,
+      "start": 9471.71638,
+      "height": 1.85692,
+      "seconds": 0.33333,
+      "distance": 35.985,
+      "end": 9507.70138,
+      "landing": {
+        "speed": 107.96641,
+        "drift": 0.55655,
+        "lateral": -1.04873,
+        "yaw": -8.84222,
+        "wheel": -1.0333,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 3173,
+      "start": 10078.95942,
+      "height": 1.18875,
+      "seconds": 0.3,
+      "distance": 32.42852,
+      "end": 10111.38794,
+      "landing": {
+        "speed": 108.24383,
+        "drift": 0.63076,
+        "lateral": -1.19162,
+        "yaw": 12.77548,
+        "wheel": 1.11373,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 3206,
+      "start": 9472.98831,
+      "height": 1.80627,
+      "seconds": 0.3,
+      "distance": 32.15864,
+      "end": 9505.14696,
+      "landing": {
+        "speed": 107.20404,
+        "drift": -0.90029,
+        "lateral": 1.68444,
+        "yaw": -2.76998,
+        "wheel": -0.20711,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 3215,
+      "start": 10079.78228,
+      "height": 1.19029,
+      "seconds": 0.26667,
+      "distance": 28.61595,
+      "end": 10108.39823,
+      "landing": {
+        "speed": 107.46904,
+        "drift": 0.82667,
+        "lateral": -1.55053,
+        "yaw": 2.91767,
+        "wheel": 0.22644,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 3222,
+      "start": 9469.63851,
+      "height": 1.73737,
+      "seconds": 0.33333,
+      "distance": 35.54766,
+      "end": 9505.18617,
+      "landing": {
+        "speed": 106.77199,
+        "drift": -3.72339,
+        "lateral": 6.93375,
+        "yaw": -12.73366,
+        "wheel": -0.20816,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 3247,
+      "start": 9472.0742,
+      "height": 1.68781,
+      "pose": {
+        "x": 759.71466,
+        "y": 173.53842,
+        "heading": 9.19378,
+        "steering": -0.00029,
+        "vx": -104.76239,
+        "vy": 22.37277,
+        "speed": 107.1247,
+        "longitudinalSpeed": 107.10196,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 9479.21161,
+        "snow": {
+          "yaw": -0.2182,
+          "wheel": -0.01395,
+          "loss": 0.01554,
+          "vz": -0.06667,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 1.68781,
+        "pitch": 0.03396,
+        "hitCar": false
+      },
+      "seconds": 0.3,
+      "distance": 32.12883,
+      "end": 9504.20303,
+      "landing": {
+        "speed": 107.1247,
+        "drift": -3.7426,
+        "lateral": 6.99248,
+        "yaw": 0.74708,
+        "wheel": 2.17036,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 3249,
+      "start": 10080.69588,
+      "height": 1.19271,
+      "seconds": 0.26667,
+      "distance": 28.80956,
+      "end": 10109.50544,
+      "landing": {
+        "speed": 108.19791,
+        "drift": 0.74936,
+        "lateral": -1.41505,
+        "yaw": 7.69184,
+        "wheel": 1.01833,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 3276,
+      "start": 9470.61731,
+      "height": 1.67752,
+      "seconds": 0.33333,
+      "distance": 36.15641,
+      "end": 9506.77371,
+      "landing": {
+        "speed": 108.53782,
+        "drift": -3.69162,
+        "lateral": 6.98835,
+        "yaw": -3.36118,
+        "wheel": 0.67456,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t10",
+      "player": false,
+      "tick": 3282,
+      "start": 9472.35058,
+      "height": 1.87979,
+      "seconds": 0.33333,
+      "distance": 35.79547,
+      "end": 9508.14605,
+      "landing": {
+        "speed": 106.98456,
+        "drift": 0.37586,
+        "lateral": -0.70181,
+        "yaw": 0.52469,
+        "wheel": -0.03078,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 3287,
+      "start": 10080.52308,
+      "height": 1.18313,
+      "seconds": 0.26667,
+      "distance": 28.66588,
+      "end": 10109.18896,
+      "landing": {
+        "speed": 107.65873,
+        "drift": 0.74328,
+        "lateral": -1.39658,
+        "yaw": 7.56478,
+        "wheel": 1.00417,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 3299,
+      "start": 9473.98081,
+      "height": 1.94732,
+      "seconds": 0.33333,
+      "distance": 35.71881,
+      "end": 9509.69961,
+      "landing": {
+        "speed": 106.83339,
+        "drift": -3.61734,
+        "lateral": 6.7404,
+        "yaw": -6.34699,
+        "wheel": 0.32963,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 3317,
+      "start": 10537.68808,
+      "height": 1.48096,
+      "seconds": 0.3,
+      "distance": 32.47083,
+      "end": 10570.15891,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -2.34294,
+        "lateral": 4.42507,
+        "yaw": -7.80971,
+        "wheel": -0.56404,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 3331,
+      "start": 9472.35227,
+      "height": 1.82441,
+      "seconds": 0.33333,
+      "distance": 34.94199,
+      "end": 9507.29426,
+      "landing": {
+        "speed": 105.61259,
+        "drift": 1.56372,
+        "lateral": -2.88204,
+        "yaw": 3.71678,
+        "wheel": 0.21925,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 3338,
+      "start": 10080.16585,
+      "height": 1.19339,
+      "seconds": 0.26667,
+      "distance": 28.74382,
+      "end": 10108.90966,
+      "landing": {
+        "speed": 107.94802,
+        "drift": 0.82911,
+        "lateral": -1.56203,
+        "yaw": 2.92628,
+        "wheel": 0.22608,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 3358,
+      "start": 10537.54191,
+      "height": 1.46443,
+      "seconds": 0.3,
+      "distance": 32.23189,
+      "end": 10569.7738,
+      "landing": {
+        "speed": 107.46904,
+        "drift": -2.54472,
+        "lateral": 4.77153,
+        "yaw": -8.48233,
+        "wheel": -0.62815,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 3376,
+      "start": 10080.78608,
+      "height": 1.19971,
+      "seconds": 0.26667,
+      "distance": 28.54335,
+      "end": 10109.32944,
+      "landing": {
+        "speed": 107.19907,
+        "drift": 0.74775,
+        "lateral": -1.39898,
+        "yaw": 7.58273,
+        "wheel": 1.00986,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 3393,
+      "start": 10539.97143,
+      "height": 1.49121,
+      "seconds": 0.3,
+      "distance": 32.45484,
+      "end": 10572.42627,
+      "landing": {
+        "speed": 108.19791,
+        "drift": -1.89628,
+        "lateral": 3.58031,
+        "yaw": -7.19179,
+        "wheel": -0.50919,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 3393,
+      "start": 10078.28863,
+      "height": 1.18668,
+      "seconds": 0.3,
+      "distance": 31.97292,
+      "end": 10110.26156,
+      "landing": {
+        "speed": 106.72172,
+        "drift": 0.67906,
+        "lateral": -1.26481,
+        "yaw": 10.55712,
+        "wheel": 1.0613,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 3417,
+      "start": 10079.43334,
+      "height": 1.17113,
+      "pose": {
+        "x": 165.28638,
+        "y": 279.29059,
+        "heading": 9.36087,
+        "steering": 0.00586,
+        "vx": -106.87764,
+        "vy": 7.27127,
+        "speed": 107.1247,
+        "longitudinalSpeed": 107.12383,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 10086.57111,
+        "snow": {
+          "yaw": 0.04822,
+          "wheel": 0.00377,
+          "loss": 0,
+          "vz": 0.48889,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 1.17113,
+        "pitch": 0.03235,
+        "hitCar": false
+      },
+      "seconds": 0.26667,
+      "distance": 28.52452,
+      "end": 10107.95785,
+      "landing": {
+        "speed": 107.1247,
+        "drift": 0.78273,
+        "lateral": -1.46341,
+        "yaw": 2.76258,
+        "wheel": 0.2158,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 3430,
+      "start": 10538.60575,
+      "height": 1.46114,
+      "seconds": 0.3,
+      "distance": 32.28574,
+      "end": 10570.89149,
+      "landing": {
+        "speed": 107.65785,
+        "drift": -2.51625,
+        "lateral": 4.72647,
+        "yaw": -9.61802,
+        "wheel": -0.66101,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 3444,
+      "start": 10078.74178,
+      "height": 1.17555,
+      "seconds": 0.3,
+      "distance": 32.51917,
+      "end": 10111.26095,
+      "landing": {
+        "speed": 108.5461,
+        "drift": 0.62444,
+        "lateral": -1.18297,
+        "yaw": 12.76443,
+        "wheel": 1.11023,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t10",
+      "player": false,
+      "tick": 3452,
+      "start": 10078.89306,
+      "height": 1.06135,
+      "seconds": 0.26667,
+      "distance": 28.98457,
+      "end": 10107.87764,
+      "landing": {
+        "speed": 108.91754,
+        "drift": 3.82183,
+        "lateral": -7.2598,
+        "yaw": 13.89647,
+        "wheel": 0.99016,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 3470,
+      "start": 10081.0808,
+      "height": 1.0659,
+      "seconds": 0.26667,
+      "distance": 28.43167,
+      "end": 10109.51247,
+      "landing": {
+        "speed": 106.78436,
+        "drift": 2.49005,
+        "lateral": -4.63935,
+        "yaw": 5.2688,
+        "wheel": 0.17622,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t12",
+      "player": false,
+      "tick": 3474,
+      "start": 10076.73309,
+      "height": 1.82097,
+      "seconds": 0.3,
+      "distance": 32.16824,
+      "end": 10108.90134,
+      "landing": {
+        "speed": 106.41085,
+        "drift": 0.70617,
+        "lateral": -1.31148,
+        "yaw": 2.17283,
+        "wheel": 0.16796,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 3481,
+      "start": 10539.27602,
+      "height": 1.47757,
+      "seconds": 0.3,
+      "distance": 32.37589,
+      "end": 10571.65192,
+      "landing": {
+        "speed": 107.94969,
+        "drift": -2.14074,
+        "lateral": 4.03238,
+        "yaw": -9.68159,
+        "wheel": -0.71299,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 3502,
+      "start": 10080.40184,
+      "height": 1.17837,
+      "seconds": 0.26667,
+      "distance": 28.41939,
+      "end": 10108.82123,
+      "landing": {
+        "speed": 106.73277,
+        "drift": 0.7217,
+        "lateral": -1.34438,
+        "yaw": 7.39129,
+        "wheel": 0.99133,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 3519,
+      "start": 10537.81145,
+      "height": 1.82488,
+      "seconds": 0.33333,
+      "distance": 35.7711,
+      "end": 10573.58255,
+      "landing": {
+        "speed": 107.19898,
+        "drift": 12.70371,
+        "lateral": -23.57405,
+        "yaw": -6.4209,
+        "wheel": -20.78207,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 3539,
+      "start": 10539.77318,
+      "height": 1.47428,
+      "seconds": 0.3,
+      "distance": 32.00432,
+      "end": 10571.7775,
+      "landing": {
+        "speed": 106.70204,
+        "drift": -2.18466,
+        "lateral": 4.06751,
+        "yaw": -7.53206,
+        "wheel": -0.48222,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 3561,
+      "start": 10539.31549,
+      "height": 1.46794,
+      "pose": {
+        "x": 230.46723,
+        "y": 114.04236,
+        "heading": 12.56956,
+        "steering": -0.01157,
+        "vx": 107.11066,
+        "vy": 1.73436,
+        "speed": 107.1247,
+        "longitudinalSpeed": 107.11564,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 10546.45792,
+        "snow": {
+          "yaw": -0.15604,
+          "wheel": -0.01147,
+          "loss": 0.00009,
+          "vz": 0.208,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 1.46794,
+        "pitch": 0.03217,
+        "hitCar": false
+      },
+      "seconds": 0.3,
+      "distance": 32.13046,
+      "end": 10571.44595,
+      "landing": {
+        "speed": 107.1247,
+        "drift": -2.30937,
+        "lateral": 4.3166,
+        "yaw": -8.79194,
+        "wheel": -0.56971,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 3570,
+      "start": 11458.29501,
+      "height": 1.80458,
+      "seconds": 0.3,
+      "distance": 32.51282,
+      "end": 11490.80783,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -2.74779,
+        "lateral": 5.18916,
+        "yaw": -8.45454,
+        "wheel": -0.60229,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 3585,
+      "start": 10540.32753,
+      "height": 1.48306,
+      "seconds": 0.3,
+      "distance": 32.55551,
+      "end": 10572.88304,
+      "landing": {
+        "speed": 108.54523,
+        "drift": -1.86418,
+        "lateral": 3.53102,
+        "yaw": -8.92177,
+        "wheel": -0.65392,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t10",
+      "player": false,
+      "tick": 3594,
+      "start": 10538.06888,
+      "height": 1.85985,
+      "seconds": 0.33333,
+      "distance": 35.71625,
+      "end": 10573.78513,
+      "landing": {
+        "speed": 107.01853,
+        "drift": 14.4179,
+        "lateral": -26.64681,
+        "yaw": -4.55049,
+        "wheel": -23.18308,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 3612,
+      "start": 11455.23202,
+      "height": 1.78004,
+      "seconds": 0.33333,
+      "distance": 35.86247,
+      "end": 11491.09448,
+      "landing": {
+        "speed": 107.46904,
+        "drift": -2.46264,
+        "lateral": 4.61773,
+        "yaw": -7.42255,
+        "wheel": -0.36444,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 3614,
+      "start": 10539.29079,
+      "height": 1.45225,
+      "seconds": 0.3,
+      "distance": 32.017,
+      "end": 10571.30779,
+      "landing": {
+        "speed": 106.76163,
+        "drift": -2.11576,
+        "lateral": 3.94148,
+        "yaw": -10.34218,
+        "wheel": -0.75121,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 3644,
+      "start": 10539.17139,
+      "height": 1.51993,
+      "seconds": 0.3,
+      "distance": 32.02248,
+      "end": 10571.19387,
+      "landing": {
+        "speed": 106.75059,
+        "drift": -0.9157,
+        "lateral": 1.70601,
+        "yaw": -5.40168,
+        "wheel": -0.60674,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 3645,
+      "start": 11456.58597,
+      "height": 1.7919,
+      "seconds": 0.33333,
+      "distance": 36.1056,
+      "end": 11492.69157,
+      "landing": {
+        "speed": 108.19791,
+        "drift": -2.28365,
+        "lateral": 4.31133,
+        "yaw": -6.9567,
+        "wheel": -0.39864,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t12",
+      "player": false,
+      "tick": 3673,
+      "start": 10536.67511,
+      "height": 1.46954,
+      "seconds": 0.33333,
+      "distance": 35.49538,
+      "end": 10572.17049,
+      "landing": {
+        "speed": 106.51934,
+        "drift": -1.68663,
+        "lateral": 3.13519,
+        "yaw": -10.42521,
+        "wheel": -0.82808,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 3684,
+      "start": 11457.88404,
+      "height": 1.78217,
+      "seconds": 0.3,
+      "distance": 32.33682,
+      "end": 11490.22086,
+      "landing": {
+        "speed": 107.65954,
+        "drift": -2.75064,
+        "lateral": 5.16651,
+        "yaw": -8.46334,
+        "wheel": -0.60686,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t03",
+      "player": false,
+      "tick": 3702,
+      "start": 11864.82067,
+      "height": 1.93036,
+      "seconds": 0.33333,
+      "distance": 36.09892,
+      "end": 11900.9196,
+      "landing": {
+        "speed": 108.24383,
+        "drift": -6.10081,
+        "lateral": 11.50395,
+        "yaw": -1.1144,
+        "wheel": 5.74969,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 3734,
+      "start": 11457.44962,
+      "height": 1.80131,
+      "seconds": 0.33333,
+      "distance": 36.02443,
+      "end": 11493.47405,
+      "landing": {
+        "speed": 107.95469,
+        "drift": -2.11376,
+        "lateral": 3.98178,
+        "yaw": -6.6298,
+        "wheel": -0.42159,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t05",
+      "player": false,
+      "tick": 3746,
+      "start": 11863.74636,
+      "height": 1.93137,
+      "seconds": 0.33333,
+      "distance": 35.8283,
+      "end": 11899.57467,
+      "landing": {
+        "speed": 107.46904,
+        "drift": -3.01798,
+        "lateral": 5.65817,
+        "yaw": -9.03167,
+        "wheel": -0.58846,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 3774,
+      "start": 11456.81606,
+      "height": 1.76921,
+      "seconds": 0.33333,
+      "distance": 35.77177,
+      "end": 11492.58783,
+      "landing": {
+        "speed": 107.19968,
+        "drift": -2.12743,
+        "lateral": 3.97948,
+        "yaw": -6.74444,
+        "wheel": -0.4326,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t02",
+      "player": false,
+      "tick": 3782,
+      "start": 11865.8008,
+      "height": 1.98568,
+      "seconds": 0.33333,
+      "distance": 36.00346,
+      "end": 11901.80425,
+      "landing": {
+        "speed": 108.19791,
+        "drift": -4.4693,
+        "lateral": 8.43131,
+        "yaw": -14.96604,
+        "wheel": 0.35085,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 3795,
+      "start": 11458.18151,
+      "height": 1.79914,
+      "seconds": 0.3,
+      "distance": 32.05135,
+      "end": 11490.23286,
+      "landing": {
+        "speed": 106.70455,
+        "drift": -2.62869,
+        "lateral": 4.89381,
+        "yaw": -8.08812,
+        "wheel": -0.58611,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t08",
+      "player": false,
+      "tick": 3817,
+      "start": 11870.75285,
+      "height": 0.18722,
+      "seconds": 0.1,
+      "distance": 11.03088,
+      "end": 11881.78373,
+      "landing": {
+        "speed": 107.65718,
+        "drift": -8.03169,
+        "lateral": 15.04195,
+        "yaw": 12.38877,
+        "wheel": 8.66315,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 3816,
+      "start": 11457.72862,
+      "height": 1.77222,
+      "pose": {
+        "x": 199.40809,
+        "y": 627.38188,
+        "heading": 15.72242,
+        "steering": -0.00951,
+        "vx": -107.08365,
+        "vy": -2.96532,
+        "speed": 107.1247,
+        "longitudinalSpeed": 107.11532,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 11464.89803,
+        "snow": {
+          "yaw": -0.14431,
+          "wheel": -0.01043,
+          "loss": 0.00008,
+          "vz": -0.06667,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 1.77222,
+        "pitch": 0.0348,
+        "hitCar": false
+      },
+      "seconds": 0.3,
+      "distance": 32.17583,
+      "end": 11489.90446,
+      "landing": {
+        "speed": 107.1247,
+        "drift": -2.68723,
+        "lateral": 5.02242,
+        "yaw": -8.26826,
+        "wheel": -0.59765,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 3850,
+      "start": 11456.85422,
+      "height": 1.46443,
+      "seconds": 0.3,
+      "distance": 32.01158,
+      "end": 11488.8658,
+      "landing": {
+        "speed": 108.54868,
+        "drift": -3.61571,
+        "lateral": 6.84553,
+        "yaw": -19.45358,
+        "wheel": -0.92317,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t10",
+      "player": false,
+      "tick": 3855,
+      "start": 11456.2685,
+      "height": 1.48692,
+      "seconds": 0.3,
+      "distance": 31.54889,
+      "end": 11487.81739,
+      "landing": {
+        "speed": 106.92597,
+        "drift": -2.51789,
+        "lateral": 4.6974,
+        "yaw": -18.64096,
+        "wheel": -1.5666,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t04",
+      "player": false,
+      "tick": 3867,
+      "start": 11864.05902,
+      "height": 1.9528,
+      "seconds": 0.33333,
+      "distance": 35.99077,
+      "end": 11900.04979,
+      "landing": {
+        "speed": 107.95996,
+        "drift": -2.79947,
+        "lateral": 5.27282,
+        "yaw": -8.37783,
+        "wheel": -0.5423,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 3902,
+      "start": 11456.10008,
+      "height": 1.77527,
+      "seconds": 0.33333,
+      "distance": 35.6538,
+      "end": 11491.75389,
+      "landing": {
+        "speed": 106.84137,
+        "drift": -2.3216,
+        "lateral": 4.32798,
+        "yaw": -6.58044,
+        "wheel": -0.35133,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t11",
+      "player": false,
+      "tick": 3913,
+      "start": 11870.43857,
+      "height": 0.16903,
+      "seconds": 0.1,
+      "distance": 11.017,
+      "end": 11881.45557,
+      "landing": {
+        "speed": 107.20114,
+        "drift": -1.92468,
+        "lateral": 3.60043,
+        "yaw": -40.41182,
+        "wheel": -3.18263,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 3914,
+      "start": 11456.86615,
+      "height": 1.72943,
+      "seconds": 0.33333,
+      "distance": 35.63041,
+      "end": 11492.49656,
+      "landing": {
+        "speed": 106.6696,
+        "drift": 0.37527,
+        "lateral": -0.69864,
+        "yaw": -8.75295,
+        "wheel": -0.83269,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t07",
+      "player": false,
+      "tick": 3931,
+      "start": 11871.06529,
+      "height": 0.0444,
+      "seconds": 0.06667,
+      "distance": 7.24475,
+      "end": 11878.31004,
+      "landing": {
+        "speed": 106.70598,
+        "drift": -0.37657,
+        "lateral": 0.7013,
+        "yaw": -12.7295,
+        "wheel": -1.22566,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t12",
+      "player": false,
+      "tick": 3930,
+      "start": 11456.98921,
+      "height": 1.78203,
+      "seconds": 0.33333,
+      "distance": 35.59161,
+      "end": 11492.58081,
+      "landing": {
+        "speed": 106.66595,
+        "drift": -2.15892,
+        "lateral": 4.01826,
+        "yaw": -6.18468,
+        "wheel": -0.37744,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t13",
+      "player": true,
+      "tick": 3949,
+      "start": 11868.85945,
+      "height": 0.195,
+      "pose": {
+        "x": 136.16092,
+        "y": 490.209,
+        "heading": 18.48395,
+        "steering": -0.00087,
+        "vx": 104.29442,
+        "vy": -24.46167,
+        "speed": 107.1247,
+        "longitudinalSpeed": 106.14679,
+        "reverseHold": 0,
+        "offroad": false,
+        "hitWall": false,
+        "understeer": 0,
+        "s": 11872.54867,
+        "snow": {
+          "yaw": 0.10548,
+          "wheel": 0.14139,
+          "loss": 0.35421,
+          "vz": -0.35856,
+          "air": true,
+          "landing": 0
+        },
+        "elevation": 0.195,
+        "pitch": 0.01014,
+        "hitCar": false
+      },
+      "seconds": 0.13333,
+      "distance": 14.49738,
+      "end": 11883.35683,
+      "landing": {
+        "speed": 107.1247,
+        "drift": -6.45376,
+        "lateral": 12.04095,
+        "yaw": 13.09234,
+        "wheel": 5.50074,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t01",
+      "player": false,
+      "tick": 3979,
+      "start": 11868.2599,
+      "height": 2.13342,
+      "seconds": 0.33333,
+      "distance": 35.77465,
+      "end": 11904.03455,
+      "landing": {
+        "speed": 108.61798,
+        "drift": -9.42591,
+        "lateral": 17.78859,
+        "yaw": -25.0952,
+        "wheel": 9.40996,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t10",
+      "player": false,
+      "tick": 4019,
+      "start": 11854.71477,
+      "height": 0.62417,
+      "seconds": 0.23333,
+      "distance": 24.52417,
+      "end": 11879.23894,
+      "landing": {
+        "speed": 107.0092,
+        "drift": -2.91807,
+        "lateral": 5.44762,
+        "yaw": -27.42129,
+        "wheel": -2.89896,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t09",
+      "player": false,
+      "tick": 4036,
+      "start": 11872.75258,
+      "height": 0.02833,
+      "seconds": 0.03333,
+      "distance": 3.60844,
+      "end": 11876.36102,
+      "landing": {
+        "speed": 108.33963,
+        "drift": -0.71496,
+        "lateral": 1.35187,
+        "yaw": -12.23938,
+        "wheel": -0.52338,
+        "height": 0,
+        "air": false
+      }
+    },
+    {
+      "id": "t06",
+      "player": false,
+      "tick": 4047,
+      "start": 11866.2838,
+      "height": 2.15174,
+      "seconds": 0.36667,
+      "distance": 39.01914,
+      "end": 11905.30294,
+      "landing": {
+        "speed": 106.66973,
+        "drift": 10.25573,
+        "lateral": -18.99169,
+        "yaw": -14.32332,
+        "wheel": -14.64574,
+        "height": 0,
+        "air": false
+      }
+    }
+  ]
+}

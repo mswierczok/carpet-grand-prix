@@ -24,7 +24,7 @@
   }
   function config(v) {
     keys(v, ["landscape", "contactModel", "linePlan", "circuit", "playerTeam", "difficulty", "catchup", "slipstream", "isolated", "qualifying", "laps", "gridOrder", "diagnostics", "performance", "qualifyingFormat", "qualifyingStartS", "driving", "progression", "teamAbilities"]);
-    if ("landscape" in v) need(v.landscape === 1 || v.landscape === 2 || v.landscape === 3);
+    if ("landscape" in v) need(v.landscape === 1 || v.landscape === 2 || v.landscape === 3 || v.landscape === 4);
     if ("contactModel" in v) need(v.contactModel === 1 && v.performance?.version === 2);
     if ('teamAbilities' in v) { A.TeamAbilities.validateDescriptor(v.teamAbilities); need(v.performance?.version===2&&v.performance.context==='campaign'&&v.driving?.version===5); }
     if ('progression' in v) { A.RunProgression.validate(v.progression); need(v.performance?.version === 2 && v.performance.context === 'campaign' && v.driving?.version === 5); }
@@ -40,8 +40,15 @@
     if (v.qualifying && v.qualifyingFormat) need(number(v.qualifyingStartS, -1e6, -80));
     else need(!("qualifyingStartS" in v));
   }
-  function car(v, bridge = false) {
-    keys(v, ["x", "y", "heading", "vx", "vy", "s", "steering", "speed", "longitudinalSpeed", "reverseHold", "offroad", "hitWall", "hitCar", "understeer", "elevation", "pitch"]);
+  function car(v, bridge = false, winter=false) {
+    if("snow" in v){
+      const t=v.snow;
+      need(winter&&t);
+      keys(t,["yaw","wheel","loss","vz","air","landing"]);
+      need(number(t.yaw,-40,40)&&number(t.wheel,-1,1)&&number(t.loss,0,1)&&number(t.vz,-100,100)&&
+        typeof t.air==="boolean"&&number(t.landing,0,.24));
+    }
+    keys(v, ["x", "y", "heading", "vx", "vy", "s", "steering", "speed", "longitudinalSpeed", "reverseHold", "offroad", "hitWall", "hitCar", "understeer", "elevation", "pitch","snow"]);
     for (const k of ["x", "y", "heading", "vx", "vy", "s", "steering", "speed", "longitudinalSpeed", "reverseHold", "understeer"]) need(number(v[k]));
     need(number(v.speed, 0, 1000) && number(v.reverseHold, 0) && number(v.understeer, 0));
     for (const k of ["offroad", "hitWall"]) need(typeof v[k] === "boolean");
@@ -132,7 +139,8 @@
     const v = value;
     keys(v, ["kind", "version", "trackId", "signature", "config", "state"]);
     need(v.kind === "race" && v.version === 1 && v.signature === signature(v.trackId,v.config?.circuit)); config(v.config);
-    if (v.config.landscape === 3) need(v.trackId === "japan" && v.config.circuit === 4);
+    if (v.config.landscape === 4) need(v.trackId==="russia" || (v.trackId==="japan"&&v.config.circuit===4));
+    else if (v.config.landscape === 3) need(v.trackId === "japan" && v.config.circuit === 4);
     else if (v.config.landscape === 2) need(v.trackId === "russia" ||
       (v.trackId === "japan" && v.config.circuit === 4) ||
       (v.trackId === "bahrain" && v.config.circuit === 3));
@@ -168,7 +176,7 @@
         need(challenge?e.ability.challenge!=='none':e.ability.challenge==='none');
         if(v.config.qualifying&&challenge)need(e.ability.challenge==='waiting');
       }else need(!('ability' in e));
-      need(ids().includes(e.id) && e.driver?.index === defaultOrder.indexOf(e.id)); car(e.car, v.config.landscape || [3,4].includes(v.config.circuit) || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); car(e.previous, v.config.landscape || [3,4].includes(v.config.circuit) || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0); timing(e.timing, v.config.laps); driver(e.driver, v.config.qualifying, v.config.driving ? {id:v.config.driving.lineup[e.id],seed:v.config.driving.seed,version:v.config.driving.version,racecraft:v.config.driving.racecraft,team:e.id} : null); command(e.command);
+      need(ids().includes(e.id) && e.driver?.index === defaultOrder.indexOf(e.id)); car(e.car, v.config.landscape || [3,4].includes(v.config.circuit) || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0,v.trackId==="russia"&&v.config.landscape===4); car(e.previous, v.config.landscape || [3,4].includes(v.config.circuit) || CGPArcadeData.tracks[v.trackId].bridgeU.length > 0,v.trackId==="russia"&&v.config.landscape===4); timing(e.timing, v.config.laps); driver(e.driver, v.config.qualifying, v.config.driving ? {id:v.config.driving.lineup[e.id],seed:v.config.driving.seed,version:v.config.driving.version,racecraft:v.config.driving.racecraft,team:e.id} : null); command(e.command);
       need(number(e.lastSafe) && (e.finishTime === null || number(e.finishTime, 0, s.elapsed + 1e-6)));
       need((e.finishTime !== null) === (e.timing.completed === v.config.laps));
       if (e.finishTime !== null) need(e.finishTime === e.timing.lapStart);

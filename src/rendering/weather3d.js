@@ -8,12 +8,12 @@
     const len=surface.g.len,canvas=document.createElement("canvas");
     canvas.width=2048;canvas.height=2;
     const ctx=canvas.getContext("2d");
-    ctx.fillStyle="#182033";ctx.fillRect(0,0,2048,2);
+    ctx.fillStyle="#172329";ctx.fillRect(0,0,2048,2);
     for(const [s,tile,side] of lights){
       const x=s/len*2048;
-      const grad=ctx.createLinearGradient(x-13,0,x+13,0);
+      const grad=ctx.createLinearGradient(x-9,0,x+9,0);
       grad.addColorStop(0,"transparent");grad.addColorStop(.5,palette[tile]);grad.addColorStop(1,"transparent");
-      ctx.fillStyle=grad;ctx.fillRect(x-13,side<0?0:1,26,1);
+      ctx.fillStyle=grad;ctx.fillRect(x-9,side<0?0:1,18,1);
     }
     const strip=materials.canvasTexture(canvas);
     strip.wrapS=T.RepeatWrapping;strip.generateMipmaps=false;strip.minFilter=T.LinearFilter;
@@ -34,19 +34,28 @@
           vec2 pool=vec2(mod(pos.x,34.)-17.,pos.y-bank*(4.+5.*sin(floor(pos.x/34.)*8.)));
           float ripples=texture2D(aggregate,vRoadPosition*.089+seconds*.009).r;
           float wet=(1.-smoothstep(.7,1.01,length(pool/vec2(10.+2.*sin(pos.x*.4),4.+sin(pos.x*.7)))+(.23-ripples)*1.25+.14*sin(pos.y*2.+pos.x*.4)))*outside;
-          diffuseColor.rgb*=mix(vec3(.68,.77,.94),vec3(.21,.32,.49),wet);
+          float film=clamp(.65*ripples+.35*texture2D(aggregate,vRoadPosition*.39).r,0.,1.);
+          diffuseColor.rgb*=mix(vec3(.39,.46,.54),vec3(.14,.20,.25),wet);
+          normal=normalize(normal+vec3(dFdx(film),dFdy(film),0.)*(.44-.27*wet));
           #include <lights_phong_fragment>
-          material.specularShininess=mix(77.,137.,wet);
-          material.specularColor=mix(vec3(.28),vec3(.56),wet);
+          material.specularShininess=mix(59.+76.*film,156.,wet);
+          material.specularColor=vec3(.29+.13*film+.14*wet);
         `).replace("#include <opaque_fragment>",`
-          float fresnel=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.);
-          vec3 neon=texture2D(shopStrip,vec2((pos.x+13.+(ripples-.22)*7.)/roadLength,smoothstep(-9.,9.,pos.y))).rgb;
+          float fresnel=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.);
+          float wobble=(film-.24)*6.+sin(pos.x*1.35+pos.y*.72)*.23;
+          float lateral=abs(pos.y+wobble);
+          vec3 neon=texture2D(shopStrip,vec2((pos.x+15.+wobble*3.+lateral*.85)/roadLength,
+            pos.y<0.?.25:.75)).rgb;
+          float value=dot(neon,vec3(.2126,.7152,.0722));
+          neon=mix(vec3(value),neon,.52);
+          float streaks=.1+.44*exp(-abs(lateral-12.)*.46)+.34*exp(-abs(lateral-6.)*.73);
+          float sheen=clamp(.47+2.6*(film-.2),.12,1.2);
           vec2 cell=pos/1.82;
           float cycle=fract(seconds*1.72+sin(dot(floor(cell),vec2(3.9,8.2)))*77.);
           float radius=length(fract(cell)-.5);
           float ring=(1.-smoothstep(.01,.048,abs(radius-cycle*.44)))*(1.-cycle);
-          outgoingLight+=neon*(.18+.58*wet+fresnel*.46)*outside*(.69+ripples)
-             +wet*(vec3(.019,.046,.062)+ring*.23);
+          outgoingLight+=neon*streaks*sheen*(.46+.47*wet+fresnel*.69)*outside+vec3(.056,.076,.092)*fresnel*sheen
+             +wet*(vec3(.019,.046,.062)+ring*.105);
           #include <opaque_fragment>`);
     };
   }
@@ -228,6 +237,7 @@
       for(const entry of snapshot.visibleEntries||snapshot.entries||[]){
         const v=entry.player?snapshot.visual:entry.visual;
         if(!v)continue;
+        if(v.snow?.air){previous.delete(entry.id);continue;}
         let points=previous.get(entry.id);
         if(!points){points=Array.from({length:4},()=>({zone:-1}));previous.set(entry.id,points);}
         const dx=Math.cos(v.heading),dz=Math.sin(v.heading);
@@ -261,7 +271,7 @@
       mesh.name=name;mesh.frustumCulled=false;group.add(mesh);
       return mesh;
     }
-    const fall=particles(rain?"rain":"leaves",rain?530:44,rain?"#befaff":"#ff8b12",rain ? 0.43:.92);
+    const fall=particles(rain?"rain":"leaves",rain?530:44,rain?"#befaff":"#ff8b12",rain ? 0.58:.92);
     // Camera-facing pooled quads, two triangles per particle. Z scale
     // stores opacity so dense spray stays translucent behind the player.
     const droplet=new T.PlaneGeometry(),shade=new T.Color(),white=new T.Color("#ffffff");
@@ -298,7 +308,8 @@
       if(dt<0||dt>.7||wake.x!==undefined&&Math.hypot(wake.x-v.x,wake.z-v.y)>55)for(const slot of wake.slots)slot.life=0;
       const load=dt>0&&dt<.2?Math.min(1,Math.abs(speed-wake.speed)/dt/80):0;
       const turn=Math.min(1,Math.abs(v.steering||0)+Math.abs(slip)*3+load*.4);
-      const kick=v.equipment?.active>0?1.23:1;
+      const impulse=v.snow?Math.min(.5,Math.abs(slip)*1.6)+v.snow.landing*1.6+(v.snow.vz>2?.24:0):0;
+      const kick=(v.equipment?.active>0?1.23:1)*(1+impulse);
       const count=Math.min(72,2*Math.ceil((quality==="low"?8:quality==="high"?18:14)*
         (.54+f+turn*.28)*kick*(range>95?.35:range>50?.65:1)));
       const rear=v.s-4.03;
@@ -317,11 +328,11 @@
         if(!snow&&!(side===1?right:left)&&time-slot.start>.18)slot.life=0;
         const drag=heavy?1.3:cloud?4.1:2.6;
         if(!slot.life||time-slot.start>=duration){
-          if(i>=count||speed<7||!(side===1?right:left))continue;
+          if(v.snow?.air||i>=count||speed<7||!(side===1?right:left))continue;
           const seed=i+Math.floor(time/duration)*73;
           const age=slot.life&&dt<.2?(time-slot.start)%duration:noise(seed,2)*duration;
           slot.life=duration;slot.start=time-age;
-          const spread=(side*(2+noise(seed,4)*10)+slip*18)*(1+turn*.53);
+          const spread=(side*(2+noise(seed,4)*10)+slip*(v.snow?35:18))*(1+turn*.53);
           const throwSpeed=(5+f*(heavy?19:cloud?12:15))*kick;
           // Reconstruct the birth position when filling a cold pool.
           slot.x=v.x-dx*4.03-dz*side*2.1-ux*speed*age;
@@ -363,9 +374,9 @@
           const side=(noise(i,5)-.5)*93+Math.sin(time+i)*1.3;
           const depth=((noise(i,8)*118+118-(car.s%118))%118)-19;
           const y=(noise(i)*57+57-(time*(rain?74:5)%57))%57;
-          const w=rain ? 0.058:.64;
+          const w=rain ? 0.073:.64;
           put(fall,i,car.x+depth*dx-side*dz,y+(car.elevation||0),car.y+depth*dz+side*dx,
-            w,rain?1.44+speed*2.35:.16,w,-a-Math.PI/2,rain ? 0.08+speed*.42:time*3+i);
+            w,rain?1.95+speed*2.65:.16,w,-a-Math.PI/2,rain ? 0.08+speed*.42:time*3+i);
         }
         fall.instanceMatrix.needsUpdate=true;
       }

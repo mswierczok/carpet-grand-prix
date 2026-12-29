@@ -1,0 +1,284 @@
+[
+  {
+    "name": "mobile",
+    "quality": "medium",
+    "particles": 36,
+    "drawCalls": 90,
+    "triangles": 36940,
+    "textures": 35,
+    "meshes": 177,
+    "visible": 166,
+    "submitted": 82,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        2469.8,
+        2507.3
+      ],
+      [
+        1729.5,
+        1739.5
+      ],
+      [
+        1450.6,
+        1471.1
+      ]
+    ]
+  },
+  {
+    "name": "chase",
+    "quality": "medium",
+    "particles": 36,
+    "drawCalls": 94,
+    "triangles": 45009,
+    "textures": 35,
+    "meshes": 177,
+    "visible": 166,
+    "submitted": 85,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        3329.9,
+        3336.9
+      ],
+      [
+        1968.1,
+        1977.7
+      ],
+      [
+        2631.1,
+        2667.5
+      ]
+    ],
+    "withoutPlume": [
+      4571.2,
+      4025.4,
+      4447.8
+    ]
+  },
+  {
+    "name": "jump",
+    "quality": "medium",
+    "car": {
+      "x": 758.2156671449733,
+      "y": 173.26554595508063,
+      "heading": 2.984238468335706,
+      "vx": -94.03704778868,
+      "vy": 14.920472112603983,
+      "s": 1128.6537499737128,
+      "steering": 0,
+      "speed": 95.21337534649993,
+      "longitudinalSpeed": 95.21337534649992,
+      "reverseHold": 0,
+      "offroad": false,
+      "hitWall": false,
+      "understeer": 0,
+      "elevation": 1.624148766415694,
+      "pitch": 0.015036698724388462,
+      "snow": {
+        "yaw": 0,
+        "wheel": 0,
+        "loss": 0,
+        "vz": -2.288888888888888,
+        "air": true,
+        "landing": 0
+      }
+    },
+    "particles": 31,
+    "drawCalls": 92,
+    "triangles": 41954,
+    "textures": 35,
+    "meshes": 177,
+    "visible": 166,
+    "submitted": 84,
+    "motion": {
+      "amount": 0.6743050493682683,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55.944928416952294
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        3126.8,
+        3127.4
+      ],
+      [
+        4524.9,
+        4531.9
+      ],
+      [
+        3512.7,
+        3517.2
+      ]
+    ]
+  },
+  {
+    "name": "landing",
+    "quality": "medium",
+    "car": {
+      "x": 737.8408075790483,
+      "y": 176.4983412320524,
+      "heading": 2.984238468335706,
+      "vx": -94.04699259107876,
+      "vy": 14.922050013552017,
+      "s": 1149.267086406339,
+      "steering": 0,
+      "speed": 95.2234445503489,
+      "longitudinalSpeed": 95.22344455034889,
+      "reverseHold": 0,
+      "offroad": false,
+      "hitWall": false,
+      "understeer": 0,
+      "elevation": 0,
+      "pitch": 0,
+      "snow": {
+        "yaw": 0,
+        "wheel": 0,
+        "loss": 0,
+        "vz": 0,
+        "air": false,
+        "landing": 0.215
+      }
+    },
+    "particles": 44,
+    "drawCalls": 92,
+    "triangles": 42235,
+    "textures": 35,
+    "meshes": 177,
+    "visible": 166,
+    "submitted": 84,
+    "motion": {
+      "amount": 0.674374366163599,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55.94502834699698
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        3370.9,
+        3395.3
+      ],
+      [
+        3514.3,
+        3523.8
+      ],
+      [
+        2865.1,
+        2866.7
+      ]
+    ]
+  },
+  {
+    "name": "drift",
+    "quality": "medium",
+    "car": {
+      "x": 256.6022304371614,
+      "y": 268.2262629442739,
+      "heading": 3.5714150283174244,
+      "vx": -92.21614903166595,
+      "vy": -23.357443926943162,
+      "s": 1642.7571243322684,
+      "steering": 0.18632079706887977,
+      "speed": 95.12827302663871,
+      "longitudinalSpeed": 93.5614130802351,
+      "reverseHold": 0,
+      "offroad": false,
+      "hitWall": false,
+      "understeer": 0.10708327523453631,
+      "elevation": 0,
+      "pitch": 0,
+      "snow": {
+        "yaw": 2.199349077176671,
+        "wheel": -0.0867982431499727,
+        "loss": 0.9916775532073449,
+        "vz": 0,
+        "air": false,
+        "landing": 0
+      }
+    },
+    "particles": 48,
+    "drawCalls": 80,
+    "triangles": 30377,
+    "textures": 35,
+    "meshes": 177,
+    "visible": 167,
+    "submitted": 72,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55.92853380765033
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  }
+]

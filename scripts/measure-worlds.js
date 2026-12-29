@@ -18,7 +18,7 @@ try {
   const at=id==="bahrain"?1460:1560;
   const focus=pass?{bahrain:1480,japan:765,russia:1610}[id]:{canada:2645,england:990,france:1620,korea:2300,italy:842,japan:765,bahrain:608,russia:1610}[id];
   if(pass&&!["bahrain","japan","russia"].includes(id))continue;
-  const views=label==="v44-crossing"?{mobile:90,chase:90,cross:123,fork:903,under:1215,exit:2160,tunnel:3134}:pass?{mobile:focus,chase:focus,...(id==="russia"?{drift:1610,ice:1650}:id==="japan"?{fork:1990,under:2270,exit:2450,cross:350}: {edge:1570,clean:1770})}:realism?{mobile:focus,chase:focus,...(label==="v43-base"?{}:{detail:center,overview:center,
+  const views=label==="v44-winter"?{mobile:1070,chase:1070,jump:1070,landing:1070,drift:1610}:label.startsWith("v44-urban")?{mobile:460,chase:460,cross:90,fork:903,under:1215,exit:2160,tunnel:3134}:label==="v44-crossing"?{mobile:90,chase:90,cross:123,fork:903,under:1215,exit:2160,tunnel:3134}:pass?{mobile:focus,chase:focus,...(id==="russia"?{drift:1610,ice:1650}:id==="japan"?{fork:1990,under:2270,exit:2450,cross:350}: {edge:1570,clean:1770})}:realism?{mobile:focus,chase:focus,...(label==="v43-base"?{}:{detail:center,overview:center,
     ...(id==="bahrain"?{lip:625}:id==="russia"?{bridge:1410,drift:1660}:{})})}:powder?{mobile:at,slow:at,medium:at,fast:at,boost:at,...(id==="russia"?{overview:at,viaduct:1380}:{})}:polish?{mobile:id==="italy"?880:center-100,chase:id==="italy"?842:center-65,...(id==="japan"?{slow:765,medium:765,fast:765,boost:765,tunnel:3134}:id==="bahrain"?{deposit:625}:{})}:label.startsWith("drive")?{running:0}:{mobile:center-100,...(label==="before"?{}:{chase:id==="italy"?842:id==="korea"?2300:id==="japan"?1530:center-65,detail:id==="italy"?970:center,overview:center,grid:0,...(id==="japan"?{tunnel:3134,boost:770,exit:3310}:{})})};
   if(label==="v44-crossing"&&id!=="japan")continue;
   if(preset!=="medium"&&!powder){for(const k of Object.keys(views))if(!["mobile","tunnel","boost"].includes(k))delete views[k];}
@@ -116,17 +116,18 @@ try {
           const f=road.fork,pt=f.at?f.at(s):road.at(s,f.axis(s));
           Object.assign(v,pt,{heading:f.at?pt.ang:pt.ang+Math.atan((f.axis(s+1)-f.axis(s-1))/2),elevation:f.height(s),pitch:f.pitch(s)});
         }
-        if(name==="drift"||name==="lip"){
+        if(name==="drift"||name==="lip"||name==="jump"||name==="landing"){
           const A=CGPArcade,params=A.RaceWeekend.create(CGPArcadeData.tracks[road.id],{playerTeam:"t13"}).parameters;
-          const start=name==="drift"?1610:612;
+          const start=name==="lip"?612:s;
           let car=A.Physics.spawn(road,start);
           if(name==="lip")Object.assign(car,road.at(start,road.roadRadius-1));
-          const speed=name==="drift"?95:68;
+          const speed=name==="lip"?68:95;
           Object.assign(car,{speed,longitudinalSpeed:speed,vx:speed*Math.cos(car.heading),vy:speed*Math.sin(car.heading)});
           const origin={...car};
-          for(let k=0;k<(name==="drift"?42:24);k++){
+          const ticks={drift:42,lip:24,jump:74,landing:100}[name];
+          for(let k=0;k<ticks;k++){
             const next=A.Physics.step(car,{steer:name==="drift"?.95:0,throttle:.3,brake:0},road,params,1/120);
-            car=road.snowResponse?.(car,next,params) ?? next;
+            car=road.snowDrive?.vertical(car,next,1/120) ?? road.snowResponse?.(car,next,params) ?? next;
             if(car.hitWall)throw Error("Wall during probe");
             reviewWeather.update({race:{elapsed:35+k/120},entries:[{id:"t13",player:true}],visual:car},"medium",false);
           }
@@ -136,7 +137,8 @@ try {
               target:[car.x-8*dx,0,car.y-8*dz]};
           }
           Object.assign(v,car);
-          review.race.elapsed=35+(name==="drift"?41:23)/120;
+          review.race.elapsed=35+(ticks-1)/120;
+          if(name==="jump"&&!car.snow.air||name==="landing"&&!car.snow.landing)throw Error(JSON.stringify(car));
         }
       }
       if(powder){
@@ -161,9 +163,9 @@ try {
       const particles=__reviewScene.getObjectByName("dust")||__reviewScene.getObjectByName("powder");
       if(["lip","drift"].includes(name)&&!particles?.count)throw Error("Missing wheel plume");
       globalThis.plumeMesh=particles||spray;
-      return {name,quality,...(["lip","drift"].includes(name)?{car:review.visual}:{}),...(realism||powder?{particles:particles?.count||spray?.count||0}:{}),rain:rain?.visible,spray:spray?.count,dust:__reviewScene.getObjectByName("dust")?.count,drawCalls,triangles,textures,meshes,visible,submitted:shown.size,motion,detail,times:[]};
+      return {name,quality,...(["lip","drift","jump","landing"].includes(name)?{car:review.visual}:{}),...(realism||powder?{particles:particles?.count||spray?.count||0}:{}),rain:rain?.visible,spray:spray?.count,dust:__reviewScene.getObjectByName("dust")?.count,drawCalls,triangles,textures,meshes,visible,submitted:shown.size,motion,detail,times:[]};
     },{name,s,powder,realism});
-    if(realism?["mobile","chase"].includes(name):powder&&name!=="overview"||polish||["running","mobile","boost","tunnel"].includes(name))for(let i=0;i<(powder||polish||realism?3:4);i++){
+    if(realism?["mobile","chase","jump","landing"].includes(name):powder&&name!=="overview"||polish||["running","mobile","boost","tunnel"].includes(name))for(let i=0;i<(powder||polish||realism?3:4);i++){
       const a=await metrics();await page.evaluate(()=>frame());const b=await metrics();
       row.times.push(["TaskDuration","Timestamp"].map(k=>Math.round((b[k]-a[k])*10000)/10));
     }

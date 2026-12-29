@@ -94,7 +94,7 @@
     // A single continuous level. Use the same height contract as bridges
     // without adding a crossing, a collision patch or an invisible obstacle.
     const bridge=Object.freeze({specs:[],fieldAt:()=>field,covered:()=>false,heightAt,pitchAt,boundary});
-    return Object.freeze({...surface,bridge,boundary,radiusAt,tunnel,...(urban?{fork:urban===3?A.JapanWest.create(surface):underpass(surface)}:{})});
+    return Object.freeze({...surface,bridge,boundary,radiusAt,tunnel,...(urban?{fork:urban>=3?A.JapanWest.create(surface,urban):underpass(surface)}:{})});
   }
   // Elevation is independent of bridge clearance. Only terrain contributes
   // grade forces, so the existing overpass keeps its original dynamics.
