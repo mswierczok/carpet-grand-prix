@@ -11,6 +11,7 @@ function scene(id){
   const A={Diorama3D:{noise:i=>(i*.13)%1}};
   runInNewContext(readFileSync(new URL("src/rendering/weather3d.js",ROOT),"utf8"),{CGPThree:T,CGPArcade:A,document});
   const surface={id,project:(_,hint)=>({x:hint,y:0,s:hint,ang:0}),g:{len:3525},gap:(s,t)=>t-s,at:(s,l=0)=>({x:s,y:l,ang:0}),tunnel:id==="japan"?{center:200,half:25}:null};
+  if(id==="canada")surface.ford={center:1632,level:.64,half:20,depth:s=>Math.max(0,Math.min(1,(20-Math.abs(1632-s))/8))};
   const group=new T.Group(),track={group:{getObjectByName:()=>({material:new T.MeshPhongMaterial()})}};
   const materials={basic:(color,opts)=>new T.MeshBasicMaterial({color,...opts}),canvasTexture:canvas=>new T.CanvasTexture(canvas)};
   const weather=A.WorldWeather.create(surface,materials,track,group,{value:0},[],[]);
@@ -90,4 +91,29 @@ it.each([["russia","powder"],["bahrain","dust"]])("begrenzt und leert den Partik
   expect(mesh.count).toBeGreaterThan(0);
   draw(1.6,1510,0);
   expect(mesh.count).toBe(0);
+});
+
+it("Kanadas Furt wirft Wasser für alle 13 Wagen aus und räumt den Pool nach der Passage",()=>{
+  const {draw,get}=scene("canada");
+  const spray=get("spray"),rings=get("ford-rings");
+  draw(0,2700);
+  expect(spray.count).toBe(0);
+  draw(1,1636,0);
+  expect(spray.count).toBe(0);
+  for(const quality of ["low","medium","high"]){
+    draw(1,1636,120,false,quality);
+    expect(spray.count).toBeGreaterThan(13*5);
+    expect(spray.count).toBeLessThanOrEqual(13*72);
+    expect(rings.count).toBeGreaterThanOrEqual(13);
+    expect(rings.count).toBeLessThanOrEqual(52);
+    const m=new T.Matrix4(),z=[];
+    for(let i=0;i<spray.count;i++){
+      spray.getMatrixAt(i,m);
+      z.push(m.elements[14]);
+    }
+    expect(Math.max(...z)).toBeGreaterThan(8);
+    expect(Math.min(...z)).toBeLessThan(-8);
+  }
+  draw(2,1750);
+  expect(spray.count+rings.count).toBe(0);
 });

@@ -1,0 +1,250 @@
+[
+  {
+    "name": "mobile",
+    "quality": "medium",
+    "particles": 30,
+    "spray": 30,
+    "drawCalls": 82,
+    "triangles": 24815,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 163,
+    "submitted": 73,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 68.21076756756757
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        1644.6,
+        1652
+      ],
+      [
+        1888.7,
+        1890.4
+      ],
+      [
+        1693.5,
+        1695.2
+      ]
+    ]
+  },
+  {
+    "name": "chase",
+    "quality": "medium",
+    "particles": 30,
+    "spray": 30,
+    "drawCalls": 83,
+    "triangles": 31157,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 163,
+    "submitted": 71,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": [
+      [
+        4830.1,
+        4836.2
+      ],
+      [
+        6887,
+        6887.3
+      ],
+      [
+        3741.7,
+        3745.8
+      ]
+    ],
+    "withoutPlume": [
+      4857.6,
+      3969,
+      4187.6
+    ]
+  },
+  {
+    "name": "approach",
+    "quality": "medium",
+    "particles": 0,
+    "spray": 0,
+    "drawCalls": 82,
+    "triangles": 36865,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 162,
+    "submitted": 73,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "pack",
+    "quality": "medium",
+    "particles": 60,
+    "spray": 60,
+    "drawCalls": 95,
+    "triangles": 38853,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 103,
+    "submitted": 84,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "bridge",
+    "quality": "medium",
+    "particles": 0,
+    "spray": 0,
+    "drawCalls": 82,
+    "triangles": 38405,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 160,
+    "submitted": 73,
+    "motion": {
+      "amount": 0.8324800626136083,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 56.210767567567565
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "river",
+    "quality": "medium",
+    "particles": 0,
+    "spray": 0,
+    "drawCalls": 76,
+    "triangles": 50897,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 155,
+    "submitted": 69,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  },
+  {
+    "name": "overview",
+    "quality": "medium",
+    "particles": 0,
+    "spray": 0,
+    "drawCalls": 162,
+    "triangles": 91271,
+    "textures": 32,
+    "meshes": 168,
+    "visible": 155,
+    "submitted": 155,
+    "motion": {
+      "amount": 0,
+      "zoom": 0,
+      "trail": 0,
+      "pull": 0,
+      "fov": 55
+    },
+    "detail": {
+      "chunks": 0,
+      "loaded": 0,
+      "culled": 0,
+      "lod": [
+        0,
+        0,
+        0
+      ],
+      "towers": 0
+    },
+    "times": []
+  }
+]

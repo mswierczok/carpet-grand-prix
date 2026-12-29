@@ -264,7 +264,7 @@
     if(!rain&&!dust&&!snow&&surface.id!=="canada")return;
     if(rain)wetRoad(surface,track,materials,clock,lights,palette);
     const bed=dust||snow?deformableRoad(surface,track,materials,snow):null;
-    const geo=new T.BoxGeometry(),marker=new T.Object3D();
+    const geo=surface.ford?new T.CylinderGeometry(.28,.55,1,6):new T.BoxGeometry(),marker=new T.Object3D();
     function particles(name,n,color,opacity){
       const mat=materials.basic(color,{transparent:true,opacity,depthWrite:false});
       const mesh=new T.InstancedMesh(geo,mat,n);
@@ -359,6 +359,58 @@
       }
       wake.last=time;wake.speed=speed;wake.x=v.x;wake.z=v.y;
     }
+    // Sample earlier tire contacts along the short, straight ford. Analytic
+    // flight keeps splashes stable when paused and needs no particle history.
+    const ford=surface.ford;
+    const rings=ford&&particles("ford-rings",52,"#c6ffff",.55);
+    if(rings){
+      // Water is transparent too. Composite foam and drops above it.
+      rings.renderOrder=2;
+      spray.renderOrder=3;
+      const points=[],indices=[];
+      for(let i=0;i<18;i++){
+        const a=i*Math.PI/9,j=i*2,b=(j+2)%36;
+        for(const r of [.88,1])points.push(r*Math.cos(a),r*Math.sin(a),0);
+        indices.push(j,j+1,b,b,j+1,b+1);
+      }
+      rings.geometry=new T.BufferGeometry();
+      rings.geometry.setAttribute("position",new T.Float32BufferAttribute(points,3));
+      rings.geometry.setIndex(indices);
+      rings.material.side=T.DoubleSide;
+    }
+    let ringCount=0;
+    function splash(v,range,time,quality){
+      const speed=Math.hypot(v.vx,v.vy);
+      if(speed<2||Math.abs(surface.gap(ford.center,v.s))>ford.half+6+speed*.43)return;
+      const ux=v.vx/speed,uz=v.vy/speed,x=Math.cos(v.heading),z=Math.sin(v.heading);
+      const forward=x*ux+z*uz,k=Math.min(1.4,speed/120);
+      const count=range>78?20:quality==="low"?40:quality==="high"?72:64;
+      for(let i=0;i<count;i++){
+        const side=i%2?1:-1,axle=i%4<2?3.7:-4;
+        const t=((time*2.35+i/count+noise(i,5)/count)%1)*.42;
+        const depth=ford.depth(v.s+axle-speed*forward*t);
+        if(!depth)continue;
+        const mist=i%6<2,force=(.38+.72*k)*Math.sqrt(depth);
+        const vy=force*(16+noise(i,7)*26),h=t*(vy-61*t);
+        if(h<0)continue;
+        const spread=side*(2.15+force*t*(19+39*noise(i,2)));
+        const d=t*speed*(.67+.26*noise(i,3));
+        const w=mist?(1.8+6*t)*force:(.44+.62*noise(i,8))*force;
+        put(spray,used,v.x+x*axle-ux*d-z*spread,ford.level+.16+h,v.y+z*axle-uz*d+x*spread,
+          w,w*(mist?1.12:1.75),(mist?.82:1)*(1-t*1.62),0,0);
+        spray.setColorAt(used++,shade.set("#96d9ed").lerp(white,noise(i,4)));
+      }
+      for(let i=0;i<4;i++){
+        const t=(time*2.9+Math.floor(i/2)*.5)%1,side=i%2?1:-1;
+        const d=speed*t*.31+3;
+        if(!ford.depth(v.s-d*forward))continue;
+        marker.position.set(v.x-d*ux-side*3*z,ford.level+.07,v.y-d*uz+side*3*x);
+        marker.rotation.set(-Math.PI/2,0,0);
+        marker.scale.set(1+t*7,1+t*5,1);
+        marker.updateMatrix();
+        rings.setMatrixAt(ringCount++,marker.matrix);
+      }
+    }
     let used=0;
     const tunnel=surface.tunnel;
     const inside=s=>tunnel&&Math.abs(surface.gap(s,tunnel.center))<=tunnel.half;
@@ -379,6 +431,22 @@
             w,rain?1.95+speed*2.65:.16,w,-a-Math.PI/2,rain ? 0.08+speed*.42:time*3+i);
         }
         fall.instanceMatrix.needsUpdate=true;
+      }
+      if(ford){
+        used=ringCount=0;
+        if(!over){
+          splash(car,0,time,quality);
+          for(const e of snapshot.visibleEntries||snapshot.entries||[]){
+            if(e.player||!e.visual)continue;
+            const distance=Math.hypot(e.visual.x-car.x,e.visual.y-car.y);
+            if(distance<155)splash(e.visual,distance,time,quality);
+          }
+        }
+        rings.count=ringCount;rings.visible=ringCount>0;
+        if(ringCount)rings.instanceMatrix.needsUpdate=true;
+        spray.count=used;spray.visible=used>0;
+        if(used)spray.instanceColor.needsUpdate=spray.instanceMatrix.needsUpdate=true;
+        return;
       }
       if(bed){
         used=0;
@@ -450,7 +518,7 @@
       if(n)spray.instanceColor.needsUpdate=true;
       spray.count=n;spray.visible=n>0;spray.instanceMatrix.needsUpdate=true;
     }
-    return {update,dispose(){geo.dispose();droplet.dispose();fall.dispose();spray.dispose();}};
+    return {update,dispose(){if(rings){rings.geometry.dispose();rings.dispose();}geo.dispose();droplet.dispose();fall.dispose();spray.dispose();}};
   }
   A.WorldWeather={create};
 })();
