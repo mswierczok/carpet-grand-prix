@@ -49,6 +49,12 @@ it("bewahrt Fahrzeugpose, Lenkung, Radbewegung, Teamlackierungen und die Bahrain
       expect(b).toBeGreaterThan(a);
       return source.slice(a, b).replace("group.add(kit.tracksideBoards(surface, layout, sceneConfig.room));", "").trim();
     };
-    expect(extract(current(file)), file).toBe(extract(published(file)));
+    // Only the optional bank rotation may extend the historical vehicle pose.
+    const expected = extract(published(file))
+      .replace("group.rotation.z = pose.pitch || 0;",
+        'group.rotation.z = pose.pitch || 0;\n      if(pose.roll!==undefined)group.rotation.set(pose.roll,-pose.heading,pose.pitch||0,"YZX");')
+      .replace("model.rotation.z = entry.visual.pitch || 0;",
+        'model.rotation.z = entry.visual.pitch || 0;\n        if(entry.visual.roll!==undefined)model.rotation.set(entry.visual.roll,-entry.visual.heading,entry.visual.pitch||0,"YZX");');
+    expect(extract(current(file)), file).toBe(expected);
   }
 });

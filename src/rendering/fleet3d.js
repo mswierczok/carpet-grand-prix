@@ -134,7 +134,7 @@
         );
         model.rotation.y = -entry.visual.heading;
         model.rotation.z = entry.visual.pitch || 0;
-      if(entry.visual.roll!==undefined)model.rotation.set(entry.visual.roll,-entry.visual.heading,entry.visual.pitch||0,"YZX");
+        if(entry.visual.roll!==undefined)model.rotation.set(entry.visual.roll,-entry.visual.heading,entry.visual.pitch||0,"YZX");
       }
     }
     return Object.freeze({
