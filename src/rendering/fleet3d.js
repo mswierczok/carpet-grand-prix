@@ -127,7 +127,6 @@
         if (entry.player) continue;
         const model = cache.get(entry.teamId) || bake(entry.teamId);
         model.visible = true;
-        model.userData.angle.value = entry.visual.snow?.wheel || 0;
         model.position.set(
           entry.visual.x,
           entry.visual.elevation || 0,
@@ -139,7 +138,12 @@
     }
     return Object.freeze({
       group,
-      update,
+      update(entries) {
+        update(entries);
+        if (articulated) for (const entry of entries) {
+          if (!entry.player) cache.get(entry.teamId).userData.angle.value = entry.visual.snow?.wheel || 0;
+        }
+      },
       dispose() {
         geometries.forEach((g) => g.dispose());
       },

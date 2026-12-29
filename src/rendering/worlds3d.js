@@ -96,7 +96,7 @@
     // Cull small cells first, then submit their instances together. The GPU
     // buffers only change when the set of visible cells (or their LOD) changes.
     const counts={solid:0,trunk:0,trim:0,cap:0,leaves:0,crown:0,fir:0,pine:0,farPine:0,forest:0,grove:0,sprigs:0,slats:0};
-    const cellSize=64;
+    const cellSize=night?40:64;
     function part(type,x,y,z,w,h,d,c,rot=0,tilt=0,anchorX=x,anchorZ=z){
       if(type==="trim"&&w>2&&d>1)type="cap";
       const a=Math.floor(anchorX/cellSize),b=Math.floor(anchorZ/cellSize),key=a+":"+b;
@@ -591,7 +591,7 @@
           contact(mid.x,mid.y,span,10,-yaw);
           detail("solid",0,7,h,span+.4,1.1,10,"#192532");
           detail("solid",0,2,10.6,span+.3,1.1,6,"#16202a");
-          detail("trim",0,1.7,9.9,span*.92,.28,4,"#ffe4ae");
+          detail("slats",0,1.7,9.9,span*.92,.28,4,"#ffe4ae");
           detail("slats",0,1,13,span,.65,4,"#465561");
           detail("slats",0,2,31,span,.55,2.4,"#314052");
           for(const k of [-.47,0,.47])detail("slats",k*length,4.7,5,.57,10,.7,"#1b252c");
@@ -931,7 +931,7 @@
       for(const q of zones.values()){
         if(!visible(q))continue;
         const dist=Math.hypot(q.x-camera.position.x,q.z-camera.position.z);
-        q.near=!over&&dist<(quality==="low"?175:vines?192:225)+(q.near?25:0);
+        q.near=!over&&dist<(night?(quality==="low"?107:147):quality==="low"?175:vines?192:225)+(q.near?25:0);
         q.fine=!over&&dist<(quality==="low"?67:quality==="high"?190:105)+(q.fine?16:0);
         brushTrees?.include(q,"grove");
         if(q.near)brushTrees?.include(q,"sprigs");

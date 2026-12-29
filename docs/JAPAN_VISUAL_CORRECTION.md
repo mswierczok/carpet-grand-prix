@@ -40,13 +40,13 @@ Die Schneephysik rechnet vor der normalen Begrenzungsprüfung mit 120 Hz. Lenkwu
 | Fläche | Eingabe | Vorderrad ° | Drift ° | Gier °/s | Quer m/s |
 |---|---:|---:|---:|---:|---:|
 | Schnee | +0,12 | +1,35 | 0 | +15,21 | 0 |
-| Schnee | +0,55 | +6,08 | +2,55 | +76,57 | −1,27 |
-| Schnee | −0,55 | −6,08 | −2,55 | −76,57 | +1,27 |
-| Schnee | +0,95 | −7,70 | +12,10 | +115,94 | −5,98 |
-| Schnee | −0,95 | +7,70 | −12,10 | −115,94 | +5,98 |
-| Eis | +0,95 | −15,48 | +20,72 | +102,11 | −10,08 |
+| Schnee | +0,55 | +6,16 | +2,03 | +76,75 | −1,01 |
+| Schnee | −0,55 | −6,16 | −2,03 | −76,75 | +1,01 |
+| Schnee | +0,95 | −4,48 | +10,21 | +126,13 | −5,05 |
+| Schnee | −0,95 | +4,48 | −10,21 | −126,13 | +5,05 |
+| Eis | +0,95 | −15,49 | +20,43 | +103,54 | −9,95 |
 
-Bei Freigabe der Lenkung nach 0,4 s fällt der starke Rechtsdrift bis Sekunde 1,21 auf 0,05° im Schnee, auf Eis bleiben 6,13°. [Zeitreihen](world-v4/snow-constant.json). Die KI berücksichtigt den Schlupf bei ihrer Lenkanforderung und nimmt bei starkem Ausbrechen Geschwindigkeit heraus. Ihre Kräfte, Flugbahn und Gegenlenkung folgen denselben Regeln. Die Vorderräder der Gegner bewegen sich im vorhandenen Sammelmesh. Spurrillen folgen den vier Radpositionen. Die Pulverschneefahne wächst mit Seitenschlupf, Anstieg und Landung.
+Bei Freigabe der Lenkung nach 0,4 s fällt der starke Rechtsdrift bis Sekunde 1,21 auf 0,03° im Schnee, auf Eis bleiben 5,60°. [Zeitreihen](world-v4/snow-constant.json). Die KI berücksichtigt den Schlupf bei ihrer Lenkanforderung und nimmt bei starkem Ausbrechen Geschwindigkeit heraus. Ihre Kräfte, Flugbahn und Gegenlenkung folgen denselben Regeln. Die Vorderräder der Gegner bewegen sich im vorhandenen Sammelmesh. Spurrillen folgen den vier Radpositionen. Die Pulverschneefahne wächst mit Seitenschlupf, Anstieg und Landung.
 
 ### Fünf Schneerampen
 
@@ -62,13 +62,13 @@ Das gemeinsame Höhenprofil verzieht Scheitel und Ränder mit mehreren Wellen. D
 
 Die Vertikalgeschwindigkeit aus der Anfahrt ist auf 6,6 Einheiten/s begrenzt. Im Flug bleiben horizontale Geschwindigkeit und Giergeschwindigkeit ohne Reifenkraft erhalten. Es entstehen keine neuen Kontaktspuren. Beim Aufsetzen steigt die Haftung über 0,24 s an. Der Checkpoint enthält Giergeschwindigkeit, Lenkwinkel, Haftungsverlust und Flugzustand. Ein Test lädt mitten im Sprung und vergleicht den nächsten Physikschritt.
 
-[Freies Expert-Rennen](world-v4/snow-drive.json) mit 13 Teilnehmern und drei Runden, Messung bei 30 Hz. 165 erfasste Flüge, davon 14 am skriptgesteuerten Spielerplatz. Alle im Ziel nach 144,475 s. An der ersten Rampe flog t13 von Station 1120,03 bis 1155,86 (0,33 s, 10,75 m). Die KI t01 flog von 1117,25 bis 1146,12 (0,27 s, 8,66 m). Beide landeten auf Höhe null.
+[Freies Expert-Rennen](world-v4/snow-drive.json) mit 13 Teilnehmern und drei Runden, Messung bei 30 Hz. 163 erfasste Flüge, davon 11 am skriptgesteuerten Spielerplatz. Alle im Ziel nach 141,317 s. An der ersten Rampe flog t13 von Station 1121,03 bis 1153,26 (0,30 s, 9,67 m). Die KI t01 flog von 1119,57 bis 1155,71 (0,33 s, 10,84 m). Beide landeten auf Höhe null.
 
 | Anfahrt | Flug | Landung | Drift |
 |---|---|---|---|
 | ![Anfahrt](world-v4/v44-winter/russia-chase.jpg) | ![Sprung](world-v4/v44-winter/russia-jump.jpg) | ![Landung](world-v4/v44-winter/russia-landing.jpg) | ![Drift](world-v4/v44-winter/russia-drift.jpg) |
 
-**Auswirkung auf die Rennzeit.** Im [Kampagnenvergleich](world-v4/snow-campaign-drift.json) mit identischem Feld und Seed 4171 stieg das 90. Perzentil des absoluten Driftwinkels bei schneller Kurvenfahrt für die KI von 10,70° auf 13,52°, für den Spielerplatz von 10,33° auf 13,61°. Alle 13 kamen in beiden Rennen ins Ziel. Die Zeit bis zum letzten Zieleinlauf stieg von 123,53 auf 140,73 s (+13,9 %), die Zahl der mit Wandkontakt erfassten Fahrzeugzustände von 0 auf 3. Das Wintermodell kostet also Zeit. Es gibt keinen Ausgleich durch stärkere Motoren oder KI-Boni. Dies ist eine einzelne automatisierte Vergleichspaarung, keine menschliche Balancewertung.
+**Auswirkung auf die Rennzeit.** Im [Kampagnenvergleich](world-v4/snow-campaign-drift.json) mit identischem Feld und Seed 4171 stieg das 90. Perzentil des absoluten Driftwinkels bei schneller Kurvenfahrt für die KI von 10,70° auf 13,47°, für den Spielerplatz von 10,33° auf 13,37°. Alle 13 kamen in beiden Rennen ins Ziel. Die Zeit bis zum letzten Zieleinlauf stieg von 123,53 auf 137,35 s (+11,2 %), die Zahl der mit Wandkontakt erfassten Fahrzeugzustände von 0 auf 1. Das Wintermodell kostet also Zeit. Es gibt keinen Ausgleich durch stärkere Motoren oder KI-Boni. Dies ist eine einzelne automatisierte Vergleichspaarung, keine menschliche Balancewertung.
 
 **Kamera.** Auf der ersten Rampe folgt die [Verfolgerkamera](world-v4/snow-camera.json) der interpolierten Fahrzeughöhe mit der bisherigen Dämpfung. Bei 30 Hz stieg sie von 16,10 auf maximal 17,43 Einheiten, der größte vertikale Schritt betrug 0,226 Einheiten (6,8 cm). Nach 1,23 s lag sie bei 16,13. Das Bild der Drift nutzt eine erhöhte Prüfperspektive, die übrigen Fahransichten die Spielkamera.
 
@@ -78,18 +78,18 @@ Chromium mit SwiftShader auf Linux, Profil Mittel. Mobile Ansicht 393 × 852 CSS
 
 | Ansicht | Draw Calls | Dreiecke | Spray bzw. Pulver | Median ms |
 |---|---:|---:|---:|---:|
-| Japan mobil vorher | 76 | 26 579 | 36 | 769,9 |
-| Japan mobil neu | 79 | 32 295 | 36 | 834,2 |
-| Japan Desktop vorher | 77 | 28 585 | 36 | 1145,3 |
-| Japan Desktop neu | 80 | 36 494 | 36 | 1331,4 |
-| Japan Kreuzung | 84 | 37 863 | 36 | – |
-| Japan West unten | 162 | 74 865 | 36 | – |
-| Russland mobil | 90 | 36 940 | 36 | 837,0 |
-| Russland Anfahrt Desktop | 94 | 45 009 | 36 | 1541,2 |
-| Russland Flug | 92 | 41 954 | 31 | 1634,2 |
-| Russland Landung | 92 | 42 235 | 44 | 1419,3 |
+| Japan mobil vorher | 76 | 26 579 | 36 | 1117,6 |
+| Japan mobil neu | 79 | 27 103 | 36 | 1387,1 |
+| Japan Desktop vorher | 77 | 28 585 | 36 | 2031,1 |
+| Japan Desktop neu | 80 | 30 206 | 36 | 2287,3 |
+| Japan Kreuzung | 84 | 33 423 | 36 | – |
+| Japan West unten | 162 | 70 485 | 36 | – |
+| Russland mobil | 90 | 36 940 | 36 | 1168,3 |
+| Russland Anfahrt Desktop | 94 | 45 009 | 36 | 2299,9 |
+| Russland Flug | 92 | 41 954 | 31 | 2591,0 |
+| Russland Landung | 92 | 42 235 | 44 | 2729,5 |
 
-Japan kostet an Station 460 rund 8 % mobil und 16 % am Desktop mehr Renderzeit in dieser kleinen Stichprobe. Ohne sichtbare Sprühfahne lagen die Desktop-Mediane bei 1415,6 ms in Japan und 1486,2 ms in Russland. Die Streuung ist für eine isolierte Partikelkostenschätzung zu groß. Die 31 Partikel im Flug stammen vom Anlauf. Sichtbare Zellen der Fassaden, Gehwege, Lichtschleier und Sprungflächen teilen sich je Geometriepuffer.
+Japan kostet an Station 460 rund 24 % mobil und 13 % am Desktop mehr Renderzeit in dieser kleinen Stichprobe. Ohne sichtbare Sprühfahne lagen die Desktop-Mediane bei 2152,7 ms in Japan und 3201,6 ms in Russland. Die Streuung ist für eine isolierte Partikelkostenschätzung zu groß. Die 31 Partikel im Flug stammen vom Anlauf. Sichtbare Zellen der Fassaden, Gehwege, Lichtschleier und Sprungflächen teilen sich je Geometriepuffer.
 
 Rohdaten für [Japan vorher](world-v4/v44-urban-before/japan.json), [Japan neu](world-v4/v44-urban-after/japan.json) und [Russland](world-v4/v44-winter/russia.json). [Mobile Rampenansicht](world-v4/v44-winter/russia-mobile.jpg).
 

@@ -388,8 +388,7 @@
       group.position.set(pose.x, pose.elevation || 0, pose.y);
       group.rotation.y = -pose.heading;
       group.rotation.z = pose.pitch || 0;
-      shadow.position.y = .115 - (pose.snow?.air ? pose.elevation : 0);
-      frontWheels.forEach((w) => (w.rotation.y = -(pose.snow?.wheel ?? pose.steering ?? 0)));
+      frontWheels.forEach((w) => (w.rotation.y = -(pose.steering || 0)));
       wheels.forEach((w) => (w.rotation.z = -(pose.s || 0) / 1.18));
     }
     model.traverse((node) => {
@@ -400,7 +399,8 @@
       group,
       update(pose, id) {
         updateEquipment(pose.equipment);
-        update(pose, id);
+        shadow.position.y = .115 - (pose.snow?.air ? pose.elevation : 0);
+        update(pose.snow ? { ...pose, steering: pose.snow.wheel } : pose, id);
       },
       dispose() {
         kit?.remove();

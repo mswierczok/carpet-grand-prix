@@ -38,7 +38,7 @@
       }else if(old.longitudinalSpeed>8&&c.longitudinalSpeed>0){
         const restore=1-.52*snow.landing/.24;
         const grip=p.maxLateralAcceleration*(ice?.23:.97)*restore;
-        const front=grip*.49,rear=grip*.46*(1-.65*loss);
+        const front=grip*.59,rear=grip*.54*(1-.65*loss);
         const assist=smooth((Math.abs(slip)-.03)/.155);
         const correction=clamp((slip*1.26+yaw*.034)*assist,-.46,.46);
         snow.wheel=clamp(control-correction,-p.maxSteer,p.maxSteer);
