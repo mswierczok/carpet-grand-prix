@@ -1,0 +1,360 @@
+// France V3. Road stations and grades come from the same fork as the cars.
+// All positions below are in board units. No second scene or lighting pass.
+(() => {
+  "use strict";
+  const A=globalThis.CGPArcade,T=globalThis.CGPThree;
+  const {noise,batch}=A.Diorama3D;
+  const {sin,cos,PI}=Math;
+  const color=(c,k=1)=>new T.Color(c).multiplyScalar(k);
+  const clamp=x=>Math.max(0,Math.min(1,x));
+
+  // Broken joints, pale upper lips and dark mortar in one repeating albedo
+  // tile. The terrain material supplies the project's roughness, AO and normals.
+  function limestone(materials){
+    const canvas=document.createElement("canvas");
+    canvas.width=canvas.height=512;
+    const c=canvas.getContext("2d");
+    c.fillStyle="#68584a";c.fillRect(0,0,512,512);
+    for(let i=0;i<16;i++){
+      const n=6+i%3,w=512/n;
+      for(let j=-1;j<n;j++){
+        const seed=i*11+(j+n)%n,x=(j+noise(i))*w,y=i*32;
+        c.fillStyle="#ffe9c2";c.beginPath();c.roundRect(x+1,y+1,w-2,30,4);c.fill();
+        c.fillStyle=["#cfbca3","#ead5b4","#dfcdb1","#b5a494","#ebdbc5"][Math.floor(noise(seed)*5)];
+        c.beginPath();c.roundRect(x+1,y+2,w-2,29,3);c.fill();
+      }
+    }
+    for(let i=0;i<17000;i++){
+      c.fillStyle=i%2?"#4d392221":"#fffae92b";
+      c.fillRect(noise(i,1)*512,noise(i,2)*512,1+noise(i,3)*5,1.8);
+    }
+    const m=materials.terrain();
+    m.map=materials.canvasTexture(canvas);
+    m.map.wrapS=m.map.wrapT=T.RepeatWrapping;
+    return m;
+  }
+
+  // Reserve the wine estate, start stands and the complete cellar cutting
+  // before the generic village, rock and hedgerow placement passes run.
+  function reserved(x,z){
+    return x>770&&z>105&&z<610 || x>485&&x<870&&z>=565&&z<780;
+  }
+  function create(surface,materials,{root,part,mesh,contact,field,clock,grove,tree}){
+    const {fork:f,outerRadius:r}=surface;
+    const stone=batch(),earth=batch(),wood=batch(),lamps=batch(),dust=batch(),sign=batch();
+    const stoneWhite="#fff5df",brick="#a74124",oak="#693f25",iron="#352a25";
+    const arch=15.3,spring=15.2,rise=11.6;
+    const bays=Math.max(2,Math.round((f.leave-f.enter)/28));
+    const step=(f.leave-f.enter)/bays;
+    const point=(s,lane,h,c,u=s/28,v=h/28)=>{
+      const p=f.at(s,lane);
+      return [p.x,f.height(s)+h,p.y,c,1,u,v];
+    };
+    function block(s,lane,h,w,d,b,c,type="solid"){
+      const p=f.at(s,lane);
+      part(type,p.x,f.height(s)+h,p.y,w,b,d,c,-p.ang);
+    }
+    // Warm pools are baked into the tunnel's vertices. Side illumination
+    // increases towards each sconce, fading into the skylight at the mouths.
+    function light(s,lane,y,paint){
+      const inCellar=clamp(Math.min(s-f.enter,f.leave-s)/19);
+      const phase=2*PI*(s-f.enter)/step;
+      const d=(Math.abs(lane)-14)**2+(y-11)**2+38*(1-cos(phase));
+      const lit=color(paint).multiply(new T.Color(.36,.25,.19))
+        .add(new T.Color(1,.46,.115).multiplyScalar(15/(d+13)));
+      return color(paint).lerp(lit,inCellar);
+    }
+    const strips=Math.ceil((f.to-f.from)/2.5);
+    let lastRoad,lastVault;
+    for(let i=0;i<=strips;i++){
+      const s=f.from+(f.to-f.from)*i/strips,w=f.halfAt(s);
+      // The central strip overlays the branch at the two shared seams.
+      // Shoulders outside the driveable width carry the barrel racks.
+      const inside=s>=f.enter&&s<=f.leave;
+      const row=[-w-7,-w,-w+.55,-w+1,-w+1.25,-w*.53,0,w*.53,w-1.25,w-1,w-.55,w,w+7].map(x=>{
+        const inset=w-Math.abs(x);
+        const c=inset<0?"#664939":inset>=.55&&inset<=1?"#ffdfa0":"#68666a";
+        return point(s,inside?x:Math.min(w,Math.max(-w,x)),.115,light(s,x,0,c),s/13,x/13);
+      });
+      earth.band(lastRoad,row,false);lastRoad=row;
+      for(const side of [-1,1]){
+        const end=s+(f.to-f.from)/strips;
+        if(i===strips)continue;
+        const wall=t=>{
+          const lane=f.halfAt(t)*side;
+          return [point(t,lane,-f.height(t)-.1,color("#62462f")),point(t,lane,.11,color(stoneWhite))];
+        };
+        stone.band(wall(s),wall(end),false);
+        if(inside)continue;
+        // A low parapet follows the true limiting line. Leave the merge
+        // noses open until the two carriageways have physically separated.
+        if(side<0&&surface.project(f.at(s,-w)).distance<r+2)continue;
+        block(s,side*(w+.87),1,3.2,1.7,2.1,"#b59470");
+        block(s,side*(w+.87),2.2,3.1,1.9,.45,stoneWhite,"trim");
+      }
+    }
+
+    // Extrude the stone barrel vault along the actual bend. The outer
+    // shell is closed down to the board and doubles as the top terrace.
+    const rib=(s,k,out=0)=>{
+      const a=PI*k/20;
+      const lane=(arch+out)*cos(a),y=spring+(rise+out)*sin(a);
+      return point(s,lane,y,light(s,lane,y,"#e7c7a6"),s/29,(15+k*2.15)/29);
+    };
+    for(let i=0;i<=bays*8;i++){
+      const s=f.enter+i*step/8;
+      const wall=(side,h,c)=>point(s,side*20,h,light(s,side*20,h,c),s/29,h/29);
+      const outline=[wall(1,-.3,"#514439"),wall(1,7,"#efd1a5"),wall(1,spring,"#ead1a8"),
+        ...Array.from({length:21},(_,j)=>rib(s,j)),
+        wall(-1,spring,"#ead1a8"),wall(-1,7,"#efd1a5"),wall(-1,-.3,"#514439")];
+      stone.band(lastVault,outline,false);
+      lastVault=outline;
+      if(!i)continue;
+      const shell=t=>[-1,1].flatMap(side=>{
+        const row=[-f.height(t)-1,28.5].map(h=>point(t,side*21,h,color(h<0?"#655037":stoneWhite)));
+        return side===1?row.reverse():row;
+      });
+      stone.band(shell(s-step/8),shell(s),false);
+    }
+
+    // Staved casks with a bulging silhouette, iron hoops, recessed oak
+    // heads and bungs. The axis is transverse to the racing line.
+    function barrel(s,side,y){
+      const n=12,mid=f.at(s,side*15.25),height=f.height(s)+y;
+      const vertex=(x,h,d,c)=>[mid.x+x*cos(mid.ang)-side*d*sin(mid.ang),height+h,
+        mid.y+x*sin(mid.ang)+side*d*cos(mid.ang),c,1,x/8,h/8];
+      const ring=(d,r,j,c)=>vertex(r*cos(j*2*PI/n),r*sin(j*2*PI/n),d,c);
+      const profile=[[0,2.83],[.3,2.92],[.6,2.94],[2.5,3.27],[2.9,3.27],[5.3,2.85]];
+      for(let k=0;k<n;k++){
+        const stave=color("#bd743c",.62+.49*noise(k,s));
+        const face=color("#cb8748",.73+.24*noise(k,s));
+        wood.tri(vertex(0,0,0,face),ring(0,2.82,k,face),ring(0,2.82,k+1,face));
+        for(let i=1;i<profile.length;i++){
+          const c=i%2?stave:color(iron);
+          const edge=([d,r])=>[ring(d,r,k,c),ring(d,r,k+1,c)];
+          wood.band(edge(profile[i-1]),edge(profile[i]),false);
+        }
+      }
+      block(s,side*15.1,y-.7,.45,.27,.39,iron,"slats");
+      for(const yy of [-1.25,1.25])block(s,side*15.19,y+yy,4.96,.14,.08,oak,"slats");
+    }
+    for(let i=0;i<=bays;i++){
+      const s=f.enter+i*step;
+      for(const side of [-1,1]){
+        block(s,side*16.1,7.6,2.4,3.1,15.2,oak);
+        block(s,side*16.1,1.2,3.4,3.4,2.4,"#65513f");
+        block(s,side*16.1,14.4,3.5,3.7,1.6,"#a16a38");
+        block(s,side*14.35,11.3,.96,1.32,2.8,iron);
+        const lamp=(h,d)=>[-.65,.65].map(x=>point(s+x,side*d,h,color("#ffde8a",2)));
+        lamps.band(lamp(10.47,13.63),lamp(12.12,13.63),false);
+        for(let j=0;j<20;j++){
+          const a=noise(i,j)*PI*2,d=1+noise(j,i)*5;
+          const lane=side*(11+d*cos(a)),y=10+sin(a)*d;
+          const v=(x,h)=>point(s+noise(i+j)*5,lane+x,y+h,color("#ffdd93"),0,0);
+          dust.tri(v(-.067,0),v(.067,0),v(0,.15));
+        }
+        if(i===bays)continue;
+        for(const y of [.6,7.34])block(s+step*.5,side*17,y,step*.79,4,.72,oak);
+        for(const t of [.34,.66])for(const y of [4.1,10.82])barrel(s+step*t,side,y);
+      }
+      // Individual voussoirs, including a slightly deeper keystone.
+      for(let j=0;j<20;j++){
+        const depth=j===9||j===10?-1.5:-.91;
+        const edge=(t,d)=>[j+.03,j+.97].map(k=>{
+          const p=rib(t,k,d);
+          p[3]=color(stoneWhite,(i===0||i===bays?1:.56)*(.69+noise(j,i)*.32));
+          return p;
+        });
+        const outside=i===0||i===bays?1.83:0;
+        wood.band(edge(s-1,depth),edge(s+1,depth),false);
+        for(const t of [s-1,s+1])wood.band(edge(t,depth),edge(t,outside),false);
+      }
+    }
+
+    // Two recessed portals, roof tiles, cornices and a painted winery sign.
+    const label=document.createElement("canvas");
+    label.width=1024;label.height=160;
+    const ctx=label.getContext("2d");
+    ctx.fillStyle="#501d2b";ctx.fillRect(0,0,1024,160);
+    ctx.strokeStyle=ctx.fillStyle="#ffdda1";ctx.lineWidth=5;ctx.strokeRect(10,10,1004,140);
+    ctx.font="bold 103px Georgia, serif";ctx.textAlign="center";
+    ctx.fillText("CAVES DU COTEAU",512,116,949);
+    for(const dir of [1,-1]){
+      const s=dir===1?f.enter:f.leave;
+      for(const side of [-1,1]){
+        block(s+dir*6,side*20.8,15.2,12,10.6,35,stoneWhite);
+        block(s,side*20.8,7.3,2.7,10.2,14.6,"#8b4e2c");
+        for(let j=0;j<7;j++)block(s-dir*1.35,side*(16.4+j*1.44),7.3,.24,1.31,14.45,
+          j%2?"#aa663b":"#824526","trim");
+        for(const y of [2.4,11.9,14.8])block(s-dir*1.55,side*20.8,y,.4,10.5,.65,iron);
+        block(s-dir*1.45,side*25.8,15.8,2,2.8,34,stoneWhite);
+        for(let j=0;j<13;j++)
+          block(s-dir*2,side*25.8,1.15+j*2.52,1.3,3.2,2.36,j%3?"#d8b992":"#e7d5b8","trim");
+        block(s+dir*6,side*19,34.3,16,16,3,brick);
+        block(s+dir*6,side*19,36.3,12,12,2,"#b85029");
+      }
+      const top=k=>point(s,arch*cos(k*PI/20),33,color(stoneWhite),k*.08,33/28);
+      for(let j=0;j<20;j++){
+        const span=k=>{
+          const p=rib(s,k);
+          p[3]=color(stoneWhite);p[5]=k*.08;p[6]=(p[1]-f.height(s))/28;
+          return [p,top(k)];
+        };
+        stone.band(span(j),span(j+1),false);
+      }
+      block(s+dir*5.7,0,31.1,13,35,5,"#dbbd8d");
+      block(s+dir*5.7,0,33.6,15,37,1.1,stoneWhite);
+      block(s+dir*5.7,0,34.8,15,36,1.7,brick);
+      const text=(h,v)=>[-1,1].map(side=>point(s-dir*1.8,dir*side*15.3,h,color("#ffffff"),(1+side)/2,v));
+      sign.band(text(28.6,0),text(33.4,1),false);
+    }
+
+    // Plant on the ledges themselves. Short irregular rows share the
+    // world's foliage LOD and close-up instanced joinery (stakes and wires).
+    function vine(x,y,z,rot,length,index){
+      const size=3.5+noise(x,z)*1.8;
+      const green=["#859c2f","#699338","#a1ad3a","#557927","#8da432"][index%5];
+      part("vines",x,y+size*.7,z,length,size,4.7,green,rot);
+      part("slats",x,y+2.6,z,.43,6,.46,oak,rot);
+      part("slats",x,y+1.4,z,length,.13,.16,iron,rot);
+      if(index%2===0)part("slats",x,y+1.9,z-1.6,.85,1.36,.98,"#602951",rot,.28);
+      contact(x,z,length*.72,3.5,-rot);
+    }
+    // Main route foundations stop precisely at its changing right edge.
+    // The branch has its own stonework, including the thin splitter noses.
+    const heights=surface.bridge.heightAt;
+    for(const [from,,,to] of surface.terrain.rows)for(const side of [-1,1]){
+      let previous;
+      const count=Math.ceil((to-from)/4);
+      for(let i=0;i<=count;i++){
+        const s=from+(to-from)*i/count,h=heights(s);
+        const limit=side===1&&s>=f.from&&s<=f.to?f.limitAt(s):r;
+        const p=surface.at(s,side*(limit-.28));
+        const q=surface.at(s,side*(limit+(side===1?0:h*.54)));
+        const line=[[p.x,h,p.y,color("#dfc69e"),1,s/28,h/28],[q.x,-.3,q.y,color("#746754"),1,s/28,0]];
+        stone.band(previous,line,false);previous=line;
+      }
+    }
+    // Fan out the terraces between matching stations on the two paths.
+    // Their width changes with the actual separation, leaving both roads
+    // clear. Continuous contour lines and alternating tints break repetition.
+    const rows=6,n=36;
+    for(let i=0;i<rows;i++){
+      let previous;
+      for(let j=0;j<=n;j++){
+        const u=j/n,s=f.enter+22+u*(f.leave-f.enter-44);
+        const a=surface.at(s,r+3.1),b=f.at(s,-21);
+        const dx=b.x-a.x,dz=b.y-a.y,width=Math.hypot(dx,dz);
+        const strength=clamp((width-8)/87)*clamp(Math.min(j,n-j)/4);
+        const h=f.height(s)+i*4.5*strength;
+        const sample=(t,y,c)=>[a.x+dx*t/rows,y,a.y+dz*t/rows,color(c),1,s/31,y/31];
+        const high=h+4.5*strength;
+        const wall=[sample(i,i?h-.6:-.05,"#705a42"),sample(i+.038,high,"#ead2ab")];
+        const ledge=[sample(i+.038,high,"#b3af55"),sample(i+.5,high+.2,"#76752d"),
+          sample(i+1,high,"#d4ad5f")];
+        if(previous){
+          stone.band(previous.wall,wall,false);
+          earth.band(previous.ledge,ledge,false);
+          const p=previous.ledge[1],q=ledge[1];
+          const angle=Math.atan2(q[2]-p[2],q[0]-p[0]),length=Math.hypot(q[0]-p[0],q[2]-p[2]);
+          const x=(p[0]+q[0])/2,z=(p[2]+q[2])/2;
+          if(width>42&&length>2&&field(x,z).gap>5)
+            vine(x,(p[1]+q[1])/2,z,-angle,length*1.12,i+j);
+        }
+        if(!j||j===n){
+          const base=[sample(i,-.1,"#826441"),sample(i+1,-.1,"#826441")];
+          stone.band(base,[ledge[0],ledge[2]],false);
+        }
+        previous={wall,ledge};
+      }
+    }
+    for(let i=0;i<19;i++)for(let j=0;j<29;j++){
+      const x=555+j*11+sin(i*.28)*6,z=90+i*24+sin(j*.21)*14;
+      const q=field(x,z);
+      if(q.gap<12||q.gap>120||x>865||x<600&&z>395)continue;
+      vine(x,q.y,z,-.23*cos(j*.21),12,j+i);
+    }
+
+    // Southern winery. Ochre walls, slate shutters, deep terracotta eaves,
+    // a bell tower and a pair of tall cypresses bracket the start straight.
+    function manor(x,z,y,w,h,d){
+      part("solid",x,(y+h)/2,z,w,y+h,d,"#f2cd96");
+      part("solid",x,y+h-.75,z,w+1.4,1.4,d+1.4,"#ffe7ba");
+      const tilt=Math.atan2(7,d*.5);
+      for(const dir of [-1,1]){
+        part("solid",x,y+h+3.1,z+dir*d/4,w+3,1.6,Math.hypot(d*.5,7)+2,brick,0,dir*tilt);
+        for(let j=0;j<Math.floor(w/9);j++){
+          const a=x+(j-(Math.floor(w/9)-1)*.5)*9;
+          part("solid",a,y+h-5,z+dir*d*.5,3.3,6,.87,"#3e312b");
+          for(const side of [-1,1])
+            part("trim",a+side*2.34,y+h-5,z+dir*(d*.5+.5),1.25,6.1,.48,"#3e615b");
+          part("trim",a,y+h-8,z+dir*(d*.5+.44),4,.5,1.7,stoneWhite);
+          part("slats",a,y+h-5,z+dir*(d*.5+.53),.23,6,.2,stoneWhite);
+        }
+      }
+      part("solid",x,y+h+6.85,z,w+4,1.3,1.4,"#dd7e4f");
+      part("solid",x+w*.31,y+h+5,z+3,3.5,10,3.5,"#f7d5a5");
+      for(let i=-1;i<=1;i++){
+        part("solid",x+i*w*.32,y+4.6,z+d*.5,6.2,9.3,.85,oak);
+        part("trim",x+i*w*.32,y+9.4,z+d*.5,7.5,1.4,1.6,stoneWhite);
+      }
+      contact(x,z,w,d);
+    }
+    manor(729,633,2,67,21,30);
+    manor(702,634,2,18,35,22);
+    for(const x of [683,775,786])tree(x,field(x,645).y,645,x,32+noise(x)*10);
+    for(const x of [571,627]){
+      for(let row=0;row<3;row++){
+        const y=2.5+row*3.35,z=651-row*5.6;
+        part("solid",x,y/2,z,53,y,5.75,"#854b32");
+        part("solid",x,y,z,53,.54,5.84,"#eab479");
+        for(let j=-5;j<=5;j++){
+          const px=x+j*4.45+noise(j,row),c=["#ce2728","#103f74","#faf3df","#f2aa3c","#185952"];
+          const jersey=c[Math.floor(noise(j+x,row)*5)];
+          part("cap",px,y+2.2,z,2.94,3.3,2.22,jersey);
+          part("cap",px,y+4.39,z,2.07,2.06,2,"#e6ad7a");
+          part("trim",px,y+5.23,z,2.2,.86,2.24,j%3?oak:jersey);
+          for(const side of [-1,1])
+            part("slats",px+side*1.5,y+2.66,z+.73,.68,2.4,.74,jersey,0,side*(.45+noise(j,row)));
+        }
+      }
+      for(const side of [-1,1])part("solid",x+side*25,10,637,1.1,20,1.1,oak);
+      for(let i=-4;i<=4;i++)part("solid",x+i*6,19,644,6.1,.91,18,
+        ["#1d4e84","#fff6da","#c83930"][(i+4)%3],0,.14);
+      contact(x,642,34,17);
+    }
+    for(let i=0;i<13;i++)grove("sprigs",549+i*18,1,657,3.6,8,"#4f7830",i);
+    for(const m of [mesh(root,"cellar-and-terraces",stone.build(),limestone(materials)),
+      mesh(root,"vineyard-and-road",earth.build(),materials.terrain()),
+      mesh(root,"wine-casks",wood.build(),materials.terrain())])m.castShadow=true;
+    mesh(root,"cellar-label",sign.build(),materials.lit("#ffffff",materials.canvasTexture(label),{side:T.DoubleSide}));
+    mesh(root,"cellar-lamps",lamps.build(),materials.basic("#ffffff",{side:T.DoubleSide,vertexColors:true}));
+    const motes=materials.basic("#fff0b0",{transparent:true,opacity:.61,depthWrite:false,side:T.DoubleSide});
+    motes.onBeforeCompile=shader=>{
+      shader.uniforms.cellarTime=clock;
+      shader.vertexShader="uniform float cellarTime;\n"+shader.vertexShader.replace("#include <begin_vertex>",`
+        #include <begin_vertex>
+        transformed.y+=.49*sin(cellarTime*.82+position.z);
+        transformed.x+=.39*cos(cellarTime*.61+position.z);`);
+    };
+    mesh(root,"cellar-dust",dust.build(),motes);
+  }
+  function foliage(){
+    // Three intertwined, uneven crowns share a single instance transform.
+    const leaf=batch(),c=color("#ffffff");
+    for(let i=-1;i<=1;i++){
+      let previous;
+      for(let j=0;j<=3;j++){
+        const angle=(j/3-.5)*PI,row=[];
+        for(let k=0;k<6;k++){
+          const phase=(k+.5*i)*PI/3,r=cos(angle)*(.9+.3*noise(k,i+j));
+          row.push([.33*i+.26*r*cos(phase),.45*sin(angle)+.11*sin(i*7+k),
+            .54*r*sin(phase)+.1*i,c]);
+        }
+        leaf.band(previous,row);previous=row;
+      }
+    }
+    return leaf.build();
+  }
+  A.France3D={create,reserved,foliage};
+})();

@@ -89,6 +89,13 @@
     if(!Object.hasOwn(themes,id))return;
     const night=id==="japan",snow=id==="russia",desert=id==="bahrain",autumn=id==="canada";
     const england=id==="england",italy=id==="italy",vines=id==="france",city=id==="korea";
+    const vineyard=surface.fork?.cellar;
+    const reserve=(x,z)=>vineyard&&A.France3D.reserved(x,z);
+    if(vineyard){
+      scene.background.set("#ffe8c8");scene.fog.color.set("#ffe4bb");
+      sky.color.set("#d8e8fd");sky.groundColor.set("#f2cfa0");
+      sun.intensity=2.86;
+    }
     const [light,soil,shade]=themes[id],sky=scene.children.find(n=>n.isHemisphereLight);
     sun.color.set(light);
     if(night){
@@ -172,7 +179,7 @@
     }
     // Cull small cells first, then submit their instances together. The GPU
     // buffers only change when the set of visible cells (or their LOD) changes.
-    const counts={solid:0,trunk:0,trim:0,cap:0,leaves:0,crown:0,fir:0,pine:0,farPine:0,forest:0,grove:0,sprigs:0,slats:0};
+    const counts={solid:0,trunk:0,trim:0,cap:0,leaves:0,crown:0,fir:0,pine:0,farPine:0,forest:0,grove:0,sprigs:0,slats:0,vines:0};
     const cellSize=night||surface.ford?40:64;
     function part(type,x,y,z,w,h,d,c,rot=0,tilt=0,anchorX=x,anchorZ=z){
       if(type==="trim"&&w>2&&d>1)type="cap";
@@ -268,7 +275,10 @@
       :ford?bankDistance(x,z):river?channel(x,z):Infinity;
     const elevation=s=>surface.bridge?.heightAt(s)||0;
     const field=(x,z)=>{
-      const p=surface.project({x,y:z}),gap=p.distance-r;
+      const p=surface.project({x,y:z});
+      let gap=p.distance-r;
+      if(vineyard&&x>820)gap=Math.min(gap,surface.fork.project({x,y:z}).distance-surface.fork.half);
+
 
       const variation=(england||vines||autumn||italy)?.065*sin(x*.145+cos(z*.073))*cos(z*.18+x*.046):0;
       const grain=.5+.24*sin(x/41+sin(z/18))+.16*cos(z/19)+.1*sin(x/9+z/10)+variation;
@@ -276,6 +286,10 @@
       if(vines||italy){
         const level=(rise+gap*.14)/5;
         rise=5*(Math.floor(level)+.35*(level%1));
+      }
+      if(vineyard){
+        if(x>490&&x<856&&z>576&&z<783)rise=0;
+        if(x>830&&z>110&&z<590)rise*=.21;
       }
       if(ford){
         const ridge=clamp((north-z+19)/92)+clamp((x-east+5)/96);
@@ -292,7 +306,7 @@
     let last,prior;
     // Paved districts and the planted terraces carry fine detail in the
     // architecture and vines. Use a coarser underlying soil mesh there.
-    const spacing=night||vines?24:17;
+    const spacing=vineyard?14:night||vines?24:17;
     for(let z=north-153;z<=south+168;z+=spacing){
       const line=[],sea=[];
       for(let x=west-153;x<=east+168;x+=spacing){
@@ -489,7 +503,7 @@
     }
     const terrain=mesh(root,"blended-ground",ground.build(),bank);
     terrain.renderOrder=-2;
-    if(surface.landscape){
+    if(surface.landscape&&!vineyard){
       const slopes=surface.terrain.rows.flatMap(([a,b,c,d])=>river&&b===center-40?[[a,b+15],[c-15,d]]:[[a,d]]);
       mesh(root,"hillsides",A.Terrain3D.embankment(surface,slopes,.72),
         materials.lit(shade,materials.maps.wood,{side:T.DoubleSide}));
@@ -632,7 +646,7 @@
     for(let i=0;i<g.len/13;i++)for(const side of [-1,1]){
       const s=i*13,n=noise(i,side),dist=r+9+29*n;
       const p=surface.at(s,dist*side),{y,gap,coast}=field(p.x,p.y);
-      if(gap<8||coast<7||night||overlooksFalls(p.x,p.y))continue;
+      if(gap<8||coast<7||night||overlooksFalls(p.x,p.y)||reserve(p.x,p.y))continue;
       if(desert){
         if(i%3)continue;
         for(let j=0;j<5;j++)part("trim",p.x+sin(j)*1.7,y+1,p.y+cos(j)*1.6,1,4+4*n,.85,"#bb8d42",j,.55);
@@ -652,7 +666,7 @@
           part("cap",x,f.y+.29*size,z,size*1.5,size,size,j%2?"#877d65":"#a19276",j,.28);
         }
       }
-      if((autumn||desert||italy)&&i%4===0&&gap>18){
+      if((autumn||desert||italy||vineyard)&&i%4===0&&gap>18){
         contact(p.x,p.y,21,19);
         const color=new T.Color(desert?"#b8814a":italy?"#b29a78":"#796658");
         let prev;
@@ -669,7 +683,7 @@
       }
       if((england||vines)&&i%18<13&&coast>35){
         const at=surface.at(s,side*(r+3)),h=elevation(s);
-        if(surface.project(at).distance<r+1)continue;
+        if(surface.project(at).distance<r+1||reserve(at.x,at.y))continue;
         part("solid",at.x,h+1.4,at.y,13.2,3.1,2.5,"#93836a",-at.ang);
         for(let k=-1;k<=1;k++){
           const u=surface.at(s+k*4.3,side*(r+3));
@@ -683,7 +697,8 @@
         if(england)for(const type of ["leaves","crown"])part(type,at.x,h+4,at.y,21,5+3*n,6,"#527936",-at.ang);
       }
     }
-    if(vines){
+    if(vineyard)A.France3D.create(surface,materials,{root,part,mesh,contact,field,clock,grove,tree});
+    else if(vines){
       for(let j=0;j<24;j++)for(let i=0;i<27;i++){
         const x=590+j*10-i*2.15,z=90+i*18;
         const {y,gap}=field(x,z);
@@ -773,6 +788,7 @@
     }
     const lots=[];
     function house(x,z,rot,i,church=false){
+      if(reserve(x,z))return;
       const f=field(x,z);
       const w=night?38+i%3:29+i%10,d=night?20:22,h=night?32+noise(i)*57:snow?33+i%15:england?15:19+i%13;
       const radius=Math.hypot(w,d)*.51;
@@ -991,7 +1007,7 @@
       for(let i=0;i<end/21;i++)for(const side of [-1,1]){
         const p=surface.at(i*21,side*(r+48+86*noise(i,side)));
         const f=field(p.x,p.y);
-        if(f.coast<14||f.gap<29||lots.some(l=>Math.hypot(l.x-p.x,l.z-p.y)<l.radius+12))continue;
+        if(reserve(p.x,p.y)||f.coast<14||f.gap<29||lots.some(l=>Math.hypot(l.x-p.x,l.z-p.y)<l.radius+12))continue;
         if(!autumn&&i%3!==0)continue;
         if(ford&&i%3===0){
           const q=surface.at(i*21+12,side*(r+68+69*noise(i,side+3))),bed=field(q.x,q.y);
@@ -1026,6 +1042,13 @@
     const stems=stream("trunk",trunk,counts.trunk),farStems=stream("far-trunk",box,counts.trunk);
     const conifers=stream("fir",cone,counts.fir),crowns=stream("leaves",leaf,counts.leaves);
     const farCrowns=stream("distant-leaves",distantLeaf,counts.crown);
+    let vinesNear,vinesFar;
+    if(vineyard){
+      const shape=A.France3D.foliage();
+      owned.push(shape);
+      vinesNear=stream("vines",shape,counts.vines,foliage);
+      vinesFar=stream("distant-vines",box,counts.vines,foliage);
+    }
     if(surface.snowDrive){
       // Use the physical profile and the road's course coordinates for ruts.
       const bed=batch(),white=new T.Color("#ffffff");
@@ -1165,7 +1188,7 @@
     }
     const names=new Set(["shop-mist","wet-pavement","snow-jumps","drift-banks","unchanged-rope","unchanged-offroad-corridor","unchanged-road",
       "lower-road","city-cut","city-light","city-mist","existing-bridge-underside","blended-ground","shallow-water","hillsides",
-      "layered-outcrops","lantern-row","masonry-and-glass"]);
+      "layered-outcrops","lantern-row","masonry-and-glass","cellar-and-terraces","vineyard-and-road","wine-casks"]);
     for(const parent of [track.group,root]){
       for(const item of parent.children)if(item.isMesh&&names.has(item.name))partition(item);
     }
@@ -1232,6 +1255,7 @@
         brushTrees?.include(q,"grove");
         if(q.near)brushTrees?.include(q,"sprigs");
         if(q.fine)slats?.include(q,"slats");
+        if(vineyard)(q.fine?vinesNear:vinesFar).include(q,"vines");
         structure?.include(q,"solid");
         if(!snow||q.fine)(q.fine?stems:farStems)?.include(q,"trunk");
         conifers?.include(q,"fir");
