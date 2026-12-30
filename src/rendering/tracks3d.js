@@ -14,6 +14,12 @@
       for (const p of [a, b, c]) {
         if(surface.bank){
           positions.push(p.x,height+(p.elevation||0)+p.lane*surface.bank.slope(p.s),p.y);
+        }else if(surface.fork?.cellar && p.lane>0){
+          // Keep the shoulder and painted edge out of the diverging lane.
+          const c=surface.at(p.s);
+          const edge=radius===surface.roadRadius?surface.radiusAt(p.s):radius;
+          const k=Math.min(edge,surface.fork.limitAt(p.s))/radius;
+          positions.push(c.x+(p.x-c.x)*k,height+(p.elevation||0),c.y+(p.y-c.y)*k);
         }else if(surface.radiusAt && radius===surface.roadRadius){
           const c=surface.at(p.s),k=surface.radiusAt(p.s)/radius;
           positions.push(c.x+(p.x-c.x)*k,height+(p.elevation||0),c.y+(p.y-c.y)*k);

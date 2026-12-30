@@ -173,11 +173,17 @@
           const p=f.at?f.at(s):surface.at(s),normal={x:-Math.sin(p.ang),z:Math.cos(p.ang)};
           const lane=(pose.position.x-p.x)*normal.x+(pose.position.z-p.y)*normal.z;
           const axis=f.at?0:f.axis(s);
-          const clearance=f.at?f.halfAt(s)-2:8;
+          const clearance=f.cellar ? .63*f.halfAt(s):f.at?f.halfAt(s)-2:8;
           const dx=Math.max(-clearance,Math.min(clearance,lane-axis))+axis-lane;
           pose.position.x+=normal.x*dx;
           pose.position.z+=normal.z*dx;
-          pose.position.y=Math.max(f.at?f.height(s)+5:-Infinity,Math.min(pose.position.y,f.height(s)+22));
+          if (f.cellar) {
+            // Ease the lens down before the arch, keep it under the vault
+            // while the rear of the car clears the exit, then rise again.
+            const blend=Math.max(0,Math.min(1,(s-f.enter+65)/35,(f.leave+60-s)/28));
+            const h=f.height(s);
+            pose.position.y+=(Math.max(h+10,Math.min(h+12,pose.position.y))-pose.position.y)*blend;
+          } else pose.position.y=Math.max(f.at?f.height(s)+5:-Infinity,Math.min(pose.position.y,f.height(s)+22));
         }
       }
       lastOverview = overview;
