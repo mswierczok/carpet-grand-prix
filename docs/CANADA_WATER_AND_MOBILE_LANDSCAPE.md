@@ -34,7 +34,7 @@ Die Texturmatrix projiziert die Reflexion auf alle Abschnitte. Zwei bewegte Abta
 | Mittel und volle Automatik | 256 × 256 | Umgebung ohne Fahrerfeld, regulär bis 18 Hz |
 | Hoch | 512 × 512 | Einschließlich Fahrzeuge, regulär bis 30 Hz |
 
-Die Sichtprüfung verwendet Hüllkörper entlang des Flusses, Kamerafrustum und Nebelreichweite. Gelände kann Wasser innerhalb dieser Hüllen verdecken. Bei nahezu ruhender Kamera reichen vier Aktualisierungen pro Simulationssekunde. Größere Kamerasprünge und geänderte Seitenverhältnisse lösen sofort einen neuen Pass aus. Bei stehendem Spiel und gleicher Ansicht wird das Bild wiederverwendet.
+Die Sichtprüfung verwendet Hüllkörper entlang des Flusses, Kamerafrustum und Nebelreichweite. Das Spiegelbild geht auf Mittel zwischen 180 und 240 Einheiten und auf Hoch zwischen 315 und 420 Einheiten in den Himmelston über. So lösen weit entfernte Flussabschnitte am Start keinen zusätzlichen Pass aus. Gelände kann Wasser innerhalb dieser Hüllen verdecken. Bei nahezu ruhender Kamera reichen vier Aktualisierungen pro Simulationssekunde. Größere Kamerasprünge und geänderte Seitenverhältnisse lösen sofort einen neuen Pass aus. Bei stehendem Spiel und gleicher Ansicht wird das Bild wiederverwendet.
 
 ## Renderkosten
 
@@ -47,6 +47,8 @@ Furt an Station 1600, 960 × 540 CSS-Pixel, Mittel, Chromium mit SwiftShader. Na
 | Aktuell mit neuem Spiegelbild | 115 | 67.749 | 34 | 11.243 ms |
 
 Der Spiegelpass selbst kostet in dieser Ansicht **34 zusätzliche Draw Calls und 31.863 Dreiecke**. Die Wandzeit schwankte zwischen 8,8 und 16,3 Sekunden pro Bild im neuen Stand. Die virtuelle Maschine hatte zwei CPU-Kerne und parallel laufende Prüfungen. Die Zeitdifferenz erlaubt keine belastbare Schätzung der GPU-Kosten auf einem Telefon. Die Geometriezähler erfassen beide Durchläufe und sind für diesen Vergleich aussagekräftiger.
+
+Nach der Aufnahme der Vergleichsbilder und der Zeitmessung wurde die Sichtprüfung für entfernte Abschnitte verschärft. Im Startbild mit vollem Fahrerfeld sank der Aufwand von 205 Draw Calls im ersten PR-Lauf auf 168 bei 76.650 Dreiecken (Chromium, Automatik, `CGP_ENV_TEST_IDS=canada`, `calendar-environments.spec.js`). Der erneute WebGL-Test an der Furt bestätigt den aktiven Spiegelpass in der Nähe.
 
 ## Menüs
 
@@ -67,4 +69,5 @@ Auf niedrigen Querformatbildschirmen teilen sich Titel und Tabs eine Zeile. So g
 * `tests/browser/run-one-screen.spec.js` prüft unter anderem 667 × 375, 740 × 360, 812 × 375, 844 × 390, 852 × 393 und 932 × 430. Die Prüfung umfasst die tatsächlichen Klickfolgen, die Dokumentbreite, mindestens 44 Pixel große Auswahlflächen, die 15 Knoten und die Anschlüsse aller 17 Wege.
 * `tests/browser/special-items.spec.js` öffnet Gegenstandsdetails, wählt eine Belohnung und kontrolliert den Build bei 667 × 375 und 932 × 430. Die Bilder oben zeigen 740 × 360, Event und Build 667 × 375.
 * Bei zusätzlichen Stichproben auf 667 × 375, 932 × 430 und 1366 × 768 blieben Archiv, frühere Kampagne, Fahrerwahl, Pausenmenü, Einstellungen, Speicher und Klassement ohne horizontalen Seitenüberlauf.
+* Eine zusätzliche Prüfung bei 667 × 375 und 932 × 430 mit einem abgeschlossenen Testwochenende umfasste Fortsetzen, Neustartabbruch, Scrollen bis Platz 13 in beiden Ergebnistabellen und Rückkehr zur Karte.
 * Die lokalen Aufnahmen stammen aus Chromium mit emulierten Viewports. Physische Geräte, echte iPhone-Aussparungen, wechselnde Safari-Leisten und mobile GPU-Laufzeiten wurden nicht gemessen.

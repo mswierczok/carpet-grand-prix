@@ -39,28 +39,34 @@
     mirror.position.y=level;
     mirror.updateMatrixWorld();
     const target=mirror.getRenderTarget(),uniforms=mirror.material.uniforms;
-    const enabled={value:0},last=new T.Vector3(),direction=new T.Vector3(),local=new T.Vector3();
+    const reflectionRange={value:0},last=new T.Vector3(),direction=new T.Vector3(),local=new T.Vector3();
     let stamp=-Infinity,lens;
     function reflect(renderer,scene,camera,quality,time,water,player,fleet){
       if(quality==="low"||!renderer.extensions.has("EXT_color_buffer_float")){
-        enabled.value=0;
+        reflectionRange.value=0;
         return;
       }
       camera.updateMatrixWorld();
       const high=quality==="high",eye=camera.position;
+      // Distant river glints occupy only a few rows of pixels. Exclude
+      // them before testing the channel bounds against the four side planes.
+      const range=Math.min(camera.far,scene.fog.far,high?420:240);
+      const projection=camera.projectionMatrix.elements;
+      const tx=1/projection[0],ty=1/projection[5];
+      const rx=Math.hypot(1,tx),ry=Math.hypot(1,ty);
       const active=eye.y>level+1&&sections.some(q=>{
         local.set(q.x,level,q.z).applyMatrix4(camera.matrixWorldInverse);
         const d=-local.z,r=q.radius;
-        return d>-r&&d<Math.min(camera.far,scene.fog.far)+r&&
-          Math.abs(local.x)<d/camera.projectionMatrix.elements[0]+2*r&&
-          Math.abs(local.y)<d/camera.projectionMatrix.elements[5]+2*r;
+        return d>-r&&local.lengthSq()<(range+r)**2&&
+          Math.abs(local.x-d*projection[8]*tx)<d*tx+r*rx&&
+          Math.abs(local.y-d*projection[9]*ty)<d*ty+r*ry;
       });
-      if(!active){enabled.value=0;return;}
+      if(!active){reflectionRange.value=0;return;}
       const width=high?512:256;
       const delta=time-stamp;
       const angle=direction.angleTo(camera.getWorldDirection(local));
       const distance=last.distanceTo(eye);
-      if(enabled.value&&width===target.width&&lens===camera.aspect&&delta>=0&&angle<.10&&distance<9&&
+      if(reflectionRange.value===range&&width===target.width&&lens===camera.aspect&&delta>=0&&angle<.10&&distance<9&&
         (delta<(high?1/30:1/18)||(distance<.08&&angle<.002&&delta<.25)))return;
       target.setSize(width,width);
       // Medium reflects scenery only. Avoid submitting the entire field
@@ -73,10 +79,10 @@
       for(const item of hidden)item.visible=false;
       try{mirror.onBeforeRender(renderer,scene,camera);}
       finally{for(const item of hidden)item.visible=true;}
-      enabled.value=1;
+      reflectionRange.value=range;
       stamp=time;lens=camera.aspect;last.copy(eye);direction.copy(local);
     }
-    return {reflect,uniforms:{waveMap:{value:waves},riverMap:uniforms.tDiffuse,riverMatrix:uniforms.textureMatrix,planar:enabled}};
+    return {reflect,uniforms:{waveMap:{value:waves},riverMap:uniforms.tDiffuse,riverMatrix:uniforms.textureMatrix,reflectionRange}};
   }
   function create(surface,materials,track,scene,sun){
     const {id,outerRadius:r,g}=surface;
@@ -500,7 +506,7 @@
         shader.uniforms.seconds=clock;
         if(ford){
           Object.assign(shader.uniforms,reflection.uniforms);
-          shader.fragmentShader="uniform sampler2D riverMap,waveMap;uniform mat4 riverMatrix;uniform float planar;\n"+shader.fragmentShader;
+          shader.fragmentShader="uniform sampler2D riverMap,waveMap;uniform mat4 riverMatrix;uniform float reflectionRange;\n"+shader.fragmentShader;
         }
         shader.fragmentShader="uniform float seconds;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
           vec3 pos=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
@@ -514,14 +520,15 @@
           vec3 slope=normalize(vec3(wave.x*rough,1.,wave.y*rough));
           float grazing=pow(1.-abs(dot(slope,normalize(cameraPosition-pos))),3.);
           vec3 sky=vec3(.27,.49,.59)+wave.y*.17;
-          if(planar>.5){
+          if(reflectionRange>0.){
             // Reflector includes its own -90 degree rotation in textureMatrix.
             vec4 st=riverMatrix*vec4(pos.x,-pos.z,0.,1.);
             vec2 q=st.xy/max(.001,st.w)+wave*rough*.046;
             vec2 edge=min(q,1.-q);
             vec2 blur=vec2(.007*rough,0.);
             vec3 reflected=.5*texture2D(riverMap,q).rgb+.25*(texture2D(riverMap,q+blur).rgb+texture2D(riverMap,q-blur).rgb);
-            sky=mix(sky,reflected,smoothstep(0.,.04,min(edge.x,edge.y)));
+            float fade=1.-smoothstep(.75*reflectionRange,reflectionRange,distance(cameraPosition,pos));
+            sky=mix(sky,reflected,fade*smoothstep(0.,.04,min(edge.x,edge.y)));
           }
           outgoingLight=mix(outgoingLight*.72+vec3(.004,.064,.057),sky,.29+.57*grazing);
           float turbulence=sin(flow.x*2.+wave.y*4.)+cos(pos.z*2.7+wave.x*5.);
