@@ -274,10 +274,10 @@
     const shore=(x,z)=>italy?655-z+19*sin(x/62)+9*cos(x/27)-68*Math.exp(-((x-580)**2)/45000)
       :ford?bankDistance(x,z):river?channel(x,z):Infinity;
     const elevation=s=>surface.bridge?.heightAt(s)||0;
+    const clearance=vineyard&&A.France3D.clearance(surface);
     const field=(x,z)=>{
-      const p=surface.project({x,y:z});
-      let gap=p.distance-r;
-      if(vineyard&&x>820)gap=Math.min(gap,surface.fork.project({x,y:z}).distance-surface.fork.half);
+      const p=vineyard?null:surface.project({x,y:z});
+      const gap=vineyard?clearance(x,z):p.distance-r;
 
       const variation=(england||vines||autumn||italy)?.065*sin(x*.145+cos(z*.073))*cos(z*.18+x*.046):0;
       const grain=.5+.24*sin(x/41+sin(z/18))+.16*cos(z/19)+.1*sin(x/9+z/10)+variation;
@@ -296,7 +296,7 @@
       }
       const coast=shore(x,z),alpha=clamp((200-gap)/80);
       const y=(ford?1.9*clamp((coast+5)/11)*clamp(gap/12):0)+Math.max(0,rise*clamp((gap-7)/56)*alpha)*clamp(coast/24);
-      return {y,gap,grain,coast,alpha,s:p.s};
+      return {y,gap,grain,coast,alpha,s:p?.s};
     };
     // A continuous skirt runs under the boards. Fade before the room edge.
     const ground=batch(),water=batch(),rock=batch(),architecture=batch(),signs=batch();

@@ -36,6 +36,24 @@
 
   // Reserve the wine estate, start stands and the complete cellar cutting
   // before the generic village, rock and hedgerow placement passes run.
+  function clearance(surface){
+    // Ground construction samples many points far from either ribbon.
+    // Measure against the dense course vertices, keeping a three-unit
+    // planting margin (half of the maximum six-unit control interval).
+    const {fork:f,g,outerRadius:r}=surface;
+    const branch=[];
+    for(let s=f.from;s<f.to;s+=5)branch.push(f.at(s));
+    branch.push(f.at(f.to));
+    function distance(x,z,points){
+      let best=Infinity;
+      for(let i=0;i<points.length;i++){
+        const dx=x-points[i].x,dz=z-points[i].y,d=dx*dx+dz*dz;
+        if(d<best)best=d;
+      }
+      return Math.sqrt(best);
+    }
+    return (x,z)=>Math.min(distance(x,z,g.pts)-r,distance(x,z,branch)-f.half)-3;
+  }
   function reserved(x,z){
     return x>770&&z>105&&z<610 || x>485&&x<870&&z>=565&&z<780;
   }
@@ -356,5 +374,5 @@
     }
     return leaf.build();
   }
-  A.France3D={create,reserved,foliage};
+  A.France3D={create,reserved,foliage,clearance};
 })();

@@ -49,7 +49,7 @@
     let aim = below ? line : entry ? f.offset + line : -9 + line;
     if (s >= f.to) aim = lane > f.split ? 8 : -8;
 
-    let limit = below ? cornerLimit(surface, f, s) : Infinity;
+    let limit = below || entry ? cornerLimit(surface, f, s) : Infinity;
     for (const other of traffic) {
       const gap = surface.gap(car.s, other.s) * (below ? f.scale : 1);
       if (gap < -18 || gap > 55 || (other.x === car.x && other.y === car.y)) continue;
@@ -72,7 +72,7 @@
       ? cellarPoint(surface, f, s + look / f.scale, clamp(aim, -6, 6))
       : surface.at(s + look, clamp(aim, -15, 17));
     const steer = steerTo(car, target);
-    if (!below && car.speed <= limit) return { ...command, steer };
+    if (!below && !entry && car.speed <= limit) return { ...command, steer };
     limit = Math.max(10, limit);
     return { steer, throttle: Number(car.speed < limit), brake: Number(car.speed > limit + 1) };
   }

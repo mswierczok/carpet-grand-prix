@@ -6,7 +6,7 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {resolve} from "node:path";
 
-// Keep the archival model, start and sector fractions. Coordinates in Surface units.
+// Preserve the archival V2 model, start and sector fractions. All coordinates in Surface units.
 // Each join has collinear tangents, including the seam at the timing line.
 function frenchCircuit(track,roadScale,vineyard) {
   const start=[463.45428174908056,360.2534508780934], routePoints=[];
@@ -24,22 +24,25 @@ function frenchCircuit(track,roadScale,vineyard) {
   curve([595,610],[424,456],[359,456]);
   curve([222,456],[238,690],[408,690]);
   curve([528,690],[648,690],[768,690]);
-  const south=routePoints.length-20; // x=648, facing east
+  const south=routePoints.findIndex(([x,y])=>x===648&&y===690);
   const fork={};
   if(vineyard){
-    const distance=()=>routePoints.reduce((d,[x,y],i)=>{
+    const distance=()=>[...routePoints,from].reduce((d,[x,y],i)=>{
       if(i<=south)return d;
       const [a,b]=routePoints[i-1];
       return d+Math.hypot(x-a,y-b);
-    },0)+Math.hypot(from[0]-routePoints.at(-1)[0],from[1]-routePoints.at(-1)[1]);
+    },0);
     // The shallow left sweep tightens on the return to the winery.
     curve([901,690],[996,632],[996,552]);
     fork.from=distance();
     curve([996,443],[875,407],[875,313]);
     curve([875,245],[996,231],[996,142]);
     fork.to=distance();
-    curve([996,61],[935,25],[836,25]);
-    curve([657,25],[557,27],[557,121]);
+    // Give cars a straight merge before the shared braking point and
+    // a 38-unit radius quarter-turn, clear of the inner safety rope.
+    curve([996,122],[996,102],[996,82]);
+    curve([996,61.013],[978.987,44],[958,44]);
+    curve([802,44],[557,-14],[557,121]);
   }else{
     curve([930,690],[913,497],[852,400]);
     curve([791,303],[728,314],[728,205]);
@@ -74,6 +77,14 @@ export function franceV3(track) {
   return frenchCircuit(track,1.44,true);
 }
 
+// The only interior islands are the infield and the deliberate pit wall.
+// Generic pocket closure here would lay a divider across the pit exit.
+export function franceBoundaryV3(track){
+  const field=boundaryData(track);
+  if(field.polygons.length!==1||field.polygons[0].length!==3)throw Error("Frankreich V3: Boxenmauer prüfen");
+  return {...field,dividers:[]};
+}
+
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const {tracks}=arcadeData(), track=franceV2(tracks.france), vineyard=franceV3(tracks.france);
   const variants=[tracks.japan,tracks.korea].map(pacific).map(t=>
@@ -102,7 +113,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   CGPArcadeData.franceV2=freeze({...CGPArcadeData.tracks.france,pov:${JSON.stringify(track.pov)}});
   CGPArcadeData.franceBoundaryV2=freeze(${JSON.stringify(boundaryData(track))});
   CGPArcadeData.franceV3=freeze({...CGPArcadeData.tracks.france,pov:${JSON.stringify(vineyard.pov)}});
-  CGPArcadeData.franceBoundaryV3=freeze(${JSON.stringify(boundaryData(vineyard))});
+  CGPArcadeData.franceBoundaryV3=freeze(${JSON.stringify(franceBoundaryV3(vineyard))});
 ${variants}
   CGPArcadeData.japanV3=freeze({...CGPArcadeData.japanV2,pov:${JSON.stringify(japan3(tracks.japan))}});
   const j=CGPArcadeData.japanV3;

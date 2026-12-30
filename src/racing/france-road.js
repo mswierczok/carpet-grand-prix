@@ -112,7 +112,31 @@
     const follow=(car,command,choose,traffic,index)=>A.FranceAI.follow(road,fork,car,command,choose,traffic,index);
     const fork=Object.freeze({cellar:true,from,to,enter,leave,offset,half,halfAt,apron,approach,
       split,scale,height,pitch,station,at,project,lower,lane,limitAt,follow,constrain,timing:surface});
-    const road=Object.freeze({...surface,landscape:true,radiusAt,fork});
+    // The main collision polygon is bypassed only on the cellar route.
+    // Replace its visible east rope with the actual separator, leaving the
+    // two 26-unit mouths open and retaining all generated pit contours.
+    const rails=surface.boundary.rails.map(r=>{
+      const ring=r.points.slice(0,-1);
+      const cut=ring.map(([x,y])=>{
+        const p=surface.project({x,y});
+        return p.s>=from-.01&&p.s<=to+.01&&lane({x,y},p)>0;
+      });
+      const i=cut.findIndex((v,i)=>!v&&cut.at(i-1));
+      if(i<0)return r;
+      const points=[];
+      for(let j=i;!cut[j];j=(j+1)%ring.length)points.push(ring[j]);
+      return {points,closed:false};
+    });
+    const separator=[];
+    const n=Math.ceil((to-from)/3);
+    for(let i=0;i<=n;i++){
+      const s=i===n?to:from+(to-from)*i/n,p=surface.at(s,limitAt(s));
+      separator.push([p.x,p.y,height(s)]);
+    }
+    rails.push({points:separator,closed:false});
+    const boundary=Object.freeze({...surface.boundary,rails});
+    const bridge=Object.freeze({...surface.bridge,boundary});
+    const road=Object.freeze({...surface,bridge,boundary,landscape:true,radiusAt,fork});
     return road;
   }
   A.FranceRoad=Object.freeze({create});
