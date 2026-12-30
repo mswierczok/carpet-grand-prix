@@ -1,0 +1,101 @@
+(() => {
+  "use strict";
+  const A=globalThis.CGPArcade;
+  // Both roads use progress along the exposed route. Interpolate the cellar
+  // by its own arc length, preserving distance, yaw and grade during driving.
+  function create(base,{terrain,from,to,offset,cellarPoints}){
+    const surface=A.RoadTerrain.create(base,terrain),{len}=surface.g;
+    const half=13,split=offset-half,apron=offset+half;
+    const halfAt=()=>half;
+    const station=s=>((s%len)+len)%len;
+    const lane=(car,p=surface.at(car.s))=>(car.y-p.y)*Math.cos(p.ang)-(car.x-p.x)*Math.sin(p.ang);
+    const points=[];
+    for(const [x,y] of cellarPoints){
+      const p=points.at(-1);
+      points.push({x,y,d:p?p.d+Math.hypot(x-p.x,y-p.y):0});
+    }
+    const length=points.at(-1).d,scale=length/(to-from);
+    const enter=from+105/scale,leave=to-110/scale;
+    const height=surface.bridge.heightAt;
+    const pitch=s=>Math.atan(height(s+.5/scale)-height(s-.5/scale));
+    function index(d){
+      let lo=0,hi=points.length-1;
+      while(hi-lo>1){
+        const mid=(lo+hi)>>1;
+        if(points[mid].d>d)hi=mid;
+        else lo=mid;
+      }
+      return lo;
+    }
+    function at(s,lateral=0){
+      const d=(s-from)*scale,i=index(d),p=points[i],q=points[i+1];
+      const k=(d-p.d)/(q.d-p.d),dx=q.x-p.x,dy=q.y-p.y,ang=Math.atan2(dy,dx);
+      return {x:p.x+k*dx-lateral*Math.sin(ang),y:p.y+k*dy+lateral*Math.cos(ang),ang,s};
+    }
+    function project(car,hint=null,range=16){
+      const d=hint===null?0:(station(hint)-from)*scale;
+      const last=hint===null?points.length-2:index(d+range);
+      let best=Infinity,s=0;
+      for(let i=index(d-range);i<=last;i++){
+        const p=points[i],q=points[i+1],dx=q.x-p.x,dy=q.y-p.y;
+        const t=Math.max(0,Math.min(1,((car.x-p.x)*dx+(car.y-p.y)*dy)/(dx*dx+dy*dy)));
+        const cost=(car.x-p.x-t*dx)**2+(car.y-p.y-t*dy)**2;
+        if(cost<best){best=cost;s=from+(p.d+t*(q.d-p.d))/scale;}
+      }
+      return {...at(s),distance:Math.sqrt(best),s:hint===null?s:hint+surface.gap(hint,s)};
+    }
+    const ease=k=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,k)));
+    function approach(s){
+      return ease((135-Math.min(Math.abs(s-from),Math.abs(s-to)))/95);
+    }
+    function radiusAt(s){
+      return surface.roadRadius+(apron-surface.roadRadius)*approach(station(s));
+    }
+    function limitAt(s){
+      if(s<from||s>to)return surface.outerRadius;
+      const dx=at(s,-half).x-surface.at(s).x;
+      return Math.min(surface.outerRadius,dx);
+    }
+    // Both centre lines progress north. Even at the mouths the centre of a
+    // legal car stays on its side of this separator. No extra save state.
+    function lower(car){
+      const s=station(car.s);
+      return s>from+1e-6&&s<to-1e-6&&car.x>at(s,-half).x;
+    }
+    function constrain(previous,car,p){
+      const s=station(car.s),old=station(previous.s);
+      const entering=(old<=from||old>=to)&&s>from&&s<to;
+      const below=lower(previous)||(entering&&lane(car)>split);
+      if(!below&&(s<=from||s>=to||limitAt(s)>=surface.outerRadius))return car;
+      const point=below?project(car,previous.s):surface.at(car.s);
+      if(below){
+        car.s=point.s;
+        const u=station(car.s);
+        car.offroad=false;
+        car.elevation=height(u);
+        car.pitch=pitch(u);
+      }
+      const a=car.heading-point.ang;
+      const width=p.halfWidth*Math.abs(Math.cos(a))+p.halfLength*Math.abs(Math.sin(a))+.25;
+      const l=lane(car,point),left=below?-half:-Infinity,right=below?half:limitAt(s);
+      const shift=Math.min(right-width,Math.max(left+width,l))-l;
+      if(shift){
+        const nx=-Math.sin(point.ang),ny=Math.cos(point.ang);
+        car.x+=nx*shift;car.y+=ny*shift;
+        const vn=car.vx*nx+car.vy*ny;
+        if(vn*shift<0){
+          car.vx-=nx*vn;car.vy-=ny*vn;
+          car.speed=Math.hypot(car.vx,car.vy);
+          car.longitudinalSpeed=car.vx*Math.cos(car.heading)+car.vy*Math.sin(car.heading);
+        }
+        car.hitWall=true;
+      }
+      return car;
+    }
+    const follow=(car,command,choose,traffic,index)=>A.FranceAI.follow(surface,fork,car,command,choose,traffic,index);
+    const fork=Object.freeze({cellar:true,from,to,enter,leave,offset,half,halfAt,apron,approach,
+      split,scale,height,pitch,station,at,project,lower,lane,limitAt,follow,constrain,timing:surface});
+    return Object.freeze({...surface,landscape:true,radiusAt,fork});
+  }
+  A.FranceRoad=Object.freeze({create});
+})();

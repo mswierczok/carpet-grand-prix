@@ -8,7 +8,7 @@ import {resolve} from "node:path";
 
 // Keep the archival model, start and sector fractions. Coordinates in Surface units.
 // Each join has collinear tangents, including the seam at the timing line.
-export function franceV2(track,roadScale=1.44) {
+function frenchCircuit(track,roadScale,vineyard) {
   const start=[463.45428174908056,360.2534508780934], routePoints=[];
   let from=start;
   function curve(b,c,d) {
@@ -24,18 +24,58 @@ export function franceV2(track,roadScale=1.44) {
   curve([595,610],[424,456],[359,456]);
   curve([222,456],[238,690],[408,690]);
   curve([528,690],[648,690],[768,690]);
-  curve([930,690],[913,497],[852,400]);
-  curve([791,303],[728,314],[728,205]);
-  curve([728,3],[557,-14],[557,121]);
+  const south=routePoints.length-20; // x=648, facing east
+  const fork={};
+  if(vineyard){
+    const distance=()=>routePoints.reduce((d,[x,y],i)=>{
+      if(i<=south)return d;
+      const [a,b]=routePoints[i-1];
+      return d+Math.hypot(x-a,y-b);
+    },0)+Math.hypot(from[0]-routePoints.at(-1)[0],from[1]-routePoints.at(-1)[1]);
+    // The shallow left sweep tightens on the return to the winery.
+    curve([901,690],[996,632],[996,552]);
+    fork.from=distance();
+    curve([996,443],[875,407],[875,313]);
+    curve([875,245],[996,231],[996,142]);
+    fork.to=distance();
+    curve([996,61],[935,25],[836,25]);
+    curve([657,25],[557,27],[557,121]);
+  }else{
+    curve([930,690],[913,497],[852,400]);
+    curve([791,303],[728,314],[728,205]);
+    curve([728,3],[557,-14],[557,121]);
+  }
   curve([557,258],[463,261],[463,135]);
   curve([463,-19],[203,5],[203,180]);
   curve([203,346],[307,355],[307,248]);
   curve([307,132],[435.9085634981611,294.5069017561868],start);
-  return {...track,pov:{...track.pov,franceVersion:2,roadScale,routePoints}};
+  if(!vineyard)return {...track,pov:{...track.pov,franceVersion:2,roadScale,routePoints}};
+  const main=routePoints.splice(0);
+  // A shorter, technical descent, aligned with the right lane at both ends.
+  const offset=14.75;
+  from=[996+offset,552];
+  curve([996+offset,470],[1100,465],[1100,379]);
+  curve([1100,306],[996+offset,304],[996+offset,223]);
+  curve([996+offset,196],[996+offset,169],[996+offset,142]);
+  const cellarPoints=[...routePoints.splice(0),from];
+  from=[414,699];
+  curve([473,699],[475,740],[536,740]);
+  curve([579,740],[634,740],[677,740]);
+  curve([718,740],[730,699],[772,699]);
+  return {...track,pov:{...track.pov,franceVersion:3,roadScale,
+    routePoints:main.slice(south).concat(main.slice(0,south)),
+    pitPoints:[...routePoints,from],pitRadius:11,sectorU:[.36,.68],
+    ...fork,offset,cellarPoints,terrain:[[128,393,410,959,42],[1940,2100,2140,2360,11]]}};
+}
+export function franceV2(track,roadScale=1.44) {
+  return frenchCircuit(track,roadScale,false);
+}
+export function franceV3(track) {
+  return frenchCircuit(track,1.44,true);
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const {tracks}=arcadeData(), track=franceV2(tracks.france);
+  const {tracks}=arcadeData(), track=franceV2(tracks.france), vineyard=franceV3(tracks.france);
   const variants=[tracks.japan,tracks.korea].map(pacific).map(t=>
     `  CGPArcadeData.${t.id}V2=freeze({...CGPArcadeData.tracks.${t.id},bridgeU:${JSON.stringify(t.bridgeU)},pov:${JSON.stringify(t.pov)}});
   CGPArcadeData.${t.id}BoundaryV2=freeze(${JSON.stringify(boundaryData(t))});`).join("\n");
@@ -61,6 +101,8 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const freeze=v=>{if(v&&typeof v==="object"){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
   CGPArcadeData.franceV2=freeze({...CGPArcadeData.tracks.france,pov:${JSON.stringify(track.pov)}});
   CGPArcadeData.franceBoundaryV2=freeze(${JSON.stringify(boundaryData(track))});
+  CGPArcadeData.franceV3=freeze({...CGPArcadeData.tracks.france,pov:${JSON.stringify(vineyard.pov)}});
+  CGPArcadeData.franceBoundaryV3=freeze(${JSON.stringify(boundaryData(vineyard))});
 ${variants}
   CGPArcadeData.japanV3=freeze({...CGPArcadeData.japanV2,pov:${JSON.stringify(japan3(tracks.japan))}});
   const j=CGPArcadeData.japanV3;
@@ -78,10 +120,11 @@ ${variants}
   CGPArcadeData.koreaBoundaryV4=freeze(${JSON.stringify(boundaryData(south))});
   CGPArcadeData.canadaV2=freeze({...CGPArcadeData.tracks.canada,pov:${JSON.stringify(canada.pov)}});
   CGPArcadeData.canadaBoundaryV2=freeze(${JSON.stringify(boundaryData(canada))});
-  CGPArcadeData.latestCircuit=freeze({canada:2,japan:4,korea:4,bahrain:3,france:2});
+  CGPArcadeData.latestCircuit=freeze({canada:2,japan:4,korea:4,bahrain:3,france:3});
   CGPArcadeData.circuits=freeze({canada:CGPArcadeData.canadaV2,bahrain:CGPArcadeData.bahrainV2,france:CGPArcadeData.franceV2,japan:CGPArcadeData.japanV2,korea:CGPArcadeData.koreaV2});
   CGPArcadeData.course=(id,version)=>version===4&&id==="korea"?CGPArcadeData.koreaV4:
     version===4&&id==="japan"?CGPArcadeData.japanV4:
+    version===3&&id==="france"?CGPArcadeData.franceV3:
     version===3&&id==="bahrain"?CGPArcadeData.bahrainV3:
     version===3&&id==="korea"?CGPArcadeData.koreaV3:
     version===3&&id==="japan"?CGPArcadeData.japanV3:
@@ -89,5 +132,5 @@ ${variants}
 })();
 `;
   if(!process.argv.includes("--check"))writeFileSync(target,source);
-  else if(source!==readFileSync(target,"utf8"))throw Error("Frankreich V2 bitte neu erzeugen.");
+  else if(source!==readFileSync(target,"utf8"))throw Error("Frankreich-Daten bitte neu erzeugen.");
 }
