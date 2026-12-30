@@ -2,11 +2,12 @@
 import {chromium} from "playwright";
 import {capture3D} from "../tests/helpers/arcade-browser.js";
 import {mkdirSync,writeFileSync} from "node:fs";
-const [port="4173",dir="docs/france-v3",filter=""] = process.argv.slice(2);
+const [port="4173",dir="docs/france-v3",filter="",device="both"] = process.argv.slice(2);
 mkdirSync(dir,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,args:["--enable-unsafe-swiftshader"]});
 try {
   for (const mobile of [false,true]) {
+    if (device!=="both"&&device!==(mobile?"mobile":"desktop"))continue;
     const viewport=mobile?{width:667,height:375}:{width:960,height:540};
     const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile});
     const errors=[];
@@ -20,7 +21,7 @@ try {
       const road=globalThis.road=CGPArcade.RaceWeekend.create(CGPArcadeData.tracks.france).surface;
       const f=road.fork;
       return {version:__driveSnapshot.race.circuit,views:{
-        grid:[null],...(!mobile?{overview:[null]}:{}),
+        grid:[null],...(!mobile?{overview:[null],...(f?{estate:[null]}:{})}:{}),
         ...(f?{fork:[f.from-33],slope:[f.from+133],portal:[f.enter-42,true],
           vault:[(f.enter+f.leave)/2,true],exit:[f.leave-10,true],merge:[f.to-32,true]}:{slope:[1620]})
       }};
@@ -29,6 +30,10 @@ try {
     for(const [name,[s,branch]] of Object.entries(views)){
       if(filter&&!filter.split(",").includes(name))continue;
       const {jpeg,...row}=await page.evaluate(({name,s,branch})=>{
+        // The extra oblique inspection lens uses the uncropped overview
+        // geometry. All driving views keep the standard chase rig.
+        globalThis.__reviewDetail=name==="estate"?
+          {position:[836,226,697],target:[993,25,361]}:null;
         const review=structuredClone(__driveSnapshot);
         review.paused=false;
         if(s!==null){
@@ -41,7 +46,7 @@ try {
         }
         const canvas=document.querySelector("#arcadeCanvas"),gl=canvas.getContext("webgl2");
         globalThis.frame=()=>{
-          __inspect3D.draw(review,review.race.playerTeam,name==="overview",1/30);
+          __inspect3D.draw(review,review.race.playerTeam,name==="overview"||name==="estate",1/30);
           gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
           if(gl.getError())throw Error("WebGL error");
         };

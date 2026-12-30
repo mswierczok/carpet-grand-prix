@@ -193,10 +193,10 @@
       (q.parts[type]??=[]).push([x,y,z,w,h,d,c,rot,tilt]);
       counts[type]++;
     }
-    function pack(list){
+    function pack(list,key){
       const matrices=new Float32Array(list.length*16),colors=new Float32Array(list.length*3);
       list.forEach(([x,y,z,w,h,d,c,rot,tilt],i)=>{
-        dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(tilt,rot,0,"YXZ");
+        dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(key==="vines"?0:tilt,rot,key==="vines"?tilt:0,"YXZ");
         dummy.updateMatrix();dummy.matrix.toArray(matrices,16*i);
         new T.Color(c).toArray(colors,3*i);
       });
@@ -217,7 +217,7 @@
         include(q,key){
           const list=q.parts[key];
           if(!list)return;
-          const data=Array.isArray(list)?(q.parts[key]=pack(list)):list;
+          const data=Array.isArray(list)?(q.parts[key]=pack(list,key)):list;
           if(active[size]!==data)dirty=true;
           active[size++]=data;
         },
@@ -287,7 +287,7 @@
         rise=5*(Math.floor(level)+.35*(level%1));
       }
       if(vineyard){
-        if(x>490&&x<856&&z>576&&z<783)rise=0;
+        if(x>406&&x<856&&z>576&&z<783)rise=0;
         if(x>830&&z>110&&z<590)rise*=.21;
       }
       if(ford){
@@ -305,12 +305,12 @@
     let last,prior;
     // Paved districts and the planted terraces carry fine detail in the
     // architecture and vines. Use a coarser underlying soil mesh there.
-    const spacing=vineyard?14:night||vines?24:17;
+    const spacing=vineyard?17:night||vines?24:17;
     for(let z=north-153;z<=south+168;z+=spacing){
       const line=[],sea=[];
       for(let x=west-153;x<=east+168;x+=spacing){
         const {y,gap,grain,coast,alpha,s}=field(x,z);
-        const c=new T.Color(soil).lerp(new T.Color(shade),grain);
+        const c=new T.Color(vineyard?"#bf994d":soil).lerp(new T.Color(vineyard?"#627438":shade),grain);
         const edge=clamp(Math.min(x-west+153,east+156-x,z-north+153,south+156-z)/39);
         const visible=clamp((gap+2)/12)*edge*alpha;
         line.push([x,.018+y,z,c,visible]);
@@ -602,7 +602,7 @@
       for(const a of [i,i+Math.PI/2])part(key,x,y+h*.5,z,w,h,w,color,a);
     }
     function tree(x,y,z,i,h){
-      const evergreen=snow||vines||italy&&i%2;
+      const evergreen=snow||vines&&(!vineyard||i%3===0)||italy&&i%2;
       contact(x,z,h*.39,h*.35);
       if(!snow)contact(x-h*.29,z+h*.39,h*.67,h*.31,2.18);
       part("trunk",x,y+h*.21,z,h*.072,h*.59,h*.067,evergreen?"#544538":"#694328",i);
@@ -665,7 +665,7 @@
           part("cap",x,f.y+.29*size,z,size*1.5,size,size,j%2?"#877d65":"#a19276",j,.28);
         }
       }
-      if((autumn||desert||italy||vineyard)&&i%4===0&&gap>18){
+      if((autumn||desert||italy||vineyard)&&i%(vineyard?10:4)===0&&gap>18){
         contact(p.x,p.y,21,19);
         const color=new T.Color(desert?"#b8814a":italy?"#b29a78":"#796658");
         let prev;
@@ -674,7 +674,7 @@
           const ring=[];
           for(let k=0;k<facets;k++){
             const angle=k*2*Math.PI/facets,w=Math.min(gap-3,21)*(1-.62*t)*(.63+.36*noise(k,i+j));
-            ring.push([p.x+w*cos(angle),y-6+t*(14+30*n+4*noise(i,k)),p.y+w*sin(angle),color.clone().multiplyScalar([.43,.78,.56,.94,1.19][j])]);
+            ring.push([p.x+w*cos(angle),y-6+t*((vineyard?9+14*n:14+30*n)+4*noise(i,k)),p.y+w*sin(angle),color.clone().multiplyScalar([.43,.78,.56,.94,1.19][j])]);
           }
           rock.band(prev,ring);prev=ring;
         }
@@ -1043,10 +1043,10 @@
     const farCrowns=stream("distant-leaves",distantLeaf,counts.crown);
     let vinesNear,vinesFar;
     if(vineyard){
-      const shape=A.France3D.foliage();
-      owned.push(shape);
+      const shape=A.France3D.foliage(),row=A.France3D.row();
+      owned.push(shape,row);
       vinesNear=stream("vines",shape,counts.vines,foliage);
-      vinesFar=stream("distant-vines",box,counts.vines,foliage);
+      vinesFar=stream("distant-vines",row,counts.vines,foliage);
     }
     if(surface.snowDrive){
       // Use the physical profile and the road's course coordinates for ruts.
@@ -1222,6 +1222,10 @@
     function update(camera,snapshot,over,quality,time){
       clock.value=time;
       if(dome){dome.position.copy(camera.position);dome.visible=!over;}
+      if(vineyard&&!over){
+        scene.fog.near=88;
+        scene.fog.far=640;
+      }
       if(!over&&(night||snow)){
         scene.fog.near=night?27:68;scene.fog.far=night?278:385;
       }
@@ -1243,6 +1247,11 @@
       if(spray)spray.visible=visible({x:893,z:106,radius:45});
       for(const item of root.children){
         // A one-time directional shadow bake needs complete, stable geometry.
+        // The racks are fully enclosed except at the two portals.
+        if(vineyard && ["wine-casks","cellar-dust","cellar-lamps"].includes(item.name)){
+          const f=surface.fork,s=f.station(snapshot.visual.s);
+          item.visible=!over && s>=f.from-110 && s<=f.to+80;
+        }
         if(item.isInstancedMesh||item.name==="layered-outcrops"||item.name==="masonry-and-glass")
           item.castShadow=quality==="high"&&item.name!==id+"-trim";
       }

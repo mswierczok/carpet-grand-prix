@@ -339,7 +339,7 @@
         const a = pit[Math.max(0,i-1)], b = pit[Math.min(pit.length-1,i+1)];
         const angle = Math.atan2(b.y-a.y, b.x-a.x);
         for (const j of [0,1]) {
-          const side = (2*j-1)*pitRadius;
+          const side = (1-2*j)*pitRadius;
           positions.setXYZ(i*2+j, point.x-Math.sin(angle)*side, .076, point.y+Math.cos(angle)*side);
         }
       });
@@ -482,7 +482,7 @@
         o.block([x, 38, r.maxY], [4, 76, 4], palette.wood);
       group.add(o.finish());
     }
-    if (config.platformHeight) {
+    if (config.platformHeight && !vineyard) {
       const o = kit.object(`${config.area}-platform`),
         height = config.platformHeight;
       o.block(
@@ -626,7 +626,7 @@
         pose.target.y -= config.platformHeight;
         return pose;
       }
-      const r = config.room.bounds,
+      const r = vineyard ? config.playBounds : config.room.bounds,
         w = r.maxX - r.minX,
         d = r.maxY - r.minY,
         span = Math.max(w / Math.max(0.3, aspect), d) + 150;

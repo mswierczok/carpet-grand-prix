@@ -93,7 +93,7 @@ it("Frankreich V3 – fliegende Runde, beide KI-Wege und identischer Neustand im
   expect(q).toHaveLength(13);
   expect(q.every(e=>e.laps.length===1&&e.bestLap>0)).toBe(true);
   const dto=game.exportState();
-  expect(dto.config.gridOrder).toEqual(q.map(e=>e.id));
+  expect(dto.session.config.gridOrder).toEqual(q.map(e=>e.id));
   dto.config.circuit=dto.session.config.circuit=2;
   expect(()=>A.RaceWeekend.restore(dto)).toThrow();
 },180000);

@@ -8,13 +8,16 @@
       uv = [],
       course = [],
       pts = surface.g.pts;
+    const fork=surface.fork?.cellar?surface.fork:null;
     function triangle(a, b, c) {
+      // The joint vertices are shared. Only narrow the segment inside the fork.
+      const divided=fork && (a.s+b.s+c.s)/3>fork.from && (a.s+b.s+c.s)/3<fork.to;
       if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0)
         [b, c] = [c, b];
       for (const p of [a, b, c]) {
         if(surface.bank){
           positions.push(p.x,height+(p.elevation||0)+p.lane*surface.bank.slope(p.s),p.y);
-        }else if(surface.fork?.cellar && p.lane>0){
+        }else if(divided && p.lane>0){
           // Keep the shoulder and painted edge out of the diverging lane.
           const c=surface.at(p.s);
           const edge=radius===surface.roadRadius?surface.radiusAt(p.s):radius;

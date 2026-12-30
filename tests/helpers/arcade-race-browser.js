@@ -35,6 +35,8 @@ export function pilotRace({ stopOnQualifiedGrid = false, difficulty = "normal", 
     // the actual deck instead of steering towards the road overhead.
     west = surface.id==="japan" && globalThis.__driveSnapshot?.race?.circuit===4
       ? A.JapanWest.create(surface) : null,
+    vineyard = surface.id==="france" && globalThis.__driveSnapshot?.race?.circuit===3
+      ? A.FranceRoad.create(surface, CGPArcadeData.franceV3.pov).fork : null,
     memory = driver.memory(0, -6),
     held = new Set();
   let pedalFrame = 0;
@@ -74,7 +76,9 @@ export function pilotRace({ stopOnQualifiedGrid = false, difficulty = "normal", 
         })),
       ),
       car = traffic.find((e) => e.id === s.race.playerTeam),
-      input = west?.lower(car) ? west.follow(car,{},true,traffic) : driver.input(car, traffic, memory),
+      base = west?.lower(car) ? west.follow(car,{},true,traffic) : driver.input(car, traffic, memory),
+      // A test driver needs to steer towards the chosen branch, too.
+      input = vineyard ? vineyard.follow(car,base,!!s.qualifying||s.timing.completed===1,traffic,0) : base,
       limit =
         p.maxSteer /
         (1 + p.steerSpeedReduction * (car.speed / p.steerSpeedReference) ** 2),

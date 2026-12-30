@@ -200,7 +200,9 @@
     for(const dir of [1,-1]){
       const s=dir===1?f.enter:f.leave;
       for(const side of [-1,1]){
-        block(s+dir*6,side*20.8,15.2,12,10.6,35,stoneWhite);
+        // Recess the jamb behind the doors to clear the first barrel rack.
+        block(s+dir*1.6,side*20.8,15.2,3.2,10.6,35,stoneWhite);
+        block(s+dir*7.6,side*23.6,15.2,9,5,35,stoneWhite);
         block(s,side*20.8,7.3,2.7,10.2,14.6,"#8b4e2c");
         for(let j=0;j<7;j++)block(s-dir*1.35,side*(16.4+j*1.44),7.3,.24,1.31,14.45,
           j%2?"#aa663b":"#824526","trim");
@@ -229,10 +231,10 @@
 
     // Plant on the ledges themselves. Short irregular rows share the
     // world's foliage LOD and close-up instanced joinery (stakes and wires).
-    function vine(x,y,z,rot,length,index){
-      const size=3.5+noise(x,z)*1.8;
-      const green=["#859c2f","#699338","#a1ad3a","#557927","#8da432"][index%5];
-      part("vines",x,y+size*.7,z,length,size,4.7,green,rot);
+    function vine(x,y,z,rot,length,index,slope=0){
+      const size=4.8+noise(x,z)*1.9;
+      const green=["#92a837","#60833a","#a7b538","#476722","#7a9227"][index%5];
+      part("vines",x,y+size*.55,z,length,size,6.6,green,rot,slope);
       part("slats",x,y+2.6,z,.43,6,.46,oak,rot);
       part("slats",x,y+1.4,z,length,.13,.16,iron,rot);
       if(index%2===0)part("slats",x,y+1.9,z-1.6,.85,1.36,.98,"#602951",rot,.28);
@@ -256,7 +258,7 @@
     // Fan out the terraces between matching stations on the two paths.
     // Their width changes with the actual separation, leaving both roads
     // clear. Continuous contour lines and alternating tints break repetition.
-    const rows=6,n=36;
+    const rows=9,n=34;
     for(let i=0;i<rows;i++){
       let previous;
       for(let j=0;j<=n;j++){
@@ -264,9 +266,9 @@
         const a=surface.at(s,r+3.1),b=f.at(s,-21);
         const dx=b.x-a.x,dz=b.y-a.y,width=Math.hypot(dx,dz);
         const strength=clamp((width-8)/87)*clamp(Math.min(j,n-j)/4);
-        const h=f.height(s)+i*4.5*strength;
+        const h=f.height(s)+i*3.1*strength;
         const sample=(t,y,c)=>[a.x+dx*t/rows,y,a.y+dz*t/rows,color(c),1,s/31,y/31];
-        const high=h+4.5*strength;
+        const high=h+3.1*strength;
         const wall=[sample(i,i?h-.6:-.05,"#705a42"),sample(i+.038,high,"#ead2ab")];
         const ledge=[sample(i+.038,high,"#b3af55"),sample(i+.5,high+.2,"#76752d"),
           sample(i+1,high,"#d4ad5f")];
@@ -276,8 +278,8 @@
           const p=previous.ledge[1],q=ledge[1];
           const angle=Math.atan2(q[2]-p[2],q[0]-p[0]),length=Math.hypot(q[0]-p[0],q[2]-p[2]);
           const x=(p[0]+q[0])/2,z=(p[2]+q[2])/2;
-          if(width>42&&length>2&&field(x,z).gap>5)
-            vine(x,(p[1]+q[1])/2,z,-angle,length*1.12,i+j);
+          if(width>42&&length>2&&field(x,z).gap>1)
+            vine(x,(p[1]+q[1])/2,z,-angle,length*1.18,i+j,Math.atan2(q[1]-p[1],length));
         }
         if(!j||j===n){
           const base=[sample(i,-.1,"#826441"),sample(i+1,-.1,"#826441")];
@@ -286,11 +288,74 @@
         previous={wall,ledge};
       }
     }
-    for(let i=0;i<19;i++)for(let j=0;j<29;j++){
-      const x=555+j*11+sin(i*.28)*6,z=90+i*24+sin(j*.21)*14;
-      const q=field(x,z);
-      if(q.gap<12||q.gap>120||x>865||x<600&&z>395)continue;
-      vine(x,q.y,z,-.23*cos(j*.21),12,j+i);
+    // Continuous rows sweep back into the valley. Fit both endpoints to
+    // the same elevation field as the soil to avoid floating latticework.
+    for(let i=0;i<22;i++){
+      let prev;
+      for(let j=0;j<=30;j++){
+        const x=526+j*12,z=86+i*19+sin(j*.21+i*.09)*24+sin(j*.1)*17;
+        const q=field(x,z);
+        if(q.gap<8||q.gap>134||x>865||x<600&&z>395){prev=null;continue;}
+        if(prev){
+          const angle=Math.atan2(z-prev.z,x-prev.x),d=Math.hypot(x-prev.x,z-prev.z);
+          vine((x+prev.x)/2,(prev.y+q.y)/2,(prev.z+z)/2,-angle,
+            1.17*Math.hypot(d,q.y-prev.y),j+i,Math.atan2(q.y-prev.y,d));
+        }
+        prev={x,y:q.y,z};
+      }
+    }
+    // A folded ridge rises from the right parapet. Carry the grass over
+    // the vault so the building sits in the hillside seen from the fork.
+    let ridge;
+    const rowsAbove=[];
+    for(let j=0;j<=72;j++){
+      const s=f.from+(f.to-f.from)*j/72;
+      const cover=clamp(Math.min(s-f.enter,f.leave-s)/18);
+      const h=f.height(s),line=[];
+      for(let i=0;i<=12;i++){
+        const t=i/12,lane=14+cover*7;
+        const p=f.at(s,lane);
+        const x=p.x+t*(1395-p.x),z=p.y*(1-t)+(607-535*j/72)*t;
+        const y=h-.85+cover*30+Math.sin(t*PI*.91)*(52+21*sin(j*.074)+15*sin(j*.18+t*5))
+          -t*24+noise(j,i)*t*5;
+        line.push([x,y,z,color(i%2?"#a59d47":"#7b8036",.82+noise(i,j)*.25)]);
+        if(j>2&&j<70&&i>0&&i<10&&ridge){
+          const a=ridge[i],d=Math.hypot(x-a[0],z-a[2]);
+          vine((x+a[0])/2,(y+a[1])/2,(z+a[2])/2,-Math.atan2(z-a[2],x-a[0]),
+            Math.hypot(d,y-a[1])*1.15,i+j,Math.atan2(y-a[1],d));
+        }
+      }
+      if(j%4===0&&j>=4&&j<=68){
+        const [x,y,z]=line[3+(j%3)];
+        tree(x,y-2,z,j,19+noise(j)*15);
+      }
+      if(cover===1){
+        const edge=f.at(s,-21);
+        const top=[[edge.x,h+29,edge.y,color("#9c963e")],line[0]];
+        earth.band(rowsAbove.at(-1),top,false);rowsAbove.push(top);
+      }
+      if(!j||j===72){
+        // Taper the hillside past each mouth, outside the widened shoulder.
+        const end=line.map(([x,,z],i)=>[Math.max(x,1034),-.2,z+(j?-1:1)*(41+i*8),color("#978239")]);
+        earth.band(line,end,false);
+      }
+      earth.band(ridge,line,false);ridge=line;
+    }
+    // Low-frequency silhouettes beyond the modelled farmland, with a
+    // warm haze between ridgelines. Keep the centre free of extra surfaces.
+    const base=x=>[-126,884].map(z=>[x,-1,z,color("#8a823e")]);
+    earth.band(base(33),base(1260),false);
+    let last;
+    for(let j=0;j<=100;j++){
+      const a=j*2*PI/100;
+      const ridge=[0,1,2,3,4,5].map(i=>{
+        const t=i/5,range=1/Math.max(Math.abs(cos(a))/545,Math.abs(sin(a))/440);
+        const d=range+t*355;
+        const y=i===0?-6:7+t*(85+32*sin(7*a+t*3)+14*cos(17*a)+24*noise(j%100,i));
+        return [647+cos(a)*d,y,378+sin(a)*d,
+          color(["#82733a","#9b934c","#677239","#878948","#707641","#565d40"][i],.78+.22*noise(i,j%100))];
+      });
+      earth.band(last,ridge,false);last=ridge;
     }
 
     // Southern winery. Ochre walls, slate shutters, deep terracotta eaves,
@@ -319,6 +384,12 @@
       contact(x,z,w,d);
     }
     manor(729,633,2,67,21,30);
+    manor(632,778,0,66,14,24);
+    manor(563,778,0,63,14,24);
+    for(const x of [542,558,574,590,610,626,642,658]){
+      part("solid",x,4.6,765,11,9.2,1.3,"#422e25");
+      part("solid",x,9.6,764,12.5,.9,4,"#e8c486");
+    }
     manor(702,634,2,18,35,22);
     for(const x of [683,775,786])tree(x,field(x,645).y,645,x,32+noise(x)*10);
     for(const x of [571,627]){
@@ -357,6 +428,15 @@
     };
     mesh(root,"cellar-dust",dust.build(),motes);
   }
+  // Three lit faces at distance. A rounded crest catches the afternoon
+  // light without rendering separate leaf clusters across the entire valley.
+  function row(){
+    const b=batch();
+    const side=x=>[[-.45,-.5,.45],[.22,-.44,.78],[.52,.04,1.5],[.2,.46,.98],[-.44,.5,.5]]
+      .map(([y,z,k])=>[x,y,z,color("#ffffff",k)]);
+    b.band(side(.5),side(-.5),false);
+    return b.build();
+  }
   function foliage(){
     // Three intertwined, uneven crowns share a single instance transform.
     const leaf=batch(),c=color("#ffffff");
@@ -374,5 +454,5 @@
     }
     return leaf.build();
   }
-  A.France3D={create,reserved,foliage,clearance};
+  A.France3D={create,reserved,foliage,row,clearance};
 })();
