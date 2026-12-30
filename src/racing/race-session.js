@@ -38,7 +38,8 @@
     const deposits=[[625,40],[1520,195],[2180,30],[2970,50]];
     const snow = !!options.landscape && track.id === "russia";
     const landscape = !!options.landscape && A.RoadTerrain.hasRelief(track.id);
-    const surface = snow ? Object.freeze({...baseSurface, snow: options.landscape, ...(options.landscape===4?{snowDrive:A.SnowDrive.create(baseSurface)}:{snowResponse:current?winterResponse:snowResponse})}) : landscape ? A.RoadTerrain.landscape(baseSurface,options.landscape,variant?.pov) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain,variant.pov.south) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel,options.landscape) : baseSurface,
+    const surface = track.id==="france" && circuit===3 ? A.FranceRoad.create(baseSurface,variant.pov)
+      : snow ? Object.freeze({...baseSurface, snow: options.landscape, ...(options.landscape===4?{snowDrive:A.SnowDrive.create(baseSurface)}:{snowResponse:current?winterResponse:snowResponse})}) : landscape ? A.RoadTerrain.landscape(baseSurface,options.landscape,variant?.pov) : variant?.pov.terrain ? A.RoadTerrain.create(baseSurface,variant.pov.terrain,variant.pov.south) : variant?.pov.tunnel ? A.JapanRoad.create(baseSurface,variant.pov.tunnel,options.landscape) : baseSurface,
       parameters = A.Physics.parameters,
       teams = options.teams || CGPArcadeData.roster.teams,
       laps = options.laps ?? A.RaceFormats.get(track.id).laps;
@@ -234,7 +235,7 @@
           if (!e.player || e.finishTime !== null) {
             e.command = controller.input(traffic[i], isolated ? [traffic[i]] : traffic, e.driver);
             if(surface.snowDrive)e.command=surface.snowDrive.plan(e.car,e.command);
-            if(surface.fork)e.command=surface.fork.follow(e.car,e.command,e.driver.index%4===1,isolated?[]:traffic);
+            if(surface.fork)e.command=surface.fork.follow(e.car,e.command,e.driver.index%4===1,isolated?[]:traffic,e.driver.index);
           }
         });
       }

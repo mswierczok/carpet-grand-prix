@@ -73,7 +73,7 @@ it("prüft 90000 Episoden und trennt Trefferimpuls vom gespeicherten Zustand",()
   }
 });
 it("trennt Frankreich-Routen, Signaturen und Qualifying auch nach Reload",()=>{
-  const track=data.tracks.france,old=A.RaceWeekend.create(track,{circuit:1}),current=A.RaceWeekend.create(track);
+  const track=data.tracks.france,old=A.RaceWeekend.create(track,{circuit:1}),current=A.RaceWeekend.create(track,{circuit:2});
   const surface=current.surface,{pts,width}=surface.g;
   expect(width/old.surface.g.width).toBeCloseTo(1.2);
   expect(surface.boundary).toBeTruthy();

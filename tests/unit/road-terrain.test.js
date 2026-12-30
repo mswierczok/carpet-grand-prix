@@ -40,8 +40,8 @@ it.each([["bahrain",3],["korea",3]])("%s – Profil, Startfeld, Qualifikation un
 },120000);
 
 it.each(["canada","england","france","italy"])("%s – V4 relief follows the saved course and keeps old boards flat", id => {
-  const track=data.tracks[id],game=A.RaceWeekend.create(track,id==="canada"?{circuit:1,landscape:2}:{}),s=game.surface;
-  const legacy=A.RaceWeekend.create(track,{landscape:0}).exportState();
+  const track=data.tracks[id],game=A.RaceWeekend.create(track,id==="canada"?{circuit:1,landscape:2}:id==="france"?{circuit:2}:{}),s=game.surface;
+  const legacy=A.RaceWeekend.create(track,{landscape:0,...(id==="france"?{circuit:2}:{})}).exportState();
   expect(legacy.config.landscape).toBeUndefined();
   const old=A.RaceWeekend.restore(legacy);
   expect(old.surface.landscape).toBeUndefined();
