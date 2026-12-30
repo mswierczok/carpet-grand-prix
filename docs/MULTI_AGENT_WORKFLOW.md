@@ -29,8 +29,8 @@ Agent 00 führt den Auftrag von der Analyse bis zum geprüften Merge. Die
    Fehlende Pflichtprüfungen und ungelöste Konflikte blockieren die Freigabe.
 8. **Release.** Agent 00 erstellt einen gemeinsamen Bericht und PR. Für die Freigabe
    gelten der aktuelle Auftrag und [AGENTS.md](../AGENTS.md). Die ältere Einzelabfrage
-   in [WORKFLOW.md](WORKFLOW.md) ist für die dort dauerhaft freigegebenen eigenen PRs
-   überholt. Nach vollständig grüner CI den geprüften PR-Stand gemäß diesen Regeln
+   in [WORKFLOW.md](WORKFLOW.md) ist für eigene PRs mit dauerhafter Freigabe überholt.
+   Nach vollständig grüner CI den geprüften PR-Stand gemäß diesen Regeln
    mergen und auf GitHub verifizieren. Neue Commits erfordern die CI für den neuen Stand.
 
 ## Auswahlbeispiele
@@ -66,17 +66,32 @@ git worktree add -b codex/menu-tests ../cgp-menu-tests "$base"
 git worktree list
 ```
 
-09 schreibt zum Beispiel ausschließlich in `styles/run.css`, 12 ausschließlich
-in `tests/browser/run-one-screen.spec.js`. 11 kann Messwerte am unveränderten
-Ausgangsstand erheben. Agent 00 behält die Verantwortung für gemeinsam benötigte
-Einstiege wie `run.html`. Auch Generatoren und ihre Ausgaben einem einzigen Paket
-zuordnen. Ein Wechsel der Zuständigkeit braucht eine abgeschlossene Übergabe.
+Agent 00 startet über die verfügbare Codex-Funktion für Unteragenten je
+unabhängigem Paket einen Auftrag. Den absoluten Worktree-Pfad, die aufgelöste
+Commit-ID und die Angaben der Startmeldung direkt mitgeben. Alle startbereiten
+Pakete vergeben, bevor auf Ergebnisse gewartet wird. Die Unteragenten melden
+an 00 zurück. Nur 00 koordiniert weitere Delegation, Push und PR.
+
+| Rolle | Eigene Dateien | Sofort möglich | Abhängige Prüfung |
+| --- | --- | --- | --- |
+| 09 | `styles/run.css` | Menülayout anhand bestehender Selektoren anpassen | Nach dem gemeinsamen Test von 12 etwaige Layoutfehler beheben |
+| 12 | `tests/browser/run-one-screen.spec.js` | Test für die vereinbarten Viewports und Aktionen schreiben und auf der Basis ausführen | Nach Integration von 09 denselben Fall erneut ausführen |
+| 11 | Nur lesend | Vergleichswerte im unveränderten Checkout sichern | Am integrierten Stand unter gleichen Bedingungen wiederholen |
+| 00 | Integration, bei Bedarf `run.html` | Selektoren und Abnahmekriterien festlegen | Nach den Übergaben Layout und Test zusammenführen, Ergebnis abnehmen |
+
+Die Umsetzung von 09 und der Testentwurf von 12 sind unabhängig. 00 wartet
+auf deren geprüfte Beiträge, bevor die gemeinsame Prüfung startet. Bei einer
+nötigen HTML-Änderung liefert 00 die neuen Selektoren zuerst. Auch Generatoren
+und ihre Ausgaben einem einzigen Paket zuordnen. Ein Wechsel der Zuständigkeit
+braucht eine abgeschlossene Übergabe.
 
 - **Abhängigkeiten.** Eine Schnittstelle beschreibt Eingabe, Ausgabe, Einheiten,
   optionale Felder, Version und Fehlerfälle. Braucht ein Verbraucher ausführbaren
   Code, startet sein Worktree vom freigegebenen Zwischenstand. Dessen Commit
   nur einmal integrieren.
-- **Ressourcen.** Unabhängige Tests mit getrennten Ausgaben parallel starten.
+- **Ressourcen.** In frischen Worktrees mit Node-Tests die Abhängigkeiten gemäß
+  [Testanleitung](TESTING.md) aus dem Lockfile installieren. Unabhängige Tests
+  mit getrennten Ausgaben parallel starten.
   Playwright erwartet lokal Port 4173. Auf demselben Host Läufe gegen verschiedene
   Worktrees nacheinander ausführen und die Herkunft des Servers prüfen. Auch
   Berichte, Bilder und `dist/` trennen. Messungen ohne konkurrierende Last

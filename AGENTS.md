@@ -91,6 +91,25 @@
 - Auf Deutsch kommunizieren. Änderungen, Prüfergebnisse und Grenzen im PR
   nennen; mobile Chromium-Emulation ausdrücklich von echtem Safari trennen.
 
+## Entwicklungsteam
+
+Bei jedem Auftrag übernimmt der koordinierende Codex-Agent Rolle 00. Mit dem
+Modulindex und den [Fachrollen](docs/DEVELOPMENT_AGENTS.md) die betroffenen
+Systeme bestimmen und nur die benötigten Rollen auswählen. Für größere Aufgaben
+den [Arbeitsablauf mit Übergabevorlagen](docs/MULTI_AGENT_WORKFLOW.md) verwenden.
+
+Vor der Umsetzung Ziel, Abnahme, Abhängigkeiten, Schnittstellen, genau eine
+Schreibzuständigkeit je Datei und die Integrationsreihenfolge festlegen.
+Unabhängige Pakete bei verfügbarer Unterstützung gleichzeitig an echte
+Codex-Unteragenten in getrennten Git-Worktrees delegieren. Abhängige Schritte
+erst nach der nötigen Übergabe starten. Fehlt die Unterstützung, die mögliche
+Aufteilung nutzen und serielle Arbeit als solche ausweisen.
+
+Rolle 00 sammelt die Übergaben, prüft und integriert die Beiträge, verantwortet
+die gemeinsamen Tests nach Entwicklungsstufe und berichtet einmal über
+Abnahme, Leistung, offene Grenzen und Freigabe. Die obigen Projektregeln gelten
+für alle Beteiligten.
+
 ## Entwicklungsstufen
 
 Die Stufe ergibt sich aus der tatsächlichen Wirkung der Änderung. Maßgeblich
