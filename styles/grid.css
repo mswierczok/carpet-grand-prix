@@ -119,3 +119,45 @@ body.campaign-page { background: linear-gradient(124deg, #202839, var(--ink) 64%
 .campaign-result-dialog { background: var(--panel); color: var(--paper); border-color: var(--line); }
 .campaign-result-dialog th { background: var(--panel); }
 .campaign-result-dialog tr.is-player { color: white; background: #354156; }
+
+/* Short landscape windows. Only secondary pages and open menus use this layout. */
+@media (orientation: landscape) and (max-height: 490px) {
+  .shell, .campaign-dashboard #campaignApp {
+    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overflow-wrap: anywhere;
+    font-size: .87rem;
+    line-height: 1.4;
+  }
+  .shell :is(h1,h2,p), .campaign-dashboard #campaignApp :is(h1,h2,h3,p) { margin-block: 5px; }
+  .shell h1, .campaign-dashboard #campaignApp h1 { font-size: 1.38rem; }
+  .shell h2, .campaign-dashboard #campaignApp :is(h2,h3) { font-size: 1.08rem; }
+  .shell :is(button, input, select), #campaignApp button { min-height: 44px; max-width: 100%; padding: 5px 9px; }
+  .campaign-dashboard .campaign-panel, .campaign-dashboard .campaign-driver-info,
+  .campaign-dashboard .campaign-start-team { padding: 9px; margin-block: 6px; }
+  .campaign-dashboard .campaign-driver-grid { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%),1fr)); gap: 8px; }
+  .campaign-dashboard .campaign-portrait, .campaign-dashboard .campaign-car { height: 26dvh; }
+  .campaign-dashboard .campaign-portrait img { object-fit: contain; }
+  .campaign-dashboard .campaign-portrait.is-placeholder { gap: 1px; }
+  .campaign-dashboard .campaign-portrait.is-placeholder b { font-size: 2rem; }
+  .campaign-dashboard .campaign-tabs { gap: 4px; }
+  main #raceSettings, main #povWorkshop, .campaign-result-dialog {
+    width: min(710px, 100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 0 12px 8px;
+    overflow: auto;
+    scroll-padding-top: 54px;
+  }
+  main :is(#raceSettings,#povWorkshop,.campaign-result-dialog) .settings-heading {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding: 3px 0;
+    background: var(--panel);
+  }
+  main :is(#raceSettings,#povWorkshop,.campaign-result-dialog) .settings-heading h2 { font-size: 1.08rem; }
+  main :is(#raceSettings,#povWorkshop,.campaign-result-dialog) :is(button,select) { min-height: 44px; padding: 4px 9px; }
+  main #raceSettings .settings-field { margin-top: 5px; min-width: 0; gap: 2px; }
+  main #raceSettings .hint { margin: 3px 0; font-size: .77rem; }
+  .pov-workshop-car svg { height: 24dvh; }
+}

@@ -15,6 +15,75 @@
   };
   const clamp=x=>Math.max(0,Math.min(1,x));
   const sin=Math.sin,cos=Math.cos;
+  // One horizontal plane for every reach, including the shallow ford. The
+  // reflector is a pass controller only, never a second visible water mesh.
+  function riverSurface(level,sections,owned){
+    const size=128, pixels=new Uint8Array(size*size*4);
+    for(let i=0;i<size*size;i++){
+      const u=i%size*2*Math.PI/size,v=Math.floor(i/size)*2*Math.PI/size;
+      const x=.46*sin(7*u+2*v)+.28*cos(13*u-5*v)+.21*sin(29*u+9*v);
+      const z=.38*cos(3*u-8*v)+.31*sin(9*u+17*v)+.23*cos(19*u-21*v);
+      const n=127/Math.hypot(x,z,1);
+      pixels.set([128+x*n,128+z*n,128+n,255],4*i);
+    }
+    const waves=new T.DataTexture(pixels,size,size);
+    waves.wrapS=waves.wrapT=T.RepeatWrapping;
+    waves.generateMipmaps=true;
+    waves.minFilter=T.LinearMipmapLinearFilter;
+    waves.magFilter=T.LinearFilter;
+    waves.needsUpdate=true;
+    owned.push(waves);
+    const mirror=new T.Reflector(new T.PlaneGeometry(),{textureWidth:256,textureHeight:256,multisample:0,clipBias:.001});
+    owned.push(mirror.geometry,mirror);
+    mirror.rotation.x=-Math.PI/2;
+    mirror.position.y=level;
+    mirror.updateMatrixWorld();
+    const target=mirror.getRenderTarget(),uniforms=mirror.material.uniforms;
+    const reflectionRange={value:0},last=new T.Vector3(),direction=new T.Vector3(),local=new T.Vector3();
+    let stamp=-Infinity,lens;
+    function reflect(renderer,scene,camera,quality,time,water,player,fleet){
+      if(quality==="low"||!renderer.extensions.has("EXT_color_buffer_float")){
+        reflectionRange.value=0;
+        return;
+      }
+      camera.updateMatrixWorld();
+      const high=quality==="high",eye=camera.position;
+      // Distant river glints occupy only a few rows of pixels. Exclude
+      // them before testing the channel bounds against the four side planes.
+      const range=Math.min(camera.far,scene.fog.far,high?420:240);
+      const projection=camera.projectionMatrix.elements;
+      const tx=1/projection[0],ty=1/projection[5];
+      const rx=Math.hypot(1,tx),ry=Math.hypot(1,ty);
+      const active=eye.y>level+1&&sections.some(q=>{
+        local.set(q.x,level,q.z).applyMatrix4(camera.matrixWorldInverse);
+        const d=-local.z,r=q.radius;
+        return d>-r&&local.lengthSq()<(range+r)**2&&
+          Math.abs(local.x-d*projection[8]*tx)<d*tx+r*rx&&
+          Math.abs(local.y-d*projection[9]*ty)<d*ty+r*ry;
+      });
+      if(!active){reflectionRange.value=0;return;}
+      const width=high?512:256;
+      const delta=time-stamp;
+      const angle=direction.angleTo(camera.getWorldDirection(local));
+      const distance=last.distanceTo(eye);
+      if(reflectionRange.value===range&&width===target.width&&lens===camera.aspect&&delta>=0&&angle<.10&&distance<9&&
+        (delta<(high?1/30:1/18)||(distance<.08&&angle<.002&&delta<.25)))return;
+      target.setSize(width,width);
+      // Medium reflects scenery only. Avoid submitting the entire field
+      // again and keep stale vehicle silhouettes out of the ford.
+      const hidden=[water];
+      if(!high){
+        if(player.visible)hidden.push(player);
+        if(fleet?.visible)hidden.push(fleet);
+      }
+      for(const item of hidden)item.visible=false;
+      try{mirror.onBeforeRender(renderer,scene,camera);}
+      finally{for(const item of hidden)item.visible=true;}
+      reflectionRange.value=range;
+      stamp=time;lens=camera.aspect;last.copy(eye);direction.copy(local);
+    }
+    return {reflect,uniforms:{waveMap:{value:waves},riverMap:uniforms.tDiffuse,riverMatrix:uniforms.textureMatrix,reflectionRange}};
+  }
   function create(surface,materials,track,scene,sun){
     const {id,outerRadius:r,g}=surface;
     if(!Object.hasOwn(themes,id))return;
@@ -174,7 +243,7 @@
     // river between the two road envelopes, then fan out at the plunge pool.
     const gorge=[[530,369,32],[575,355,29],[620,321,25],[645,300,21],
       [670,274,17],[690,250,15],[710,223,14],[731,198,16],[763,182,21],
-      [818,177,22],[865,171,29],[917,166,32],[960,160,20]];
+      [818,161,24],[865,133,36],[917,117,43],[960,112,22]];
     function reach(x){
       if(surface.bank&&x>=530){
         const i=Math.max(1,gorge.findIndex(q=>q[0]>x));
@@ -264,11 +333,14 @@
       grad.addColorStop(0,"#000d");grad.addColorStop(.52,"#0007");grad.addColorStop(1,"#0000");
       brush.fillStyle=grad;brush.fillRect(-1,-1,2,2);brush.restore();
     }
+    const reaches=[];
+    let spray;
     if(ford){
-      const deep=new T.Color("#217178"),shoal=new T.Color("#83c6a9");
+      const deep=new T.Color("#095f64"),shoal=new T.Color("#75c3a2");
       let previous;
       for(let x=west-153;x<mouth+9;x+=5){
         const c=reach(x),line=[];
+        if(!reaches.length||x-reaches.at(-1).x>=15)reaches.push({x,z:c.z,radius:c.half+12});
         for(let j=-5;j<=5;j++){
           const z=c.z+j*c.half*.23,coast=bankDistance(x,z);
           const room=surface.bank&&x>530?clamp((surface.project({x,y:z}).distance-r)/4):1;
@@ -296,7 +368,7 @@
             const ring=[];
             for(let k=0;k<12;k++){
               const a=k*Math.PI/6,scale=w*(.78+.22*noise(seed,k))*(1-.41*t+.06*(j%2));
-              const c=new T.Color(j%2?"#8b7963":"#685b50").multiplyScalar(.69+.5*noise(k,seed+j));
+              const c=new T.Color(j%2?"#8b7963":"#685b50").multiplyScalar((.69+.5*noise(k,seed+j))*(j<2?.58:1));
               ring.push([x+scale*cos(a),-5+(h+5)*t*(.96+.07*noise(k,seed)),z+scale*sin(a),c]);
             }
             rock.band(last,ring);last=ring;
@@ -304,25 +376,70 @@
           for(let k=1;k<11;k++)rock.tri(last[0],last[k],last[k+1]);
           contact(x,z,w*1.3,w);
         }
-        bluff(962,138,55,77,1);
-        for(let i=0;i<9;i++){
+        // Local right and downstream axes. The lip faces the first bend.
+        function falls(u,v){
+          return [893+.963*u-.27*v,106+.27*u+.963*v];
+        }
+        bluff(...falls(0,-62),59,87,1);
+        for(let i=0;i<10;i++){
           const side=i%2?1:-1;
-          bluff(916+12*i,147+side*(42+18*noise(i,5)),29+15*noise(i,7),68+58*noise(i,4),i+2);
+          bluff(...falls(side*(58+9*i),-35+27*noise(i,5)),32+15*noise(i,7),82+49*noise(i,4),i+2);
+          bluff(...falls(side*(33+3*i),8+12*noise(i,3)),8+9*noise(i,2),9+18*noise(i,4),20+i);
         }
-        for(let i=0;i<10;i++)bluff(868+6*i,133+67*(i%2),6+11*noise(i,2),8+14*noise(i,4),20+i);
-        // Strips share the river's material, animation clock and spatial tiles.
-        let prior;
-        for(let i=0;i<=22;i++){
-          const t=i/22,line=[];
-          for(let j=-10;j<=10;j++){
-            const drift=sin(j*3.1+t*2)*1.3;
-            const x=927-39*t-4*sin(t*3.14)+drift;
-            const y=ford.level+79*(1-t*t);
-            const z=150+14*t+j*(1.55+.58*t)+drift;
-            line.push([x,y,z,new T.Color(j%3?"#a0e2e8":"#effffd"),.94-.36*noise(j,6)]);
+        const curtain=batch();
+        for(let strand=-3;strand<=3;strand++){
+          let prior;
+          for(let i=0;i<=24;i++){
+            const t=i/24,line=[];
+            for(let j=-4;j<=4;j++){
+              const u=(strand*8+j)*(1+.17*t)+sin(6*t+strand);
+              const [x,z]=falls(u,-39+39*t+4*sin(2*strand)+sin(u*2+t*3));
+              const y=(85+3*cos(strand*2))*(1-t*t)+ford.level;
+              line.push([x,y,z,new T.Color("#bef2f5"),.91-.28*noise(j,strand),u,t]);
+            }
+            curtain.band(prior,line,false);prior=line;
           }
-          water.band(prior,line,false);prior=line;
         }
+        const cascade=materials.lit("#ffffff",null,{vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide});
+        cascade.forceSinglePass=true;
+        cascade.onBeforeCompile=shader=>{
+          shader.uniforms.seconds=clock;
+          shader.vertexShader="varying vec2 stream;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nstream=uv;");
+          shader.fragmentShader="uniform float seconds;varying vec2 stream;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+            float t=stream.y*48.-seconds*9.;
+            float streak=sin(stream.x*3.7+.7*sin(t))+sin(stream.x*1.6+t*.43);
+            outgoingLight=vec3(.39,.73,.81)+vec3(.18,.13,.11)*(streak+.7*sin(t+streak));
+            #include <opaque_fragment>`);
+        };
+        mesh(root,"cascade",curtain.build(),cascade).renderOrder=1;
+        const mist=new T.ShaderMaterial({
+          transparent:true,depthWrite:false,uniforms:{seconds:clock},
+          vertexShader:`
+            uniform float seconds;
+            varying float fade;
+            varying vec2 disc;
+            void main(){
+              float i=float(gl_InstanceID);
+              float t=fract(i*.618+seconds*(.5+.25*sin(i)));
+              float radius=i<24.?4.+6.*t:.12+.26*t;
+              vec3 p=vec3(893.,1.,106.)+vec3(28.*sin(i*7.)-4.*t,14.*t*(1.-t)+6.*t,8.*sin(i*7.)+12.*t);
+              vec4 view=modelViewMatrix*vec4(p,1.);
+              view.xy+=position.xy*radius;
+              gl_Position=projectionMatrix*view;
+              disc=uv*2.-1.;
+              fade=(i<24.?.31:.85)*sin(3.14159*t);
+            }`,
+          fragmentShader:`
+            varying float fade;
+            varying vec2 disc;
+            void main(){
+              gl_FragColor=vec4(.81,.95,1.,fade*max(0.,1.-dot(disc,disc)));
+              #include <colorspace_fragment>
+            }`
+        });
+        spray=new T.InstancedMesh(new T.PlaneGeometry(),mist,100);
+        spray.frustumCulled=false;spray.renderOrder=2;
+        root.add(spray);owned.push(spray,spray.geometry,mist);
       }
       const pavement=track.group.getObjectByName("unchanged-road").material;
       const compile=pavement.onBeforeCompile;
@@ -377,6 +494,8 @@
       mesh(root,"hillsides",A.Terrain3D.embankment(surface,slopes,.72),
         materials.lit(shade,materials.maps.wood,{side:T.DoubleSide}));
     }
+    const reflection=ford&&riverSurface(ford.level,reaches,owned);
+    let channelMesh;
     if(italy||river){
       // Flat, top-lit channel. Only one side can be visible from the road.
       const wet=ford?materials.lit("#ffffff",null,{vertexColors:true,transparent:true,
@@ -385,32 +504,48 @@
       else wet.roughness=.22;
       wet.onBeforeCompile=shader=>{
         shader.uniforms.seconds=clock;
+        if(ford){
+          Object.assign(shader.uniforms,reflection.uniforms);
+          shader.fragmentShader="uniform sampler2D riverMap,waveMap;uniform mat4 riverMatrix;uniform float reflectionRange;\n"+shader.fragmentShader;
+        }
         shader.fragmentShader="uniform float seconds;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
           vec3 pos=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
           vec2 uv=pos.xz*.44;
           float fringe=pow(1.-abs(dot(normal,normalize(vViewPosition))),4.);
           ${ford?`
-          vec2 flow=vec2(pos.x${surface.bank?"+":"-"}seconds*3.,pos.z);
-          float ripples=sin(flow.x*1.6+sin(flow.y*2.))+sin(flow.y*.82+sin(flow.x*.61));
-          float glint=pow(max(0.,ripples*.5),8.);
-          vec3 sky=mix(vec3(.075,.16,.135),vec3(.57,.77,.89),
-            smoothstep(-.45,.64,sin(pos.z*.31+pos.x*.24+ripples*.43)));
-          outgoingLight=mix(outgoingLight,sky,.18+.44*fringe)+vec3(.51,.68,.67)*glint;
+          vec2 flow=pos.xz+vec2(seconds*2.7,0.);
+          vec2 wave=texture2D(waveMap,flow/38.).rg+texture2D(waveMap,(flow.yx+seconds*.74)/17.).gr-1.;
+          float shallows=smoothstep(.22,.62,diffuseColor.g);
+          float rough=.22+.45*shallows+.18*length(wave);
+          vec3 slope=normalize(vec3(wave.x*rough,1.,wave.y*rough));
+          float grazing=pow(1.-abs(dot(slope,normalize(cameraPosition-pos))),3.);
+          vec3 sky=vec3(.27,.49,.59)+wave.y*.17;
+          if(reflectionRange>0.){
+            // Reflector includes its own -90 degree rotation in textureMatrix.
+            vec4 st=riverMatrix*vec4(pos.x,-pos.z,0.,1.);
+            vec2 q=st.xy/max(.001,st.w)+wave*rough*.046;
+            vec2 edge=min(q,1.-q);
+            vec2 blur=vec2(.007*rough,0.);
+            vec3 reflected=.5*texture2D(riverMap,q).rgb+.25*(texture2D(riverMap,q+blur).rgb+texture2D(riverMap,q-blur).rgb);
+            float fade=1.-smoothstep(.75*reflectionRange,reflectionRange,distance(cameraPosition,pos));
+            sky=mix(sky,reflected,fade*smoothstep(0.,.04,min(edge.x,edge.y)));
+          }
+          outgoingLight=mix(outgoingLight*.72+vec3(.004,.064,.057),sky,.29+.57*grazing);
+          float turbulence=sin(flow.x*2.+wave.y*4.)+cos(pos.z*2.7+wave.x*5.);
+          float foam=shallows*smoothstep(1.2,2.,turbulence);
           ${surface.bank?`
-          if(pos.x>855.){
-            float stream=sin(pos.z*3.7+.7*sin(pos.y*.52+seconds*10.));
-            float froth=sin(pos.y*.76+seconds*19.+stream*3.+pos.z*.92);
-            float fan=length((pos.xz-vec2(888.,164.))*vec2(.95,.56));
-            float foam=1.-smoothstep(8.,20.,fan+2.*ripples+2.*sin(fan-seconds*6.));
-            outgoingLight=mix(outgoingLight,vec3(.62,.85,.86)+.14*ripples,.85*foam);
-            if(pos.y>.7)outgoingLight=vec3(.36,.73,.81)+vec3(.28,.22,.21)*(.62*stream+.38*froth);
-          }`:""}`:`
+          float fan=length((pos.xz-vec2(890.,112.))*vec2(.57,1.));
+          foam=max(foam,1.-smoothstep(8.,25.,fan+5.*turbulence+3.*sin(fan-seconds*6.)));
+          `:""}
+          outgoingLight=mix(outgoingLight,vec3(.72,.92,.92),foam);
+          diffuseColor.a=min(1.,diffuseColor.a*(.92+.32*grazing+foam));
+          `:`
           float chop=sin(uv.x+seconds+cos(uv.y))+sin(uv.y*1.7-seconds*.7+sin(uv.x));
           outgoingLight=mix(outgoingLight,vec3(.45,.81,.94),.48*fringe)
              +vec3(.18,.31,.29)*pow(max(0.,1.-abs(chop)),6.);`}
           #include <opaque_fragment>`);
       };
-      mesh(root,"shallow-water",water.build(),wet);
+      channelMesh=mesh(root,"shallow-water",water.build(),wet);
     }
     // Track-aligned timber deck or masonry span. The arch is open over water.
     if(river){
@@ -439,12 +574,18 @@
       }
     }
     function forest(x,y,z,h,width,i,key="farPine"){
+      if(overlooksFalls(x,z))return;
       for(const a of [i,i+Math.PI/2])
         part(key,x,y+h*.5,z,width,h,width,i%3?"#ffffff":"#cadbec",a);
     }
     const palette=autumn?["#c3481f","#e78b19","#a5a139","#f3bd38","#a9341e","#5c7935"]:
       italy?["#78844c","#9f9b59","#708556"]:["#426836","#618831","#83994c","#3e6432"];
+    // Clear only the viewing corridor between the spiral and the cascade.
+    function overlooksFalls(x,z){
+      return surface.bank&&z>75&&z<353&&Math.abs(x-(893-.16*(z-106)))<45+.31*(z-75);
+    }
     function grove(key,x,y,z,h,w,color,i){
+      if(overlooksFalls(x,z))return;
       for(const a of [i,i+Math.PI/2])part(key,x,y+h*.5,z,w,h,w,color,a);
     }
     function tree(x,y,z,i,h){
@@ -491,7 +632,7 @@
     for(let i=0;i<g.len/13;i++)for(const side of [-1,1]){
       const s=i*13,n=noise(i,side),dist=r+9+29*n;
       const p=surface.at(s,dist*side),{y,gap,coast}=field(p.x,p.y);
-      if(gap<8||coast<7||night)continue;
+      if(gap<8||coast<7||night||overlooksFalls(p.x,p.y))continue;
       if(desert){
         if(i%3)continue;
         for(let j=0;j<5;j++)part("trim",p.x+sin(j)*1.7,y+1,p.y+cos(j)*1.6,1,4+4*n,.85,"#bb8d42",j,.55);
@@ -1077,6 +1218,7 @@
       };
       strength.value=snow?(quality==="low"?.44:.59):quality==="low"?.33:night?.57:.51;
       submitSections(visible,camera,quality,over);
+      if(spray)spray.visible=visible({x:893,z:106,radius:45});
       for(const item of root.children){
         // A one-time directional shadow bake needs complete, stable geometry.
         if(item.isInstancedMesh||item.name==="layered-outcrops"||item.name==="masonry-and-glass")
@@ -1103,7 +1245,9 @@
       for(const output of streams)output.flush();
       air?.update(snapshot,quality,over);
     }
-    return {update,dispose(){air?.dispose();owned.forEach(item=>item.dispose());}};
+    const reflect=reflection?(renderer,camera,quality,time,player,fleet)=>
+      reflection.reflect(renderer,scene,camera,quality,time,channelMesh,player,fleet):null;
+    return {update,reflect,dispose(){air?.dispose();owned.forEach(item=>item.dispose());}};
   }
   A.Worlds3D={create,supports:id=>Object.hasOwn(themes,id)};
 })();

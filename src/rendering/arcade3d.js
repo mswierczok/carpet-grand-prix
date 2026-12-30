@@ -201,6 +201,7 @@
       world?.update(camera,snapshot,overview,quality,time);
       effects.update(snapshot.visibleEntries || snapshot.entries,camera);
       renderer.info.reset();
+      world?.reflect?.(renderer,camera,autoScale<1?"low":quality,time,vehicle.group,fleet?.group);
       if(studio)studio.draw(snapshot.race?.elapsed||0);
       else renderer.render(scene, camera);
       const slip=((car.vy||0)*Math.cos(car.heading)-(car.vx||0)*Math.sin(car.heading))/Math.max(1,Math.abs(speed));
