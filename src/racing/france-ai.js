@@ -12,11 +12,11 @@
     return f.at(s, lane);
   }
 
-  function cornerLimit(surface, f, s) {
+  function cornerLimit(surface, f, s, cellar) {
     let speed = Infinity;
     for (let d = 0; d <= 72; d += 8) {
-      const a = cellarPoint(surface, f, s + (d - 11) / f.scale, 0);
-      const b = cellarPoint(surface, f, s + (d + 11) / f.scale, 0);
+      const a = cellar ? cellarPoint(surface, f, s + (d - 11) / f.scale, 0) : surface.at(s + d - 11);
+      const b = cellar ? cellarPoint(surface, f, s + (d + 11) / f.scale, 0) : surface.at(s + d + 11);
       const bend = Math.abs(Math.sin(b.ang - a.ang)) / 22;
       // Leave grip for corrections in the narrower passage and reserve
       // enough braking distance before each upcoming change of direction.
@@ -36,7 +36,7 @@
 
   function follow(surface, f, car, command, choose, traffic, index = 0) {
     const s = f.station(car.s);
-    if (s < f.from - 110 || s > f.to + 65) return command;
+    if (s < f.from - 110 || s > f.to + 140) return command;
     const below = f.lower(car);
     // Keep normal passing and defence on the open hillside. If the entrance
     // was blocked, stay on the actual road, never steer through the divider.
@@ -47,9 +47,12 @@
     const line = (index % 3 - 1) * 2;
     const lane = below ? f.lane(car, f.at(s)) : f.lane(car);
     let aim = below ? line : entry ? f.offset + line : -9 + line;
-    if (s >= f.to) aim = lane > f.split ? 8 : -8;
+    // Leave room for parallel arrivals on the straight. Bring the two
+    // targets together over the quarter-turn as traffic permits. Keep the
+    // same curvature preview until both lanes have cleared the turn.
+    if (s >= f.to) aim = (lane > f.split ? 8 : -8) * clamp((f.to + 120 - s) / 80, 0, 1);
 
-    let limit = below || entry ? cornerLimit(surface, f, s) : Infinity;
+    let limit = below || entry || merge ? cornerLimit(surface, f, s, below || entry) : Infinity;
     for (const other of traffic) {
       const gap = surface.gap(car.s, other.s) * (below ? f.scale : 1);
       if (gap < -18 || gap > 55 || (other.x === car.x && other.y === car.y)) continue;
@@ -72,7 +75,7 @@
       ? cellarPoint(surface, f, s + look / f.scale, clamp(aim, -6, 6))
       : surface.at(s + look, clamp(aim, -15, 17));
     const steer = steerTo(car, target);
-    if (!below && !entry && car.speed <= limit) return { ...command, steer };
+    if (!below && !entry && !merge && car.speed <= limit) return { ...command, steer };
     limit = Math.max(10, limit);
     return { steer, throttle: Number(car.speed < limit), brake: Number(car.speed > limit + 1) };
   }

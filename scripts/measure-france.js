@@ -17,6 +17,7 @@ function solo(choose, index) {
   const memory = bot.memory(index);
   let car = A.Physics.spawn(surface, -22), timing = A.Timing.create(), command;
   let wall = 0, verge = 0, entrance, exit, below;
+  let brakeTicks = 0, mergeSpeed, turnSpeed = Infinity;
   for (let tick = 0; tick < 120 * 120; tick++) {
     if (tick % 4 === 0) {
       const field = bot.prepare([{ ...car, id: playerTeam }]);
@@ -32,10 +33,17 @@ function solo(choose, index) {
       below ??= f.lower(car);
       assert.equal(f.lower(car), below, "Routenwechsel zwischen den Portalen");
     }
-    if (car.s >= f.to + 110) exit ??= tick;
+    if (car.s >= f.to && car.s < f.to + 140) {
+      mergeSpeed ??= car.speed;
+      if (command.brake > 0) brakeTicks++;
+      turnSpeed = Math.min(turnSpeed, car.speed);
+    }
+    if (car.s >= f.to + 140) exit ??= tick;
     if (timing.completed === 1) {
       assert.equal(below, choose);
-      return { lap: ms(timing.lastLap.seconds), section: ms((exit - entrance) * dt), wall, verge };
+      const kmh = speed => ms(speed * parameters.metersPerUnit * 3.6);
+      return { lap: ms(timing.lastLap.seconds), section: ms((exit - entrance) * dt), wall, verge,
+        braking: ms(brakeTicks * dt), mergeKmh: kmh(mergeSpeed), turnKmh: kmh(turnSpeed) };
     }
   }
   throw Error("Keine vollständige Vergleichsrunde");
@@ -88,6 +96,12 @@ function race(seed, choose) {
 
 for (const index of [0, 1, 2]) {
   const hill = solo(false, index), cellar = solo(true, index);
-  console.log(JSON.stringify({ index, hill, cellar, delta: ms(cellar.lap - hill.lap) }));
+  const delta = ms(cellar.lap - hill.lap);
+  console.log(JSON.stringify({ index, hill, cellar, delta }));
+  for (const run of [hill, cellar]) {
+    assert.equal(run.wall + run.verge, 0, "Kontakt in Solofahrt");
+    assert.ok(run.braking > 0 && run.turnKmh < run.mergeKmh, "Bremszone nach Zusammenführung");
+  }
+  assert.ok(Math.abs(delta) <= .5, "Routenabstand über 0,5 s");
 }
 for (const seed of [4171, 4172, 4173]) console.log(JSON.stringify(race(seed, seed % 2 === 0)));
