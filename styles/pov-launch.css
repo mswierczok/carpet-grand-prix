@@ -157,3 +157,13 @@
   .menu-brand, .menu-panel { animation: line-up .32s ease-out; }
   @keyframes line-up { from { opacity: .35; transform: translateX(-10px); } }
 }
+@media (orientation: landscape) and (max-height: 490px) {
+  #povMenu #raceSettings[open] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 10px;
+  }
+  #povMenu #raceSettings > :is(.settings-heading, .hint, :has(input)) { grid-column: 1 / -1; }
+  #povMenu #raceSettings .settings-field:has(input) { grid-template-columns: minmax(0, 1fr) 48%; align-items: center; }
+  #steeringSensitivityHelp { grid-column: 1 / -1; }
+}

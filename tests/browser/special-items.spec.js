@@ -84,3 +84,22 @@ test("Party-Modus · Upgrade erst nach Bestätigung",async({page})=>{
   await page.reload();
   expect((await read()).build.items).toMatchObject([{level:2,description:"1 s Schub / 20 s Abklingzeit"}]);
 });
+
+for(const [width,height] of [[667,375],[932,430]]){
+  test(`Querformat ${width} · Event, Gegenstandsdetails und Build bleiben erreichbar`,async({page},info)=>{
+    await page.setViewportSize({width,height});
+    await open(page,event);
+    const dialog=page.locator("#runEventDialog");
+    await expect(dialog).toBeVisible();
+    expect(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true);
+    await page.screenshot({path:info.outputPath("event-"+width+".png"),scale:"css"});
+    await page.locator(".run-item-detail").first().click();
+    await page.locator("#runInfoDialog button").first().click();
+    await page.locator("[data-choice=rocket]").click();
+    await expect(dialog).toBeHidden();
+    await page.locator("#runIdentityDetails").click();
+    await expect(page.locator("#runInfoDialog .run-build-item")).toBeVisible();
+    await page.screenshot({path:info.outputPath("build-"+width+".png"),scale:"css"});
+    await page.locator("#runInfoDialog button").first().click();
+  });
+}

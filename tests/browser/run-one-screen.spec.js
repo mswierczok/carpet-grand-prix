@@ -8,7 +8,8 @@ const key = "carpet_gp_roguelite_run_v1";
 const historical = JSON.parse(readFileSync(new URL("../fixtures/vehicle-performance-legacy-won-run.json", import.meta.url))).save;
 const viewports = [
   [320, 568], [375, 667], [390, 844], [393, 852], [430, 932], [768, 1024],
-  [1366, 768], [1920, 1080], [568, 320], [844, 390], [568, 270],
+  [1366, 768], [1920, 1080], [568, 320], [568, 270],
+  [667, 375], [740, 360], [812, 375], [844, 390], [852, 393], [932, 430],
 ];
 
 async function documentFits(page, screen) {
@@ -83,12 +84,24 @@ for (const [width, height] of viewports) {
   test(`One-Screen: Teamgalerie, horizontale Karte und Tabs passen bei ${width} × ${height}`, async ({ page }, info) => {
     const mobileShot = info.project.name === "mobile-chromium" && width === 393 && height === 852;
     const desktopShot = info.project.name === "chromium" && width === 1920 && height === 1080;
-    async function shot(name, capture = mobileShot) {
+    const landscapeShot = width === 740 && info.project.name === "mobile-chromium";
+    async function shot(name, capture = mobileShot || landscapeShot) {
       if (capture) await page.screenshot({ path: info.outputPath(name + ".png"), scale: "css" });
     }
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("play.html");
+    if (width > height && height <= 430) {
+      await shot("menu");
+      await page.locator("#openSettings").click();
+      await page.locator("#quality").selectOption("medium");
+      await page.locator("#steeringSensitivity").press("ArrowLeft");
+      await expect(page.locator("#steeringSensitivity")).toHaveValue("95");
+      await expect(page.locator("#raceSettings")).toBeInViewport({ ratio: .99 });
+      await shot("settings");
+      await page.locator("#closeSettings").click();
+      await expect(page.locator("#raceSettings")).toBeHidden();
+    }
     await page.locator("#openCampaign").click();
     await documentFits(page, "#runSetup");
     for (const tab of ["journey", "results", "save"])
@@ -236,6 +249,15 @@ for (const [width, height] of viewports) {
     await expect(page.locator("#campaignResultDialog")).toBeInViewport({ ratio: .99 });
     await expect(page.locator('[data-archive-rows="race"] tr')).toHaveCount(13);
     await shot("08-dialog-mobil");
+    if (width > height && height <= 430) {
+      await page.locator("#archive-tab-qualifying").click();
+      await expect(page.locator("#archive-tab-qualifying")).toHaveAttribute("aria-selected", "true");
+      await shot("qualifying");
+      await page.locator("#archive-tab-race").click();
+      const lastRow = page.locator('[data-archive-rows="race"] tr').last();
+      await lastRow.scrollIntoViewIfNeeded();
+      await expect(lastRow).toBeInViewport();
+    }
     await page.keyboard.press("Escape");
     await expect(page.locator("#campaignResultDialog")).toBeHidden();
 

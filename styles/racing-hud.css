@@ -751,3 +751,25 @@ body.racing-page {
 @media (orientation:landscape) and (max-height:490px){
   #fireRocket:not([hidden]){bottom:calc(max(14px,env(safe-area-inset-bottom)) + 96px);left:max(12px,env(safe-area-inset-left));width:46px;height:46px}
 }
+
+@media (orientation: landscape) and (max-height: 490px) {
+  .racing-screen [data-menu-screen="settings"] .settings-field {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+  }
+  .racing-screen [data-menu-screen="settings"] :is(.hint, #fallback) { grid-column: 1 / -1; }
+  .racing-screen [data-menu-screen="settings"] h3 { margin: 4px 0; }
+  .racing-screen :is(.racing-dialog, #raceSettings) {
+    padding: 0 10px 8px;
+    font-size: .85rem;
+    scroll-padding-block: 54px;
+    overflow-wrap: anywhere;
+  }
+  .racing-screen .racing-dialog .settings-heading { top: 0; padding: 3px 0; }
+  .racing-screen .racing-dialog .settings-heading h2 { font-size: 1.06rem; }
+  .racing-screen .racing-dialog :is(p,.pause-actions,.result-tabs) { margin-block: 5px; }
+  .racing-screen .racing-dialog :is(button,.primary) { padding: 5px 10px; min-height: 44px; }
+  .racing-screen .racing-dialog :is(th,td) { padding: 4px; }
+  #sessionResults .result-scroll { max-height: 43dvh; }
+  #sessionResults > .primary { position: sticky; bottom: -8px; z-index: 1; }
+}
