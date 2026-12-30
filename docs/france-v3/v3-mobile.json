@@ -1,0 +1,86 @@
+{
+  "viewport": {
+    "width": 667,
+    "height": 375
+  },
+  "rows": [
+    {
+      "name": "grid",
+      "s": null,
+      "quality": "low",
+      "drawCalls": 142,
+      "triangles": 74786,
+      "geometries": 111,
+      "textures": 29,
+      "syncMs": [
+        6934,
+        7709,
+        8190
+      ]
+    },
+    {
+      "name": "fork",
+      "s": 380.98945229847646,
+      "quality": "low",
+      "drawCalls": 73,
+      "triangles": 53460,
+      "geometries": 115,
+      "textures": 30
+    },
+    {
+      "name": "slope",
+      "s": 546.9894522984764,
+      "quality": "low",
+      "drawCalls": 74,
+      "triangles": 36530,
+      "geometries": 117,
+      "textures": 31,
+      "syncMs": [
+        5264,
+        3208,
+        3713
+      ]
+    },
+    {
+      "name": "portal",
+      "s": 482.4377666469437,
+      "quality": "low",
+      "drawCalls": 72,
+      "triangles": 48158,
+      "geometries": 117,
+      "textures": 31
+    },
+    {
+      "name": "vault",
+      "s": 657.8638793033352,
+      "quality": "low",
+      "drawCalls": 74,
+      "triangles": 55780,
+      "geometries": 117,
+      "textures": 31,
+      "syncMs": [
+        6878,
+        5842,
+        5534
+      ]
+    },
+    {
+      "name": "exit",
+      "s": 781.2899919597268,
+      "quality": "low",
+      "drawCalls": 74,
+      "triangles": 34974,
+      "geometries": 117,
+      "textures": 31
+    },
+    {
+      "name": "merge",
+      "s": 874.9977498485972,
+      "quality": "low",
+      "drawCalls": 67,
+      "triangles": 16227,
+      "geometries": 117,
+      "textures": 31
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{"index":0,"hill":{"lap":35.451,"section":6.85,"wall":0,"verge":0,"braking":0.2,"mergeKmh":114.951,"turnKmh":84.499},"cellar":{"lap":35.787,"section":7.175,"wall":0,"verge":0,"braking":0.233,"mergeKmh":114.951,"turnKmh":84.358},"delta":0.336}
+{"index":1,"hill":{"lap":35.484,"section":6.875,"wall":0,"verge":0,"braking":0.2,"mergeKmh":114.951,"turnKmh":84.606},"cellar":{"lap":35.788,"section":7.183,"wall":0,"verge":0,"braking":0.233,"mergeKmh":114.951,"turnKmh":84.43},"delta":0.304}
+{"index":2,"hill":{"lap":35.52,"section":6.908,"wall":0,"verge":0,"braking":0.2,"mergeKmh":114.951,"turnKmh":84.658},"cellar":{"lap":35.847,"section":7.217,"wall":0,"verge":0,"braking":0.233,"mergeKmh":114.951,"turnKmh":84.43},"delta":0.327}
+{"seed":4171,"aiHill":28,"aiCellar":8,"mergeContactPassages":[],"wallPassages":["t08-0","t13-0","t10-1"],"first":104.884,"last":112.331}
+{"seed":4172,"aiHill":26,"aiCellar":10,"mergeContactPassages":[],"wallPassages":["t08-0","t12-0"],"first":104.888,"last":111.534}
+{"seed":4173,"aiHill":27,"aiCellar":9,"mergeContactPassages":[],"wallPassages":["t08-0","t13-0","t12-2"],"first":105.206,"last":111.607}

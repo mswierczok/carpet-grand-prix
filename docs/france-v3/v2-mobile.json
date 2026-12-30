@@ -1,0 +1,36 @@
+{
+  "viewport": {
+    "width": 667,
+    "height": 375
+  },
+  "rows": [
+    {
+      "name": "grid",
+      "s": null,
+      "quality": "low",
+      "drawCalls": 156,
+      "triangles": 70151,
+      "geometries": 125,
+      "textures": 31,
+      "syncMs": [
+        4025,
+        4316,
+        4875
+      ]
+    },
+    {
+      "name": "slope",
+      "s": 1620,
+      "quality": "low",
+      "drawCalls": 87,
+      "triangles": 37961,
+      "geometries": 132,
+      "textures": 32,
+      "syncMs": [
+        4407,
+        3685,
+        2900
+      ]
+    }
+  ]
+}
