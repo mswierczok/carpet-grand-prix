@@ -89,6 +89,7 @@
     if(!Object.hasOwn(themes,id))return;
     const night=id==="japan",snow=id==="russia",desert=id==="bahrain",autumn=id==="canada";
     const england=id==="england",italy=id==="italy",vines=id==="france",city=id==="korea";
+    const [light,soil,shade]=themes[id],sky=scene.children.find(n=>n.isHemisphereLight);
     const vineyard=surface.fork?.cellar;
     const reserve=(x,z)=>vineyard&&A.France3D.reserved(x,z);
     if(vineyard){
@@ -96,7 +97,6 @@
       sky.color.set("#d8e8fd");sky.groundColor.set("#f2cfa0");
       sun.intensity=2.86;
     }
-    const [light,soil,shade]=themes[id],sky=scene.children.find(n=>n.isHemisphereLight);
     sun.color.set(light);
     if(night){
       sky.color.set("#aac2d0");sky.groundColor.set("#836360");sky.intensity=1.53;
@@ -278,7 +278,6 @@
       const p=surface.project({x,y:z});
       let gap=p.distance-r;
       if(vineyard&&x>820)gap=Math.min(gap,surface.fork.project({x,y:z}).distance-surface.fork.half);
-
 
       const variation=(england||vines||autumn||italy)?.065*sin(x*.145+cos(z*.073))*cos(z*.18+x*.046):0;
       const grain=.5+.24*sin(x/41+sin(z/18))+.16*cos(z/19)+.1*sin(x/9+z/10)+variation;
