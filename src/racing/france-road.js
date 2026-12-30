@@ -7,12 +7,16 @@
     const surface=A.RoadTerrain.create(base,terrain),{len}=surface.g;
     const half=13,split=offset-half,apron=offset+half;
     const halfAt=()=>half;
-    const station=s=>((s%len)+len)%len;
+    const station=s=>s%len<0?s%len+len:s%len;
     const lane=(car,p=surface.at(car.s))=>(car.y-p.y)*Math.cos(p.ang)-(car.x-p.x)*Math.sin(p.ang);
     const points=[];
     for(const [x,y] of cellarPoints){
       const p=points.at(-1);
       points.push({x,y,d:p?p.d+Math.hypot(x-p.x,y-p.y):0});
+    }
+    for(const [i,p] of points.entries()){
+      const a=points[i-1],b=points[i+1];
+      p.ang=a&&b?Math.atan2(b.y-a.y,b.x-a.x):-Math.PI/2;
     }
     const length=points.at(-1).d,scale=length/(to-from);
     const enter=from+105/scale,leave=to-110/scale;
@@ -29,7 +33,7 @@
     }
     function at(s,lateral=0){
       const d=(s-from)*scale,i=index(d),p=points[i],q=points[i+1];
-      const k=(d-p.d)/(q.d-p.d),dx=q.x-p.x,dy=q.y-p.y,ang=Math.atan2(dy,dx);
+      const k=(d-p.d)/(q.d-p.d),dx=q.x-p.x,dy=q.y-p.y,ang=p.ang+k*(q.ang-p.ang);
       return {x:p.x+k*dx-lateral*Math.sin(ang),y:p.y+k*dy+lateral*Math.cos(ang),ang,s};
     }
     function project(car,hint=null,range=16){
@@ -69,8 +73,21 @@
       if(!below&&(s<=from||s>=to||limitAt(s)>=surface.outerRadius))return car;
       const point=below?project(car,previous.s):surface.at(car.s);
       if(below){
-        car.s=point.s;
-        const u=station(car.s);
+        // The chord at a mouth can start a fraction beyond the tangent
+        // used by the main road. Hand back only once both planes agree.
+        let u=station(point.s);
+        if(u<=from+1e-6||u>=to-1e-6){
+          const main=surface.project(car,previous.s),v=station(main.s);
+          if(v<=from||v>=to){
+            car.s=main.s;
+            car.offroad=main.distance>radiusAt(car.s);
+            car.elevation=height(car.s);
+            car.pitch=surface.bridge.pitchAt(car.s);
+            return car;
+          }
+          u=Math.max(from+1e-5,Math.min(to-1e-5,u));
+        }
+        car.s=previous.s+surface.gap(previous.s,u);
         car.offroad=false;
         car.elevation=height(u);
         car.pitch=pitch(u);
@@ -92,10 +109,11 @@
       }
       return car;
     }
-    const follow=(car,command,choose,traffic,index)=>A.FranceAI.follow(surface,fork,car,command,choose,traffic,index);
+    const follow=(car,command,choose,traffic,index)=>A.FranceAI.follow(road,fork,car,command,choose,traffic,index);
     const fork=Object.freeze({cellar:true,from,to,enter,leave,offset,half,halfAt,apron,approach,
       split,scale,height,pitch,station,at,project,lower,lane,limitAt,follow,constrain,timing:surface});
-    return Object.freeze({...surface,landscape:true,radiusAt,fork});
+    const road=Object.freeze({...surface,landscape:true,radiusAt,fork});
+    return road;
   }
   A.FranceRoad=Object.freeze({create});
 })();
