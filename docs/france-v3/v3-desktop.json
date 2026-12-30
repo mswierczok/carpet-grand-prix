@@ -1,0 +1,104 @@
+{
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "rows": [
+    {
+      "name": "grid",
+      "s": null,
+      "quality": "medium",
+      "drawCalls": 142,
+      "triangles": 75862,
+      "geometries": 111,
+      "textures": 31,
+      "syncMs": [
+        6094,
+        6859,
+        8642
+      ]
+    },
+    {
+      "name": "overview",
+      "s": null,
+      "quality": "medium",
+      "drawCalls": 140,
+      "triangles": 100255,
+      "geometries": 112,
+      "textures": 32
+    },
+    {
+      "name": "estate",
+      "s": null,
+      "quality": "medium",
+      "drawCalls": 20,
+      "triangles": 64597,
+      "geometries": 112,
+      "textures": 32
+    },
+    {
+      "name": "fork",
+      "s": 380.98945229847646,
+      "quality": "medium",
+      "drawCalls": 74,
+      "triangles": 54664,
+      "geometries": 117,
+      "textures": 33
+    },
+    {
+      "name": "slope",
+      "s": 546.9894522984764,
+      "quality": "medium",
+      "drawCalls": 74,
+      "triangles": 39068,
+      "geometries": 117,
+      "textures": 33,
+      "syncMs": [
+        5227,
+        4756,
+        5115
+      ]
+    },
+    {
+      "name": "portal",
+      "s": 482.4377666469437,
+      "quality": "medium",
+      "drawCalls": 72,
+      "triangles": 54062,
+      "geometries": 117,
+      "textures": 33
+    },
+    {
+      "name": "vault",
+      "s": 657.8638793033352,
+      "quality": "medium",
+      "drawCalls": 76,
+      "triangles": 68848,
+      "geometries": 119,
+      "textures": 33,
+      "syncMs": [
+        7729,
+        9847,
+        10133
+      ]
+    },
+    {
+      "name": "exit",
+      "s": 781.2899919597268,
+      "quality": "medium",
+      "drawCalls": 75,
+      "triangles": 46408,
+      "geometries": 119,
+      "textures": 33
+    },
+    {
+      "name": "merge",
+      "s": 874.9977498485972,
+      "quality": "medium",
+      "drawCalls": 67,
+      "triangles": 17027,
+      "geometries": 119,
+      "textures": 33
+    }
+  ]
+}

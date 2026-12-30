@@ -12,6 +12,13 @@
   function create(surface,tunnel=surface.tunnel,fork=surface.fork,south=surface.south) {
     const points = surface.g.pts;
     const xs = points.map(p => p.x), ys = points.map(p => p.y);
+    // Briefing receives the generated polyline, the race its live sampler.
+    const cellar=Array.isArray(fork)||fork?.cellar;
+    const branch=Array.isArray(fork)?fork:fork?.at?Array.from({length:121},(_,i)=>{
+      const p=fork.at(fork.from+(fork.to-fork.from)*i/120);
+      return [p.x,p.y];
+    }):null;
+    if(cellar)for(const [x,y] of branch){xs.push(x);ys.push(y);}
     const x = Math.min(...xs), y = Math.min(...ys);
     const width = Math.max(...xs) - x, height = Math.max(...ys) - y;
     const unit = Math.max(width / 150, height / 90);
@@ -29,11 +36,9 @@
       svg.append(element("polyline",{points:line.join(" "),stroke:"#fff2ce",
         "stroke-width":5.5*unit,fill:"none","stroke-linecap":"round","stroke-linejoin":"round"}));
     }
-    if(fork?.at){
-      const samples=Array.from({length:121},(_,i)=>{
-        const p=fork.at(fork.from+(fork.to-fork.from)*i/120);
-        return p.x.toFixed(1)+","+p.y.toFixed(1);
-      });
+    if(branch){
+      if(cellar)svg.setAttribute("aria-label",surface.name+" mit Weinkellerroute in Türkis");
+      const samples=branch.map(([x,y])=>x.toFixed(1)+","+y.toFixed(1));
       svg.append(element("polyline",{points:samples.join(" "),stroke:"#48e8ef",
         "stroke-width":4*unit,fill:"none","stroke-linecap":"round"}));
     }

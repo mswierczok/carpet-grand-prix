@@ -63,6 +63,7 @@
       pit: model.pov?.pitPoints
         ? Object.freeze(model.pov.pitPoints.map(([x, y]) => Object.freeze({ x, y })))
         : shape?.pit || Object.freeze(model.pit.map(convert)),
+      ...(model.pov?.franceVersion===3 ? {pitRadius:model.pov.pitRadius} : {}),
       ...(model.pov?.layoutVersion ? {pitRadius:model.pov.pitRadius, layout:model.pov} : {}),
       bridges: model.bridgeU,
       scale,
@@ -161,7 +162,7 @@
         Object.freeze({ ...at((i * len) / 32), index: i }),
       ),
     );
-    const definition = model.pov?.circuit===4 && model.id==="korea" ? globalThis.CGPArcadeData?.koreaBoundaryV4 : model.pov?.circuit===2 ? globalThis.CGPArcadeData?.[model.id+"BoundaryV2"] : model.pov?.franceVersion===2 ? globalThis.CGPArcadeData?.franceBoundaryV2 : globalThis.CGPArcadeData?.boundaries?.[model.id];
+    const definition = model.pov?.circuit===4 && model.id==="korea" ? globalThis.CGPArcadeData?.koreaBoundaryV4 : model.pov?.circuit===2 ? globalThis.CGPArcadeData?.[model.id+"BoundaryV2"] : model.pov?.franceVersion ? globalThis.CGPArcadeData?.["franceBoundaryV"+model.pov.franceVersion] : globalThis.CGPArcadeData?.boundaries?.[model.id];
     const bridge =
       definition?.kind === "bridges" && A.BridgeSurface
         ? A.BridgeSurface.create({

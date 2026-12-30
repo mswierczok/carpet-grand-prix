@@ -146,7 +146,7 @@
       (v.trackId === "japan" && v.config.circuit === 4) ||
       (v.trackId === "bahrain" && v.config.circuit === 3));
     else if (v.config.landscape) need(["canada","england","italy","russia"].includes(v.trackId) ||
-      (v.trackId === "france" && v.config.circuit === 2) ||
+      (v.trackId === "france" && [2,3].includes(v.config.circuit)) ||
       (v.trackId === "bahrain" && v.config.circuit === 3));
     if("linePlan" in v.config)need(v.config.difficulty==="expert"&&v.config.driving?.version===5&&(
       [2,3].includes(v.config.linePlan)&&["bahrain","canada","korea"].includes(v.trackId)||

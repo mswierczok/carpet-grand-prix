@@ -1,0 +1,45 @@
+{
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "rows": [
+    {
+      "name": "grid",
+      "s": null,
+      "quality": "medium",
+      "drawCalls": 156,
+      "triangles": 71181,
+      "geometries": 130,
+      "textures": 33,
+      "syncMs": [
+        17351,
+        16068,
+        16927
+      ]
+    },
+    {
+      "name": "overview",
+      "s": null,
+      "quality": "medium",
+      "drawCalls": 161,
+      "triangles": 88774,
+      "geometries": 137,
+      "textures": 33
+    },
+    {
+      "name": "slope",
+      "s": 1620,
+      "quality": "medium",
+      "drawCalls": 87,
+      "triangles": 41253,
+      "geometries": 138,
+      "textures": 34,
+      "syncMs": [
+        21540,
+        17187,
+        14375
+      ]
+    }
+  ]
+}

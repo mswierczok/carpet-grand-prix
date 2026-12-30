@@ -329,6 +329,23 @@
       materials.lit(floorTint, floor.map),
       "theme-playing-surface",
     );
+    const vineyard = surface.fork?.cellar;
+    if (vineyard) {
+      // The centreline and width also define the speed limiter and timing gate.
+      const {pit, pitRadius} = surface.g;
+      const strip = new T.PlaneGeometry(1, 1, 1, pit.length - 1);
+      const positions = strip.attributes.position;
+      pit.forEach((point, i) => {
+        const a = pit[Math.max(0,i-1)], b = pit[Math.min(pit.length-1,i+1)];
+        const angle = Math.atan2(b.y-a.y, b.x-a.x);
+        for (const j of [0,1]) {
+          const side = (1-2*j)*pitRadius;
+          positions.setXYZ(i*2+j, point.x-Math.sin(angle)*side, .076, point.y+Math.cos(angle)*side);
+        }
+      });
+      strip.computeVertexNormals();
+      mesh(uv(strip), A.Tracks3D.pavement(materials, floor.map, maps.road, surface, true), "vineyard-pits");
+    }
     const shoulder = A.Tracks3D.boundaryGeometry(surface);
     uv(shoulder);
     mesh(
@@ -372,7 +389,7 @@
       markings = kit.object("start-grid-and-sectors");
     for (let row = 0; row < 7; row++)
       for (const lane of [-6, 6]) {
-        const at = surface.at(-22 - row * 16, lane);
+        const at = surface.at(-22 - row * 16 - (vineyard && lane > 0 ? 3 : 0), lane);
         if (row === 6 && lane === 6) continue;
         for (const offset of [-4, 4])
           markings.flat(
@@ -413,7 +430,7 @@
     let room = null,
       roomKit = null;
     const roomCamera = { position: { x: 0, y: 0, z: 0 } };
-    if (config.area !== "terrace") {
+    if (!vineyard && config.area !== "terrace") {
       if (config.platformHeight)
         roomKit = A.IllustratedKit3D.create(materials, maps);
       room = A.MasterBedroom3D.create(roomKit || kit, assets, config);
@@ -424,7 +441,7 @@
       }
       room.group.position.y = -floorDrop;
       group.add(room.group);
-    } else buildTerrace();
+    } else if (!vineyard) buildTerrace();
     function buildTerrace() {
       const o = kit.object("terrace-room"),
         r = config.room.bounds,
@@ -465,7 +482,7 @@
         o.block([x, 38, r.maxY], [4, 76, 4], palette.wood);
       group.add(o.finish());
     }
-    if (config.platformHeight) {
+    if (config.platformHeight && !vineyard) {
       const o = kit.object(`${config.area}-platform`),
         height = config.platformHeight;
       o.block(
@@ -490,6 +507,8 @@
       group.add(o.finish());
     }
     function place(type, id, u, side) {
+      // France V3 places its estate and spectators against both road arms.
+      if (vineyard) return;
       const [w, d, h] = sizes[type];
       return layout.place(id, type, w, d, h, u, side);
     }
@@ -597,9 +616,9 @@
           }
         group.add(o.finish());
       }
-    group.add(kit.tracksideBoards(surface, boardLayout, config.room));
+    if(!vineyard)group.add(kit.tracksideBoards(surface, boardLayout, config.room));
     group.add(kit.finishShadows());
-    if(!city)landscape=A.Diorama3D.create(surface,materials,group,layout,b);
+    if(!city&&!vineyard)landscape=A.Diorama3D.create(surface,materials,group,layout,b);
     function overview(aspect, fov = 55) {
       if (room) {
         const pose = room.overview(aspect, fov);
@@ -607,7 +626,7 @@
         pose.target.y -= config.platformHeight;
         return pose;
       }
-      const r = config.room.bounds,
+      const r = vineyard ? config.playBounds : config.room.bounds,
         w = r.maxX - r.minX,
         d = r.maxY - r.minY,
         span = Math.max(w / Math.max(0.3, aspect), d) + 150;
@@ -623,7 +642,7 @@
       overview,
       landscape,
       update(camera, pose, over, snapshot) {
-        landscape.update(camera,over);
+        landscape?.update(camera,over);
         // Furniture bounds are relative to the room floor, which lies below
         // the playing surface on the desk/bed variants. Never move the camera.
         roomCamera.position.x = camera.position.x;
@@ -651,7 +670,7 @@
       },
       dispose() {
         geometries.forEach((g) => g.dispose());
-        landscape.dispose();
+        landscape?.dispose();
         kit.dispose();
         roomKit?.dispose();
         assets.dispose();

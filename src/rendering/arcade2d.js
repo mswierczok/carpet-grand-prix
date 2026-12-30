@@ -53,7 +53,9 @@
       const shape=new Path2D();
       for(const side of [-1,1])for(let i=0;i<=g.pts.length;i++){
         const s=g.cum[side<0?i:g.pts.length-i];
-        const at=surface.at(s,side*(surface.radiusAt(s)-inset));
+        const radius=surface.fork?.cellar && side>0
+          ? Math.min(surface.fork.limitAt(s),surface.radiusAt(s)) : surface.radiusAt(s);
+        const at=surface.at(s,side*(radius-inset));
         shape.lineTo(at.x,at.y);
       }
       shape.closePath();
@@ -63,7 +65,8 @@
     // Cache the underpass once. At the two crossings the camera's deck
     // determines which road is on top in the Canvas fallback.
     const west=surface.fork?.at?surface.fork:null;
-    const loop=new Path2D(),ramps=new Path2D();
+    const loop=new Path2D(),ramps=new Path2D(),pits=new Path2D();
+    if(west?.cellar)for(const p of g.pit)pits.lineTo(p.x,p.y);
     if(west){
       function segment(path,a,b){
         if(west.twin){
@@ -166,7 +169,7 @@
         width / scale, height / scale,
       );
       const below=west?.lower(snapshot.visual);
-      if(west&&!below)underpass(loop);
+      if(west&&!below&&!west.cellar)underpass(loop);
       // Outer solid yarn rail, softer carpet shoulder, then the unchanged-width road.
       if (surface.boundary) {
         ctx.fillStyle = shoulder;
@@ -192,6 +195,11 @@
         ctx.fillStyle="#fff4df";ctx.fill(ribbons[0]);
         ctx.fillStyle=asphalt;ctx.fill(ribbons[1]);
       }else road(path);
+      if(west?.cellar){
+        ctx.strokeStyle=asphalt;
+        ctx.lineWidth=g.pitRadius*2;
+        ctx.stroke(pits);
+      }
       const stripe = surface.at(0);
       ctx.save();
       ctx.translate(stripe.x, stripe.y);
@@ -264,7 +272,7 @@
           ctx.stroke();
         }
       }
-      if(west)underpass(below?loop:ramps);
+      if(west)underpass(below||west.cellar?loop:ramps);
       for (const stroke of A.WakeVisuals?.strokes(snapshot) || []) {
         if (surface.bridge?.covered(stroke.pose)) continue;
         for (let i = 0; i < stroke.points.length - 1; i++) {
