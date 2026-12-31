@@ -1,0 +1,139 @@
+{
+  "browser": "155.0.8059.79",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "rows": [
+    {
+      "name": "approach",
+      "target": 60,
+      "s": 64.98094656358307,
+      "x": 712.6952807085106,
+      "y": 684,
+      "heading": 0,
+      "quality": "medium",
+      "drawCalls": 138,
+      "triangles": 64826,
+      "geometries": 115,
+      "textures": 32,
+      "nearVines": 28,
+      "farVines": 649
+    },
+    {
+      "name": "bend",
+      "target": 164,
+      "s": 168.48649451913147,
+      "x": 815.4237330725248,
+      "y": 680.6788089296799,
+      "heading": -0.11355008506305711,
+      "quality": "medium",
+      "drawCalls": 132,
+      "triangles": 61163,
+      "geometries": 115,
+      "textures": 32,
+      "nearVines": 81,
+      "farVines": 455
+    },
+    {
+      "name": "climb",
+      "target": 255,
+      "s": 258.69909688526144,
+      "x": 900.448441283333,
+      "y": 659.2302002843743,
+      "heading": -0.39580674513451475,
+      "quality": "medium",
+      "drawCalls": 118,
+      "triangles": 57614,
+      "geometries": 115,
+      "textures": 32,
+      "nearVines": 81,
+      "farVines": 477,
+      "syncMs": [
+        2549,
+        2745,
+        2985
+      ]
+    },
+    {
+      "name": "fork",
+      "target": 377,
+      "s": 379.56949929411167,
+      "x": 979.2868672948113,
+      "y": 581.7698558939975,
+      "heading": -1.229782126256535,
+      "quality": "medium",
+      "drawCalls": 126,
+      "triangles": 88587,
+      "geometries": 118,
+      "textures": 32,
+      "nearVines": 70,
+      "farVines": 1110
+    },
+    {
+      "name": "terraces",
+      "target": 535,
+      "s": 536.6021828320592,
+      "x": 950.1599282128988,
+      "y": 441.0261273553567,
+      "heading": -2.225686213866461,
+      "quality": "medium",
+      "drawCalls": 118,
+      "triangles": 73819,
+      "geometries": 119,
+      "textures": 33,
+      "nearVines": 139,
+      "farVines": 811,
+      "syncMs": [
+        3864,
+        4034,
+        4318
+      ]
+    },
+    {
+      "name": "valley",
+      "target": 686,
+      "s": 689.6161081546061,
+      "x": 880.0506512348444,
+      "y": 312.83586189278657,
+      "heading": -1.245342230757666,
+      "quality": "medium",
+      "drawCalls": 128,
+      "triangles": 59470,
+      "geometries": 119,
+      "textures": 33,
+      "nearVines": 104,
+      "farVines": 571
+    },
+    {
+      "name": "merge",
+      "target": 927,
+      "s": 930.5259958928735,
+      "x": 986.0744251016121,
+      "y": 118.75585201617217,
+      "heading": -1.5092579051232982,
+      "quality": "medium",
+      "drawCalls": 95,
+      "triangles": 27383,
+      "geometries": 120,
+      "textures": 33,
+      "nearVines": 73,
+      "farVines": 129
+    },
+    {
+      "name": "outlook",
+      "target": 1085,
+      "s": 1085.8811153925722,
+      "x": 898.9341402135083,
+      "y": 47.11952096465967,
+      "heading": -3.239247702044479,
+      "quality": "medium",
+      "drawCalls": 121,
+      "triangles": 58606,
+      "geometries": 120,
+      "textures": 33,
+      "nearVines": 102,
+      "farVines": 330
+    }
+  ]
+}

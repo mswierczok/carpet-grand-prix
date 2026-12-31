@@ -183,13 +183,27 @@
     const cellSize=night||surface.ford?40:64;
     function part(type,x,y,z,w,h,d,c,rot=0,tilt=0,anchorX=x,anchorZ=z){
       if(type==="trim"&&w>2&&d>1)type="cap";
-      const a=Math.floor(anchorX/cellSize),b=Math.floor(anchorZ/cellSize),key=a+":"+b;
+      // Foliage and its trellises must change level together. Smaller lots
+      // bound the difference between camera-to-cell and camera-to-vine distance.
+      const plot=vineyard&&(type==="vines"||type==="slats");
+      const size=plot?24:cellSize;
+      const a=Math.floor(anchorX/size),b=Math.floor(anchorZ/size),key=size+":"+a+":"+b;
       if(!zones.has(key))zones.set(key,{
-        x:(a+.5)*cellSize,z:(b+.5)*cellSize,parts:{},near:false,fine:false,
-        radius:cellSize*.71
+        x:(a+.5)*size,z:(b+.5)*size,plot,parts:{},near:false,fine:false,
+        radius:size*.71
       });
       const q=zones.get(key);
-      q.radius=Math.max(q.radius,Math.hypot(x-q.x,y-13,z-q.z)+.68*Math.hypot(w,h,d));
+      if(plot){
+        // High slopes can lie far above the shared board plane. Bound
+        // their plots around their true height to avoid submitting the
+        // hidden side of the valley merely because its crest is tall.
+        const span=.68*Math.hypot(w,h,d);
+        q.bottom=Math.min(q.bottom??Infinity,y-span);
+        q.top=Math.max(q.top??-Infinity,y+span);
+        q.y=(q.top+q.bottom)/2;
+        q.extent=Math.max(q.extent||0,Math.hypot(x-q.x,z-q.z)+span);
+        q.radius=Math.hypot(q.extent,q.top-q.y);
+      }else q.radius=Math.max(q.radius,Math.hypot(x-q.x,y-13,z-q.z)+.68*Math.hypot(w,h,d));
       (q.parts[type]??=[]).push([x,y,z,w,h,d,c,rot,tilt]);
       counts[type]++;
     }
@@ -1045,8 +1059,12 @@
     if(vineyard){
       const shape=A.France3D.foliage(),row=A.France3D.row();
       owned.push(shape,row);
-      vinesNear=stream("vines",shape,counts.vines,foliage);
-      vinesFar=stream("distant-vines",row,counts.vines,foliage);
+      // Both levels use the same canopy shading and dark lower foliage.
+      const vineLeaves=materials.lit("#ffffff",null,{vertexColors:true,specular:"#14170e"});
+      vineLeaves.customProgramCacheKey=foliage.customProgramCacheKey;
+      vineLeaves.onBeforeCompile=foliage.onBeforeCompile;
+      vinesNear=stream("vines",shape,counts.vines,vineLeaves);
+      vinesFar=stream("distant-vines",row,counts.vines,vineLeaves);
     }
     if(surface.snowDrive){
       // Use the physical profile and the road's course coordinates for ruts.
@@ -1153,6 +1171,9 @@
       }
     }
     const sections=[];
+    function inValley(pos,i){
+      return pos.getX(i)>855&&pos.getZ(i)<535&&pos.getY(i)<70;
+    }
     function partition(mesh){
       const geometry=mesh.geometry,pos=geometry.attributes.position;
       const source=geometry.index?.array;
@@ -1165,8 +1186,11 @@
         const a=source?source[i]:i,b=source?source[i+1]:i+1,c=source?source[i+2]:i+2;
         const x=48*(Math.floor(pos.getX(a)/48)+.5);
         const z=48*(Math.floor(pos.getZ(a)/48)+.5);
-        const key=x+":"+z;
-        if(!cells.has(key))cells.set(key,{x,z,radius:0,indices:[],active:false});
+        // Never clip a whole terrain cell by its centre. Triangles that
+        // cross the crest or extend into the skyline stay in the normal set.
+        const lower=vineyard&&inValley(pos,a)&&inValley(pos,b)&&inValley(pos,c);
+        const key=x+":"+z+(lower?":lower":"");
+        if(!cells.has(key))cells.set(key,{x,z,lower,radius:0,indices:[],active:false});
         const cell=cells.get(key);
         if(refine){
           const m=length+i/3;
@@ -1223,8 +1247,8 @@
       clock.value=time;
       if(dome){dome.position.copy(camera.position);dome.visible=!over;}
       if(vineyard&&!over){
-        scene.fog.near=88;
-        scene.fog.far=640;
+        scene.fog.near=125;
+        scene.fog.far=quality==="low"?680:760;
       }
       if(!over&&(night||snow)){
         scene.fog.near=night?27:68;scene.fog.far=night?278:385;
@@ -1234,10 +1258,16 @@
       // projection offset, camera pitch and the full bounding sphere.
       const tanHalf=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
       const margin=Math.hypot(1,tanHalf);
+      // From the low southern straight the first ridge occludes the
+      // cellar and the lower road beyond it. Release the entire pocket
+      // before reaching the foot of the climb. Keep all foliage contours.
+      const eye=camera.position;
+      const behindCrest=vineyard&&eye.x>405&&eye.x<650&&eye.z>664&&eye.z<711&&eye.y<25;
       const visible=q=>{
         if(over||quality==="high")return true; // Include reflected views and static shadow casters.
+        if(behindCrest&&q.lower)return false;
         const dx=q.x-camera.position.x,dz=q.z-camera.position.z;
-        const depth=dx*forward.x+dz*forward.z+(13-camera.position.y)*forward.y;
+        const depth=dx*forward.x+dz*forward.z+((q.y??13)-camera.position.y)*forward.y;
         const lateral=Math.abs(dx*forward.z-dz*forward.x);
         return depth>=-q.radius && lateral<=depth*tanHalf+q.radius*margin &&
           Math.hypot(dx,dz)<=Math.min(camera.far,scene.fog.far)+q.radius;
@@ -1259,7 +1289,9 @@
         if(!visible(q))continue;
         const dist=Math.hypot(q.x-camera.position.x,q.z-camera.position.z);
         q.near=!over&&dist<(night?(quality==="low"?107:147):quality==="low"?175:vines?192:225)+(q.near?25:0);
-        q.fine=!over&&dist<(quality==="low"?67:quality==="high"?(ford?135:190):ford?79:105)+(q.fine?16:0);
+        const detail=q.plot ? (quality==="low"?105:quality==="high"?190:130)
+          : quality==="low"?67:quality==="high"?(ford?135:190):ford?79:105;
+        q.fine=!over&&dist<detail+(q.fine?16:0);
         brushTrees?.include(q,"grove");
         if(q.near)brushTrees?.include(q,"sprigs");
         if(q.fine)slats?.include(q,"slats");

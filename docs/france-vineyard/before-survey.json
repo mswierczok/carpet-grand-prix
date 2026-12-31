@@ -1,0 +1,133 @@
+{
+  "instances": 1372,
+  "sections": [
+    {
+      "s": 125,
+      "left": null,
+      "right": null
+    },
+    {
+      "s": 165,
+      "left": {
+        "gap": 152.1,
+        "rise": 34.9,
+        "angle": 23.1
+      },
+      "right": null
+    },
+    {
+      "s": 255,
+      "left": {
+        "gap": 131.4,
+        "rise": 18.8,
+        "angle": 24.3
+      },
+      "right": null
+    },
+    {
+      "s": 325,
+      "left": {
+        "gap": 124.5,
+        "rise": -12,
+        "angle": 40.1
+      },
+      "right": null
+    },
+    {
+      "s": 377,
+      "left": {
+        "gap": 142.9,
+        "rise": -7.8,
+        "angle": 75.4
+      },
+      "right": null
+    },
+    {
+      "s": 535,
+      "left": {
+        "gap": 87.4,
+        "rise": -27.1,
+        "angle": 53.2
+      },
+      "right": {
+        "gap": 21.6,
+        "rise": 58.6,
+        "angle": 2.2
+      }
+    },
+    {
+      "s": 685,
+      "left": {
+        "gap": 24.9,
+        "rise": 4,
+        "angle": 70.9
+      },
+      "right": {
+        "gap": 26.5,
+        "rise": 55.8,
+        "angle": 3.2
+      }
+    },
+    {
+      "s": 830,
+      "left": {
+        "gap": 123.5,
+        "rise": 7.2,
+        "angle": 59.2
+      },
+      "right": {
+        "gap": 31.9,
+        "rise": 26.2,
+        "angle": 0
+      }
+    },
+    {
+      "s": 930,
+      "left": {
+        "gap": 109.6,
+        "rise": 23.9,
+        "angle": 75.1
+      },
+      "right": null
+    },
+    {
+      "s": 1085,
+      "left": null,
+      "right": null
+    },
+    {
+      "s": 1200,
+      "left": {
+        "gap": 12.4,
+        "rise": 34.1,
+        "angle": 12.5
+      },
+      "right": null
+    },
+    {
+      "s": 1350,
+      "left": {
+        "gap": 52.4,
+        "rise": 31.7,
+        "angle": 2.4
+      },
+      "right": null
+    }
+  ],
+  "low": {
+    "swaps": 48,
+    "late": 7,
+    "closest": 59.4,
+    "inView": 111551,
+    "missing": 0,
+    "peak": 14060
+  },
+  "medium": {
+    "swaps": 175,
+    "late": 0,
+    "closest": 70.2,
+    "inView": 111551,
+    "missing": 0,
+    "peak": 21228
+  }
+}
