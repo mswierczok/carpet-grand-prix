@@ -238,7 +238,12 @@
         }
         return Object.freeze({...terrain(surface,rows),landscape:true,ford});
       }
-      const road=terrain(surface,relief[surface.id]);
+      // Both Italian summits keep their original ramp and plateau stations.
+      // Landscape 1 remains pinned to the original gradients in saved weekends.
+      const rows=surface.id==="italy"&&version===2
+        ? relief.italy.map(([a,b,c,d],i)=>[a,b,c,d,i===0?38:18])
+        : relief[surface.id];
+      const road=terrain(surface,rows);
       return surface.id==="bahrain"?road:Object.freeze({...road,landscape:true});
     }});
   A.JapanRoad=Object.freeze({create});

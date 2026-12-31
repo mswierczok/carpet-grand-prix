@@ -1,0 +1,268 @@
+{
+  "browser": "155.0.8059.79",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "rows": [
+    {
+      "name": "village",
+      "target": 90,
+      "s": 92.12235425460285,
+      "x": 257.6527798761881,
+      "y": 300.1834782408411,
+      "heading": -2.1580381776623545,
+      "elevation": 0,
+      "quality": "medium",
+      "drawCalls": 157,
+      "triangles": 55235,
+      "geometries": 111,
+      "textures": 34,
+      "range": 240
+    },
+    {
+      "name": "bay",
+      "target": 345,
+      "s": 347.6423425837702,
+      "x": 150.76844426917728,
+      "y": 249.35388066514045,
+      "heading": -4.75555047547978,
+      "elevation": 0,
+      "quality": "medium",
+      "drawCalls": 153,
+      "triangles": 61182,
+      "geometries": 112,
+      "textures": 34,
+      "range": 240
+    },
+    {
+      "name": "quay",
+      "target": 543,
+      "s": 547.6606737722074,
+      "x": 206.22319935196256,
+      "y": 432.410921978755,
+      "heading": -5.626149949851543,
+      "elevation": 0,
+      "quality": "medium",
+      "drawCalls": 159,
+      "triangles": 83741,
+      "geometries": 112,
+      "textures": 34,
+      "range": 240,
+      "reflectedPixels": 20326
+    },
+    {
+      "name": "marina",
+      "target": 694,
+      "s": 695.2526602280858,
+      "x": 345.4459763550734,
+      "y": 443.1504029825727,
+      "heading": -6.128318915201259,
+      "elevation": 0,
+      "quality": "medium",
+      "drawCalls": 159,
+      "triangles": 84546,
+      "geometries": 112,
+      "textures": 34,
+      "range": 240,
+      "syncMs": [
+        3905,
+        3374,
+        3889
+      ],
+      "reflectedPixels": 10433
+    },
+    {
+      "name": "ascent",
+      "target": 971,
+      "s": 973.3170279812114,
+      "x": 622.5774524148561,
+      "y": 417.53652126314694,
+      "heading": -6.362350532576742,
+      "elevation": 15.489234156715277,
+      "quality": "medium",
+      "drawCalls": 151,
+      "triangles": 69120,
+      "geometries": 112,
+      "textures": 34,
+      "range": 240
+    },
+    {
+      "name": "vista",
+      "target": 1180,
+      "s": 1182.6550743809883,
+      "x": 812.0557451554846,
+      "y": 491.46298008529874,
+      "heading": -5.519878030339867,
+      "elevation": 38,
+      "quality": "medium",
+      "drawCalls": 139,
+      "triangles": 47959,
+      "geometries": 112,
+      "textures": 34,
+      "range": 240,
+      "syncMs": [
+        3240,
+        3405,
+        6199
+      ],
+      "reflectedPixels": 20416
+    },
+    {
+      "name": "cape",
+      "target": 1348,
+      "s": 1351.7254024007489,
+      "x": 923.5798761740632,
+      "y": 619.2033605015093,
+      "heading": -5.707082553158342,
+      "elevation": 38,
+      "quality": "medium",
+      "drawCalls": 108,
+      "triangles": 31523,
+      "geometries": 112,
+      "textures": 34,
+      "range": 240,
+      "reflectedPixels": 25737
+    },
+    {
+      "name": "descent",
+      "target": 1520,
+      "s": 1522.8447196356483,
+      "x": 995.8025151311438,
+      "y": 559.8363315365223,
+      "heading": -8.338148441991237,
+      "elevation": 25.677498296127265,
+      "quality": "medium",
+      "drawCalls": 146,
+      "triangles": 89637,
+      "geometries": 112,
+      "textures": 34,
+      "range": 240
+    },
+    {
+      "name": "villas",
+      "target": 1830,
+      "s": 1832.9437488739284,
+      "x": 863.098142335692,
+      "y": 280.5032000925963,
+      "heading": -8.27709932537749,
+      "elevation": 0.8493918249492056,
+      "quality": "medium",
+      "drawCalls": 125,
+      "triangles": 46835,
+      "geometries": 112,
+      "textures": 34,
+      "range": 240
+    },
+    {
+      "name": "lake",
+      "target": 2040,
+      "s": 2040.1922029633342,
+      "x": 737.3644800227675,
+      "y": 119.5129615400102,
+      "heading": -8.949535385759326,
+      "elevation": 16.907970770991557,
+      "quality": "medium",
+      "drawCalls": 109,
+      "triangles": 40219,
+      "geometries": 112,
+      "textures": 34,
+      "range": 240
+    },
+    {
+      "name": "return",
+      "target": 2600,
+      "s": 2601.3118686031903,
+      "x": 571.7504423181038,
+      "y": 271.68645382381817,
+      "heading": -12.685801630382045,
+      "elevation": 0,
+      "quality": "medium",
+      "drawCalls": 97,
+      "triangles": 38766,
+      "geometries": 112,
+      "textures": 34,
+      "range": 0
+    }
+  ],
+  "finish": [
+    {
+      "id": "t02",
+      "finishTime": 95.9009038275644,
+      "completed": 3,
+      "player": false
+    },
+    {
+      "id": "t01",
+      "finishTime": 96.9063502103484,
+      "completed": 3,
+      "player": false
+    },
+    {
+      "id": "t04",
+      "finishTime": 98.1283996095487,
+      "completed": 3,
+      "player": false
+    },
+    {
+      "id": "t03",
+      "finishTime": 99.10518376935046,
+      "completed": 3,
+      "player": false
+    },
+    {
+      "id": "t06",
+      "finishTime": 101.2102024458024,
+      "completed": 3,
+      "player": false
+    },
+    {
+      "id": "t07",
+      "finishTime": 102.17270673305167,
+      "completed": 3,
+      "player": false
+    },
+    {
+      "id": "t08",
+      "finishTime": 103.19345264858303,
+      "completed": 3,
+      "player": false
+    },
+    {
+      "id": "t05",
+      "finishTime": 104.31634505294056,
+      "completed": 3,
+      "player": false
+    },
+    {
+      "id": "t13",
+      "finishTime": 105.95459068412877,
+      "completed": 3,
+      "player": true
+    },
+    {
+      "id": "t12",
+      "finishTime": 107.33981554134303,
+      "completed": 3,
+      "player": false
+    },
+    {
+      "id": "t10",
+      "finishTime": 108.95771080596278,
+      "completed": 3,
+      "player": false
+    },
+    {
+      "id": "t09",
+      "finishTime": 109.48747885869697,
+      "completed": 3,
+      "player": false
+    },
+    {
+      "id": "t11",
+      "finishTime": 110.9055304006009,
+      "completed": 3,
+      "player": false
+    }
+  ]
+}

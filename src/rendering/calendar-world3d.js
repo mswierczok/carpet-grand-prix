@@ -307,6 +307,7 @@
       return g;
     }
     const tunnel=surface.tunnel;
+    const riviera = surface.id === "italy" && !!A.ItalyCoast3D;
     let ground;
     if(tunnel){
       // Cut the mat along the corridor. The sloped shoulder overlaps its lip.
@@ -319,17 +320,18 @@
       }
       cut.push(cut[0]);
       ground=A.Tracks3D.boundaryGeometry({boundary:{polygons:[[rim,cut]]}},.005);
-    }else{
+    }else if(!riviera){
       ground=new T.PlaneGeometry(width,depth);
       ground.rotateX(-Math.PI/2);
       ground.translate(cx,.005,cz);
     }
-    mesh(
+    if (ground) mesh(
       uv(ground),
       materials.lit(floorTint, floor.map),
       "theme-playing-surface",
     );
     const vineyard = surface.fork?.cellar;
+    const dedicated = vineyard || riviera;
     if (vineyard) {
       // The centreline and width also define the speed limiter and timing gate.
       const {pit, pitRadius} = surface.g;
@@ -430,7 +432,7 @@
     let room = null,
       roomKit = null;
     const roomCamera = { position: { x: 0, y: 0, z: 0 } };
-    if (!vineyard && config.area !== "terrace") {
+    if (!dedicated && config.area !== "terrace") {
       if (config.platformHeight)
         roomKit = A.IllustratedKit3D.create(materials, maps);
       room = A.MasterBedroom3D.create(roomKit || kit, assets, config);
@@ -441,7 +443,7 @@
       }
       room.group.position.y = -floorDrop;
       group.add(room.group);
-    } else if (!vineyard) buildTerrace();
+    } else if (!dedicated) buildTerrace();
     function buildTerrace() {
       const o = kit.object("terrace-room"),
         r = config.room.bounds,
@@ -482,7 +484,7 @@
         o.block([x, 38, r.maxY], [4, 76, 4], palette.wood);
       group.add(o.finish());
     }
-    if (config.platformHeight && !vineyard) {
+    if (config.platformHeight && !dedicated) {
       const o = kit.object(`${config.area}-platform`),
         height = config.platformHeight;
       o.block(
@@ -507,8 +509,8 @@
       group.add(o.finish());
     }
     function place(type, id, u, side) {
-      // France V3 places its estate and spectators against both road arms.
-      if (vineyard) return;
+      // These worlds place their own buildings and vegetation.
+      if (dedicated) return;
       const [w, d, h] = sizes[type];
       return layout.place(id, type, w, d, h, u, side);
     }
@@ -524,7 +526,7 @@
         layout.objects.push(spec);
       }
     }
-    if (passageTypes.has(config.signature))
+    if (!riviera && passageTypes.has(config.signature))
       layout.passage(
         config.signature,
         config.signature === "bedPassage" ? 0.53 : 0.27,
@@ -616,9 +618,9 @@
           }
         group.add(o.finish());
       }
-    if(!vineyard)group.add(kit.tracksideBoards(surface, boardLayout, config.room));
+    if(!dedicated)group.add(kit.tracksideBoards(surface, boardLayout, config.room));
     group.add(kit.finishShadows());
-    if(!city&&!vineyard)landscape=A.Diorama3D.create(surface,materials,group,layout,b);
+    if(!city&&!dedicated)landscape=A.Diorama3D.create(surface,materials,group,layout,b);
     function overview(aspect, fov = 55) {
       if (room) {
         const pose = room.overview(aspect, fov);
@@ -626,7 +628,7 @@
         pose.target.y -= config.platformHeight;
         return pose;
       }
-      const r = vineyard ? config.playBounds : config.room.bounds,
+      const r = dedicated ? config.playBounds : config.room.bounds,
         w = r.maxX - r.minX,
         d = r.maxY - r.minY,
         span = Math.max(w / Math.max(0.3, aspect), d) + 150;

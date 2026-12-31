@@ -17,7 +17,7 @@
   const sin=Math.sin,cos=Math.cos;
   // One horizontal plane for every reach, including the shallow ford. The
   // reflector is a pass controller only, never a second visible water mesh.
-  function riverSurface(level,sections,owned){
+  function riverSurface(level,sections,owned,occluded=[]){
     const size=128, pixels=new Uint8Array(size*size*4);
     for(let i=0;i<size*size;i++){
       const u=i%size*2*Math.PI/size,v=Math.floor(i/size)*2*Math.PI/size;
@@ -73,6 +73,7 @@
       // again and keep stale vehicle silhouettes out of the ford.
       const hidden=[water];
       if(!high){
+        for(const item of occluded)if(item.visible)hidden.push(item);
         if(player.visible)hidden.push(player);
         if(fleet?.visible)hidden.push(fleet);
       }
@@ -105,7 +106,7 @@
 
     }else if(england)sun.intensity=2.35;
     const root=new T.Group(),owned=[],zones=new Map(),clock={value:0};
-    const dome=snow?A.Winter3D.evening(scene,sun,sky,owned):null;
+    const dome=italy?A.ItalyWater3D.sky(scene,sun,sky,owned):snow?A.Winter3D.evening(scene,sun,sky,owned):null;
     const needles=snow?A.Winter3D.needles(materials):null;
     root.name="landscape-"+id;track.group.add(root);
     const box=new T.BoxGeometry(),leaf=new T.SphereGeometry(.5,surface.ford?12:10,surface.ford?9:7),cone=new T.CylinderGeometry(0,.5,1,5);
@@ -180,7 +181,7 @@
     // Cull small cells first, then submit their instances together. The GPU
     // buffers only change when the set of visible cells (or their LOD) changes.
     const counts={solid:0,trunk:0,trim:0,cap:0,leaves:0,crown:0,fir:0,pine:0,farPine:0,forest:0,grove:0,sprigs:0,slats:0,vines:0};
-    const cellSize=night||surface.ford?40:64;
+    const cellSize=night||italy||surface.ford?40:64;
     function part(type,x,y,z,w,h,d,c,rot=0,tilt=0,anchorX=x,anchorZ=z){
       if(type==="trim"&&w>2&&d>1)type="cap";
       // Foliage and its trellises must change level together. Smaller lots
@@ -285,18 +286,17 @@
     }
     const channel=(x,z)=>Math.abs((x-origin.x)*cos(origin.ang)+(z-origin.y)*sin(origin.ang)
       +7*sin((x-origin.x)/40))-15;
-    const shore=(x,z)=>italy?655-z+19*sin(x/62)+9*cos(x/27)-68*Math.exp(-((x-580)**2)/45000)
-      :ford?bankDistance(x,z):river?channel(x,z):Infinity;
+    const shore=(x,z)=>ford?bankDistance(x,z):river?channel(x,z):Infinity;
     const elevation=s=>surface.bridge?.heightAt(s)||0;
     const clearance=vineyard&&A.France3D.clearance(surface);
     const field=(x,z)=>{
       const p=vineyard?null:surface.project({x,y:z});
       const gap=vineyard?clearance(x,z):p.distance-r;
 
-      const variation=(england||vines||autumn||italy)?.065*sin(x*.145+cos(z*.073))*cos(z*.18+x*.046):0;
+      const variation=(england||vines||autumn)?.065*sin(x*.145+cos(z*.073))*cos(z*.18+x*.046):0;
       const grain=.5+.24*sin(x/41+sin(z/18))+.16*cos(z/19)+.1*sin(x/9+z/10)+variation;
-      let rise=grain*(desert?23:england?19:autumn?13:italy?29:vines?27:snow?6:2);
-      if(vines||italy){
+      let rise=grain*(desert?23:england?19:autumn?13:vines?27:snow?6:2);
+      if(vines){
         const level=(rise+gap*.14)/5;
         rise=5*(Math.floor(level)+.35*(level%1));
       }
@@ -320,7 +320,7 @@
     // Paved districts and the planted terraces carry fine detail in the
     // architecture and vines. Use a coarser underlying soil mesh there.
     const spacing=vineyard?17:night||vines?24:17;
-    for(let z=north-153;z<=south+168;z+=spacing){
+    if(!italy)for(let z=north-153;z<=south+168;z+=spacing){
       const line=[],sea=[];
       for(let x=west-153;x<=east+168;x+=spacing){
         const {y,gap,grain,coast,alpha,s}=field(x,z);
@@ -328,16 +328,16 @@
         const edge=clamp(Math.min(x-west+153,east+156-x,z-north+153,south+156-z)/39);
         const visible=clamp((gap+2)/12)*edge*alpha;
         line.push([x,.018+y,z,c,visible]);
-        sea.push([x,.16,z,new T.Color(italy?"#17babe":"#4494a1"),clamp((10-coast)/14)*edge*(river&&Math.abs(s-center)<75?1:clamp(gap/22))]);
+        sea.push([x,.16,z,new T.Color("#4494a1"),clamp((10-coast)/14)*edge*(river&&Math.abs(s-center)<75?1:clamp(gap/22))]);
       }
       for(let i=1;i<line.length&&last;i++){
         const quad=(b,a,c)=>{if(a[i][4]+a[i-1][4]+c[i][4]+c[i-1][4]>0)b.band([a[i-1],a[i]],[c[i-1],c[i]],false);};
         quad(ground,last,line);
-        if(!ford&&(italy||river))quad(water,prior,sea);
+        if(!ford&&river)quad(water,prior,sea);
       }
       last=line;prior=sea;
     }
-    const bank=materials.terrain(true);
+    const bank=materials.terrain(!italy);
     if(desert)bank.onBeforeCompile=shader=>{
       shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`
         #include <color_fragment>
@@ -514,16 +514,19 @@
       bank.aoMapIntensity=.94;
       bank.normalScale.set(.82,.82);
     }
-    const terrain=mesh(root,"blended-ground",ground.build(),bank);
-    terrain.renderOrder=-2;
-    if(surface.landscape&&!vineyard){
+    if(!italy)mesh(root,"blended-ground",ground.build(),bank).renderOrder=-2;
+    if(surface.landscape&&!vineyard&&!italy){
       const slopes=surface.terrain.rows.flatMap(([a,b,c,d])=>river&&b===center-40?[[a,b+15],[c-15,d]]:[[a,d]]);
       mesh(root,"hillsides",A.Terrain3D.embankment(surface,slopes,.72),
         materials.lit(shade,materials.maps.wood,{side:T.DoubleSide}));
     }
-    const reflection=ford&&riverSurface(ford.level,reaches,owned);
+    // From below the quay the cliff hides the asphalt, kerbs, rails and
+    // starting grid. Keep the terrain, port and town in the medium mirror.
+    const reflection=italy
+      ?riverSurface(A.ItalyWater3D.level,reaches,owned,track.group.children.filter(item=>item!==root))
+      :ford&&riverSurface(ford.level,reaches,owned);
     let channelMesh;
-    if(italy||river){
+    if(river){
       // Flat, top-lit channel. Only one side can be visible from the road.
       const wet=ford?materials.lit("#ffffff",null,{vertexColors:true,transparent:true,
         depthWrite:false,side:T.DoubleSide,shininess:30}):materials.terrain(true);
@@ -656,7 +659,7 @@
     }
     // Continuous roadside planting and drystone walls. Test against the
     // nearest arm, not just the centreline sample used to propose a site.
-    for(let i=0;i<g.len/13;i++)for(const side of [-1,1]){
+    if(!italy)for(let i=0;i<g.len/13;i++)for(const side of [-1,1]){
       const s=i*13,n=noise(i,side),dist=r+9+29*n;
       const p=surface.at(s,dist*side),{y,gap,coast}=field(p.x,p.y);
       if(gap<8||coast<7||night||overlooksFalls(p.x,p.y)||reserve(p.x,p.y))continue;
@@ -664,24 +667,24 @@
         if(i%3)continue;
         for(let j=0;j<5;j++)part("trim",p.x+sin(j)*1.7,y+1,p.y+cos(j)*1.6,1,4+4*n,.85,"#bb8d42",j,.55);
       }else if(autumn||england&&i%2===0||snow&&i%3!==0||vines&&i%6===0||
-          italy&&i%4===0||city&&i%4===0&&s<1550){
+          city&&i%4===0&&s<1550){
         tree(p.x,y,p.y,i,snow?Math.min(gap*2.9,39+41*n):Math.min(gap*1.5,autumn?20+28*n:12+21*n));
       }
-      if((autumn||england||city||italy||vines)&&i%2===0&&gap>11){
+      if((autumn||england||city||vines)&&i%2===0&&gap>11){
         const h=4+5*noise(i,5);
         grove("sprigs",p.x,y,p.y,h,1.9*h,palette[(i+1)%palette.length],i);
         contact(p.x,p.y,h,h*.73);
       }
-      if((river||italy)&&coast<32&&gap>9){
+      if(river&&coast<32&&gap>9){
         for(let j=0;j<4;j++){
           const x=p.x+5*cos(j+i),z=p.y+5*sin(j+i),f=field(x,z);
           const size=2+noise(i,j)*5;
           part("cap",x,f.y+.29*size,z,size*1.5,size,size,j%2?"#877d65":"#a19276",j,.28);
         }
       }
-      if((autumn||desert||italy||vineyard)&&i%(vineyard?10:4)===0&&gap>18){
+      if((autumn||desert||vineyard)&&i%(vineyard?10:4)===0&&gap>18){
         contact(p.x,p.y,21,19);
-        const color=new T.Color(desert?"#b8814a":italy?"#b29a78":"#796658");
+        const color=new T.Color(desert?"#b8814a":"#796658");
         let prev;
         const facets=ford?12:8;
         for(const [j,t] of [0,.38,.45,.82,1].entries()){
@@ -724,22 +727,10 @@
       }
     }
     if(italy){
-      for(let i=0;i<6;i++){
-        const x=482+38*i,z=674+19*sin(i);
-        part("solid",x,.85,z,8,1.35,22,i%2?"#e7683a":"#fdf2d2",.15);
-        part("solid",x,2.8,z,6,3,9,"#fdf9dd",.15);
-        part("solid",x,4.5,z,5,.9,6,"#30607c",.15);
-        part("solid",x,11,z,.37,21,.37,"#fff9e0");
-      }
-      for(let j=0;j<20;j++){
-        const x=465+j*13;
-        part("slats",x,1.3,646,1.4,4,1.4,"#856040");
-        part("slats",x,3.3,646,1.6,.6,1.6,"#f9efce");
-      }
-      // Two jetties and a breakwater tie the pier into the rising shoreline.
-      for(const x of [500,640])part("solid",x,.68,610,7,1.3,83,"#ba8658");
-      part("solid",595,.72,649,272,1.4,7,"#b17f4b");
-      for(let i=0;i<8;i++)part("solid",467+36*i,.92,662,4,1.8,32,"#b17f4b");
+      const env={root,part,mesh,contact,tree,grove,bank};
+      const coast=A.ItalyCoast3D.create(surface,materials,env);
+      A.ItalyVillage3D.create(surface,materials,{...env,...coast});
+      channelMesh=A.ItalyWater3D.create(surface,materials,{root,mesh,clock,owned,reaches,reflection,ground:coast.ground});
     }
     // Eight painted shopfronts share a single texture and a single mesh.
     // The top strip is reserved for vertical light boxes.
@@ -836,7 +827,7 @@
           panel(signs,side*w*.35-3,side*(d/2+1),side*w*.35+3,side*(d/2+1),6,29,true);
           detail("solid",0,6,side*(d/2+1),w,1,4,lanterns[tile%5]);
         }
-        if(italy||night)for(let k=1;k<=3;k+=night?2:1){
+        if(night)for(let k=1;k<=3;k+=2){
           const level=y+h*k/4;
           detail("trim",0,level,side*(d/2+1),w*.67,.65,3,"#dfd2b3");
           detail("trim",0,level+2,side*(d/2+2.3),w*.67,.35,.4,"#373444");
@@ -870,7 +861,7 @@
         }
       }
     }
-    if(night||vines||england||snow||italy){
+    if(night||vines||england||snow){
       if(night){
         let index=0;
         const cross=A.JapanWest.crossing(surface);
@@ -961,14 +952,10 @@
           house(p.x,p.y,p.ang,index++);
         }
       }else{
-        const [x0,z0]=italy?[290,510]:vines?[400,430]:england?[285,220]:[615,315];
+        const [x0,z0]=vines?[400,430]:england?[285,220]:[615,315];
         for(let j=0;j<5;j++)for(let k=0;k<8;k++){
           const i=j*8+k;
-          house(x0+k*46+noise(i)*6,z0+j*(italy?39:45),.35*sin(i),i,vines&&lots.length===0);
-        }
-        if(italy)for(let i=0;i<14;i++){
-          const x=299+34*i;
-          house(x,548+11*sin(i),-.11,i+7);
+          house(x0+k*46+noise(i)*6,z0+j*45,.35*sin(i),i,vines&&lots.length===0);
         }
         for(let i=0;i<g.len/110;i++){
           const p=surface.at(i*110+12,(i%2?-1:1)*(r+46));
@@ -999,7 +986,7 @@
         if(night)mesh(root,"lantern-row",signs.build(),materials.basic("#ffffff",{map,vertexColors:true,side:T.DoubleSide})).material.color.multiplyScalar(3.25);
       }
     }
-    if(!night&&!city)mesh(root,"layered-outcrops",rock.build(),materials.terrain(false,!desert)).castShadow=true;
+    if(!night&&!city&&!italy)mesh(root,"layered-outcrops",rock.build(),materials.terrain(false,!desert)).castShadow=true;
     if(city)for(const b of surface.bridge?.specs||[])for(const side of [-1,1]){
       for(let d=-b.plateau;d<=b.plateau;d+=6){
         const p=surface.at(b.center+d,side*(r+.3));
@@ -1016,7 +1003,7 @@
     }
     let brushTrees;
     if(autumn||england||city||vines||italy){
-      const end=city?1480:g.len;
+      const end=italy?0:city?1480:g.len;
       for(let i=0;i<end/21;i++)for(const side of [-1,1]){
         const p=surface.at(i*21,side*(r+48+86*noise(i,side)));
         const f=field(p.x,p.y);
@@ -1211,7 +1198,8 @@
     }
     const names=new Set(["shop-mist","wet-pavement","snow-jumps","drift-banks","unchanged-rope","unchanged-offroad-corridor","unchanged-road",
       "lower-road","city-cut","city-light","city-mist","existing-bridge-underside","blended-ground","shallow-water","hillsides",
-      "layered-outcrops","lantern-row","masonry-and-glass","cellar-and-terraces","vineyard-and-road","wine-casks"]);
+      "layered-outcrops","lantern-row","masonry-and-glass","cellar-and-terraces","vineyard-and-road","wine-casks",
+      "italy-land","italy-cliffs","riviera-facades","riviera-marina"]);
     for(const parent of [track.group,root]){
       for(const item of parent.children)if(item.isMesh&&names.has(item.name))partition(item);
     }
@@ -1243,9 +1231,20 @@
       }
     }
     const forward=new T.Vector3();
+    let inland=false;
     function update(camera,snapshot,over,quality,time){
       clock.value=time;
       if(dome){dome.position.copy(camera.position);dome.visible=!over;}
+      if(italy){
+        // The double switchback and start grid look through solid ground
+        // towards the bay. Reject their hidden water before the frustum test.
+        const s=(snapshot.visual.s%g.len+g.len)%g.len;
+        inland=over||s>2260||s<55;
+      }
+      if(italy&&!over){
+        scene.fog.near=155;
+        scene.fog.far=quality==="low"?740:890;
+      }
       if(vineyard&&!over){
         scene.fog.near=125;
         scene.fog.far=quality==="low"?680:760;
@@ -1288,7 +1287,7 @@
       for(const q of zones.values()){
         if(!visible(q))continue;
         const dist=Math.hypot(q.x-camera.position.x,q.z-camera.position.z);
-        q.near=!over&&dist<(night?(quality==="low"?107:147):quality==="low"?175:vines?192:225)+(q.near?25:0);
+        q.near=!over&&dist<(italy?(quality==="low"?125:155):night?(quality==="low"?107:147):quality==="low"?175:vines?192:225)+(q.near?25:0);
         const detail=q.plot ? (quality==="low"?105:quality==="high"?190:130)
           : quality==="low"?67:quality==="high"?(ford?135:190):ford?79:105;
         q.fine=!over&&dist<detail+(q.fine?16:0);
@@ -1310,7 +1309,7 @@
       air?.update(snapshot,quality,over);
     }
     const reflect=reflection?(renderer,camera,quality,time,player,fleet)=>
-      reflection.reflect(renderer,scene,camera,quality,time,channelMesh,player,fleet):null;
+      reflection.reflect(renderer,scene,camera,inland?"low":quality,time,channelMesh,player,fleet):null;
     return {update,reflect,dispose(){air?.dispose();owned.forEach(item=>item.dispose());}};
   }
   A.Worlds3D={create,supports:id=>Object.hasOwn(themes,id)};
