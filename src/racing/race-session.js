@@ -35,6 +35,7 @@
     // Older checkpoints have neither drift nor a terrain override.
     const current=options.landscape===2;
     const sand=current && track.id==="bahrain";
+    const looseShoulder=track.id==="bahrain" && options.landscape===3;
     const deposits=[[625,40],[1520,195],[2180,30],[2970,50]];
     const snow = !!options.landscape && track.id === "russia";
     const landscape = !!options.landscape && A.RoadTerrain.hasRelief(track.id);
@@ -262,7 +263,19 @@
             : base;
           if(current && snow && e.car.offroad)
             p={...p,offroadGrip:.32,lateralDamping:p.lateralDamping*.31};
-          if(sand && e.car.offroad && deposits.some(([s,w])=>Math.abs(surface.gap(s,e.car.s))<w)){
+          if(looseShoulder && e.car.offroad){
+            // V3: V2 only softened the inner lip of four sand deposits. On
+            // the rest of the shoulder, 1.7 * speed consumed all drive force
+            // at ~30 km/h. Blend the same mild resistance over one car width
+            // on every verge. Use the same road arm as BridgePhysics.
+            const gap=surface.project(e.car,e.car.s).distance-surface.roadRadius;
+            const coverage=ramp(gap,0,2*base.halfWidth);
+            // During a slide the rope already removes the normal component.
+            // Strong lateral tyre damping would scrub the remaining tangent
+            // every tick while the nose still points into the rail.
+            p={...base,offroadDrag:base.offroadDrag*.25*coverage,
+              lateralDamping:e.car.hitWall?base.lateralDamping*.12:base.lateralDamping};
+          }else if(sand && e.car.offroad && deposits.some(([s,w])=>Math.abs(surface.gap(s,e.car.s))<w)){
             // Blend loose shoulder drag back to zero as the inner tyres
             // regain the road. No persistent flag or speed override.
             const gap=surface.project(e.car).distance-surface.roadRadius;
@@ -324,7 +337,7 @@
         if (!e.car.offroad && !e.car.hitWall && !e.car.hitCar)
           e.lastSafe = e.car.s;
         if (e.finishTime !== null) return;
-        if (e.player && contactModel === 1) {
+        if (e.player && contactModel === 1 && !looseShoulder) {
           if (!e.car.offroad) delete e.contactRecovery;
           else if (e.car.hitWall || e.car.hitCar) e.contactRecovery = true;
         }
