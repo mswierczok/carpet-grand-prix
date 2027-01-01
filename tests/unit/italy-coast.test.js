@@ -18,7 +18,7 @@ it("Italy – coast, retaining walls and buildings stay clear of both road arms"
   A.ItalyVillage3D.create(surface,materials,{...helpers,...coast});
   let worst=-Infinity;
   for(let s=0;s<surface.g.len;s+=2){
-    for(const lane of [-surface.roadRadius,0,surface.roadRadius]){
+    for(const lane of [-surface.radiusAt(s),0,surface.radiusAt(s)]){
       const {x,y}=surface.at(s,lane);
       worst=Math.max(worst,coast.ground(x,y)-surface.bridge.heightAt(s));
     }
@@ -36,7 +36,7 @@ it("Italy – coast, retaining walls and buildings stay clear of both road arms"
     for(const [x,z] of points.values())margin=Math.min(margin,coast.clearance(x,z));
     expect(margin).toBeGreaterThan(0);
   }
-  for(const s of [350,620,930,1180,1370,1600,1850,2020]){
+  for(const s of [560,670,930,1180,1370,1600,1850,2020]){
     const p=surface.at(s,65);
     expect(coast.ground(p.x,p.y)).toBeLessThan(A.ItalyWater3D.level);
   }

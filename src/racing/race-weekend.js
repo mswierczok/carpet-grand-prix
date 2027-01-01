@@ -11,6 +11,7 @@
       config.landscape = options.landscape ?? (track.id==="japan"?5:track.id==="russia"?4:track.id==="bahrain"||track.id==="canada"||track.id==="italy"?2:1);
     if (restored || options.circuit === 1) config.contactModel = config.contactModel ?? 0;
     if(CGPArcadeData.circuits?.[track.id]&&!restored&&options.circuit!==1&&
+        (track.id!=="italy"||config.landscape===2&&options.landscape===undefined)&&
         (track.id!=="canada"||config.landscape===2))config.circuit=options.circuit??CGPArcadeData.latestCircuit[track.id];
     // Absence in an existing weekend is a preserved legacy mode. Generic free
     // races do not silently acquire campaign driver identities.

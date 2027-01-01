@@ -6,17 +6,23 @@ const difficulty = "expert", playerTeam = "t13", performance = A.VehiclePerforma
 
 // Count vehicle-laps with contact per sector. A prolonged scrape counts once,
 // and both cars in a collision can report contact. Stations are in road units.
-function race(seed, landscape) {
+function race(seed, circuit) {
   const driving = A.DriverPersonalities.create(A.CampaignConfig.lineup(playerTeam, "d012", "italy"), seed, 3);
-  const w = A.RaceWeekend.create(data.tracks.italy, { difficulty, playerTeam, performance, driving, landscape });
+  const w = A.RaceWeekend.create(data.tracks.italy, { difficulty, playerTeam, performance, driving, ...(circuit===1?{landscape:2}:{}) });
   const bot = A.Opponents.create(w.surface, w.parameters, { difficulty });
   const memory = bot.memory(12, -6);
   const length = w.surface.g.len;
   const sectors = [420, 810, 1750, 2200, length].map(end => ({ end, wall: new Set(), traffic: new Set() }));
-  let command;
+  let command,order,changes=0;
+  assert.equal(w.exportState().config.circuit??1,circuit);
   w.pause(false);
   for (let tick = 0; tick < 120 * 240; tick++) {
     const snap = w.snapshot();
+    if(tick%60===0&&snap.race.phase==="racing"&&!snap.race.finished){
+      const ids=snap.race.standings.map(e=>e.id);
+      if(order)changes+=ids.filter((id,i)=>order[i]!==id).length;
+      order=ids;
+    }
     for (const { id, car, timing, finishTime } of snap.entries) {
       if (finishTime !== null || (!car.hitWall && !car.hitCar)) continue;
       const station = ((car.s % length) + length) % length;
@@ -32,7 +38,7 @@ function race(seed, landscape) {
         assert.equal(e.completed, 3);
         assert.ok(e.finishTime > 0 && (!i || standings[i - 1].finishTime <= e.finishTime));
       }
-      return { seed, landscape, first: standings[0].finishTime, last: standings.at(-1).finishTime,
+      return { seed, circuit, length, changes, first: standings[0].finishTime, last: standings.at(-1).finishTime,
         sectors: sectors.map(({ end, wall, traffic }) => ({ end, wall: wall.size, traffic: traffic.size })) };
     }
     // Same automated driver in the player slot for both profiles.
@@ -46,5 +52,5 @@ function race(seed, landscape) {
 }
 
 for (const seed of [4171, 4172, 4173]) {
-  for (const landscape of [1, 2]) console.log(JSON.stringify(race(seed, landscape)));
+  for (const circuit of [1, 2]) console.log(JSON.stringify(race(seed, circuit)));
 }

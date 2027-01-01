@@ -88,7 +88,34 @@
 
   function create(surface,materials,{root,part,mesh,contact,tree,grove,ground,clearance}){
     const walls=batch(),marina=batch(),white=new T.Color("#fff");
+    const gp=surface.rivieraGP;
     const lots=[];
+    if(gp){
+      // Keep seating, frame and roofs behind the start straight's outer rail.
+      for(let bay=0;bay<5;bay++){
+        const x=405+44*bay;
+        lots.push({x,z:271,r:27});
+        contact(x,271,47,24);
+        part("solid",x,1.3,271,43,3,26,"#bca889");
+        for(let j=0;j<6;j++){
+          const z=281-j*3.8,h=3+j*1.65;
+          part("solid",x,h/2,z,43,h,4,"#adb3bb");
+          part("solid",x,h+.35,z,42,.7,2.4,["#1e7759","#fff6da","#cd3823"][Math.floor(j/2)]);
+          for(let k=0;k<12;k++)if(noise(k+j,bay)>.16){
+            const u=x-19+k*3.45;
+            part("trim",u,h+1.6,z,1.6,2,1,["#223545","#c54229","#f3ba32","#fff9ed"][(j+k+bay)%4]);
+            part("slats",u,h+3,z,1,1,1,"#d29c75");
+          }
+        }
+        for(const u of [-20,20])part("solid",x+u,10,260,.8,20,.8,iron);
+        part("solid",x,20,270,43.8,1,27,ivory,0,-.12);
+        part("solid",x,21.5,283,43.8,1.5,.9,["#187759",ivory,"#be3526"][bay%3]);
+      }
+      for(let i=0;i<24;i++){
+        const x=400+9*i;
+        part("solid",x,1.3,354,8.9,2.8,1.3,i%2?"#ce3126":ivory);
+      }
+    }
     function vacant(x,z,r){
       return clearance(x,z)>r+2&&ground(x,z)>-.5&&
         lots.every(p=>Math.hypot(p.x-x,p.z-z)>r+p.r);
@@ -181,6 +208,13 @@
       const p=surface.at(660+21*i,-43);
       house(p.x,p.y,p.ang,12+2*(i%2),10,14+2*(i%4),[0,4,8,2,10,6,14,11,7,5][i],i%4===0);
     }
+    if(gp){
+      for(let j=0;j<3;j++)for(let i=0;i<12;i++){
+        const k=i+12*j;
+        house(114+46*i+15*sin(k),-25-38*j+12*cos(i),.3*sin(k),29,20,16+3*(k%5),k%12,i%5===0);
+      }
+      for(let i=0;i<8;i++)house(94+33*sin(i),48+i*28,-1.34,23,16,19+i%3*3,i);
+    }
     // Inland villages sit on plinths sampled from the same relief as the
     // cliffs. Even the distant terraces keep the silhouette of tiled roofs.
     house(729,198,-.82,37,24,22,0,true);
@@ -213,7 +247,8 @@
     // Alternate dark, tall Italian cypresses and small silvery olive crowns.
     for(let s=12;s<surface.g.len;s+=14){
       for(const side of [-1,1]){
-        if(side>0&&s>525&&s<835)continue;
+        if(gp && (s>3320||s<112))continue;
+        if(side>0&&(gp?s>610&&s<920:s>525&&s<835))continue;
         const {x,y:z}=surface.at(s,side*(38+noise(s,side)*13));
         if(!vacant(x,z,3.8))continue;
         const y=ground(x,z);
@@ -282,7 +317,7 @@
       }
     }
     for(let i=0;i<9;i++){
-      const s=554+i*31;
+      const s=(gp?642:554)+i*31;
       const p=surface.at(s,40.5);
       palm(p.x,.02,p.y,i);
       const lamp=surface.at(s+9,41);
@@ -308,7 +343,7 @@
       }
     }
     for(const s of [625,776,1030,1220,1360,1440,1565,1780,2035]){
-      const {x,y:z,ang}=surface.at(s,94+noise(s)*46);
+      const {x,y:z,ang}=surface.at(gp?s+80:s,94+noise(s)*46);
       if(ground(x,z)<-2.2)yacht(x,z,ang+.46,34+noise(s)*17,true);
     }
     mesh(root,"riviera-facades",walls.build(),atlas(materials)).castShadow=true;
