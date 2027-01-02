@@ -64,6 +64,8 @@ Mit `npm run serve:test` und `node scripts/review-italy.js 4173 gp both docs/gam
 | [Mobil vorher](italy/after-mobile.json) | 130 / 142 | 43.785 / 65.950 |
 | [Mobil nachher](gameplay-quality/gp-mobile.json) | 128 / 141 | 52.923 / 64.446 |
 
+In beiden Chromium-Fahrten kamen alle 13 Fahrzeuge nach drei Runden mit gültiger Schlussrunde ins Ziel. Der Tastaturpilot benötigte 103,10 s auf Desktop und 105,66 s im mobilen Profil.
+
 Desktop verwendet 960 × 540 auf mittlerer Qualität. Mobil verwendet 667 × 375 mit Touch-Emulation auf niedriger Qualität. Die mediane Geometrielast steigt mobil, der Spitzenwert sinkt. Desktop erreicht bei der Abfahrt 94.537 Dreiecke, am Messpunkt auf der Startgeraden 60.887. Die Grenze im Streckenwelten-Test gilt für dessen Startansicht. Die reduzierte Zeichnungsfrequenz im Test und Software-WebGL erlauben keine Aussage über Geräte-FPS oder Temperatur. Es gab keinen Test auf einem physischen Smartphone oder in echtem iOS Safari.
 
 ### Weitere Prüfungen
