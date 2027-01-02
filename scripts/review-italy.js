@@ -7,8 +7,11 @@ import {pilotRace} from "../tests/helpers/arcade-race-browser.js";
 import {driveButton} from "../tests/helpers/racing-menu.js";
 import {mkdirSync,writeFileSync} from "node:fs";
 
-const [port="4173",label="after",device="both",dir="docs/italy"]=process.argv.slice(2);
-const stations=[
+const [port="4173",label="after",device="both",dir="docs/gameplay-quality"]=process.argv.slice(2);
+const stations=label==="gp"?[
+  ["grid",15],["braking",135],["sweep",302],["quay",626],["marina",780],
+  ["vista",1180],["cape",1445],["descent",1600],["villas",2020],["return",2690],["finish",3300]
+]:[
   ["village",90],["bay",345],["quay",543],["marina",694],["ascent",971],
   ["vista",1180],["cape",1348],["descent",1520],["villas",1830],["lake",2040],
   ["return",2600]

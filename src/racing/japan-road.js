@@ -194,6 +194,17 @@
   };
   A.RoadTerrain=Object.freeze({create:terrain,hasRelief:id=>Object.hasOwn(relief,id),
     landscape(surface,version,profile){
+      if(surface.id==="italy"&&profile?.circuit===2){
+        const road=terrain(surface,profile.terrain);
+        const blend=t=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,t)));
+        function radiusAt(s){
+          const u=(s%surface.g.len+surface.g.len)%surface.g.len;
+          const grid=blend((400-u)/210)+blend((u-3080)/240);
+          const town=blend((u-510)/135)*blend((1150-u)/160);
+          return surface.roadRadius+4*grid-2.7*town;
+        }
+        return Object.freeze({...road,landscape:true,rivieraGP:true,radiusAt});
+      }
       if(surface.id==="canada"&&version===2){
         // The northbound return arm opposite the timber span at 2700.
         // Two low banks keep the bed clear of the room floor.

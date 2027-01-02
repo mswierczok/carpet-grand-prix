@@ -9,7 +9,7 @@ it('plant auf allen 22 Strecken eine gemeinsame sichere stehende Anfahrt ohne Pi
     expect(A.PitLane.contains(surface,car)).toBe(false);
   }
 });
-it.each([1,2])('Bahrain Gelände v%i startet die einzige Zeit erst an der Linie, beendet sie beim zweiten Überqueren und überlebt Reload ohne zweite versteckte Runde',landscape=>{
+it.each([1,2,3])('Bahrain Gelände v%i startet die einzige Zeit erst an der Linie, beendet sie beim zweiten Überqueren und überlebt Reload ohne zweite versteckte Runde',landscape=>{
   const {api:A}=loadArcade({race:true}),weekend=A.QualifyingSession.create(A.TrackCatalog.get('bahrain'),{circuit:3,landscape,playerTeam:'t13',performance:A.VehiclePerformance.campaign,difficulty:'expert'});
   weekend.pause(false);expect(weekend.snapshot().car.speed).toBe(0);
   expect(weekend.snapshot().car.s).toBeLessThan(-100);
@@ -30,7 +30,7 @@ it.each([1,2])('Bahrain Gelände v%i startet die einzige Zeit erst an der Linie,
   expect(display.update(q).lap).toBe('QUALIFYING ABGESCHLOSSEN');
   for(const row of q.qualifying.standings){expect(row.completed).toBe(1);expect(row.laps).toHaveLength(1);expect(row.bestLap).toBe(row.laps[0]);expect(row.bestLap).toBe(q.entries.find(e=>e.id===row.id).timing.lastLap.seconds);}
   const profiles=q.entries.map(e=>[e.id,e.performance]);
-  const native=A.RaceWeekend.create(A.TrackCatalog.get('bahrain'),{landscape:landscape===1?1:undefined,playerTeam:'t13',performance:A.VehiclePerformance.campaign,difficulty:'expert'});native.startQualifying();
+  const native=A.RaceWeekend.create(A.TrackCatalog.get('bahrain'),{landscape:landscape===3?undefined:landscape,playerTeam:'t13',performance:A.VehiclePerformance.campaign,difficulty:'expert'});native.startQualifying();
   // Compose a valid weekend checkpoint using the ACTUAL finished native
   // qualifying session above; no times, cars or sector states are invented.
   const checkpoint=native.exportState();checkpoint.session=weekend.exportState();

@@ -150,10 +150,9 @@ test("Kampagne: kompakter Einstieg, 13 Teams, drei Fahrer, Pflichtqualifying und
   page.once("dialog", (d) => d.accept());
   await page.locator("#restart").click();
   await page.clock.runFor(32);
-  await expect(page.locator("#startQualifying")).toBeVisible();
-  expect(await page.evaluate(() => __driveSnapshot.campaignPhase)).toBe(
-    "qualifying-ready",
-  );
+  await expect(page.locator("#startQualifying")).toBeHidden();
+  expect(await page.evaluate(() => __driveSnapshot.campaignPhase)).toBe("qualifying");
+  expect(await page.evaluate(() => __driveSnapshot.race.phase)).toBe("countdown");
   await unchanged(page);
   expect(errors).toEqual([]);
 });

@@ -50,7 +50,7 @@
     depth.minFilter=depth.magFilter=T.LinearFilter;
     depth.needsUpdate=true;
     owned.push(depth);
-    for(let s=240;s<=2090;s+=30){
+    for(let s=surface.rivieraGP?500:240;s<=2090;s+=30){
       for(const lane of [68,125,190]){
         const {x,y:z}=surface.at(s,lane);
         if(ground(x,z)<level)reaches.push({x,z,radius:34});

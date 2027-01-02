@@ -126,17 +126,17 @@ it("migriert v1-Bahrain-Zwischenstände samt echten Rennzeiten, ohne Qualifying-
   const migratedAgain = A.CampaignStore.parse(JSON.stringify(migrated));
   expect(migratedAgain).toEqual(migrated);
 });
-it("erhält alte laufende Rennen, erzwingt aber bei einem neuen Wochenende und Neustart das Qualifying", () => {
+it("erhält alte laufende Rennen ohne Qualifying auch beim Neustart", () => {
   const migrated = A.CampaignStore.parse(JSON.stringify(oldLive)),
     w = A.CampaignWeekend.create(migrated);
   expect(migrated.legacyWeekend).toBe(true);
   expect(w.snapshot().race.phase).toBe("countdown");
   expect(w.restart()).toBe(true);
-  expect(w.snapshot().campaignPhase).toBe("qualifying-ready");
+  expect(w.snapshot().campaignPhase).toBe("race");
   const restarted = A.Campaign.capture(migrated, w.exportState());
-  expect(restarted.legacyWeekend).toBe(false);
-  expect(w.pause(false)).toBe(false);
-  expect(w.startQualifying()).toBe(true);
+  expect(restarted.legacyWeekend).toBe(true);
+  expect(w.pause(false)).not.toBe(false);
+  expect(w.startQualifying()).toBe(false);
   expect(A.CampaignWeekend.create(finished).restart()).toBe(false);
 });
 it("erhält archivierte Identitäten auch bei späteren Startlistenwechseln und akzeptiert keine falschen Teamfahrer", () => {

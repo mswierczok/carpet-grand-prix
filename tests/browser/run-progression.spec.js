@@ -50,7 +50,7 @@ test('Run-Progression: Pflichtqualifying und gewertetes Rennen nutzen dieselbe S
  let run=await saved(page);expect(run.campaign.weekend.result).toHaveLength(13);expect(run.campaign.weekend.config.progression).toEqual({version:1,level:2});expect(run.campaign.weekend.qualifying).toBe(false);
  await page.locator('#pause').click();await page.keyboard.down('w');await page.clock.runFor(5000);await page.keyboard.up('w');await openRaceMenu(page);run=await saved(page);
  await expect(page.locator('#runRadar circle')).toHaveCount(13);
- expect(run.raceCommitted).toBe(true);expect(run.campaign.weekend.session.config.progression).toEqual({version:1,level:2});await expect(page.locator('#restart')).toBeDisabled();
+ expect(run.raceCommitted).toBe(true);expect(run.campaign.weekend.session.config.progression).toEqual({version:1,level:2});await expect(page.locator('#restart')).toBeEnabled();
  await page.reload();await page.clock.runFor(100);expect((await saved(page)).campaign.weekend.session.state.elapsed).toBe(run.campaign.weekend.session.state.elapsed);
  expect(await page.evaluate(()=>__driveSnapshot.entries.find(e=>e.player).performance.development.acceleration)).toBeCloseTo(1.0225);
 });

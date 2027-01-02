@@ -147,7 +147,11 @@
     return validate(r, false);
   }
   function cutoff(run) { return run?.startAbility ? M.get(run.phase.currentNode)?.cutoff ?? null : null; }
-  function canRestart(run) { return canRace(run) && !run.raceCommitted; }
+  function canRestart(run) {
+    if (!canRace(run)) return false;
+    const w = run.campaign.weekend;
+    return !w || w.qualifying || w.session.state.entries.find(e => e.id === run.campaign.teamId)?.finishTime === null;
+  }
   function nodeState(run, id) {
     const n = M.get(id), c = run.campaign;
     const completed = n.kind === "race" ? c.completed.some(r => r.trackId === n.trackId) : run.decisions.some(d => d.nodeId === id);

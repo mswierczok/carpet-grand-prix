@@ -8,7 +8,7 @@ Frühere Spielstände behalten ihre Regeln.
 
 Späterer Nutzerauftrag: Die bestätigte Rückkehr zur Kampagnenübersicht darf ein
 unfertiges Wochenende zurücksetzen. Vollständige Neustarts ersetzen den alten
-Run. Diese eng begrenzte Ausnahme zur unten beschriebenen direkten Neustartsperre
+Run. Diese eng begrenzte Ausnahme für die Rückkehr zur Übersicht
 ist unter [CAMPAIGN_NAVIGATION.md](CAMPAIGN_NAVIGATION.md) dokumentiert.
 
 Ausgangsbasis: `100d1835adbed180c92ac128172015341429f0be` (gemergter PR #54).
@@ -122,12 +122,12 @@ fahren eine echte Anfahrt und einen gewerteten Versuch; alte Checkpoints behalte
 ihren ursprünglichen Ablauf. Die fertige Startaufstellung wird einmalig übernommen und sofort
 gespeichert; der Rennstart wartet auf den Spieler. Kein Ausscheiden im Qualifying.
 
-Mit „RENNEN STARTEN“ wird die Neustartsperre bereits vor dem ersten gewerteten
-Frame gesetzt und als Checkpoint gesichert. Ohne erfolgreiche Speicherung wird
-die Session synchron pausiert und das bestehende Speicher-Menü geöffnet. Nach
-Wiederherstellung kann regulär fortgesetzt werden. Menü und API verweigern den
-Neustart während und nach dem gewerteten Rennen, auch nach Neuladen. Das
-ungewertete Wochenende darf vorher mit erneutem Pflichtqualifying neu beginnen.
+Mit „RENNEN STARTEN“ wird der Rennstart vor dem ersten gewerteten Frame
+gespeichert. Ohne erfolgreiche Speicherung wird die Session synchron pausiert
+und das Speicher-Menü geöffnet. Die bestätigte Ausnahme für eine einzelne
+Session ist im [Gameplay-Update](GAMEPLAY_QUALITY_UPDATE.md) beschrieben.
+Sie erhält die Startaufstellung beim Rennneustart und endet mit dem eigenen
+Zieleinlauf. Normale Importe dürfen den Rennfortschritt nicht zurückdrehen.
 Pause, Drei-Sekunden-Fortsetzung, Gesamtstrecke und normale Fahrzeugrücksetzung
 bleiben erhalten.
 

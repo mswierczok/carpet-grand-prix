@@ -1,7 +1,7 @@
 import {beforeAll,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {setupRun,driveNative,advanceFixture,clone} from '../helpers/run-fixtures.js';
-let A,run,qualifying,racing,finishing,finished,originalWeekend;
+let A,run,qualifying,racing,finishing,finished,originalWeekend,qualifyingStart,raceStart;
 beforeAll(()=>{
  ({A,run}=setupRun());
  const native=originalWeekend=A.RaceWeekend;
@@ -9,8 +9,8 @@ beforeAll(()=>{
  // all 13 native physics/timing participants remain real.
  A.RaceWeekend={...native,create:(track,options={})=>native.create(track,{...options,laps:1})};
  run=A.RogueliteRun.beginRace(A.RogueliteRun.chooseAbility(run,run.startOffers[0]));
- const w=A.RunWeekend.create(run);w.startQualifying();driveNative(A,w,s=>s.race.elapsed>2);qualifying=w.exportState();
- driveNative(A,w,s=>!!s.qualifyingResult);w.pause(false);driveNative(A,w,s=>s.race.elapsed>2);racing=w.exportState();
+ const w=A.RunWeekend.create(run);w.startQualifying();qualifyingStart=w.exportState();driveNative(A,w,s=>s.race.elapsed>2);qualifying=w.exportState();
+ driveNative(A,w,s=>!!s.qualifyingResult);raceStart=w.exportState();w.pause(false);driveNative(A,w,s=>s.race.elapsed>2);racing=w.exportState();
  driveNative(A,w,s=>s.entries.find(e=>e.player).finishTime!==null);finishing=w.exportState();
  driveNative(A,w,s=>s.race.phase==='finished');finished=w.exportState();
 },240000);
@@ -69,4 +69,37 @@ it('behält beim Zurücksetzen auch alte Fahrzeug-/Fahrerversionen und Qualifyin
  expect(next.weekend.config.performance).toEqual(old.config.performance);expect(next.weekend.config.driving).toEqual(old.config.driving);
  expect(next.weekend.config.qualifyingFormat).toBe(old.config.qualifyingFormat);expect(next.weekend.config.laps).toBe(old.config.laps);expect(next.weekend.session.state.elapsed).toBe(0);
  expect(A.CampaignWeekend.create(next).snapshot().campaignPhase).toBe('qualifying-ready');
+});
+for(const [kind,checkpoint] of [['Qualifying',()=>qualifying],['Rennen',()=>racing]]) {
+ it('startet nur das laufende '+kind+' nach Reload aus dem unveränderten Run neu',()=>{
+  const prior=checkpoint(),active=A.RogueliteRun.capture(run,prior,1000),{storage}=slot(active),S=A.RunStore;
+  const live=A.RunWeekend.create(S.load(storage).game).exportState();
+  const next=S.restartSession(active.id,live,{storage,now:2000});
+  expect(next,S.lastError).toBeTruthy();
+  const saved=S.load(storage).game;
+  expect(saved).toEqual(next.run);
+  for(const key of ['id','seed','route','visited','decisions','eventContents','startAbility','build','raceCommitted'])
+   expect(saved[key]).toEqual(active[key]);
+  const w=saved.campaign.weekend;
+  expect(w).toEqual(prior.qualifying ? qualifyingStart : raceStart);
+  expect(w.config).toEqual(prior.config);
+  expect(w.result).toEqual(prior.result);
+  expect(w.qualifying).toBe(prior.qualifying);
+  const state=next.session.snapshot();
+  expect(state.race.elapsed).toBe(0);
+  expect(state.race.phase).toBe(prior.qualifying?'countdown':'grid');
+  expect(next.session.exportState()).toEqual(w);
+  expect(A.RunWeekend.create(saved).snapshot().campaignPhase).toBe(state.campaignPhase);
+ });
+}
+it('schützt den Speicher bei Neustart nach Zieleinlauf, in fremden Tabs und bei Schreibfehlern',()=>{
+ const active=A.RogueliteRun.capture(run,racing,1000),{storage,values}=slot(active),S=A.RunStore;
+ const raw=S.raw(storage);
+ expect(S.restartSession(active.id,finishing,{storage})).toBeNull();
+ expect(S.restartSession(active.id,qualifying,{storage})).toBeNull();
+ expect(S.restartSession(active.id,racing,{storage:{...storage,setItem(){throw Error('quota');}}})).toBeNull();
+ expect(S.raw(storage)).toBe(raw);
+ values.set(S.key,raw+' ');
+ expect(S.restartSession(active.id,racing,{storage})).toBeNull();
+ expect(S.raw(storage)).toBe(raw+' ');
 });

@@ -91,7 +91,7 @@ test('Roguelite: vier echte Wochenenden, drei echte Belohnungen und endgültige 
     await page.reload(); await expect(page.locator('#arcadeApp')).toHaveAttribute('data-rendering','2d'); await page.clock.runFor(64);
     expect(await page.evaluate(()=>__driveSnapshot.qualifyingResult)).toEqual(q.qualifyingResult);
     await page.locator('#pause').click();
-    await openRaceMenu(page); await expect(page.locator('#restart')).toBeDisabled();
+    await openRaceMenu(page); await expect(page.locator('#restart')).toBeEnabled();
     const saved=await current(page); expect(saved.raceCommitted).toBe(true);
     await page.evaluate(()=>document.getElementById('restart').onclick()); expect(await current(page)).toEqual(saved);
     await closeRaceMenu(page); await drive(page);
@@ -99,7 +99,13 @@ test('Roguelite: vier echte Wochenenden, drei echte Belohnungen und endgültige 
     if(!identity) identity={driver:run.campaign.driverId,ability:run.startAbility};
     expect(run.campaign.driverId).toBe(identity.driver); expect(run.startAbility).toBe(identity.ability);
     if(event)expect(run.campaign.result.order.find(r=>r.teamId===run.campaign.teamId).position).toBeLessThanOrEqual(CGPRule(track));
+    if (run.status === 'failed') {
+      await expect(page.locator('#resultState')).toContainText('Ziel Sieg (P1)');
+    } else {
+      await expect(page.locator('#resultState')).not.toContainText('Ziel nicht erreicht');
+    }
     await page.locator('#continueCampaignAfterRace').click();
+    if (run.status === 'failed') await page.locator('#runRestartDialog button[value=cancel]').click();
     await expect(page.locator('#runMapViewport')).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => [window.scrollY, document.documentElement.scrollHeight - innerHeight])).toEqual([0, 0]);
     if(event) {
@@ -130,7 +136,7 @@ test('Roguelite: vier echte Wochenenden, drei echte Belohnungen und endgültige 
   }
   const done=await current(page),place=done.campaign.result.order.find(r=>r.teamId===done.campaign.teamId).position;
   expect(done.status).toBe(place===1?'won':'failed');expect(done.phase.status).toBe(place===1?'completed':'failed');expect(done.outcome.reason).toBe(place===1?'prototype-complete':'eliminated');expect(done.campaign.completed).toHaveLength(4);expect(done.decisions).toHaveLength(3);
-  await expect(page.locator('#runOutcomeTitle')).toContainText(place===1?'oben':'hier'); await expect(page.locator('#runMapBoard [data-playable=true]')).toHaveCount(0);
+  await expect(page.locator('#runOutcomeTitle')).toContainText(place===1?'oben':'Ziel nicht erreicht'); await expect(page.locator('#runMapBoard [data-playable=true]')).toHaveCount(0);
   await page.screenshot({path:`docs/roguelite/${info.project.name}-phase-finale.png`,fullPage:true});
   await page.locator('[data-run-tab="results"]').click(); await expect(page.locator('#runArchive .run-result-card')).toHaveCount(4);
   await page.locator('#runArchive button').first().click(); await expect(page.locator('[data-archive-rows="race"] tr')).toHaveCount(13);
@@ -168,15 +174,33 @@ test('Roguelite: echte Niederlage, rote eigene Zeile, Reload-Schutz und Archivwe
   await page.screenshot({path:`docs/roguelite/${info.project.name}-elimination-classification.png`});
   await page.locator('[data-menu-screen="classification"] [data-menu-back]').click(); await closeRaceMenu(page); await drive(page);
   const lost=await current(page); expect(lost.status).toBe('failed'); expect(lost.outcome.position).toBe(13);
-  await page.locator('#continueCampaignAfterRace').click(); await expect(page.locator('#runOutcomeTitle')).toContainText('hier');
+  const feedback = 'Dein aktueller Run ist beendet. Deine nächste Herausforderung beginnt wieder in Bahrain.';
+  const action = 'Neuen Run in Bahrain starten';
+  await expect(page.locator('#resultState')).toContainText('Ziel nicht erreicht');
+  await expect(page.locator('#resultState')).toContainText('Ergebnis P13 · Ziel Top 10');
+  await expect(page.locator('#resultState')).toContainText(feedback);
+  await expect(page.locator('#continueCampaignAfterRace')).toHaveText(action);
+  await page.screenshot({path:info.outputPath('run-failed.png')});
+  await page.locator('#continueCampaignAfterRace').click();
+  await expect(page.locator('#runRestartDialog')).toBeVisible();
+  expect((await current(page)).id).toBe(lost.id);
+  await page.locator('#runRestartDialog button[value=cancel]').click();
+  await expect(page.locator('#runOutcomeTitle')).toHaveText('Ziel nicht erreicht · P13');
   await expect(page.locator('#runMapBoard [data-playable=true]')).toHaveCount(0);
   await page.screenshot({path:`docs/roguelite/${info.project.name}-phase-failure.png`,fullPage:true});
   await page.reload(); expect((await current(page)).status).toBe('failed');
   expect(await page.evaluate(({key,old})=>CGPArcade.RunStore.replace(old,localStorage.getItem(key)),{key,old:original})).toBe(false);
-  await page.locator('#runOutcomeOpen').click(); await page.locator('#runNewAfterOutcome').click();
+  await page.locator('#runOutcomeOpen').click();
+  await expect(page.locator('#runOutcomeReason')).toContainText(feedback);
+  await expect(page.locator('#runNewAfterOutcome')).toHaveText(action);
+  await page.locator('#runNewAfterOutcome').click();
   await page.locator('#runRestartDialog button[value=prepare]').click(); await page.locator('#runChooseDriver').click(); await selectRunDriver(page, "d035");
   await page.locator('#runCreate').click();
   const file=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key); expect(file.active.id).not.toBe(lost.id); expect(file.archive).toEqual([]);
+  expect(file.active.campaign.completed).toEqual([]);
+  await confirmFirstRunAbility(page);
+  await expect(page.locator('[data-node="bahrain"]')).toHaveAttribute("data-playable", "true");
+  expect((await current(page)).route).toEqual(['bahrain']);
   await page.locator('[data-run-tab="results"]').click(); await expect(page.locator('#runArchive .run-result-card')).toHaveCount(0);
   await unchanged(page);
 });

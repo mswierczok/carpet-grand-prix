@@ -1239,7 +1239,7 @@
         // The double switchback and start grid look through solid ground
         // towards the bay. Reject their hidden water before the frustum test.
         const s=(snapshot.visual.s%g.len+g.len)%g.len;
-        inland=over||s>2260||s<55;
+        inland=over||s>2260||s<(surface.rivieraGP?405:55);
       }
       if(italy&&!over){
         scene.fog.near=155;

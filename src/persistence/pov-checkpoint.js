@@ -141,7 +141,7 @@
     need(v.kind === "race" && v.version === 1 && v.signature === signature(v.trackId,v.config?.circuit)); config(v.config);
     if (v.config.landscape === 5) need(v.trackId==="japan" && v.config.circuit===4);
     else if (v.config.landscape === 4) need(v.trackId==="russia" || (v.trackId==="japan"&&v.config.circuit===4));
-    else if (v.config.landscape === 3) need(v.trackId === "japan" && v.config.circuit === 4);
+    else if (v.config.landscape === 3) need((v.trackId === "japan" && v.config.circuit === 4) || (v.trackId === "bahrain" && v.config.circuit === 3));
     else if (v.config.landscape === 2) need(v.trackId === "russia" || v.trackId === "canada" || v.trackId === "italy" ||
       (v.trackId === "japan" && v.config.circuit === 4) ||
       (v.trackId === "bahrain" && v.config.circuit === 3));
