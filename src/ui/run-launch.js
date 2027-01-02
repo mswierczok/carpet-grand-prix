@@ -97,7 +97,7 @@
       n("p", "Das Qualifying bestimmt deinen Startplatz. Halte Gas und lenke mit dem anderen Daumen. Auf der Tastatur steuerst du mit den Pfeiltasten oder W, A, S und D. Das Zahnrad oder P öffnet die Pause."),
       n("p", "Auf der kleinen Karte bist du der goldene Punkt. Die anderen Wagen siehst du erst im Rennen."),
       n("h3", "Spielstand behalten"),
-      n("p", "Speichere in der Pause, um später weiterzufahren. Ein gewertetes Rennen kannst du nicht direkt neu starten. Bestätigst du vor dem Zieleinlauf die Rückkehr zur Kampagnenübersicht, beginnt das Wochenende wieder beim Qualifying."));
+      n("p", "Speichere in der Pause, um später weiterzufahren. Bis zum Zieleinlauf kannst du die laufende Session in der Pause neu starten. Beim Rennneustart bleibt die Startaufstellung erhalten. Bestätigst du vor dem Zieleinlauf die Rückkehr zur Kampagnenübersicht, beginnt das Wochenende wieder beim Qualifying."));
   };
 
   function selector(id, prev, next, move) {
@@ -669,9 +669,13 @@
     el("runMapNote").textContent = progress.title + " · " + progress.detail;
     el("runOutcome").hidden = el("runOutcomeOpen").hidden = !ended;
     if (ended) {
-      el("runOutcomeTitle").textContent = run.status === "won" ? "Ganz nach oben gefahren." : "Diesmal endet dein Weg hier.";
-      el("runOutcomeReason").textContent = run.status === "won" ? "P1 im Finale. Du hast Phase 1 gewonnen." :
-        `Ausgeschieden in Rennen ${M.get(run.outcome.nodeId).level}: P${run.outcome.position}. Erforderlich war P${run.outcome.required} oder besser.`;
+      const failure = V.runFailure(run);
+      el("runOutcomeTitle").textContent = failure ? `${failure.title} · P${run.outcome.position}` : "Ganz nach oben gefahren.";
+      el("runOutcomeDialogTitle").textContent = failure ? failure.title : "Run-Auswertung";
+      el("runOutcomeReason").textContent = failure
+        ? `${failure.detail} Rennen ${M.get(run.outcome.nodeId).level} · ${failure.placing}`
+        : "P1 im Finale. Du hast Phase 1 gewonnen.";
+      el("runNewAfterOutcome").textContent = failure ? failure.action : "Neuen Run vorbereiten";
       summary(run, el("runOutcomeDetails"));
     }
     development(run);

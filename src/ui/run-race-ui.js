@@ -12,7 +12,8 @@
     el("savePOV").textContent = "Run speichern";
     el("exportPOV").textContent = "Run und Archiv als Datei sichern";
     root.querySelector('label[for="importPOV"]').textContent = "Run-Sicherung laden";
-    el("continueCampaignAfterRace").href = "./run.html";
+    const nextAction = el("continueCampaignAfterRace");
+    nextAction.onclick = returnAfterResult;
     function capture() {
       const run = getRun();
       if (!run) return null;
@@ -41,25 +42,31 @@
         ? `Run · Gegnerentwicklung Stufe ${progression.level}. Route und Fahrerzuordnung sind verbindlich.`
         : "Run · Die gewählte Route und die Fahrerzuordnung sind verbindlich.";
       el("restart").disabled = !run || !getSession().canRestart?.();
-      el("restart").title = el("restart").disabled ? "Ab Beginn des gewerteten Rennens ist ein Neustart im Run gesperrt." : "Startet auch das Pflichtqualifying neu.";
       el("startQualifying").disabled = !!done;
-      el("continueCampaignAfterRace").hidden = !done;
-      el("continueCampaignAfterRace").textContent = run?.status === "failed" ? "Run-Auswertung ansehen" : run?.status === "won" ? "Phase-1-Erfolg ansehen" : "Zur Run-Map";
-      el("continueCampaignAfterRace").onclick = returnAfterResult;
-      if (done) {
+      const failure = done && A.CampaignView.runFailure(run);
+      nextAction.hidden = !done;
+      nextAction.href = failure ? "./run.html?new=1" : "./run.html";
+      nextAction.textContent = failure ? failure.action : run?.status === "won" ? "Phase-1-Erfolg ansehen" : "Zur Run-Map";
+      if (failure) {
+        const { node } = A.CampaignView;
+        const state = el("resultState");
+        state.replaceChildren(node("strong", failure.title), node("br"), failure.detail, node("br"), failure.placing);
+        // Keep the new-run action above the scrollable standings on small screens.
+        if (state.nextElementSibling !== nextAction) state.after(nextAction);
+      } else if (done) {
         const own = run.campaign.result.order.find(r => r.teamId === run.campaign.teamId);
-        el("resultState").textContent = run.status === "failed" ? `Run beendet · P${own.position}. Erforderlich: P${A.RogueliteRun.cutoff(run)} oder besser.` : run.status === "won" ? "Phase 1 erfolgreich abgeschlossen · spielbarer Prototyp beendet." : `Weitergekommen mit P${own.position} · wähle deinen nächsten Event-Knoten.`;
+        el("resultState").textContent = run.status === "won" ? "Phase 1 erfolgreich abgeschlossen · spielbarer Prototyp beendet." : `Weitergekommen mit P${own.position} · wähle deinen nächsten Event-Knoten.`;
       }
     }
-    function leave() {
+    function leave(url = "./run.html") {
       departing = true;
-      location.href = new URL("./run.html", location.href).href;
+      location.href = new URL(url, location.href).href;
     }
     function returnAfterResult(event) {
       event.preventDefault(); onPause();
       // Retry the actual result, rather than navigating to an older disk state
       // after an ignorable warning. Keep the result/export in this tab on failure.
-      if (changed()) { if (!departing) leave(); return; }
+      if (changed()) { if (!departing) leave(nextAction.href); return; }
       el("resultSaveStatus").hidden = false;
       el("resultSaveStatus").textContent = el("povSaveStatus").textContent + " Du bleibst beim aktuellen Ergebnis. Erneut versuchen oder über das Pausenmenü unter Spielstand exportieren.";
     }
