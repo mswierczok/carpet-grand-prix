@@ -669,7 +669,7 @@
     el("runMapNote").textContent = progress.title + " · " + progress.detail;
     el("runOutcome").hidden = el("runOutcomeOpen").hidden = !ended;
     if (ended) {
-      const failure = V.runFailure(run);
+      const failure = A.RunFeedback.runFailure(run);
       el("runOutcomeTitle").textContent = failure ? `${failure.title} · P${run.outcome.position}` : "Ganz nach oben gefahren.";
       el("runOutcomeDialogTitle").textContent = failure ? failure.title : "Run-Auswertung";
       el("runOutcomeReason").textContent = failure

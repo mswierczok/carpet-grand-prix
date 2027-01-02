@@ -4,8 +4,8 @@ import { expect, it } from "vitest";
 import { loadArcade } from "../helpers/arcade.js";
 
 const { api } = loadArcade({ race: true });
-runInNewContext(readFileSync("src/ui/campaign-view.js", "utf8"), { CGPArcade: api });
-const { runFailure } = api.CampaignView;
+runInNewContext(readFileSync("src/ui/run-feedback.js", "utf8"), { CGPArcade: api });
+const { runFailure } = api.RunFeedback;
 
 it.each([
   ["bahrain", 11, "Top 10"],

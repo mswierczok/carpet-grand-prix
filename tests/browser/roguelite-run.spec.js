@@ -91,7 +91,7 @@ test('Roguelite: vier echte Wochenenden, drei echte Belohnungen und endgültige 
     await page.reload(); await expect(page.locator('#arcadeApp')).toHaveAttribute('data-rendering','2d'); await page.clock.runFor(64);
     expect(await page.evaluate(()=>__driveSnapshot.qualifyingResult)).toEqual(q.qualifyingResult);
     await page.locator('#pause').click();
-    await openRaceMenu(page); await expect(page.locator('#restart')).toBeDisabled();
+    await openRaceMenu(page); await expect(page.locator('#restart')).toBeEnabled();
     const saved=await current(page); expect(saved.raceCommitted).toBe(true);
     await page.evaluate(()=>document.getElementById('restart').onclick()); expect(await current(page)).toEqual(saved);
     await closeRaceMenu(page); await drive(page);

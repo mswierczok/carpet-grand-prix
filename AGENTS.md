@@ -66,12 +66,15 @@
   Auftrag; keine wirkungslosen Testbelohnungen als aktive Upgrades darstellen.
 - Run-Speicher (`carpet_gp_roguelite_run_v1`) und frühere Kampagne niemals
   automatisch ineinander migrieren. Gespeicherte Angebote/Route/Ergebnisse und
-  Niederlagen schützen; gewertete Run-Rennen können nicht neu gestartet werden.
+  Niederlagen schützen. Ein bestätigter Session-Neustart vor dem eigenen
+  Zieleinlauf setzt nur die laufende Session zurück. Im Run schreibt nur
+  `RunStore.restartSession` diesen Rückschritt mit bekanntem Speichertoken.
+  Qualifying-Ergebnis und Startaufstellung beim Rennneustart erhalten.
 - Ausnahme auf ausdrücklichen Nutzerauftrag: Der bestätigte Rückweg zur
   Kampagnenübersicht darf ein noch nicht beendetes Wochenende auf das
   Pflichtqualifying zurücksetzen. Nur `RunStore.returnToMenu` schreibt diesen
-  Rückschritt atomar mit bekanntem Speichertoken. Normale Importe/Saves und der
-  direkte Rennneustart bleiben gesperrt; nach Spieler-Zieleinlauf und bei
+  Rückschritt atomar mit bekanntem Speichertoken. Rückschritte über normale Importe/Saves
+  bleiben gesperrt; nach Spieler-Zieleinlauf und bei
   endgültigen Ergebnissen kein Rücksetzen. Ein bestätigter neuer Run ersetzt den alten samt lokalem Run-Archiv atomar.
   Details: `docs/CAMPAIGN_NAVIGATION.md`.
 - Kampagne, POV-Meisterschaft, POV-Werkstatt und freies Rennen getrennt

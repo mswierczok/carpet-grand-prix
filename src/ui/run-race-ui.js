@@ -43,7 +43,7 @@
         : "Run · Die gewählte Route und die Fahrerzuordnung sind verbindlich.";
       el("restart").disabled = !run || !getSession().canRestart?.();
       el("startQualifying").disabled = !!done;
-      const failure = done && A.CampaignView.runFailure(run);
+      const failure = done && A.RunFeedback.runFailure(run);
       nextAction.hidden = !done;
       nextAction.href = failure ? "./run.html?new=1" : "./run.html";
       nextAction.textContent = failure ? failure.action : run?.status === "won" ? "Phase-1-Erfolg ansehen" : "Zur Run-Map";
