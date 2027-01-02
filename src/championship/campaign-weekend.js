@@ -11,11 +11,11 @@
         ...(linePlan?{linePlan}:{}),
         driving: A.DriverPersonalities.create(game.lineup,A.DriverPersonalities.hash(driverSeed===null
           ? game.teamId+':'+game.driverId+':'+game.trackId+':'+game.savedAt : driverSeed+':'+game.trackId),game.options.difficulty==='expert'?3:undefined) };
-    let weekend = game.weekend
+    const weekend = game.weekend
         ? A.RaceWeekend.restore(game.weekend)
         : A.RaceWeekend.create(track, options),
-      legacy = game.legacyWeekend,
-      qualifyingActive = !!game.weekend?.qualifying,
+      legacy = game.legacyWeekend;
+    let qualifyingActive = !!game.weekend?.qualifying,
       transitioned = false;
     function settle() {
       if (
@@ -39,6 +39,11 @@
             ? "race"
             : "qualifying-ready",
       };
+    }
+    function canRestart() {
+      if (game.stage === "interim") return false;
+      const s = weekend.snapshot();
+      return !!s.qualifying || s.entries.find(e => e.player).finishTime === null;
     }
     return Object.freeze({
       surface: weekend.surface,
@@ -85,18 +90,16 @@
         );
       },
       recover: () => weekend.recover(),
+      canRestart,
       restart() {
-        if (
-          game.stage === "interim" ||
-          (!weekend.snapshot().qualifying &&
-            weekend.snapshot().race.phase === "finished")
-        )
-          return false;
-        const config = weekend.exportState().config;
-        weekend = A.RaceWeekend.create(track, { ...config, landscape:config.landscape ?? 0, contactModel:config.contactModel ?? 0, circuit:config.circuit||1, performance: config.performance || null, qualifyingFormat: config.qualifyingFormat || null });
-        legacy = false;
-        qualifyingActive = false;
-        transitioned = true;
+        if (!canRestart()) return false;
+        // The native session owns its original grid, seeds, timers, equipment
+        // and driver memories. Keep the enclosing weekend and qualifying table.
+        weekend.restart();
+        transitioned = false;
+        // Qualifying has no separate start button once active. A migrated
+        // direct race without a qualifying result also requires a countdown.
+        if (qualifyingActive || legacy) weekend.pause(false);
         return true;
       },
       takeTransition() {

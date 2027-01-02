@@ -115,17 +115,37 @@
     } catch (error) { return storageError(error); }
   }
   const save = (game, options) => knownValid ? write(game, knownRaw, options) : failed("Kein gültiger Run geladen. Der bisherige Speicher bleibt erhalten.");
-  function returnToMenu(weekend, { storage, now = Date.now() } = {}) {
+  function updateWeekend(change, { storage, now = Date.now() } = {}) {
     // Deliberate UI action only. Ordinary saves/imports keep their monotonic
     // rules; derive all route/archive data from the known, unchanged slot.
     try {
       const target = storage || globalThis.localStorage, previous = target.getItem(key);
       if (!knownValid || previous === null || previous !== knownRaw) { failed(conflict); return null; }
-      const file = inspect(previous), active = A.CampaignNavigation.runReturn(file.active, weekend, now);
+      const file = inspect(previous), active = change(file.active, now);
+      if (!active) { failed(conflict); return null; }
       const next = { ...file, active: { ...active, savedAt: now } };
       const saved = persist(next, target, previous);
       return saved ? saved.active : null;
     } catch (error) { storageError(error); return null; }
   }
-  A.RunStore = Object.freeze({ key, maxBytes, raw, parse, inspect, load, save, sizes, replace: (game, token, options) => write(game, token, options, true), returnToMenu, get lastError() { return lastError; } });
+  function returnToMenu(weekend, options) {
+    return updateWeekend((run, now) => A.CampaignNavigation.runReturn(run, weekend, now), options);
+  }
+  function restartSession(id, live, options) {
+    // No caller-supplied replacement game. Rebuild only the active session
+    // of the saved weekend and publish it only after the guarded write.
+    let session;
+    const run = updateWeekend((saved, now) => {
+      const w = saved.campaign.weekend;
+      if (saved.id !== id || !w || !A.RogueliteRun.canRestart(saved) ||
+          A.CampaignNavigation.playerFinished(live) || live.trackId !== w.trackId ||
+          live.qualifying !== w.qualifying || JSON.stringify(live.config) !== JSON.stringify(w.config) ||
+          JSON.stringify(live.result) !== JSON.stringify(w.result)) return null;
+      session = A.RunWeekend.create(saved);
+      if (!session.restart()) return null;
+      return A.RogueliteRun.capture(saved, session.exportState(), now);
+    }, options);
+    return run && { run, session };
+  }
+  A.RunStore = Object.freeze({ restartSession, key, maxBytes, raw, parse, inspect, load, save, sizes, replace: (game, token, options) => write(game, token, options, true), returnToMenu, get lastError() { return lastError; } });
 })();

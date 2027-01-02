@@ -73,7 +73,7 @@
       el("selectionNote").textContent =
         "Kampagne · Team und Strecke sind für dieses Rennwochenende festgelegt.";
       const interim = getGame()?.stage === "interim";
-      el("restart").disabled = !!interim;
+      el("restart").disabled = !!interim || !getSession().canRestart?.();
       el("startQualifying").disabled = !!interim;
       el("continueCampaignAfterRace").hidden = !interim;
       el("continueCampaignAfterRace").onclick = returnAfterResult;

@@ -281,7 +281,8 @@
         s.qualifyingResult ||
         player.finishTime !== null
       );
-      set("restart", "Rennen neu starten");
+      set("restart", q ? "Qualifying neu starten" : "Rennen neu starten");
+      el("restart").hidden = campaign && s.campaignPhase === "qualifying-ready";
       set("pause", "RENNEN STARTEN");
       el("pause").disabled =
         r.phase === "finished" || (campaign && s.campaignPhase !== "race");

@@ -88,7 +88,7 @@
     return Object.freeze({ exportState, surface, get parameters() { return session.parameters; }, snapshot, startQualifying, acceptQualifying, cancelQualifying,
       advance, pause: (...args) => session.pause(...args),
       takeTransition() { const changed = transitioned; transitioned = false; return changed; },
-      recover: () => session.recover(), restart: () => session.restart(),
+      recover: () => session.recover(), restart() { transitioned = false; session.restart(); },
       selectTeam: (id) => select("playerTeam", id), selectDifficulty: (id) => select("difficulty", id),
       selectCatchup: (enabled) => select("catchup", enabled) });
   }

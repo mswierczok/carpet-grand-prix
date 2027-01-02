@@ -376,18 +376,37 @@
   el("pause").onclick = racing ? () => startOrResume() : togglePause;
   el("recover").onclick = recover;
   el("restart").onclick = () => {
-    if (loadError || (runMode && !session.canRestart?.()) || campaign?.stage === "interim" || (game?.mode === "championship" && A.POVCareer.recorded(game))) return;
-    if (racing && !confirm("Das aktuelle Rennwochenende neu starten? In der Kampagne beginnt es wieder mit dem Qualifying. Gesicherte Ergebnisse bleiben erhalten.")) return;
+    if (loadError || (campaignMode && !session.canRestart?.()) || campaign?.stage === "interim" || (game?.mode === "championship" && A.POVCareer.recorded(game))) return;
+    const current = session.snapshot();
+    const question = current.qualifying
+      ? "Möchtest du das Qualifying wirklich neu starten? Alle Zeiten dieser Session werden gelöscht."
+      : "Möchtest du das Rennen wirklich neu starten?" + (current.qualifyingResult ? " Dein Qualifying-Ergebnis bleibt erhalten." : "");
+    if (racing && !confirm(question)) return;
+    if (runMode) {
+      const reset = A.RunStore.restartSession(run.id, session.exportState());
+      if (!reset) {
+        el("campaignReturnStatus").textContent = "Nicht neu gestartet. " + A.RunStore.lastError;
+        return;
+      }
+      ({ run, session } = reset);
+      campaign = run.campaign;
+      el("campaignReturnStatus").textContent = "";
+    } else {
+      if (session.restart() === false) return;
+      if (!campaignMode && current.qualifying) session.pause(false);
+    }
     resumeCountdown?.cancel();
-    const restarted = session.restart();
-    if (runMode && restarted === false) return;
+    queued = false;
+    lastRacePhase = null;
+    lastFrame = performance.now();
+    sinceDraw = renderBudget = 0;
     raceUI?.reset();
     raceMenu?.close();
     renderer.resetCamera?.();
     controls.clear();
     dirty = true;
     updateUI();
-    gameUI?.changed();
+    if (!runMode) gameUI?.changed();
   };
   el("overview").onclick = () => {
     overview = !overview;

@@ -11,7 +11,7 @@ beforeAll(() => {
   driveNative(A, w, s => !!s.qualifyingResult);
   qualified = A.RogueliteRun.capture(run, w.exportState(), 1000);
   expect(w.snapshot().paused).toBe(true); expect(w.snapshot().qualifyingResult).toHaveLength(13);
-  w.pause(false); expect(w.canRestart()).toBe(false);
+  w.pause(false); expect(w.canRestart()).toBe(true);
   driveNative(A, w, s => s.race.phase === 'finished');
   template = w.exportState(); actualFinished = A.RogueliteRun.capture(qualified, template, 2000);
 }, 240000);
@@ -77,13 +77,15 @@ it('weist übersprungene Knoten, neue Angebote, doppelte Entscheidungen und fehl
   const rolled = clone(initial); rolled.eventContents['event-a'].typeId = 'unknown'; expect(() => A.RogueliteRun.validate(rolled)).toThrow();
   expect(() => A.RogueliteRun.chooseAbility(run, initial.startOffers[1])).toThrow();
 });
-it('übernimmt ein echtes Qualifying einmalig und sperrt den Neustart auch auf API-Ebene beim Rennstart und nach Reload', () => {
+it('behält ein echtes Qualifying und das gesamte Starterfeld bei Neustart und nach Reload', () => {
   expect(actualFinished.campaign.result.order).toHaveLength(13);
   const w = A.RunWeekend.create(qualified); expect(w.startQualifying()).toBe(false); expect(w.cancelQualifying()).toBe(false);
   expect(w.canRestart()).toBe(true); expect(w.pause(false)).not.toBe(false);
   const committed = A.RogueliteRun.capture(qualified, w.exportState()); expect(committed.raceCommitted).toBe(true);
-  const before = clone(w.exportState()); expect(w.restart()).toBe(false); expect(w.exportState()).toEqual(before);
-  const restored = A.RunWeekend.create(committed); expect(restored.canRestart()).toBe(false); expect(restored.restart()).toBe(false);
+  expect(w.restart()).toBe(true); expect(w.exportState()).toEqual(qualified.campaign.weekend);
+  const restored = A.RunWeekend.create(committed); expect(restored.canRestart()).toBe(true); expect(restored.restart()).toBe(true);
+  expect(restored.exportState()).toEqual(qualified.campaign.weekend);
+  expect(A.RogueliteRun.canRestart(actualFinished)).toBe(false);
   expect(restored.snapshot().paused).toBe(true); expect(restored.snapshot().qualifyingResult).toEqual(w.snapshot().qualifyingResult);
 });
 it('bewahrt Angebote, Route, Entscheidungen, Ergebnisse und frühere Runs atomar in einem getrennten Speicher', () => {

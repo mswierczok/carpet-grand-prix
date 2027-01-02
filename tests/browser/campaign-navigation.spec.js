@@ -9,7 +9,7 @@ import {createRunOffline} from '../../scripts/build-arcade-offline.js';
 const key='carpet_gp_roguelite_run_v1',sentinel='unrelated-pov-save';
 async function prepare(page,{compat=false,short=false,offline=false}={}){
  const{api:A}=loadArcade({race:true}),R=A.RogueliteRun,run=R.create({id:'run-navigation-browser-0001',seed:4171,driverId:'d012',difficulty:'beginner'}),entered=R.beginRace(R.chooseAbility(run,run.startOffers[0]));
- await capture3D(page,{renderEvery:30});
+ await capture3D(page,{renderEvery:short ? 240 : 30});
  await page.addInitScript(({entered,compat,short,key,sentinel})=>{
   if(localStorage.getItem('carpet_gp_pov_game_v1')===null)localStorage.setItem('carpet_gp_pov_game_v1',sentinel);
   if(compat){if(localStorage.getItem('carpet_gp_campaign_v1')===null)localStorage.setItem('carpet_gp_campaign_v1',JSON.stringify(entered.campaign));}
@@ -56,7 +56,20 @@ test('Kampagnen-Navigation: bestätigter Rückweg aus gewertetem Rennen startet 
  test.setTimeout(240000);await prepare(page,{short:true});await page.locator('#startQualifying').click();await page.evaluate(pilotRace,{stopOnQualifiedGrid:true,difficulty:'expert'});
  for(let i=0;i<100;i++){await page.clock.runFor(1000);if(await page.evaluate(()=>!!__driveSnapshot.qualifyingResult))break;}
  await page.clock.runFor(80);await expect(page.locator('#pause')).toBeVisible();await page.locator('#pause').click();await page.keyboard.down('w');await page.clock.runFor(5000);await page.keyboard.up('w');await openRaceMenu(page);
- const before=await active(page);expect(before.raceCommitted).toBe(true);expect(before.campaign.weekend.session.state.elapsed).toBeGreaterThan(0);await expect(page.locator('#restart')).toBeDisabled();
+ const before=await active(page);expect(before.raceCommitted).toBe(true);expect(before.campaign.weekend.session.state.elapsed).toBeGreaterThan(0);await expect(page.locator('#restart')).toBeEnabled();
+ await page.setViewportSize({width:667,height:375});
+ const restart=page.locator('#restart');
+ await expect(restart).toHaveText('Rennen neu starten');
+ page.once('dialog',d=>d.dismiss());await restart.click();expect(await active(page)).toEqual(before);
+ page.once('dialog',d=>d.accept());await restart.click();await page.clock.runFor(64);
+ const retry=await active(page),w=retry.campaign.weekend;
+ expect(retry.raceCommitted).toBe(true);
+ expect(w.result).toEqual(before.campaign.weekend.result);
+ expect(w.session.config.gridOrder).toEqual(before.campaign.weekend.session.config.gridOrder);
+ expect(w.session.state.phase).toBe('grid');expect(w.session.state.elapsed).toBe(0);
+ await page.reload();await page.clock.runFor(64);await expect(page.locator('#pause')).toBeVisible();
+ await page.locator('#pause').click();await page.clock.runFor(500);await openRaceMenu(page);
+ expect((await active(page)).campaign.weekend.result).toEqual(w.result);
  await confirmReturn(page);await expect(page.locator('#runApp')).toBeVisible();const reset=await active(page);
  expect(reset.raceCommitted).toBe(false);expect(reset.campaign.weekend.result).toBeNull();expect(reset.campaign.completed).toEqual(before.campaign.completed);expect(reset.campaign.weekend.config.driving).toEqual(before.campaign.weekend.config.driving);
  await enterRunStation(page, "bahrain");await page.clock.runFor(64);await expect(page.locator('#startQualifying')).toBeVisible();await expect(page.locator('#directRace')).toBeHidden();
@@ -70,4 +83,17 @@ test('Kampagnen-Navigation: Speicherfehler oder fremder Tab verhindert den Rück
 test('Kampagnen-Navigation: Rückweg funktioniert auch im bisherigen Kampagnenmodus',async({page})=>{
  await prepare(page,{compat:true});await qualifying(page);await openRaceMenu(page);await confirmReturn(page);await expect(page.locator('#campaignApp')).toBeVisible();
  const game=await page.evaluate(()=>JSON.parse(localStorage.getItem('carpet_gp_campaign_v1')));expect(game.weekend.qualifying).toBe(false);expect(game.weekend.session.state.elapsed).toBe(0);expect(game.result).toBeNull();
+});
+test('Qualifying neu starten nach Reload behält denselben Run und startet den Countdown',async({page})=>{
+ await page.setViewportSize({width:667,height:375});
+ await prepare(page);await qualifying(page);await openRaceMenu(page);
+ const before=await active(page);
+ await page.reload();await page.clock.runFor(64);await openRaceMenu(page);
+ const restart=page.locator('#restart');
+ await expect(restart).toHaveText('Qualifying neu starten');
+ page.once('dialog',d=>d.accept());await restart.click();await page.clock.runFor(64);
+ const after=await active(page);
+ expect(after.id).toBe(before.id);expect(after.build).toEqual(before.build);
+ expect(after.campaign.weekend.session.race.state.elapsed).toBe(0);
+ expect(await page.evaluate(()=>__driveSnapshot.race.phase)).toBe('countdown');
 });
